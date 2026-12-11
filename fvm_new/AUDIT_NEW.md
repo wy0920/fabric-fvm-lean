@@ -131,9 +131,9 @@ solution is not formalized.
 
 | Status | Count |
 |---|---|
-| proved | 24 of 29 table rows |
-| partial | 5 rows (`eq:wucha_*` truncation, `J_2`, `J_5`, Lemma 3(i) energy, energy assembly) |
-| hypothesis | 1 row (assumptions (H1)–(H3)) |
+| proved | 48 rows |
+| partial | 9 rows (the `eq:wucha_*` truncation steps, H1, the Lemma 3(i) energy, `J_2`, `J_5`, the Theorem 1 constants, the energy assembly) |
+| hypothesis | 2 rows (assumptions (H1)–(H3), and the Taylor-data row) |
 
 Known gaps, restated plainly:
 
