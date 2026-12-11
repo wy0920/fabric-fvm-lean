@@ -1,0 +1,84 @@
+import FVM.Discrete.SBPRadial
+import FVMNew.Section2
+import FVMNew.StaticCond
+import FVMNew.Flux
+import FVMNew.Monotone
+import FVMNew.Monotone2
+import FVMNew.Kappa
+import FVMNew.KappaBounds
+import FVMNew.Condensation
+import FVMNew.Thermo
+import FVMNew.Model
+import FVMNew.Assembly
+import FVMNew.MassConservation
+import FVMNew.Notation
+import FVMNew.PhiUpper
+import FVMNew.BasicDefs
+import FVMNew.SobolevDisc
+import FVMNew.ZeroInitAbsorb
+import FVMNew.C2Diff
+import FVMNew.ModelAndScheme
+import FVMNew.Apriori
+import FVMNew.SBP
+import FVMNew.EpsLedger
+import FVMNew.MainConst
+import FVMNew.GronwallClosure
+import FVMNew.WeightedCS
+import FVMNew.Lemma3Flux
+import FVMNew.RadialEnergy
+import FVMNew.RadialEnergyIneq
+import FVMNew.TanBound
+import FVMNew.UniqueSol
+import FVMNew.J1Young
+import FVMNew.MainAssembly
+import FVMNew.GronwallFinal
+import FVMNew.J2Telescope
+import FVMNew.J234Patterns
+import FVMNew.J3Pattern
+import FVMNew.J3Convection
+import FVMNew.J4Coeff
+import FVMNew.J5Gamma
+import FVMNew.J5Storage
+import FVMNew.J7TimeSum
+import FVMNew.H3SBP
+import FVMNew.H3Endpoint
+import FVMNew.H3BTerm
+import FVMNew.J6Endpoint
+import FVMNew.SobolevInterp
+import FVMNew.TwoPoint
+import FVMNew.CSTelescope
+import FVMNew.SobolevFull
+import FVMNew.H3Neumann
+import FVMNew.H3Dtw
+import FVMNew.H3Sum
+import FVMNew.J6Combine
+import FVMNew.J1Merge
+import FVMNew.J2Merge
+import FVMNew.J5V2
+import FVMNew.Errata
+import FVMNew.CouplingV2
+import FVMNew.BV2
+import FVMNew.B2Lag
+import FVMNew.Lemma21
+import FVMNew.Lemma21Interior
+import FVMNew.Lemma22_23
+import FVMNew.Lemma31_41
+import FVMNew.Lemma41
+
+/-!
+# 新版格式形式化（Section 2–3）
+
+基础层（`Grid`、`dxDiff`、`divX`、`radLap`、`ipR`、SBP 等）复用旧 `fvm` 包；
+新格式的全部新增内容在 `FVMNew` 命名空间下。
+
+* `FVMNew.Section2`：Module B（径向权重 B.1/B.2）、C.1/C.2（非保守等价与对流模板）、
+  Lemma 2.3(2)（带表面项的径向 SBP）、F.1（耦合块对称化与半正定）；
+* `FVMNew.StaticCond`：Module D（`A_r` 三对角矩阵、M-矩阵可逆性）。
+-/
+
+namespace FVMNew
+
+/-- 占位引理：确认与旧包的联接可用。 -/
+theorem placeholder : (0 : ℝ) = 0 := rfl
+
+end FVMNew

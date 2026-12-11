@@ -1,0 +1,23 @@
+# fvm_new — Lean 4 formalization of Sections 2–4 of the manuscript
+# "A semi-implicit finite volume scheme with convergence analysis for
+#  coupled heat and moisture transfer in fabrics"
+#
+# Dependencies:
+# * mathlib v4.36.0 (pinned in lake-manifest.json);
+# * FVM/ — the small base layer (grid, discrete operators, parameters) is
+#   vendored into this package as a second Lean library, so the repository
+#   is self-contained (no path dependency outside the repo).
+name = "fvm_new"
+version = "0.1.0"
+defaultTargets = ["FVMNew"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FVM"
+
+[[lean_lib]]
+name = "FVMNew"

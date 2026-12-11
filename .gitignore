@@ -1,0 +1,19 @@
+﻿# Lean / Lake build artifacts
+.lake/
+*.olean
+*.ilean
+*.trace
+*.server-info
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# LaTeX build artifacts (if the paper source is added later)
+*.aux
+*.log
+*.out
+*.synctex.gz
