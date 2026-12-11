@@ -1,73 +1,77 @@
-# 符号对齐：论文 `JSC261208_NEW (1).tex` ↔ Lean 工程 `fvm_new`
+# Notation: manuscript symbols and their Lean names
 
-本文档记录论文与 Lean 形式化之间的符号对应、**已知的缩放差异**，以及 Lean 侧为对齐而新增的定义。
+All Lean names below live in the `FVM` (base layer) or `FVMNew` namespace.
+Modules are under `fvm_new/`.
 
----
+## 1. Grid and discrete operators (`FVM.Discrete`)
 
-## 1. 核心差异：径向权重的 `Δr` 归属（已修）
+| Manuscript | Lean | Module |
+|---|---|---|
+| `v_j`, `v_j^k` | `Grid := ℕ → ℝ` (a single time level) | `FVM/Discrete/Grid` |
+| `δ_x v_{j+1/2}` | `dxDiff dx v j` | `FVM/Discrete/Grid` |
+| `δ_x² v_j` | `dxDiff dx (dxDiff dx v) j` (via `divX`/`diffDiv`) | `FVM/Discrete/Operators` |
+| `δ_x-bar v_j` | `divX dx v j` | `FVM/Discrete/Operators` |
+| `δ_t v^{k+1/2}` | `dtDiff dt v k j` (takes the whole array `v : ℕ → Grid`) | `FVM/Discrete/Grid` |
+| `p-bar_j` | `avg` (arithmetic mean of adjacent nodes) | `FVM/Discrete/Grid` |
 
-| 论文（行号） | 论文符号 | 本工程原符号 | 关系 |
-|---|---|---|---|
-| 279 | `w_{r,0} = Δr²/8` | `radW 0 = Δr/8` | `w_{r,0} = Δr·radW 0` |
-| 280 | `w_{r,i} = r_iΔr = iΔr²` | `radW i = iΔr` | `w_{r,i} = Δr·radW i` |
-| 281 | `w_{r,M_r} = (R_f²−r_{M_r−1/2}²)/2` | `radW M_r = (M_r−1/4)Δr/2` | 同左 |
-| 283 | `Σ_{i=0}^{M_r} w_{r,i} = R_f²/2` | `dr·Σ radW = R_f²/2` | 同左 |
+## 2. Radial discretization
 
-**结论**：工程早期为兼容旧 `fvm` 工程，把 `Δr` 提了出来（`radW = w_r/Δr`）。
-第 39 轮起新增 `FVMNew.Notation`，把论文符号原样引入：
+| Manuscript | Lean | Module |
+|---|---|---|
+| `w_{r,i}` | `radW Mr dr i` — **not** the same as `wR` | `Section2` |
+| `w_i` (trapezoid weight used in norms) | `wR Mr dr i` / `wMac M dx i` | `Notation`, `SobolevDisc` |
+| `Σ_i w_{r,i} = R_f²/2` | `radW_sum` | `Section2` |
+| `κ_r` | `kappaR` (also `kappaR_eq` for the closed form) | `Kappa` |
+| `φ_i` | `phi : Grid` (a parameter, not a definition) | `Monotone2`, `PhiUpper` |
+| `β_{r,i}` | `betaR` | `StaticCond` |
+| `A_r` | `Ar Mr df dt dr phi` | `StaticCond` |
+| `γ_r` | `betaR df dt dr (Mr - 1)` (written out; no separate definition) | `PhiUpper` |
 
-```lean
-def wR (Mr : ℕ) (dr : ℝ) (i : ℕ) : ℝ := dr * radW Mr dr i
-theorem wR_zero  : wR Mr dr 0 = dr ^ 2 / 8
-theorem wR_mid   (hi : 1 ≤ i) (hiM : i ≤ Mr - 1) : wR Mr dr i = (i : ℝ) * dr ^ 2
-theorem wR_last  (hMr : 2 ≤ Mr) : wR Mr dr Mr = ((R_f)^2 - r^2)/2
-theorem wR_sum   (hMr : 2 ≤ Mr) : ∑_{i≤Mr} wR Mr dr i = (Mr·dr)^2 / 2   -- = R_f²/2
-def Cbar (Mr dr) (C' : Grid) := (2/(Mr·dr)^2) * ∑_{i≤Mr} wR Mr dr i * C' i
-```
+**Scaling warning.** In `Section2` the paper's `w_{r,i}` is represented as
+`wR i = 2 · radW i / R_f²`, i.e. `w_{r,i} = Δr · radW i` in the Lean coordinates.
+Any identity taken from the paper that displays `Σ w_{r,i} f_i` must be read through this
+factor; `SYMBOLS`-level comparisons should always start from `radW_sum`.
 
-**今后所有新定理请用 `wR`（论文原样）；`radW` 保留但视为内部量。**
+## 3. Thermodynamics and condensation
 
----
+| Manuscript | Lean | Module |
+|---|---|---|
+| `ε_j` (porosity) | `eps` | `Model` |
+| `λ_j` | field `lam` of `DiscCoeffs` | `FVM/Model/CoupledScheme` |
+| `α_T`, `α_{C_a}` | `alphaT`, `alphaCa` | `Thermo` |
+| `s_{C_a}`, `s_T`, `s_0` | `sC`, `sT`, `s0` | `Model` |
+| `q-hat_{η,j}` | `qhat` | `Condensation` |
+| `Γ_{ce}`, `∂_T Γ_{ce}`, `H` | fields `Gam`, `dTGam`, `H` of `DiscCoeffs` | `FVM/Model/CoupledScheme` |
+| `Γ_{ce}^{k+1}` (unified tangent, final scheme) | `gamCE` | `Model` |
+| `Γ_s^{k+1}` | `gamS` | `Model` |
 
-## 2. 逐符号对应表
+**Name collisions to watch for.**
 
-| 论文 | 位置 | Lean 名称 | 状态 |
-|---|---|---|---|
-| `RH = R_v C_a T/P_sat` | 133 | `RH` | ✅ |
-| `α_{C_a} = ρW_eq'(RH) R_vT/P_sat` | 147 | `alphaCa`、`alphaCa_pos` | ✅ |
-| `α_T = ρW_eq'(RH) RH(P_sat'/P_sat − 1/T)` | 148 | `alphaT`、`alphaT_pos`（Clausius–Clapeyron） | ✅ |
-| `μ_T = α_T/(λ(1−ε))` | 376 | `coupling_psd` 的 `aT/(lam*(1-eps))` | ✅ |
-| `μ_C = α_{C_a}/(1−ε)` | 376 | `coupling_psd` 的 `aC/(1−ε)` | ✅ |
-| `C_{f,j}^k = (2/R_f²)Σ w_{r,i}C'` | 285 | `Cbar`（现用 `wR`） | ✅ |
-| `C'_{M_r} = g + α_{C_a}(C_a−C_a^k) − α_T(T−T^k)` | 300 | `qhat_affine` | ✅ |
-| `q̂ = (2/R_f²)(d_f r δ_r C' + w_{r,M_r}δ_tC')` | 305 | `qhat` | ✅ |
-| `Γ_s = (1−ε)q̂` | 307 | `gamS`、`gammas_affine` | ✅ |
-| `q̂ = κ_rα_{C_a}C_a − κ_rα_T T + q_0` | 322 | `qhat_affine` | ✅ |
-| `κ_r` | 328 | `kappaR`、`kappaR_eq`、`kappaR_bounds` | ✅ |
-| `β_{r,j}^k` | 330 | `betaRJ` | ✅ |
-| `q_{0,j}^k` | 332 | `s0`（乘 `(1−ε)` 后） | ✅ |
-| `s_{C_a}, s_T, s_0` | 326 | `sC`、`sT`、`s0` | ✅ |
-| `Γ_ce` 精确抵消 | 129/131 | `phase_change_cancel` | ✅ |
-| `R̂_{q,j}^k` | 414–418 | `lemma22_combine` | ✅ |
-| `R̂_{avg,j}^k` | 101（lean_4） | `lemma23_combine` | ✅ |
-| `R̂_{4,j,i}^k` | 435 | `time_part_bound`/`center_part_bound`/`interior_part_combine` | ✅ |
-| `r_tan`（切线余项） | 123（lean_4） | `tan_remainder_bound`、`tan_remainder_time_diff` | ✅ |
-| `r̃ = (Δx/2)R̂` | 167–174（lean_4） | `weighted_remainder_bound`、`boundary_expansion`、`boundary_remainder_bound` | ✅ |
-| `c_4`（`‖R̂_4‖² ≤ (R_f²/2)c_4²(Δr²+Δt)²`） | 435 | **未定义**（属 Section 5 收敛性，不在 lean_4 范围） | ⬜ |
-| `c_6, δ_1, δ_f, c_avg, Δt_0, κ`（收敛常数） | 477–483 | **未定义**（Section 5） | ⬜ |
-| `φ_{M_r−1}`（静态凝聚解） | 328 | `phi` | ✅ |
-| `\varphi`（接触角） | 125 | — （物性常数，未形式化） | n/a |
+* `s0` is the *linearization constant* `(1-ε)(κ_r g - β_r)`; the a priori scale of
+  Section 4 is called `preS0` (`Apriori.lean`) to keep them apart.
+* `phi` (static-condensation weight, Greek `φ`) is unrelated to the contact angle
+  `\varphi` of Section 2.
+* `eps` is the porosity `ε_j`; the Young parameter of the error estimates is a bound
+  variable named `eps` only inside `FVMNew/J*` files, never mixed with the porosity.
 
----
+## 4. Error functionals and norms
 
-## 3. 符号读音上的两个坑（避免混淆）
+| Manuscript | Lean | Module |
+|---|---|---|
+| `𝓔_0^k`, `𝓗^k`, `𝓗_mac^k`, `𝓣^{k±1/2}` | `E0`, `Tdiss`, and the per-step families in `J*` files | `ModelAndScheme` |
+| `‖v‖²` (weighted `L²`) | `l2sq M dx v` | `SobolevDisc` |
+| `‖δ_x v‖²` | `slopeSq M dx v` | `SobolevDisc` |
+| `‖v‖_∞` | `‖v‖` in `sobolev_linf` | `SobolevDisc` |
+| `E_*`, `c_y`, `κ` | `Estar`, `cY`, `kappaConst` | `MainConst`, `MainAssembly` |
 
-1. **`φ` 双关**：论文 `\phi_{M_r-1}`（静态凝聚递推解）与 `\varphi`（毛细接触角）在排版上接近，但是两回事。Lean 里只有前者（`phi`）。
-2. **`Δr` 在 `radW` 里的位置**：见第 1 节。所有涉及"求和 vs 通量"的等式若用 `radW` 写，两边会差一个 `Δr`（已在 `radial_mass_conservation` 里体现：`Σ radW δ_t = d_f(M_r−½)δ_rC' + radW_Mr δ_t`，无 `Δr`）。
+## 5. Constants introduced by the formalization
 
----
+The Lean statements keep the coefficients explicit rather than folding them into a single
+`E_c(ε)` (the manuscript's abbreviation). In particular:
 
-## 4. 待对齐项（下一步）
-
-1. 用 `wR` 重述 `radial_mass_conservation`（论文第 44 行的原样形式：`Σ w_{r,i}δ_tC' = d_f r_{M_r−1/2}δ_rC' + w_{r,M_r}δ_tC'`）——Lean 侧已备好 `wR_sum`，但该重述本轮未编译通过（`dr` 乘积的化形问题），留待下一轮。
-2. 若论文 Section 5（收敛性）也要形式化，需要先定义 `μ_T, μ_C, c_4, c_6, δ_1` 等常数并核对 `(H1)–(H3)` 假设的 Lean 表达。
+| Lean name | Meaning |
+|---|---|
+| `Lgap`-style constants inside `J*` files | the paper's `C_{Ji}(ε)` gathered per estimate |
+| `CGT_threshold` | the phase-change threshold `C_{Γ,T} Δt <= ε` |
+| `CsolV2` | the unique-solvability constant, including `C_Γ` and `max{|∂_T Γ_ce|, H}` |
+| `epsLedger` | `ε = min{1/6, c_0/32}` of the `ε`-ledger |
