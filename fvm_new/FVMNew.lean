@@ -59,6 +59,7 @@ import FVMNew.Errata
 import FVMNew.CouplingV2
 import FVMNew.BV2
 import FVMNew.B2Lag
+import FVMNew.V2Assembly
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23

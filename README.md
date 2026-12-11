@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             182 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             186 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**182 theorems, 0 `sorry`, 0 `axiom`**.
+**186 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -135,17 +135,17 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
   as hypotheses; deriving them from `C⁴` regularity is not formalized;
 * the **regularity assumption (H1)–(H3)** and the coefficient data of the scheme.
 
-**(c) Known gaps.**
+**(c) Known gap.**
 
-* There is no assembled `est_J5` theorem: `J_5^k` is verified through its pieces
-  (`five_halves`, `lag_young`, `lag_A_sq`, `lag_part`, `cf_storage_error`). `J_2^k` is
-  verified in its budget-and-telescoping form (`j2_combine`, `j2_telescope`).
-* The structure `CoupledSchemeNew` in `FVMNew/Model.lean` still records the earlier
-  (single-variable-tangent) phase-change linearization; the theorems in
-  `FVMNew/CouplingV2.lean`, `FVMNew/J5V2.lean`, `FVMNew/BV2.lean` and `FVMNew/B2Lag.lean`
-  cover the final unified-tangent scheme, but the assembled coefficient rows have not yet
-  been re-instantiated to it.
-* `FVMNew/Assembly.lean` proves the coefficient-row identities for the modular formula.
+* There is no end-to-end Lean theorem stating Theorem 1 for a discrete solution of the
+  scheme. The inductive closure itself (`gronwall_final`, `main_energy_bound`, `Estar`) and
+  every per-step estimate (assembled: `est_J1`, `est_J2`, `est_J3`-core, `est_J4`-core,
+  `est_J5`, `est_J6`, `est_J7`) are machine-checked, but no theorem takes the scheme as a
+  hypothesis and concludes the error bound.
+* The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
+  form, with `gamCE` shared by all nine macro rows; the vapor boundary rows appear both in
+  the manuscript form (`Ca_b0_assembly_v2`, `Ca_bM_assembly_v2`) and in the earlier
+  modular form (`Assembly.lean`). No theorem consumes `CoupledSchemeNew` as a hypothesis.
 
 Statements are therefore verified **modulo** (b). Where the paper writes a single constant
 `E_c(ε)`, the Lean statements keep the coefficients explicit instead of introducing one symbol.

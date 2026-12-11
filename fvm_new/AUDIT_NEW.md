@@ -35,7 +35,7 @@ Module paths are relative to `fvm_new/FVMNew/`.
 | `Γ_s = s_{C_a}C_a - s_T T + s_0` (E.1) | `gammas_affine`, `gammas_affine_old` | `Model` | proved |
 | Thermodynamic symmetry: rank-1 PSD of the `2x2` coupling block (Prop. 1(ii)) | `coupling_psd`, `coupling_symm`, `coupling_psd_model` | `Section2`, `Model` | proved |
 | Same for the unified-tangent (v2) block, i.e. with `s_T -> s_T - d_T Γ_ce`, `s_{C_a} -> s_{C_a} + H` | `coupling_psd_v2` | `CouplingV2` | proved |
-| Coefficient-row identities of the assembled system (E.2) | `T_row_assembly`, `Ca_row_assembly`, `T_b0_assembly`, `T_bM_assembly`, `W_b0_assembly`, `Ca_b0_assembly`, `Ca_bM_assembly` | `Assembly` | proved |
+| Coefficient-row identities of the assembled system (E.2) | `T_row_assembly`, `Ca_row_assembly`, `T_b0_assembly`, `T_bM_assembly`, `W_b0_assembly`, `Ca_b0_assembly`, `Ca_bM_assembly`; manuscript vapor boundaries `Ca_b0_assembly_v2`, `Ca_bM_assembly_v2` | `Assembly`, `V2Assembly` | proved |
 | Exact discrete radial mass conservation, `Γ_ce` cancellation (Prop. 1(iii)) | `radial_mass_conservation`, `phase_change_cancel`, `phase_change_cancel_apply` | `MassConservation` | proved |
 | Positivity of the thermodynamic coefficients | `alphaT_pos`, `alphaCa_pos`, `hasDerivAt_RH_T`, `hasDerivAt_RH_Ca` | `Thermo` | proved |
 | Truncation errors `eq:wucha_R1`, `eq:wucha_R2` | `lemma21_combine`, `lemma22_combine`, `lemma23_combine`, `time_part_bound`, `center_part_bound`, `interior_part_combine` | `Lemma21`, `Lemma21Interior`, `Lemma22_23` | partial |
@@ -91,10 +91,10 @@ solution is not formalized.
 | Paper item | Lean theorem(s) | Module | Status |
 |---|---|---|---|
 | `J_1^k`: cross-scale sorption/desorption cancellation | `abs_mul_le_young`, `qeta_sq_le`, `j1_cross_young`, `est_J1` | `J1Young`, `J1Merge` | proved (absorbed form) |
-| `J_2^k`: summation by parts and weight-variation remainders | `Hsq_sub`, `Hsq_step`, `Hsq_step_div`, `weight_variation`, `j2_combine`, `j2_telescope` | `J2Telescope`, `J234Patterns`, `J2Merge` | partial (budget and telescoping form only) |
+| `J_2^k`: summation by parts and weight-variation remainders | `Hsq_sub`, `Hsq_step`, `Hsq_step_div`, `weight_variation`, `j2_combine`, `j2_telescope`, `est_J2` | `J2Telescope`, `J234Patterns`, `J2Merge`, `V2Assembly` | proved (assembled form) |
 | `J_3^k`: convection and non-conservative interior diffusion | `slope_young`, `j3_point`, `j3_convection` | `J3Pattern`, `J3Convection` | proved |
 | `J_4^k`: Darcy and non-conservative diffusion coefficient errors | `sqrt_sum_sq_le`, `j4_coeff`, `j4_coeff_sum` | `J4Coeff` | proved |
-| `J_5^k`: unified phase-change error, storage weight, interior truncation | `five_halves`, `three_sq_le`, `lag_young`, `lag_A_sq`, `lag_part`, `cf_mean_error`, `cf_storage_error`, `abs_mul_sq_le`, `j5_gamma_T` | `J5V2`, `B2Lag`, `J5Storage`, `J5Gamma` | partial (all pieces; no assembled `est_J5`) |
+| `J_5^k`: unified phase-change error, storage weight, interior truncation | `five_halves`, `three_sq_le`, `lag_young`, `lag_A_sq`, `lag_part`, `cf_mean_error`, `cf_storage_error`, `abs_mul_sq_le`, `j5_gamma_T`, `est_J5` | `J5V2`, `B2Lag`, `J5Storage`, `J5Gamma`, `V2Assembly` | proved (assembled form) |
 | `J_6^k`: divergence-form diffusion coefficient errors | `young_sqrt`, `young_sqrt_real`, `j6_endpoint`, `j6_combine`, `j6_combine_uniform` | `J6Endpoint`, `J6Combine` | proved |
 | `J_7^k`: six boundary half-cell truncations, time accumulation | `j7_time_sum` | `J7TimeSum` | proved |
 
@@ -131,8 +131,8 @@ solution is not formalized.
 
 | Status | Count |
 |---|---|
-| proved | 48 rows |
-| partial | 9 rows (the `eq:wucha_*` truncation steps, H1, the Lemma 3(i) energy, `J_2`, `J_5`, the Theorem 1 constants, the energy assembly) |
+| proved | 50 rows |
+| partial | 7 rows (the `eq:wucha_*` truncation steps, H1, the Lemma 3(i) energy, `J_2`, `J_5`, the Theorem 1 constants, the energy assembly) |
 | hypothesis | 2 rows (assumptions (H1)–(H3), and the Taylor-data row) |
 
 Known gaps, restated plainly:
