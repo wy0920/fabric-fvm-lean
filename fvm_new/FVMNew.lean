@@ -68,7 +68,7 @@ import FVMNew.Lemma41
 /-!
 # 新版格式形式化（Section 2–3）
 
-基础层（`Grid`、`dxDiff`、`divX`、`radLap`、`ipR`、SBP 等）复用旧 `fvm` 包；
+基础层（`Grid`、`dxDiff`、`divX`、`radLap`、`ipR`、SBP 等）位于本包的 `FVM` 库中；
 新格式的全部新增内容在 `FVMNew` 命名空间下。
 
 * `FVMNew.Section2`：Module B（径向权重 B.1/B.2）、C.1/C.2（非保守等价与对流模板）、
@@ -77,8 +77,5 @@ import FVMNew.Lemma41
 -/
 
 namespace FVMNew
-
-/-- 占位引理：确认与旧包的联接可用。 -/
-theorem placeholder : (0 : ℝ) = 0 := rfl
 
 end FVMNew

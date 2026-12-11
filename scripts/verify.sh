@@ -20,12 +20,12 @@ echo "== 2/3 building FVM (base layer) and FVMNew (Sections 2-4) =="
 lake build
 
 echo "== 3/3 checking for sorry / axiom =="
-if grep -rn '\bsorry\b' FVMNew/ ; then
+if grep -rn '\bsorry\b' FVM/ FVMNew/ ; then
   echo "FAIL: found 'sorry'"; exit 1
 else
   echo "OK: no 'sorry'"
 fi
-if grep -rn '^axiom' FVMNew/ ; then
+if grep -rn '^\s*axiom\b\|\badmit\b\|\bunsafe\b' FVM/ FVMNew/ ; then
   echo "FAIL: found 'axiom'"; exit 1
 else
   echo "OK: no 'axiom'"

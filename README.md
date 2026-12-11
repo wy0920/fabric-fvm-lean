@@ -107,24 +107,48 @@ docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobole
 
 ---
 
-## 4. Scope and explicit assumptions
+## 4. Scope: what is and is not formalized
 
-The formalization is **statement-level complete** for Sections 2–4, in the following sense:
+This repository is a **modular** machine-checked verification of the analytic ingredients of
+Sections 3–4. It is deliberately not an end-to-end formalization of Theorem 1: no single Lean
+theorem takes "a discrete solution of the scheme" as a hypothesis and concludes the
+`H¹ / L^∞ / space–radius / flux` estimate. What is checked, and what is not, is the following.
 
-1. Every lemma, proposition and displayed estimate of the paper has a Lean theorem with the
-   same hypotheses (up to notation, see `SYMBOLS.md`).
-2. Two things are kept as *explicit hypotheses* rather than derived, exactly as in the paper:
-   * **Taylor data** — the truncation lemmas (`eq:wucha_R4`, `eq:wucha_tan`, `eq:wucha_bdry_dt`)
-     are formalized as the constant-combination step given the Taylor remainder bounds
-     (Theorems `lemma21_combine` … `boundary_remainder_bound`); deriving those remainders
-     from `C⁴` regularity is the standard analytic step and is not formalized.
-   * **Smoothness of the exact solution** — encoded as the structure `HypothesisH1`–`H3`
-     in `FVMNew/ModelAndScheme.lean`.
-3. Consequently the statements `th:ErrorEstimates`, `lm:Sobolev`, `lm:apriori`,
-   `lm:radial_tangent` are formalized **modulo** the two items above.
-4. `J_i` estimates are formalized in the "absorbed" form (`ε`-terms + `C(ε)`-terms already
-   separated); the book-keeping constant `E_c(ε)` of the paper is folded into explicit
-   coefficients rather than a single symbol.
+**(a) Fully proved, self-contained (no hypotheses beyond Mathlib).**
+
+* all radial geometric identities and the radial SBP identity with surface flux;
+* `A_r` is a non-singular `M`-matrix; `φ` is strictly increasing with the sharp bound
+  `0 < φ_0 < ⋯ < φ_{M_r−1} ≤ γ_r/(1+γ_r) < 1`; the closed form of `κ_r` with its two-sided
+  bounds; the flux recursion including the last row;
+* exact discrete radial mass conservation and the gas–liquid cancellation of `Γ_ce`;
+* the discrete Gronwall inequality, the three discrete Sobolev inequalities, and the
+  elementary inequalities that the `ε`-ledger relies on (AM–GM, Cauchy–Schwarz,
+  `(a+b)² ≤ 2a²+2b²`, `(a+b+c)² ≤ 3(a²+b²+c²)`, `(a+b)(a+b+c) ≤ (5/2)(a²+b²+c²)`);
+* the **algebraic core** of each per-step estimate `J_1^k`–`J_7^k`: the absolute-value and
+  Young manipulations, the `ε/N` budget allocations (`j2_combine`, `j6_combine`), the
+  half-cell time summation by parts (`time_sbp`) and the `H`-telescoping identities.
+
+**(b) Kept as explicit hypotheses, mirroring the paper.**
+
+* the **Taylor remainder bounds** behind `eq:wucha_R4`, `eq:wucha_tan`, `eq:wucha_bdry_dt`:
+  the truncation theorems are the constant-combination step that takes the remainder bounds
+  as hypotheses; deriving them from `C⁴` regularity is not formalized;
+* the **regularity assumption (H1)–(H3)** and the coefficient data of the scheme.
+
+**(c) Known gaps.**
+
+* There is no assembled `est_J5` theorem: `J_5^k` is verified through its pieces
+  (`five_halves`, `lag_young`, `lag_A_sq`, `lag_part`, `cf_storage_error`). `J_2^k` is
+  verified in its budget-and-telescoping form (`j2_combine`, `j2_telescope`).
+* The structure `CoupledSchemeNew` in `FVMNew/Model.lean` still records the earlier
+  (single-variable-tangent) phase-change linearization; the theorems in
+  `FVMNew/CouplingV2.lean`, `FVMNew/J5V2.lean`, `FVMNew/BV2.lean` and `FVMNew/B2Lag.lean`
+  cover the final unified-tangent scheme, but the assembled coefficient rows have not yet
+  been re-instantiated to it.
+* `FVMNew/Assembly.lean` proves the coefficient-row identities for the modular formula.
+
+Statements are therefore verified **modulo** (b). Where the paper writes a single constant
+`E_c(ε)`, the Lean statements keep the coefficients explicit instead of introducing one symbol.
 
 ---
 

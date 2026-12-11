@@ -1,4 +1,4 @@
-﻿# 新格式形式化审计（`fvm_new`）
+# 新格式形式化审计（`fvm_new`）
 
 对应 `section_2_3_lean.md`（Module A–F）。基础层复用旧 `fvm` 包（`import FVM.Discrete.SBPRadial`），
 新格式全部新内容在 `FVMNew` 命名空间。
