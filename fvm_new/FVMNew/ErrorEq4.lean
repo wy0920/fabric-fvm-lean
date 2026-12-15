@@ -34,7 +34,7 @@ theorem radOp0_sub (df dr : ℝ) (v w : Grid) :
 /-! ## 误差方程 -/
 
 /-- **Stage C4：径向内部误差方程**（`1 ≤ i ≤ M_r−1`）。 -/
-theorem error_eq_radial_interior {p : Params} {Mr : ℕ} {dr dt : ℝ}
+theorem error_eq_radial_interior {p : Params} {dr dt : ℝ}
     {C Cex : ℕ → ℕ → ℝ} {k i : ℕ} {RT : ℝ}
     (hsch : (C (k + 1) i - C k i) / dt = radLap p.df dr (C (k + 1)) i)
     (hres : (Cex (k + 1) i - Cex k i) / dt = radLap p.df dr (Cex (k + 1)) i + RT) :
@@ -52,7 +52,7 @@ theorem error_eq_radial_interior {p : Params} {Mr : ℕ} {dr dt : ℝ}
   rfl
 
 /-- **Stage C4：径向中心误差方程**（`i = 0`）。 -/
-theorem error_eq_radial_center {p : Params} {Mr : ℕ} {dr dt : ℝ}
+theorem error_eq_radial_center {p : Params} {dr dt : ℝ}
     {C Cex : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℝ}
     (hsch : (C (k + 1) 0 - C k 0) / dt = radOp0 p.df dr (C (k + 1)))
     (hres : (Cex (k + 1) 0 - Cex k 0) / dt = radOp0 p.df dr (Cex (k + 1)) + RT) :
