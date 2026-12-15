@@ -672,4 +672,39 @@ theorem J2_robin_CaM_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
         + ((muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2) / (4 * eps) :=
   abs_mul_mul_le _ _ _ eps heps
 
+/-- **`J_2` 四个 Robin 项的和界**（由 `J2_robin_*_bound` 相加）。 -/
+theorem J2_robin_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ} (heps : 0 < eps) :
+    |(muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0|
+      + |(muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M|
+      + |(muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0|
+      + |(muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M|
+      ≤ eps * ((dtDiff dt (sub2 Tex T) k 0) ^ 2 + (dtDiff dt (sub2 Tex T) k M) ^ 2
+          + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + (1 / (4 * eps)) * (((muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2)
+            + ((muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2)
+            + ((muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2)
+            + ((muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2)) := by
+  have h1 := J2_robin_T0_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc) (T := T) (Tex := Tex) (k := k) (eps := eps) heps
+  have h2 := J2_robin_TM_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc) (T := T) (Tex := Tex) (k := k) (eps := eps) heps
+  have h3 := J2_robin_Ca0_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc) (Ca := Ca) (Caex := Caex) (k := k) (eps := eps) heps
+  have h4 := J2_robin_CaM_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc) (Ca := Ca) (Caex := Caex) (k := k) (eps := eps) heps
+  have hRHS : eps * ((dtDiff dt (sub2 Tex T) k 0) ^ 2 + (dtDiff dt (sub2 Tex T) k M) ^ 2
+          + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + (1 / (4 * eps)) * (((muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2)
+            + ((muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2)
+            + ((muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2)
+            + ((muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2))
+      = (eps * (dtDiff dt (sub2 Tex T) k 0) ^ 2
+            + ((muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2) / (4 * eps))
+        + (eps * (dtDiff dt (sub2 Tex T) k M) ^ 2
+            + ((muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2) / (4 * eps))
+        + (eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+            + ((muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2) / (4 * eps))
+        + (eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+            + ((muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2) / (4 * eps)) := by ring
+  rw [hRHS]
+  linarith [h1, h2, h3, h4]
+
 end FVMNew
