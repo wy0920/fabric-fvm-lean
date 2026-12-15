@@ -544,4 +544,69 @@ theorem J2_telescoped {M N : ℕ} {p : Params} {dx dt : ℝ}
   simp only [sub_eq_add_neg]
   ring
 
+/-- **`J_2` 温度权变余项的界**（`j3_convection` 型 Young）：
+
+`|Σ_{j<M} K_e·δ_xe^{k+1}·((δ_te)_j+(δ_te)_{j+1})/2·δ_xμ_T·Δx|`
+`≤ Δx·(ε·Σ(avg…)² + Amax²/(4ε)·Σ(δ_xe^{k+1})²)`，其中 `Amax` 控制 `|K_e·δ_xμ_T|`。 -/
+theorem wtvar_T_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} {Amax eps : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hAmax : 0 ≤ Amax)
+    (hA : ∀ j ∈ Finset.range M, |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ Amax) :
+    |∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+        * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+        * dxDiff dx (muT co nc k) j * dx|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+          + (Amax ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)) := by
+  rw [show (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+        * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+        * dxDiff dx (muT co nc k) j * dx)
+      = dx * (∑ j ∈ Finset.range M,
+          (co.Ke k j * dxDiff dx (muT co nc k) j * dxDiff dx (sub2 Tex T (k + 1)) j)
+            * (1 * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2))) by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring]
+  rw [abs_mul, abs_of_pos hdx]
+  exact mul_le_mul_of_nonneg_left (j3_convection (s := Finset.range M)
+    (aT := fun j => co.Ke k j * dxDiff dx (muT co nc k) j)
+    (muT := fun _ => (1 : ℝ))
+    (gde := fun j => dxDiff dx (sub2 Tex T (k + 1)) j)
+    (dtE := fun j => (dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+    heps hAmax (by norm_num) (by intro j hj; exact hA j hj) (by intro j hj; simp)) hdx.le
+
+/-- **`J_2` 水蒸气权变余项的界**（同型，`D_half`、`μ_C`）。 -/
+theorem wtvar_Ca_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {Amax eps : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hAmax : 0 ≤ Amax)
+    (hA : ∀ j ∈ Finset.range M, |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ Amax) :
+    |∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+        * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+        * dxDiff dx (muC co nc k) j * dx|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2)
+          + (Amax ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2)) := by
+  rw [show (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+        * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+        * dxDiff dx (muC co nc k) j * dx)
+      = dx * (∑ j ∈ Finset.range M,
+          (co.D_half k j * dxDiff dx (muC co nc k) j * dxDiff dx (sub2 Caex Ca (k + 1)) j)
+            * (1 * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2))) by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring]
+  rw [abs_mul, abs_of_pos hdx]
+  exact mul_le_mul_of_nonneg_left (j3_convection (s := Finset.range M)
+    (aT := fun j => co.D_half k j * dxDiff dx (muC co nc k) j)
+    (muT := fun _ => (1 : ℝ))
+    (gde := fun j => dxDiff dx (sub2 Caex Ca (k + 1)) j)
+    (dtE := fun j => (dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+    heps hAmax (by norm_num) (by intro j hj; exact hA j hj) (by intro j hj; simp)) hdx.le
+
 end FVMNew
