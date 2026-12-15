@@ -99,7 +99,7 @@ theorem rhsW_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs 
         + gamCEerr co k j Tex T Caex Ca := by
   unfold rhsW gamCEerr sub2
   simp only [fluxDiv, diffDiv, divX, avg, dxDiff, DeltaX]
-  simp only [gamCE, gamS, sC, sT, s0]
+  simp only [gamCE]
   ring
 
 /-- **Stage C2：`W_int` 行的误差方程**。 -/
