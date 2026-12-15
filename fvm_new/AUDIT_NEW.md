@@ -98,6 +98,7 @@ solution is not formalized.
 | `J_6^k`: divergence-form diffusion coefficient errors | `young_sqrt`, `young_sqrt_real`, `j6_endpoint`, `j6_combine`, `j6_combine_uniform` | `J6Endpoint`, `J6Combine` | proved |
 | `J_7^k`: six boundary half-cell truncations, time accumulation | `j7_time_sum` | `J7TimeSum` | proved |
 
+| Theorem 1: inductive closure | `Sseq`, `PerStep`, `Sseq_succ`, `Sseq_zero`, `perStep_le_S`, `Sseq_growth`, `theorem1_of_perStep` | `MainTheorem` | proved (conditional on `PerStep`) |
 ### 2.6 Internal auxiliary lemma H3 (boundary time summation by parts)
 
 | Paper item | Lean theorem(s) | Module | Status |
@@ -131,7 +132,7 @@ solution is not formalized.
 
 | Status | Count |
 |---|---|
-| proved | 50 rows |
+| proved | 51 rows |
 | partial | 7 rows (the `eq:wucha_*` truncation steps, H1, the Lemma 3(i) energy, `J_2`, `J_5`, the Theorem 1 constants, the energy assembly) |
 | hypothesis | 2 rows (assumptions (H1)–(H3), and the Taylor-data row) |
 

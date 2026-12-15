@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             186 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             191 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**186 theorems, 0 `sorry`, 0 `axiom`**.
+**191 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -137,15 +137,19 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
 
 **(c) Known gap.**
 
-* There is no end-to-end Lean theorem stating Theorem 1 for a discrete solution of the
-  scheme. The inductive closure itself (`gronwall_final`, `main_energy_bound`, `Estar`) and
-  every per-step estimate (assembled: `est_J1`, `est_J2`, `est_J3`-core, `est_J4`-core,
-  `est_J5`, `est_J6`, `est_J7`) are machine-checked, but no theorem takes the scheme as a
-  hypothesis and concludes the error bound.
+* The **inductive closure** of Theorem 1 is machine-checked.  `FVMNew/MainTheorem.lean`
+  defines the grid-level energies `Henergy` (`𝓗`) and `Yenergy` (`𝓨 = 𝓗 + 𝓔₀`), the
+  cumulative quantity `Sseq` (`S_m = 4M₂D² + 8M₀Δt Σ_{k≤m}𝓨^k`) and the *per-step energy
+  inequality* as a `Prop` (`PerStep`), and proves
+  `theorem1_of_perStep`:
+  `PerStep → 𝓨^{l+1} + c₀Δt Σ_{k≤l}𝓣 ≤ 4M₂ e^{8M₀T_e} D²`  (via `gronwall_final`).
+* What is **not** formalized is the derivation of `PerStep` from the scheme itself, i.e.
+  the error equation and the grid-level instantiation of the per-step estimates
+  (`est_J1` … `est_J7` are currently proved for abstract scalar data).
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows appear both in
   the manuscript form (`Ca_b0_assembly_v2`, `Ca_bM_assembly_v2`) and in the earlier
-  modular form (`Assembly.lean`). No theorem consumes `CoupledSchemeNew` as a hypothesis.
+  modular form (`Assembly.lean`).
 
 Statements are therefore verified **modulo** (b). Where the paper writes a single constant
 `E_c(ε)`, the Lean statements keep the coefficients explicit instead of introducing one symbol.
