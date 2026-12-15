@@ -707,4 +707,99 @@ theorem J2_robin_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [hRHS]
   linarith [h1, h2, h3, h4]
 
+/-- **两个权变余项的和界**（`wtvar_{T,Ca}_bound` 相加）。 -/
+theorem wtvar_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {AmaxT AmaxC eps : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hA : ∀ j ∈ Finset.range M, |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ AmaxT)
+    (hB : ∀ j ∈ Finset.range M, |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ AmaxC) :
+    |∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+        * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+        * dxDiff dx (muT co nc k) j * dx|
+      + |∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+        * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+        * dxDiff dx (muC co nc k) j * dx|
+      ≤ dx * (eps * ((∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+          + (AmaxT ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)
+          + (AmaxC ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2)) := by
+  have h1 := wtvar_T_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (k := k) (Amax := AmaxT) (eps := eps) hdx heps hAmaxT hA
+  have h2 := wtvar_Ca_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) (Amax := AmaxC) (eps := eps) hdx heps hAmaxC hB
+  have hRHS : dx * (eps * ((∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+      + (AmaxT ^ 2 * 1 ^ 2 / (4 * eps)) * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)
+      + (AmaxC ^ 2 * 1 ^ 2 / (4 * eps)) * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+    = (dx * (eps * (∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+          + (AmaxT ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)))
+      + (dx * (eps * (∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2)
+          + (AmaxC ^ 2 * 1 ^ 2 / (4 * eps))
+              * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2))) := by ring
+  rw [hRHS]
+  linarith [h1, h2]
+
+/-- **两个边界分裂项的和界**（`J6_bdry{0,M}_bound` 相加，取 `dDn := D_node`、`dD := D_half`）。 -/
+theorem J2_split_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {eps K1 K2 : ℝ}
+    (heps : 0 < eps) (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)
+    (h1 : (co.D_node k 0 - co.D_half k 0) ^ 2 ≤ K1)
+    (h2 : (co.D_node k M - co.D_half k (M - 1)) ^ 2 ≤ K2) :
+    |(co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0|
+      + |(co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+        * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M|
+      ≤ eps * ((dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + K1 / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (sub2 Caex Ca (k + 1)) 0) ^ 2)
+        + K2 / (4 * eps) * ((muC co nc k M) ^ 2 * (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) ^ 2) := by
+  have hb1 : |(co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+        + K1 / (4 * eps) * ((muC co nc k 0) ^ 2
+            * (dxDiff dx (sub2 Caex Ca (k + 1)) 0) ^ 2) := by
+    have h := j4_coeff_sum (s := {0})
+      (dA := fun _ => co.D_node k 0 - co.D_half k 0)
+      (g := fun _ => dxDiff dx (sub2 Caex Ca (k + 1)) 0)
+      (mu := fun _ => muC co nc k 0)
+      (d := fun _ => dtDiff dt (sub2 Caex Ca) k 0)
+      (eps := eps) (K := K1) heps hK1
+      (by intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using h1)
+    simpa only [Finset.sum_singleton, mul_assoc] using h
+  have hb2 : |(co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+        * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+        + K2 / (4 * eps) * ((muC co nc k M) ^ 2
+            * (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) ^ 2) := by
+    have h := j4_coeff_sum (s := {M})
+      (dA := fun _ => co.D_node k M - co.D_half k (M - 1))
+      (g := fun _ => dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+      (mu := fun _ => muC co nc k M)
+      (d := fun _ => dtDiff dt (sub2 Caex Ca) k M)
+      (eps := eps) (K := K2) heps hK2
+      (by intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using h2)
+    simpa only [Finset.sum_singleton, mul_assoc] using h
+  have hRHS2 : eps * ((dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + K1 / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (sub2 Caex Ca (k + 1)) 0) ^ 2)
+        + K2 / (4 * eps) * ((muC co nc k M) ^ 2
+            * (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) ^ 2)
+      = (eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+            + K1 / (4 * eps) * ((muC co nc k 0) ^ 2
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) 0) ^ 2))
+        + (eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+            + K2 / (4 * eps) * ((muC co nc k M) ^ 2
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) ^ 2)) := by ring
+  rw [hRHS2]
+  linarith [hb1, hb2]
+
 end FVMNew
