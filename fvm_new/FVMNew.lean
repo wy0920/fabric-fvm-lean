@@ -9,6 +9,7 @@ import FVMNew.KappaBounds
 import FVMNew.Condensation
 import FVMNew.Thermo
 import FVMNew.Model
+import FVMNew.MuCoeff
 import FVMNew.Assembly
 import FVMNew.MassConservation
 import FVMNew.Notation
@@ -17,7 +18,8 @@ import FVMNew.BasicDefs
 import FVMNew.SobolevDisc
 import FVMNew.ZeroInitAbsorb
 import FVMNew.C2Diff
-import FVMNew.ModelAndScheme
+import FVMNew.Model
+import FVMNew.MuCoeffAndScheme
 import FVMNew.Apriori
 import FVMNew.SBP
 import FVMNew.EpsLedger
