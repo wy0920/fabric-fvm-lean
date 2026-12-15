@@ -26,7 +26,7 @@ def gamCEerr {M N : ℕ} (co : DiscCoeffs M N) (k j : ℕ)
     + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j)
 
 /-- 吸湿 / 解吸项的误差。 -/
-def gamSerr (p : Params) (nc : NewCoeffs M N) (co : DiscCoeffs M N) (k j : ℕ)
+def gamSerr (_p : Params) (nc : NewCoeffs M N) (co : DiscCoeffs M N) (k j : ℕ)
     (Tex T Caex Ca : ℕ → ℕ → ℝ) : ℝ :=
   sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
     - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
