@@ -481,12 +481,67 @@ theorem J2_W_telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {W Wex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hdt : dt ≠ 0) :
     - (∑ j ∈ Finset.range M, co.Dw k j * dxDiff dx (sub2 Wex W (k + 1)) j
-          * dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j * dx)
+          * dxDiff dx (dtDiff dt (sub2 Wex W) k) j * dx)
       = - (((∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
               - (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt))
         - dt / 2 * (∑ j ∈ Finset.range M,
-            co.Dw k j * (dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j) ^ 2 * dx) := by
-  rw [grad_time_step (M := M) (dx := dx) hdt (fun j => co.Dw k j) (sub2 Wex W) k]
+            co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx) := by
+  have hg := grad_time_step (M := M) (dx := dx) hdt (fun j => co.Dw k j) (sub2 Wex W) k
+  have hg' : (∑ j ∈ Finset.range M, co.Dw k j * dxDiff dx (sub2 Wex W (k + 1)) j
+        * dxDiff dx (dtDiff dt (sub2 Wex W) k) j * dx)
+      = ((∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+            - (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt)
+        + dt / 2 * (∑ j ∈ Finset.range M,
+            co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx) := hg
+  rw [hg']
+  ring
+
+/-- **`J_2` 的逐步展开形式**：把 `J2_eq` 的三个扩散和换成 `J2_*_telescope` 的右端。 -/
+theorem J2_telescoped {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hdt : dt ≠ 0) (hM : 1 ≤ M) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      = - (((∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Tex T k) j) ^ 2 * dx)) / (2 * dt)
+            + dt / 2 * (∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+            + (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+                * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+                * dxDiff dx (muT co nc k) j * dx))
+        - (((∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Caex Ca k) j) ^ 2 * dx)) / (2 * dt)
+            + dt / 2 * (∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+            + (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+                * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+                * dxDiff dx (muC co nc k) j * dx))
+        - (((∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt))
+        - dt / 2 * (∑ j ∈ Finset.range M,
+            co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+        - (muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0
+        - (muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M
+        - (muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0
+        - (muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M
+        + (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+        - (co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M := by
+  rw [J2_eq hdx hM]
+  simp only [sub_eq_add_neg]
+  rw [J2_T_telescope (p := p) (nc := nc) hdx hdt, J2_Ca_telescope (p := p) (nc := nc) hdx hdt, J2_W_telescope (p := p) (nc := nc) hdx hdt]
+  simp only [sub_eq_add_neg]
   ring
 
 end FVMNew
