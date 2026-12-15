@@ -350,4 +350,71 @@ theorem J6_bdryM_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
     (by intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using h)
   simpa only [Finset.sum_singleton, mul_assoc] using hh
 
+/-- 五项三角不等式（4 加 1 减）：`|a+b+c+d−e| ≤ |a|+|b|+|c|+|d|+|e|`。 -/
+theorem abs_add4_sub_le (a b c d e : ℝ) :
+    |a + b + c + d - e| ≤ |a| + |b| + |c| + |d| + |e| := by
+  have h1 := abs_add_le (a + b + c + d) (-e)
+  have h2 := abs_add_le (a + b + c) d
+  have h3 := abs_add_le (a + b) c
+  have h4 := abs_add_le a b
+  rw [abs_neg] at h1
+  rw [sub_eq_add_neg]
+  have n1 := abs_nonneg a
+  have n2 := abs_nonneg b
+  have n3 := abs_nonneg c
+  have n4 := abs_nonneg d
+  linarith
+
+/-- **`J_6` 的整体界**：五个组成项的界之和（三角不等式）。 -/
+theorem J6_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dKe dD dDw dDn dDwn : ℕ → ℝ) {eps K1 K2 K3 K4 K5 : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hdKe : ∀ j ∈ Finset.range M, (dKe j) ^ 2 ≤ K1)
+    (hdD : ∀ j ∈ Finset.range M, (dD j) ^ 2 ≤ K2)
+    (hdDw : ∀ j ∈ Finset.range M, (dDw j) ^ 2 ≤ K3)
+    (hdD0 : (dDn 0 - dD 0) ^ 2 ≤ K4)
+    (hdDM : (dDn M - dD (M - 1)) ^ 2 ≤ K5) :
+    |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dKe dD dDw dDn dDwn|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2)
+          + K1 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2))
+        + dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2)
+          + K2 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2))
+        + dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => dtDiff dt (sub2 Wex W) k j) j) ^ 2)
+          + K3 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2))
+        + (eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+            + K4 / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2))
+        + (eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+            + K5 / (4 * eps) * ((muC co nc k M) ^ 2
+                * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)) := by
+  unfold J6
+  have h1 := J6_T_bound (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (k := k) (dt := dt) dKe (eps := eps) (K := K1) hdx hM heps hK1 hdKe
+  have h2 := J6_Ca_bound (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) (dt := dt) dD (eps := eps) (K := K2) hdx hM heps hK2 hdD
+  have h3 := J6_W_bound (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (W := W) (Wex := Wex) (k := k) (dt := dt) dDw (eps := eps) (K := K3) hdx hM heps hK3 hdDw
+  have h4 := J6_bdry0_bound (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) (dt := dt) dDn dD (eps := eps) (K := K4) heps hK4 hdD0
+  have h5 := J6_bdryM_bound (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) (dt := dt) dDn dD (eps := eps) (K := K5) heps hK5 hdDM
+  have tri := abs_add4_sub_le
+    (ip M dx (Lx M dx dKe (Tex (k + 1)))
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+    (ip M dx (Lx M dx dD (Caex (k + 1)))
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    (ip M dx (Lx M dx dDw (Wex (k + 1)))
+        (fun j => dtDiff dt (sub2 Wex W) k j))
+    ((dDn 0 - dD 0) * dxDiff dx (Caex (k + 1)) 0
+        * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    ((dDn M - dD (M - 1)) * dxDiff dx (Caex (k + 1)) (M - 1)
+        * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+  linarith
+
 end FVMNew
