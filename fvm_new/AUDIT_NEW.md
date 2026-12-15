@@ -164,7 +164,13 @@ These points are also stated in `README.md`, Section 4.
 | Energy step: time term, diffusion SBP, tested equation | `l2sq_time_ge`, `l2sq_dt_ge`, `sbp_diff`, `diffDiv_Ico_sum`, `test_W_int`, `energy_step_of_pointwise` | `EnergyIdentity`, `DiffSBP`, `DiffStep`, `TestedEqW`, `EnergyStepGeneric` | proved |
 | Energy step: three interior rows and six boundary rows | `energy_step_T_int`, `energy_step_Ca_int`, `energy_step_W_int'`, `energy_step_T_b0`, `energy_step_T_bM`, `energy_step_Ca_b0`, `energy_step_Ca_bM`, `energy_step_W_b0`, `energy_step_W_bM` | `EnergyStepInst`, `EnergyStepBdry`, `EnergyStepBdry2` | proved |
 | Half-integer time-index shift | `sum_Icc_one_pred`, `sum_half_shift_le` | `PreAbsorbInit` | proved |
-| **Remaining** | naming/instantiating `J_1`–`J_7` on the energy-step right-hand sides and the `ε`-ledger bookkeeping obtaining `PreAbsorb` | — | not yet |
+| δ_t-testing setup: μ_T, μ_C; bilinear SBP; tested equations | `muT`, `muC`, `sbp_diff2`, `tested_W_int_dt`, `tested_T_int_dt`, `tested_Ca_int_dt`, `tested_{T,Ca,W}_{b0,bM}_dt` | `MuCoeff`, `TestedEqDt`, `TestedEqDtBdry` | proved |
+| δ_t-testing: grad-time identities and energy steps | `grad_time_step`, `diffDiv_time_leibniz`, `tested_{T,Ca}_int_dt_step2`, `tested_W_int_dt_step`, `{T,Ca,W}_{b0,bM}_step`, `b0_combine`, `bM_combine` | `GradTime`, `BdryStepDt` | proved |
+| L_x operator, inner product, SBP | `Lx`, `ip`, `sbp_Lx`, `ip_eq_FVM`, `ip_abs_le`, `ip_abs_le_young` | `LxOp` | proved |
+| J_1..J_7 grid-level definitions (with parameters for quantities absent from the Lean model) | `J1`..`J7`, `J2_eq`, `storageMac`, `storageMac_split` | `JDefs`, `MasterLHS` | definitions only |
+| Bounds for the J_i pieces | `j3_{T,Ca}_bound`, `j4_{A,B,D,Dw}_bound`, `J5_{tangent,Cv,eps,rhos}_young`, `J1_GamS_young`, `J6_{T,Ca,W}_bound`, `J6_bdry{0,M}_bound`, `J6_bound`, `J7_time_sum_bound`, `J2_{T,Ca,W}_telescope`, `J2_telescoped`, `wtvar_{T,Ca}_bound`, `J2_robin_{T0,TM,Ca0,CaM}_bound`, `abs_mul_mul_le` | `JInst` | proved |
+| Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
+| **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 249 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 333 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
