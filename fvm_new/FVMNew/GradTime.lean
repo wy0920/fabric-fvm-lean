@@ -360,4 +360,59 @@ theorem dxDiff_mul_mid {dx : ℝ} (hdx : dx ≠ 0) (μ z : Grid) (j : ℕ) :
   field_simp
   ring
 
+/-- **`T/Ca` 型扩散和的 Leibniz 展开**：把 `dxDiff_mul_mid`（中点形式）代入
+`Σ_{j<M} K_j (δ_x z^{k+1})(δ_x(μ δ_t z)) Δx`
+`  = Σ_{j<M} K_j μ̄_j (δ_x z^{k+1})(δ_x δ_t z) Δx
+    + Σ_{j<M} K_j (δ_x z^{k+1}) ((δ_t z)_j+(δ_t z)_{j+1})/2 (δ_x μ) Δx`，
+`μ̄_j := (μ_j + μ_{j+1})/2`。第二项即"权变余项"。 -/
+theorem diffDiv_leibniz {M : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0)
+    (K : ℕ → ℝ) (μ : Grid) (z : ℕ → Grid) (k : ℕ) :
+    (∑ j ∈ Finset.range M, K j * dxDiff dx (z (k + 1)) j
+        * dxDiff dx (fun i => μ i * dtDiff dt z k i) j * dx)
+      = (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2) * dxDiff dx (z (k + 1)) j
+            * dxDiff dx (dtDiff dt z k) j * dx)
+        + (∑ j ∈ Finset.range M, K j * dxDiff dx (z (k + 1)) j
+            * ((dtDiff dt z k j + dtDiff dt z k (j + 1)) / 2) * dxDiff dx μ j * dx) := by
+  have hterm : ∀ j ∈ Finset.range M,
+      K j * dxDiff dx (z (k + 1)) j
+        * dxDiff dx (fun i => μ i * dtDiff dt z k i) j * dx
+      = K j * ((μ j + μ (j + 1)) / 2) * dxDiff dx (z (k + 1)) j
+          * dxDiff dx (dtDiff dt z k) j * dx
+        + K j * dxDiff dx (z (k + 1)) j
+          * ((dtDiff dt z k j + dtDiff dt z k (j + 1)) / 2) * dxDiff dx μ j * dx := by
+    intro j _
+    rw [dxDiff_mul_mid hdx μ (dtDiff dt z k) j]
+    ring
+  rw [Finset.sum_congr rfl hterm]
+  rw [Finset.sum_add_distrib]
+
+/-- **`T/Ca` 型扩散和的完整展开**（Leibniz + 时间步恒等式）：
+`Σ_{j<M} K_j (δ_x z^{k+1})(δ_x(μ δ_t z)) Δx`
+`  = ((S_{k+1} − S_k)/(2Δt)) + (Δt/2) Σ_{j<M} K_j μ̄_j (δ_x δ_t z_j)² Δx + 权变余项`，
+`S_m := Σ_{j<M} K_j μ̄_j (δ_x z^m_j)²Δx`。 -/
+theorem diffDiv_time_leibniz {M : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt ≠ 0)
+    (K : ℕ → ℝ) (μ : Grid) (z : ℕ → Grid) (k : ℕ) :
+    (∑ j ∈ Finset.range M, K j * dxDiff dx (z (k + 1)) j
+        * dxDiff dx (fun i => μ i * dtDiff dt z k i) j * dx)
+      = ((∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (z (k + 1)) j) ^ 2 * dx)
+          - (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (z k) j) ^ 2 * dx)) / (2 * dt)
+        + dt / 2 * (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (dtDiff dt z k) j) ^ 2 * dx)
+        + (∑ j ∈ Finset.range M, K j * dxDiff dx (z (k + 1)) j
+            * ((dtDiff dt z k j + dtDiff dt z k (j + 1)) / 2) * dxDiff dx μ j * dx) := by
+  rw [diffDiv_leibniz hdx K μ z k]
+  have hg := grad_time_step (M := M) (dx := dx) hdt
+    (fun j => K j * ((μ j + μ (j + 1)) / 2)) z k
+  have hg' : (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+        * dxDiff dx (z (k + 1)) j * dxDiff dx (dtDiff dt z k) j * dx)
+      = ((∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (z (k + 1)) j) ^ 2 * dx)
+          - (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (z k) j) ^ 2 * dx)) / (2 * dt)
+        + dt / 2 * (∑ j ∈ Finset.range M, K j * ((μ j + μ (j + 1)) / 2)
+              * (dxDiff dx (dtDiff dt z k) j) ^ 2 * dx) := hg
+  rw [hg']
+
 end FVMNew
