@@ -314,4 +314,40 @@ theorem J6_W_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
       (by intro j hj; simpa using hdDw j hj)) hdx.le
   simpa [mul_assoc, mul_comm, mul_left_comm] using h_main
 
+/-- **`J_6` 左边界分裂项 `(ΔD_0 − ΔD_{1/2}) δ_x C_a(x_{1/2}) μ_{C,0} δ_t ξ_0` 的界**。 -/
+theorem J6_bdry0_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (dDn dD : ℕ → ℝ) {eps K : ℝ}
+    (heps : 0 < eps) (hK : 0 ≤ K)
+    (h : (dDn 0 - dD 0) ^ 2 ≤ K) :
+    |(dDn 0 - dD 0) * dxDiff dx (Caex (k + 1)) 0
+        * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+        + K / (4 * eps) * ((muC co nc k 0) ^ 2
+            * (dxDiff dx (Caex (k + 1)) 0) ^ 2) := by
+  have hh := j4_coeff_sum (s := {0})
+    (dA := fun _ => dDn 0 - dD 0) (g := fun _ => dxDiff dx (Caex (k + 1)) 0)
+    (mu := fun _ => muC co nc k 0) (d := fun _ => dtDiff dt (sub2 Caex Ca) k 0)
+    (eps := eps) (K := K) heps hK
+    (by intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using h)
+  simpa only [Finset.sum_singleton, mul_assoc] using hh
+
+/-- **`J_6` 右边界分裂项 `(ΔD_M − ΔD_{M−1/2}) δ_x C_a(x_{M−1/2}) μ_{C,M} δ_t ξ_M` 的界**。 -/
+theorem J6_bdryM_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (dDn dD : ℕ → ℝ) {eps K : ℝ}
+    (heps : 0 < eps) (hK : 0 ≤ K)
+    (h : (dDn M - dD (M - 1)) ^ 2 ≤ K) :
+    |(dDn M - dD (M - 1)) * dxDiff dx (Caex (k + 1)) (M - 1)
+        * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+        + K / (4 * eps) * ((muC co nc k M) ^ 2
+            * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2) := by
+  have hh := j4_coeff_sum (s := {M})
+    (dA := fun _ => dDn M - dD (M - 1)) (g := fun _ => dxDiff dx (Caex (k + 1)) (M - 1))
+    (mu := fun _ => muC co nc k M) (d := fun _ => dtDiff dt (sub2 Caex Ca) k M)
+    (eps := eps) (K := K) heps hK
+    (by intro j hj; rw [Finset.mem_singleton] at hj; subst hj; simpa using h)
+  simpa only [Finset.sum_singleton, mul_assoc] using hh
+
 end FVMNew
