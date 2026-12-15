@@ -93,6 +93,7 @@ import FVMNew.BdryStepDt
 import FVMNew.LxOp
 import FVMNew.JDefs
 import FVMNew.MasterLHS
+import FVMNew.JInst
 import FVMNew.HEngAlign
 import FVMNew.HEngStep
 import FVMNew.Lemma21
