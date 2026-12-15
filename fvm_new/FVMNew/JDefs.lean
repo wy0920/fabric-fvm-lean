@@ -180,4 +180,21 @@ def J6 (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeff
     - (dDn M - dD (M - 1)) * dxDiff dx (Caex (k + 1)) (M - 1)
         * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M
 
+/-- tex 760–763 的 `J_1^k`（跨尺度吸湿–解吸抵消 + 切线余项 + 径向截断）：
+
+`⟨q̂_η^{k+1}, δ_t η_{·,M_r}^{k+1/2}⟩ + (2/R_f^2)⟨R̂_4^k, δ_t η^{k+1/2}⟩_{x,r,int}
+ + ⟨λ^k[Γ_s(t_{k+1}) − Γ_s^{k+1}], μ_T^k δ_t e⟩
+ − ⟨Γ_s(t_{k+1}) − Γ_s^{k+1}, μ_C^k δ_t ξ⟩`。
+
+Lean 未定义径向量（`q̂_η`、`R̂_4`、`‖·‖_{x,r}` 内积）与精确 `Γ_s(t_{k+1})`，故前者用标量参数
+`tq`、`tR`，后者用 x 节点函数参数 `GamSEx`（精确）与 `GamS`（离散）。 -/
+def J1 (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} (k : ℕ)
+    (tq tR : ℝ) (GamSEx GamS : ℕ → ℝ) : ℝ :=
+  tq + tR
+    + ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    - ip M dx (fun j => GamSEx j - GamS j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+
 end FVMNew
