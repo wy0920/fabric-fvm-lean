@@ -330,4 +330,34 @@ theorem tested_Ca_int_dt_step {p : Params} {M N : ℕ} {dx dt : ℝ}
     intro j _
     ring]
   rw [hs]
+/-! ## 离散 Leibniz 公式（乘积求导） -/
+
+/-- 离散 Leibniz（左端点形式）：`δ_x(μz)_{j+1/2} = μ_{j+1}δ_x z_{j+1/2} + z_j δ_x μ_{j+1/2}`。 -/
+theorem dxDiff_mul_left {dx : ℝ} (hdx : dx ≠ 0) (μ z : Grid) (j : ℕ) :
+    dxDiff dx (fun i => μ i * z i) j
+      = μ (j + 1) * dxDiff dx z j + z j * dxDiff dx μ j := by
+  unfold dxDiff
+  field_simp
+  ring
+
+/-- 离散 Leibniz（右端点形式）：`δ_x(μz)_{j+1/2} = μ_j δ_x z_{j+1/2} + z_{j+1} δ_x μ_{j+1/2}`。 -/
+theorem dxDiff_mul_right {dx : ℝ} (hdx : dx ≠ 0) (μ z : Grid) (j : ℕ) :
+    dxDiff dx (fun i => μ i * z i) j
+      = μ j * dxDiff dx z j + z (j + 1) * dxDiff dx μ j := by
+  unfold dxDiff
+  field_simp
+  ring
+
+/-- 离散 Leibniz（中点形式）：
+`δ_x(μz)_{j+1/2} = μ̄_{j+1/2} δ_x z_{j+1/2} + z̄_{j+1/2} δ_x μ_{j+1/2}`，
+其中 `μ̄ = (μ_j+μ_{j+1})/2`、`z̄ = (z_j+z_{j+1})/2`
+（对应 tex 第 349 行 `μ_{T,j+1/2}^k = (μ_{T,j}^k+μ_{T,j+1}^k)/2`）。 -/
+theorem dxDiff_mul_mid {dx : ℝ} (hdx : dx ≠ 0) (μ z : Grid) (j : ℕ) :
+    dxDiff dx (fun i => μ i * z i) j
+      = ((μ j + μ (j + 1)) / 2) * dxDiff dx z j
+        + ((z j + z (j + 1)) / 2) * dxDiff dx μ j := by
+  unfold dxDiff
+  field_simp
+  ring
+
 end FVMNew
