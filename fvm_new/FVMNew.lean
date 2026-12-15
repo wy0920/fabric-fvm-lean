@@ -69,6 +69,7 @@ import FVMNew.ErrorEq4
 import FVMNew.PerStepFromSum
 import FVMNew.EnergyAssembly
 import FVMNew.H2Grid
+import FVMNew.H2Absorb
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
