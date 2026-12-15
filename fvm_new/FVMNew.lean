@@ -19,7 +19,7 @@ import FVMNew.SobolevDisc
 import FVMNew.ZeroInitAbsorb
 import FVMNew.C2Diff
 import FVMNew.Model
-import FVMNew.MuCoeffAndScheme
+import FVMNew.ModelAndScheme
 import FVMNew.Apriori
 import FVMNew.SBP
 import FVMNew.EpsLedger
