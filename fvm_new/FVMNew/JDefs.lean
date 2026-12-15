@@ -67,4 +67,24 @@ theorem J2_eq {M N : ℕ} {dx dt : ℝ} {p : Params}
         (fun j => dtDiff dt (sub2 Wex W) k j)]
   ring
 
+/-- tex 773–778 的 `J_3^k`（网格层）：
+
+`Δx Σ_{j<M} (A δ_x e^{k+1} (μ_T δ_t e)_{j+1/2} + B δ_x ξ^{k+1} (μ_C δ_t ξ)_{j+1/2})
+ − Δx Σ_{j∈Ico 1 M} (δ̄_x(D^k) Δ_x ξ^{k+1} μ_C δ_t ξ + δ̄_x(D_w^k) Δ_x ζ^{k+1} δ_t ζ)`，
+
+其中 `A := −εuC_{v,a}`、`B := −εu`，半节点值用 `avg`（`(f_j+f_{j+1})/2`），
+`δ̄_x` 用 `divX`，`Δ_x` 用 `DeltaX`。 -/
+def J3 {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  dx * (∑ j ∈ Finset.range M,
+        ((-(co.epsH k j * co.u k j * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j
+          + (-(co.epsH k j * co.u k j)) * dxDiff dx (sub2 Caex Ca (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j))
+    - dx * (∑ j ∈ Finset.Ico 1 M,
+        (divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+          + divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j))
+
 end FVMNew
