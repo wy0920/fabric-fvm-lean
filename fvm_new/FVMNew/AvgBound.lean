@@ -1,0 +1,69 @@
+import FVMNew.JDefs
+
+/-!
+# 把 `avg` 型平方和接到耗散范数上
+
+`J_2` 的权变余项与正项界里出现 `Σ_{j<M} (avg δ_t e_j)²`（`avg f_j = (f_j+f_{j+1})/2`）。
+论文的耗散是 `‖δ_t e‖² = l2sq`。两条比较：
+
+* `sum_avg_sq_le`：`Σ_{j<M} (avg f_j)² ≤ Σ_{j≤M} f_j²`；
+* `half_dx_sum_le_l2sq`：`(Δx/2)Σ_{j≤M} f_j² ≤ l2sq M dx f`。
+
+合起来：`Δx Σ_{j<M} (avg f_j)² ≤ 2·l2sq`。
+-/
+
+noncomputable section
+
+open FVM
+
+namespace FVMNew
+
+/-- **`avg` 的平方和界**：`Σ_{j<M} ((f_j+f_{j+1})/2)² ≤ Σ_{j≤M} f_j²`。 -/
+theorem sum_avg_sq_le {M : ℕ} (f : ℕ → ℝ) :
+    (∑ j ∈ Finset.range M, ((f j + f (j + 1)) / 2) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), (f j) ^ 2 := by
+  have h1 : ∀ j ∈ Finset.range M,
+      ((f j + f (j + 1)) / 2) ^ 2 ≤ ((f j) ^ 2 + (f (j + 1)) ^ 2) / 2 := by
+    intro j _
+    nlinarith [sq_nonneg (f j - f (j + 1))]
+  have h2 : (∑ j ∈ Finset.range M, ((f j + f (j + 1)) / 2) ^ 2)
+      ≤ (∑ j ∈ Finset.range M, ((f j) ^ 2 + (f (j + 1)) ^ 2)) / 2 := by
+    rw [Finset.sum_div]
+    exact Finset.sum_le_sum h1
+  have h3 : (∑ j ∈ Finset.range M, ((f j) ^ 2 + (f (j + 1)) ^ 2))
+      = (∑ j ∈ Finset.range M, (f j) ^ 2) + (∑ j ∈ Finset.range M, (f (j + 1)) ^ 2) :=
+    Finset.sum_add_distrib
+  have h4 : (∑ j ∈ Finset.range M, (f (j + 1)) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), (f j) ^ 2 := by
+    have hs := Finset.sum_range_succ' (fun j => (f j) ^ 2) M
+    nlinarith [hs, sq_nonneg (f 0)]
+  have h5 : (∑ j ∈ Finset.range M, (f j) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), (f j) ^ 2 :=
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (fun x hx => Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hx)))
+      (fun x _ _ => sq_nonneg (f x))
+  linarith [h2, h3, h4, h5]
+
+/-- **加权范数下界**：`(Δx/2)·Σ_{j≤M} f_j² ≤ l2sq M dx f`（`Δx > 0`）。 -/
+theorem half_dx_sum_le_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
+    (dx / 2) * (∑ j ∈ Finset.range (M + 1), (f j) ^ 2) ≤ l2sq M dx f := by
+  unfold l2sq
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : dx / 2 ≤ wMac M dx j := wMac_ge hdx j
+  have hf : 0 ≤ (f j) ^ 2 := sq_nonneg _
+  nlinarith [hw, hf]
+
+/-- 合并：`Δx·Σ_{j<M} (avg f_j)² ≤ 2·l2sq M dx f`。 -/
+theorem dx_avg_sq_le_two_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
+    dx * (∑ j ∈ Finset.range M, ((f j + f (j + 1)) / 2) ^ 2) ≤ 2 * l2sq M dx f := by
+  have h1 := sum_avg_sq_le (M := M) f
+  have h2 := half_dx_sum_le_l2sq (M := M) hdx f
+  have hdx0 : 0 ≤ dx := le_of_lt hdx
+  have hmul : dx * (∑ j ∈ Finset.range M, ((f j + f (j + 1)) / 2) ^ 2)
+      ≤ dx * (∑ j ∈ Finset.range (M + 1), (f j) ^ 2) :=
+    mul_le_mul_of_nonneg_left h1 hdx0
+  nlinarith [hmul, h2]
+
+end FVMNew
