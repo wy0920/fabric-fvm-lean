@@ -98,7 +98,7 @@ theorem rhsW_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs 
         - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
         + gamCEerr co k j Tex T Caex Ca := by
   unfold rhsW gamCEerr sub2
-  simp only [fluxDiv, diffDiv, divX, avg, dxDiff, DeltaX]
+  simp only [diffDiv, divX, dxDiff, DeltaX]
   simp only [gamCE]
   ring
 
