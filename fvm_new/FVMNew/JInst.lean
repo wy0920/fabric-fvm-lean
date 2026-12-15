@@ -143,4 +143,49 @@ theorem j4_Dw_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
     (by intro j hj; simpa using hdDw j hj)
   simpa [mul_assoc, mul_comm, mul_left_comm] using h
 
+/-- **`J_5` 的切线相变项 Young 缩并**：
+`|⟨ΔΓ_ce, λμ_Tδ_t e − μ_Cδ_t ξ + δ_t ζ⟩| ≤ (ε/2)·⟨ΔΓ_ce,ΔΓ_ce⟩ + (1/(2ε))·⟨v,v⟩`。 -/
+theorem J5_tangent_young {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {ε : ℝ} (hdx : 0 ≤ dx) (hε : 0 < ε) (dGam : ℕ → ℝ) :
+    |ip M dx dGam (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+        + dtDiff dt (sub2 Wex W) k j)|
+      ≤ (ε / 2) * ip M dx dGam dGam
+        + (1 / (2 * ε)) * ip M dx
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j) :=
+  ip_abs_le_young hdx hε _ _
+
+/-- **`J_5` 的储存权项 Young 缩并**（以第一项 `[C_v − C_v(t_k)]δ_t T` 为例）。 -/
+theorem J5_Cv_young {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} {ε : ℝ}
+    (hdx : 0 ≤ dx) (hε : 0 < ε) (CvEx dTEx : ℕ → ℝ) :
+    |ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+      ≤ (ε / 2) * ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+            (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        + (1 / (2 * ε)) * ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) :=
+  ip_abs_le_young hdx hε _ _
+
+/-- **`J_1` 的 `Γ_s` 项 Young 缩并**（第一项为例）。 -/
+theorem J1_GamS_young {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} {ε : ℝ}
+    (hdx : 0 ≤ dx) (hε : 0 < ε) (GamSEx GamS : ℕ → ℝ) :
+    |ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+      ≤ (ε / 2) * ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+            (fun j => co.lam k j * (GamSEx j - GamS j))
+        + (1 / (2 * ε)) * ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) :=
+  ip_abs_le_young hdx hε _ _
+
 end FVMNew
