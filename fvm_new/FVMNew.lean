@@ -72,6 +72,7 @@ import FVMNew.H2Grid
 import FVMNew.H2Absorb
 import FVMNew.H2E0
 import FVMNew.PreAbsorbInit
+import FVMNew.EnergyIdentity
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
