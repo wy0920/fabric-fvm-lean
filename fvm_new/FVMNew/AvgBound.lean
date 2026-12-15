@@ -66,4 +66,20 @@ theorem dx_avg_sq_le_two_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
     mul_le_mul_of_nonneg_left h1 hdx0
   nlinarith [hmul, h2]
 
+/-- 单项界：`(δ_x f_0)² ≤ Σ_{j<M} (δ_x f_j)²`（`M > 0`）。 -/
+theorem dxDiff_zero_sq_le_sum {M : ℕ} (hM : 0 < M) {dx : ℝ} (f : Grid) :
+    (dxDiff dx f 0) ^ 2 ≤ ∑ j ∈ Finset.range M, (dxDiff dx f j) ^ 2 := by
+  have h := Finset.single_le_sum (s := Finset.range M)
+    (f := fun j => (dxDiff dx f j) ^ 2) (by intro j _; exact sq_nonneg _)
+    (Finset.mem_range.mpr hM)
+  simpa using h
+
+/-- 单项界（末项）：`(δ_x f_{M−1})² ≤ Σ_{j<M} (δ_x f_j)²`（`M > 0`）。 -/
+theorem dxDiff_last_sq_le_sum {M : ℕ} (hM : 0 < M) {dx : ℝ} (f : Grid) :
+    (dxDiff dx f (M - 1)) ^ 2 ≤ ∑ j ∈ Finset.range M, (dxDiff dx f j) ^ 2 := by
+  have h := Finset.single_le_sum (s := Finset.range M) (a := M - 1)
+    (f := fun j => (dxDiff dx f j) ^ 2) (by intro j _; exact sq_nonneg _)
+    (Finset.mem_range.mpr (by omega))
+  simpa using h
+
 end FVMNew
