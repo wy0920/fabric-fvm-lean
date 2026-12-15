@@ -1,4 +1,5 @@
 import FVMNew.EnergyStepBdry2
+import FVMNew.EpsLedger
 
 /-!
 # Stage D2e-6（账本）：七项 `J_i` 的 `ε`-预算合计（md 第 460–469 行）
@@ -38,4 +39,18 @@ theorem ledger_sum7 {J1 J2 J3 J4 J5 J6 J7 T1 T2 H eps C1 C2 C3 C4 C5 C6 C7 : ℝ
       ≤ 3 * eps * H + 7 * eps * T1 + 4 * eps * T2 + (C1 + C2 + C3 + C4 + C5 + C6 + C7) := by
   linarith
 
+/-- **`ε`-账本 → `PreAbsorb` 的系数扣减**（md 480–486）：
+从 `(1−3ε)𝓗 + (c₀−11ε)𝓣 ≤ R` 得 `½𝓗 + (3c₀/8)𝓣 ≤ R`。 -/
+theorem preAbsorb_ledger {H T R c0 eps : ℝ} (hc0 : 0 < c0) (hc1 : c0 ≤ 1)
+    (hpos : 0 < eps) (h6 : eps ≤ 1 / 6) (h32 : eps ≤ c0 / 32)
+    (hH : 0 ≤ H) (hT : 0 ≤ T)
+    (h : (1 - 3 * eps) * H + (c0 - 11 * eps) * T ≤ R) :
+    (1 / 2) * H + (3 * c0 / 8) * T ≤ R := by
+  obtain ⟨h1, h2, -, -⟩ := eps_ledger hc0 hc1 hpos h6 h32
+  have hHle : (1 / 2) * H ≤ (1 - 3 * eps) * H := mul_le_mul_of_nonneg_right h1 hH
+  have hTle : (3 * c0 / 8) * T ≤ (c0 - 11 * eps) * T := by
+    apply mul_le_mul_of_nonneg_right _ hT
+    have h32 : (3 : ℝ) / 8 * c0 ≤ 21 / 32 * c0 := by nlinarith [hc0]
+    linarith
+  linarith
 end FVMNew
