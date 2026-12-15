@@ -177,4 +177,96 @@ theorem J2_robin_Hbdy_absorb {M N : ℕ} {p : Params} {dx : ℝ}
   rw [e0, eM, eC0, eCM]
   nlinarith [m0, mM, mC0, mCM]
 
+/-- **`gradT` 的权下界形式**：若 `c_γ ≤ K_{e,j} μ̄_{T,j+1/2}`，则
+`c_γ·Δx·Σ(δ_xe^m)² ≤ gradT`。 -/
+theorem gradT_ge {M N : ℕ} {dx : ℝ} (hdx : 0 ≤ dx)
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T : ℕ → ℕ → ℝ} {k m : ℕ} {cγ : ℝ}
+    (hw : ∀ j ∈ Finset.range M,
+      cγ ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2)) :
+    cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T m) j) ^ 2)
+      ≤ gradT dx co nc Tex T k m := by
+  unfold gradT
+  have h1 : cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T m) j) ^ 2)
+      = dx * (∑ j ∈ Finset.range M, cγ * (dxDiff dx (sub2 Tex T m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  have h2 : (∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Tex T m) j) ^ 2 * dx)
+      = dx * (∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Tex T m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [h1, h2]
+  apply mul_le_mul_of_nonneg_left _ hdx
+  apply Finset.sum_le_sum
+  intro j hj
+  exact mul_le_mul_of_nonneg_right (hw j hj) (sq_nonneg _)
+
+/-- **`gradC` 的权下界形式**。 -/
+theorem gradC_ge {M N : ℕ} {dx : ℝ} (hdx : 0 ≤ dx)
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Caex Ca : ℕ → ℕ → ℝ} {k m : ℕ} {cγ : ℝ}
+    (hw : ∀ j ∈ Finset.range M,
+      cγ ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2)) :
+    cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca m) j) ^ 2)
+      ≤ gradC dx co nc Caex Ca k m := by
+  unfold gradC
+  have h1 : cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca m) j) ^ 2)
+      = dx * (∑ j ∈ Finset.range M, cγ * (dxDiff dx (sub2 Caex Ca m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  have h2 : (∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx)
+      = dx * (∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Caex Ca m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [h1, h2]
+  apply mul_le_mul_of_nonneg_left _ hdx
+  apply Finset.sum_le_sum
+  intro j hj
+  exact mul_le_mul_of_nonneg_right (hw j hj) (sq_nonneg _)
+
+/-- **`gradW` 的权下界形式**（权为 `D_w`）。 -/
+theorem gradW_ge {M N : ℕ} {dx : ℝ} (hdx : 0 ≤ dx)
+    {co : DiscCoeffs M N}
+    {Wex W : ℕ → ℕ → ℝ} {k m : ℕ} {cγ : ℝ}
+    (hw : ∀ j ∈ Finset.range M, cγ ≤ co.Dw k j) :
+    cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Wex W m) j) ^ 2)
+      ≤ gradW dx co Wex W k m := by
+  unfold gradW
+  have h1 : cγ * dx * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Wex W m) j) ^ 2)
+      = dx * (∑ j ∈ Finset.range M, cγ * (dxDiff dx (sub2 Wex W m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  have h2 : (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W m) j) ^ 2 * dx)
+      = dx * (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W m) j) ^ 2) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [h1, h2]
+  apply mul_le_mul_of_nonneg_left _ hdx
+  apply Finset.sum_le_sum
+  intro j hj
+  exact mul_le_mul_of_nonneg_right (hw j hj) (sq_nonneg _)
+
 end FVMNew
