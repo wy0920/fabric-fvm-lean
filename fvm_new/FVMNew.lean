@@ -66,6 +66,7 @@ import FVMNew.ErrorEq
 import FVMNew.ErrorEq2
 import FVMNew.ErrorEq3
 import FVMNew.ErrorEq4
+import FVMNew.PerStepFromSum
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
