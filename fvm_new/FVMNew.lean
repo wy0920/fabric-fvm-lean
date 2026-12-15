@@ -74,6 +74,7 @@ import FVMNew.H2E0
 import FVMNew.PreAbsorbInit
 import FVMNew.EnergyIdentity
 import FVMNew.DiffSBP
+import FVMNew.TestedEqW
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
