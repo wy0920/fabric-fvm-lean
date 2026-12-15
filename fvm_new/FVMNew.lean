@@ -62,6 +62,7 @@ import FVMNew.B2Lag
 import FVMNew.V2Assembly
 import FVMNew.MainTheorem
 import FVMNew.MainTheoremScheme
+import FVMNew.ErrorEq
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
