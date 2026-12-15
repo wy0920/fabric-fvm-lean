@@ -202,7 +202,7 @@ theorem error_eq_Ca_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
 /-! ### 左边界自由液态水 `W_b0` -/
 
 /-- `W_b0` 行的右端。 -/
-def rhsWb0 (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (dx : ℝ)
+def rhsWb0 (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (_nc : NewCoeffs M N) (dx : ℝ)
     (k : ℕ) (T Ca W : ℕ → ℕ → ℝ) : ℝ :=
   (2 / dx) * co.Dw k 0 * dxDiff dx (W (k + 1)) 0 + gamCE co k 0 T Ca
 
@@ -238,7 +238,7 @@ theorem error_eq_W_b0 {p : Params} {M N : ℕ} {dx dt : ℝ}
 /-! ### 右边界自由液态水 `W_bM` -/
 
 /-- `W_bM` 行的右端。 -/
-def rhsWbM (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (dx : ℝ)
+def rhsWbM (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (_nc : NewCoeffs M N) (dx : ℝ)
     (k : ℕ) (T Ca W : ℕ → ℕ → ℝ) : ℝ :=
   -(2 / dx) * co.Dw k (M - 1) * dxDiff dx (W (k + 1)) (M - 1) + gamCE co k M T Ca
 
