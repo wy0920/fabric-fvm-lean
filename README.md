@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             191 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             249 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**191 theorems, 0 `sorry`, 0 `axiom`**.
+**249 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -143,9 +143,18 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
   inequality* as a `Prop` (`PerStep`), and proves
   `theorem1_of_perStep`:
   `PerStep → 𝓨^{l+1} + c₀Δt Σ_{k≤l}𝓣 ≤ 4M₂ e^{8M₀T_e} D²`  (via `gronwall_final`).
-* What is **not** formalized is the derivation of `PerStep` from the scheme itself, i.e.
-  the error equation and the grid-level instantiation of the per-step estimates
-  (`est_J1` … `est_J7` are currently proved for abstract scalar data).
+* What is **not** formalized is the derivation of `PerStep` from the scheme itself.  The
+  chain has been decomposed and reduced step by step:
+  `PerStep` ← `SumStep` (D1, `perStep_of_sumStep`) ← `PreAbsorb` + `H2Absorb`
+  (`sumStep_of_preAbsorb`), and `H2Absorb` is derived from the per-level H2
+  (`h2Absorb_of_h2` ← `h2_E0` ← `h2_l2sq`, grid-level weighted zero-initial L2 absorption).
+  The error equations of all macro rows and of the radial equation are proved
+  (`FVMNew/ErrorEq*.lean`), and the **energy step** (tested error equation × test function
+  with `a(a−b) ≥ ½(a²−b²)` and the diffusion SBP) is proved for the three interior rows and
+  the six boundary rows (`FVMNew/EnergyStep*.lean`).  The remaining piece is the naming and
+  grid-level instantiation of `J_1`–`J_7` on the right-hand sides of these energy steps,
+  and the `ε`-ledger bookkeeping that yields `PreAbsorb` (`est_J1` … `est_J7` are so far
+  proved for abstract scalar data).
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows appear both in
   the manuscript form (`Ca_b0_assembly_v2`, `Ca_bM_assembly_v2`) and in the earlier

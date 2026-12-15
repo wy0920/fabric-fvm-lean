@@ -147,3 +147,24 @@ Known gaps, restated plainly:
 4. Taylor remainder bounds and the regularity assumptions stay explicit hypotheses.
 
 These points are also stated in `README.md`, Section 4.
+
+---
+
+## 4. Theorem-1 pipeline (Stages A–D, modules added after the table above)
+
+| Step | Lean name(s) | Module | Status |
+|---|---|---|---|
+| Inductive closure (PerStep -> final bound) | `Sseq`, `PerStep`, `Sseq_succ`, `Sseq_zero`, `perStep_le_S`, `Sseq_growth`, `theorem1_of_perStep` | `MainTheorem` | proved |
+| Grid-level statement (conditional on PerStep) | `errTseq`, `errCaseq`, `errWseq`, `Yseq`, `Tseq`, `theorem1_scheme`, `theorem1_estar` | `MainTheoremScheme` | proved |
+| Error equations, macro rows | `error_eq_T_int`, `error_eq_Ca_int`, `error_eq_W_int`, `error_eq_T_b0`, `error_eq_T_bM`, `error_eq_Ca_b0`, `error_eq_Ca_bM`, `error_eq_W_b0`, `error_eq_W_bM` | `ErrorEq`–`ErrorEq3` | proved |
+| Error equations, radial | `error_eq_radial_interior`, `error_eq_radial_center`, `error_eq_radial_surface`, `error_eq_radial_init` | `ErrorEq4` | proved |
+| SumStep -> PerStep | `SumStep`, `perStep_of_sumStep`, `sum_range_succ_shift` | `PerStepFromSum` | proved |
+| PreAbsorb + H2Absorb -> SumStep | `PreAbsorb`, `H2Absorb`, `sumStep_of_preAbsorb` | `EnergyAssembly` | proved |
+| Grid-level weighted zero-initial L2 absorption | `h2_l2sq`, `h2Absorb_of_h2`, `h2_E0` | `H2Grid`, `H2Absorb`, `H2E0` | proved |
+| Energy step: time term, diffusion SBP, tested equation | `l2sq_time_ge`, `l2sq_dt_ge`, `sbp_diff`, `diffDiv_Ico_sum`, `test_W_int`, `energy_step_of_pointwise` | `EnergyIdentity`, `DiffSBP`, `DiffStep`, `TestedEqW`, `EnergyStepGeneric` | proved |
+| Energy step: three interior rows and six boundary rows | `energy_step_T_int`, `energy_step_Ca_int`, `energy_step_W_int'`, `energy_step_T_b0`, `energy_step_T_bM`, `energy_step_Ca_b0`, `energy_step_Ca_bM`, `energy_step_W_b0`, `energy_step_W_bM` | `EnergyStepInst`, `EnergyStepBdry`, `EnergyStepBdry2` | proved |
+| Half-integer time-index shift | `sum_Icc_one_pred`, `sum_half_shift_le` | `PreAbsorbInit` | proved |
+| **Remaining** | naming/instantiating `J_1`–`J_7` on the energy-step right-hand sides and the `ε`-ledger bookkeeping obtaining `PreAbsorb` | — | not yet |
+
+**Total**: 249 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
