@@ -105,4 +105,27 @@ def J7 (dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
     + rW0 * dtDiff dt (sub2 Wex W) k 0
     + rWM * dtDiff dt (sub2 Wex W) k M
 
+/-- tex 779–784 的 `J_4^k`（系数误差项）：
+
+`Δx Σ_{j<M} (ΔA δ_x T(x,t_{k+1}) (μ_T δ_t e)_{j+1/2}
+             + ΔB δ_x C_a(x,t_{k+1}) (μ_C δ_t ξ)_{j+1/2})
+ − Δx Σ_{j∈Ico 1 M} (δ̄_x(ΔD) Δ_x C_a(x,t_{k+1}) μ_C δ_t ξ
+                     + δ̄_x(ΔD_w) Δ_x \tilde W(x,t_{k+1}) δ_t ζ)`，
+
+其中 `ΔA, ΔB`（半节点）、`ΔD, ΔD_w`（节点）为**系数误差**（论文 `Δf := f(x,t_k) − f^k`），
+精确解用 `Tex, Caex, Wex`；Lean 模型未定义这些系数误差，故作为参数传入。 -/
+def J4 (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
+    (dA dB dD dDw : ℕ → ℝ) : ℝ :=
+  dx * (∑ j ∈ Finset.range M,
+        (dA j * dxDiff dx (Tex (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j
+          + dB j * dxDiff dx (Caex (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j))
+    - dx * (∑ j ∈ Finset.Ico 1 M,
+        (divX dx dD j * DeltaX dx (Caex (k + 1)) j * muC co nc k j
+            * dtDiff dt (sub2 Caex Ca) k j
+          + divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j))
+
 end FVMNew
