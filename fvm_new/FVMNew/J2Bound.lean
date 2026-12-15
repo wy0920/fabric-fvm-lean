@@ -92,4 +92,89 @@ theorem J2_le_j2form {M N : ℕ} {p : Params} {dx dt : ℝ}
   have hcap' := hcap
   linarith [hA1, hA2, hA3, hW1, hW2, hR1, hR2, hR3, hR4, hS1, hS2, hcap']
 
+/-- **Robin 项系数吸收到 `Hbdy` 边界项**：`(μ/R)²e² = 4·(μ/(2R))·[(μ/(2R))e²]`，
+而 `[(μ/(2R))e²] ≤ Hbdy`（当 `Hgrad ≥ 0` 且另三项边界非负）。 -/
+theorem J2_robin_Hbdy_absorb {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hT0 : 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hTM : 0 ≤ muT co nc k M / (2 * RtM p))
+    (hC0 : 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hCM : 0 ≤ muC co nc k M / (2 * RdM p))
+    (hHg : 0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)) :
+    (muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2
+      + (muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2
+      + (muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2
+      + (muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2
+    ≤ (4 * (muT co nc k 0 / (2 * p.Rt0)) + 4 * (muT co nc k M / (2 * RtM p))
+        + 4 * (muC co nc k 0 / (2 * p.Rd0)) + 4 * (muC co nc k M / (2 * RdM p)))
+      * Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1) := by
+  unfold Hbdy
+  have n0 : 0 ≤ (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2 :=
+    mul_nonneg hT0 (sq_nonneg _)
+  have nM : 0 ≤ (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2 :=
+    mul_nonneg hTM (sq_nonneg _)
+  have nC0 : 0 ≤ (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2 :=
+    mul_nonneg hC0 (sq_nonneg _)
+  have nCM : 0 ≤ (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2 :=
+    mul_nonneg hCM (sq_nonneg _)
+  have hb0 : (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2
+      ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+        + (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2
+        + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2
+        + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2
+        + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2 := by
+    linarith [hHg, n0, nM, nC0, nCM]
+  have hbM : (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2
+      ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+        + (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2
+        + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2
+        + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2
+        + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2 := by
+    linarith [hHg, n0, nM, nC0, nCM]
+  have hbC0 : (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2
+      ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+        + (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2
+        + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2
+        + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2
+        + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2 := by
+    linarith [hHg, n0, nM, nC0, nCM]
+  have hbCM : (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2
+      ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+        + (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2
+        + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2
+        + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2
+        + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2 := by
+    linarith [hHg, n0, nM, nC0, nCM]
+  have m0 := mul_le_mul_of_nonneg_left hb0
+    (by linarith [hT0] : (0 : ℝ) ≤ 4 * (muT co nc k 0 / (2 * p.Rt0)))
+  have mM := mul_le_mul_of_nonneg_left hbM
+    (by linarith [hTM] : (0 : ℝ) ≤ 4 * (muT co nc k M / (2 * RtM p)))
+  have mC0 := mul_le_mul_of_nonneg_left hbC0
+    (by linarith [hC0] : (0 : ℝ) ≤ 4 * (muC co nc k 0 / (2 * p.Rd0)))
+  have mCM := mul_le_mul_of_nonneg_left hbCM
+    (by linarith [hCM] : (0 : ℝ) ≤ 4 * (muC co nc k M / (2 * RdM p)))
+  have e0 : (muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2
+      = 4 * (muT co nc k 0 / (2 * p.Rt0))
+        * ((muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T (k + 1) 0) ^ 2) := by
+    field_simp
+    ring
+  have eM : (muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2
+      = 4 * (muT co nc k M / (2 * RtM p))
+        * ((muT co nc k M / (2 * RtM p)) * (sub2 Tex T (k + 1) M) ^ 2) := by
+    field_simp
+    ring
+  have eC0 : (muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2
+      = 4 * (muC co nc k 0 / (2 * p.Rd0))
+        * ((muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca (k + 1) 0) ^ 2) := by
+    field_simp
+    ring
+  have eCM : (muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2
+      = 4 * (muC co nc k M / (2 * RdM p))
+        * ((muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca (k + 1) M) ^ 2) := by
+    field_simp
+    ring
+  rw [e0, eM, eC0, eCM]
+  nlinarith [m0, mM, mC0, mCM]
+
 end FVMNew
