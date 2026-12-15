@@ -128,4 +128,56 @@ def J4 (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
           + divX dx dDw j * DeltaX dx (Wex (k + 1)) j
             * dtDiff dt (sub2 Wex W) k j))
 
+/-- tex 785–792 的 `J_5^k`：
+
+`⟨ΔΓ_ce^{k+1}, λ^kμ_T^kδ_t e − μ_C^kδ_t ξ + δ_t ζ⟩
+ + ⟨[C_v^k − C_v(t_k)]δ_t T(t_{k+1/2}), μ_T^kδ_t e⟩
+ + ⟨[ε^k − ε(t_k)]δ_t C_a(t_{k+1/2}), μ_C^kδ_t ξ⟩
+ + ⟨[ρ_s^k − ρ_s(t_k)]δ_t \tilde W(t_{k+1/2}), δ_t ζ⟩
+ + Δx Σ_{j∈Ico 1 M}(R̂_{1,j} μ_{T,j} δ_t e_j + R̂_{2,j} μ_{C,j} δ_t ξ_j + R̂_{3,j} δ_t ζ_j)`。
+
+Lean 未定义的对象（`ΔΓ_ce`、`C_v(t_k)`、`ε(t_k)`、`ρ_s(t_k)`、精确解的时间差商、`R̂_{1,2,3}`）
+全部作为参数传入。`ρ_s^k := p.rho * (1 − co.eps k j)`。 -/
+def J5 (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
+    (dGam : ℕ → ℝ)
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℝ) : ℝ :=
+  ip M dx dGam (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+      - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+      + dtDiff dt (sub2 Wex W) k j)
+    + ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+    + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)
+    + dx * (∑ j ∈ Finset.Ico 1 M,
+        (R1 j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+          + R2 j * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+          + R3 j * dtDiff dt (sub2 Wex W) k j))
+
+/-- tex 793–797 的 `J_6^k`：
+
+`⟨L_x(ΔK_e^k, T(t_{k+1})), μ_T^kδ_t e⟩
+ + ⟨L_x(ΔD^k, C_a(t_{k+1})), μ_C^kδ_t ξ⟩
+ + ⟨L_x(ΔD_w^k, \tilde W(t_{k+1})), δ_t ζ⟩
+ + (ΔD_0^k − ΔD_{1/2}^k) δ_x C_a(x_{1/2},t_{k+1}) μ_{C,0}^k δ_t ξ_0
+ − (ΔD_M^k − ΔD_{M−1/2}^k) δ_x C_a(x_{M−1/2},t_{k+1}) μ_{C,M}^k δ_t ξ_M`。
+
+`ΔK_e, ΔD, ΔD_w`（半节点系数误差）与 `dDn, dDwn`（节点处的系数误差，用于边界分裂项）
+作为参数；精确解 `T(t_{k+1})` 等用 `Tex (k+1)` 等。 -/
+def J6 (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
+    (dKe dD dDw dDn dDwn : ℕ → ℝ) : ℝ :=
+  ip M dx (Lx M dx dKe (Tex (k + 1)))
+      (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    + ip M dx (Lx M dx dD (Caex (k + 1)))
+      (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+    + ip M dx (Lx M dx dDw (Wex (k + 1)))
+      (fun j => dtDiff dt (sub2 Wex W) k j)
+    + (dDn 0 - dD 0) * dxDiff dx (Caex (k + 1)) 0
+        * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+    - (dDn M - dD (M - 1)) * dxDiff dx (Caex (k + 1)) (M - 1)
+        * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M
+
 end FVMNew
