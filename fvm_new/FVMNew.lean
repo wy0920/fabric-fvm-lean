@@ -91,6 +91,7 @@ import FVMNew.TestedEqDtBdry
 import FVMNew.GradTime
 import FVMNew.BdryStepDt
 import FVMNew.LxOp
+import FVMNew.JDefs
 import FVMNew.HEngAlign
 import FVMNew.HEngStep
 import FVMNew.Lemma21
