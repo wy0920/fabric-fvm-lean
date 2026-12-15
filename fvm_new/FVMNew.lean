@@ -78,6 +78,7 @@ import FVMNew.TestedEqW
 import FVMNew.EnergyStepW
 import FVMNew.EnergyStepW2
 import FVMNew.DiffStep
+import FVMNew.EnergyStepGeneric
 import FVMNew.Lemma21
 import FVMNew.Lemma21Interior
 import FVMNew.Lemma22_23
