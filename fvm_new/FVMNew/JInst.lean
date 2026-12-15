@@ -1,6 +1,7 @@
 import FVMNew.JDefs
 import FVMNew.J3Convection
 import FVMNew.J4Coeff
+import FVMNew.J7TimeSum
 
 /-!
 # 第 4 步开始：把标量估计实例化到网格层 `J_i` 上
@@ -416,5 +417,23 @@ theorem J6_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
     ((dDn M - dD (M - 1)) * dxDiff dx (Caex (k + 1)) (M - 1)
         * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
   linarith
+
+/-- **`J_7` 的时间求和**（`j7_time_sum` 的实例化）：
+若逐层 `|J_7^k| ≤ c(Δx²+Δt)` 且 `(m+1)Δt ≤ T_e`，则
+`Δt Σ_{k≤m} |J_7^k| ≤ T_e·c(Δx²+Δt)`。 -/
+theorem J7_time_sum_bound {M N : ℕ} {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {dt dx c Te : ℝ} {m : ℕ}
+    (rT0 rTM rC0 rCM rW0 rWM : ℕ → ℝ)
+    (hdt : 0 ≤ dt) (hc : 0 ≤ c) (hTe : ((m : ℝ) + 1) * dt ≤ Te)
+    (h : ∀ k, k ≤ m →
+      |J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)| ≤ c * (dx ^ 2 + dt)) :
+    dt * (∑ k ∈ Finset.range (m + 1),
+        |J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+            (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)|)
+      ≤ Te * (c * (dx ^ 2 + dt)) :=
+  j7_time_sum (r := fun k =>
+      J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)) hdt hc hTe h
 
 end FVMNew
