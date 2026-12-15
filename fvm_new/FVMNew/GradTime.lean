@@ -161,4 +161,173 @@ theorem tested_W_int_dt_step {p : Params} {M N : ℕ} {dx dt : ℝ}
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [hsplit]
   rw [diffDiv_sum_time_step hdx.ne' hdt.ne' hM (fun i => co.Dw k i) (sub2 Wex W) k]
+/-- **`T_int` 行的主能量步（到 `sbp_diff2` 为止）**：
+`tested_T_int_dt` 的右端拆成扩散（用 `sbp_diff2`、测试函数 `μ_T δ_t e`）、对流、
+相变与 `RT` 四块。扩散项 = `−Σ_{j<M} K_e,j (δ_x e^{k+1}_j)(δ_x(μ_T δ_t e)_j)Δx − 两个边界项`。 -/
+theorem tested_T_int_dt_step {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (h : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      co.Cv k j * dtDiff dt (sub2 Tex T) k j
+        = fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+          + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+          + diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+          + co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+              + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+          + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+              - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+              + (1 - co.eps k j) * nc.kappa k j
+                  * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j))
+          + RT j) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+      = - (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+            * dxDiff dx (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j * dx)
+        - co.Ke k 0 * dxDiff dx (sub2 Tex T (k + 1)) 0
+            * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+        + co.Ke k (M - 1) * dxDiff dx (sub2 Tex T (k + 1)) (M - 1)
+            * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+              + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j)
+            * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+                + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+              + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+                  - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+                  + (1 - co.eps k j) * nc.kappa k j
+                      * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j)))
+            * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j
+            * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)) := by
+  have htest := tested_T_int_dt (M := M) (dx := dx) (dt := dt) (k := k) (nc := nc) h
+  rw [htest]
+  -- 拆和：扩散 / 对流 / 相变 / RT
+  have hsplit : ∀ j ∈ Finset.Ico 1 M,
+      wMac M dx j
+        * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+          + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+          + diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+          + co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+              + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+          + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+              - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+              + (1 - co.eps k j) * nc.kappa k j
+                  * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j))
+          + RT j)
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      = wMac M dx j * diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        + wMac M dx j
+          * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+            + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j)
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        + wMac M dx j
+          * (co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+              + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+            + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+                - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+                + (1 - co.eps k j) * nc.kappa k j
+                    * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j)))
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        + wMac M dx j * RT j * (muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+    intro j _
+    ring
+  rw [Finset.sum_congr rfl hsplit]
+  simp only [Finset.sum_add_distrib]
+  -- 扩散项用 `sbp_diff2`（先把 `w * diffDiv * (μδt)` 交换为 `w * (μδt) * diffDiv`）
+  have hs := sbp_diff2 hdx.ne' hM (fun i => co.Ke k i) (sub2 Tex T (k + 1))
+    (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i)
+  rw [show (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+      = (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          * diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j) by
+    apply Finset.sum_congr rfl
+    intro j _
+    ring]
+  rw [hs]
+/-- **`Ca_int` 行的主能量步（到 `sbp_diff2` 为止）**：扩散项
+`−Σ_{j<M} D_half,j (δ_x ξ^{k+1}_j)(δ_x(μ_C δ_t ξ)_j)Δx − 两个边界项`，其余拆成来源和。 -/
+theorem tested_Ca_int_dt_step {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (h : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      co.eps k j * dtDiff dt (sub2 Caex Ca) k j
+        = fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+          + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+          + diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+          - divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+          - gamCEerr co k j Tex T Caex Ca
+          - gamSerr p nc co k j Tex T Caex Ca
+          + RT j) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      = - (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+            * dxDiff dx (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j * dx)
+        - co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+        + co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+              + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j)
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        - (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j)
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        - (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamCEerr co k j Tex T Caex Ca
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        - (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamSerr p nc co k j Tex T Caex Ca
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)) := by
+  have htest := tested_Ca_int_dt (M := M) (dx := dx) (dt := dt) (k := k) (nc := nc) h
+  rw [htest]
+  have hsplit : ∀ j ∈ Finset.Ico 1 M,
+      wMac M dx j
+        * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+          + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+          + diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+          - divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+          - gamCEerr co k j Tex T Caex Ca
+          - gamSerr p nc co k j Tex T Caex Ca
+          + RT j)
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      = wMac M dx j * diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        + wMac M dx j
+          * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+            + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j)
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        - wMac M dx j
+          * (divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j)
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        - wMac M dx j * gamCEerr co k j Tex T Caex Ca
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        - wMac M dx j * gamSerr p nc co k j Tex T Caex Ca
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        + wMac M dx j * RT j * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+    intro j _
+    ring
+  rw [Finset.sum_congr rfl hsplit]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have hs := sbp_diff2 hdx.ne' hM (fun i => co.D_half k i) (sub2 Caex Ca (k + 1))
+    (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i)
+  rw [show (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      = (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          * diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j) by
+    apply Finset.sum_congr rfl
+    intro j _
+    ring]
+  rw [hs]
 end FVMNew
