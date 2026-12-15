@@ -609,4 +609,67 @@ theorem wtvar_Ca_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
     (dtE := fun j => (dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
     heps hAmax (by norm_num) (by intro j hj; exact hA j hj) (by intro j hj; simp)) hdx.le
 
+/-- **三因子 Young**：`|a·b·d| ≤ ε·d² + (a²b²)/(4ε)`（`ε > 0`）。 -/
+theorem abs_mul_mul_le (a b d eps : ℝ) (heps : 0 < eps) :
+    |a * b * d| ≤ eps * d ^ 2 + (a ^ 2 * b ^ 2) / (4 * eps) := by
+  have h : |a| * |b| * |d| ≤ eps * d ^ 2 + |a| ^ 2 * |b| ^ 2 / (4 * eps) := by
+    have hq := sq_nonneg (2 * eps * |d| - |a| * |b|)
+    have hd : |d| ^ 2 = d ^ 2 := sq_abs d
+    have ha : |a| ^ 2 = a ^ 2 := sq_abs a
+    have hb : |b| ^ 2 = b ^ 2 := sq_abs b
+    have e1 : (0 : ℝ) < 4 * eps := by linarith
+    have hq' : 0 ≤ 4 * eps ^ 2 * d ^ 2 - 4 * eps * |d| * (|a| * |b|) + (|a| * |b|) ^ 2 := by
+      nlinarith [hq, hd]
+    have hmul : 4 * eps * (|a| * |b| * |d|)
+        ≤ 4 * eps * (eps * d ^ 2 + |a| ^ 2 * |b| ^ 2 / (4 * eps)) := by
+      have h1 : (|a| * |b|) ^ 2 = |a| ^ 2 * |b| ^ 2 := by ring
+      rw [h1] at hq'
+      have h2 : 4 * eps * (eps * d ^ 2 + |a| ^ 2 * |b| ^ 2 / (4 * eps))
+          = 4 * eps ^ 2 * d ^ 2 + |a| ^ 2 * |b| ^ 2 := by
+        field_simp
+      rw [h2]
+      nlinarith [hq']
+    nlinarith [hmul, e1]
+  calc |a * b * d| = |a| * |b| * |d| := by
+        rw [abs_mul, abs_mul]
+    _ ≤ eps * d ^ 2 + |a| ^ 2 * |b| ^ 2 / (4 * eps) := h
+    _ = eps * d ^ 2 + a ^ 2 * b ^ 2 / (4 * eps) := by
+        rw [sq_abs a, sq_abs b]
+
+/-- **`J_2` 的 `T` 左 Robin 项**：`|(μ_T/R_{t0}) e_0 δ_te_0| ≤ ε(δ_te_0)² + ((μ_T/R_{t0})²(e_0)²)/(4ε)`。 -/
+theorem J2_robin_T0_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ} (heps : 0 < eps) :
+    |(muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0|
+      ≤ eps * (dtDiff dt (sub2 Tex T) k 0) ^ 2
+        + ((muT co nc k 0 / p.Rt0) ^ 2 * (sub2 Tex T (k + 1) 0) ^ 2) / (4 * eps) :=
+  abs_mul_mul_le _ _ _ eps heps
+
+/-- **`J_2` 的 `T` 右 Robin 项**。 -/
+theorem J2_robin_TM_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ} (heps : 0 < eps) :
+    |(muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M|
+      ≤ eps * (dtDiff dt (sub2 Tex T) k M) ^ 2
+        + ((muT co nc k M / RtM p) ^ 2 * (sub2 Tex T (k + 1) M) ^ 2) / (4 * eps) :=
+  abs_mul_mul_le _ _ _ eps heps
+
+/-- **`J_2` 的 `Ca` 左 Robin 项**。 -/
+theorem J2_robin_Ca0_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ} (heps : 0 < eps) :
+    |(muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+        + ((muC co nc k 0 / p.Rd0) ^ 2 * (sub2 Caex Ca (k + 1) 0) ^ 2) / (4 * eps) :=
+  abs_mul_mul_le _ _ _ eps heps
+
+/-- **`J_2` 的 `Ca` 右 Robin 项**。 -/
+theorem J2_robin_CaM_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ} (heps : 0 < eps) :
+    |(muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M|
+      ≤ eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+        + ((muC co nc k M / RdM p) ^ 2 * (sub2 Caex Ca (k + 1) M) ^ 2) / (4 * eps) :=
+  abs_mul_mul_le _ _ _ eps heps
+
 end FVMNew
