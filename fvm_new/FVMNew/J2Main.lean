@@ -76,4 +76,34 @@ theorem J2_telescoped_H {M N : ℕ} {p : Params} {dx dt : ℝ}
   unfold Hgrad gradT gradC gradW
   ring
 
+/-- 论文 `𝓗` 的宏观部分（层 k 系数、层 m 误差）：
+
+`Hgrad k m + μ_{T,0}/(2R_{t0}) (e_0)² + μ_{T,M}/(2R_{t,out}) (e_M)²
+          + μ_{C,0}/(2R_{d0}) (ξ_0)² + μ_{C,M}/(2R_{d,out}) (ξ_M)²`
+
+（tex 733–734 的四个边界项）。 -/
+def Hbdy {M N : ℕ} (p : Params) (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Tex T Caex Ca Wex W : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  Hgrad dx co nc Tex T Caex Ca Wex W k m
+    + (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T m 0) ^ 2
+    + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T m M) ^ 2
+    + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca m 0) ^ 2
+    + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca m M) ^ 2
+
+/-- 若边界系数非负，则 `Hgrad ≤ Hbdy`。 -/
+theorem Hgrad_le_Hbdy {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k m : ℕ}
+    (hT0 : 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hTM : 0 ≤ muT co nc k M / (2 * RtM p))
+    (hC0 : 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hCM : 0 ≤ muC co nc k M / (2 * RdM p)) :
+    Hgrad dx co nc Tex T Caex Ca Wex W k m ≤ Hbdy p dx co nc Tex T Caex Ca Wex W k m := by
+  unfold Hbdy
+  have h1 := mul_nonneg hT0 (sq_nonneg (sub2 Tex T m 0))
+  have h2 := mul_nonneg hTM (sq_nonneg (sub2 Tex T m M))
+  have h3 := mul_nonneg hC0 (sq_nonneg (sub2 Caex Ca m 0))
+  have h4 := mul_nonneg hCM (sq_nonneg (sub2 Caex Ca m M))
+  linarith
+
 end FVMNew
