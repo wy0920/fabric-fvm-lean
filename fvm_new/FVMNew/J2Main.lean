@@ -1,0 +1,79 @@
+import FVMNew.AvgBound
+import FVMNew.JInst
+
+/-!
+# `J_2` 的主部：`−(1/Δt)(H_grad^{k+1} − H_grad^k)`
+
+定义层 k 系数下、层 m 误差的加权梯度能（论文 `𝓗^{k+1}` 的梯度部分）：
+
+* `gradT k m = Σ_{j<M} K_e,j^k μ̄_{T,j+1/2}^k (δ_x e^m_j)² Δx`
+* `gradC k m = Σ_{j<M} D_j^k μ̄_{C,j+1/2}^k (δ_x ξ^m_j)² Δx`
+* `gradW k m = Σ_{j<M} D_{w,j}^k (δ_x ζ^m_j)² Δx`
+* `Hgrad k m := (gradT k m + gradC k m + gradW k m)/2`
+
+则 `J2_telescoped` 的主部为 `−(1/Δt)(Hgrad k (k+1) − Hgrad k k)`。
+-/
+
+noncomputable section
+
+open FVM
+
+namespace FVMNew
+
+/-- 温度加权梯度能（层 k 系数、层 m 误差）。 -/
+def gradT {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Tex T : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range M, co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+    * (dxDiff dx (sub2 Tex T m) j) ^ 2 * dx
+
+/-- 水蒸气加权梯度能。 -/
+def gradC {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Caex Ca : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range M, co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+    * (dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx
+
+/-- 自由水梯度能。 -/
+def gradW {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N)
+    (Wex W : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W m) j) ^ 2 * dx
+
+/-- `Hgrad k m := (gradT + gradC + gradW)/2`（论文 `𝓗` 的梯度部分）。 -/
+def Hgrad {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Tex T Caex Ca Wex W : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  (gradT dx co nc Tex T k m + gradC dx co nc Caex Ca k m + gradW dx co Wex W k m) / 2
+
+/-- **`J_2` 的记法形式**：`J_2 = −(1/Δt)(Hgrad k (k+1) − Hgrad k k) − (Δt/2)Σ正项 − 权变 − Robin + 分裂`。 -/
+theorem J2_telescoped_H {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hdt : dt ≠ 0) (hM : 1 ≤ M) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      = - (1 / dt) * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        - dt / 2 * (∑ j ∈ Finset.range M, co.Ke k j
+            * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+            * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+        - dt / 2 * (∑ j ∈ Finset.range M, co.D_half k j
+            * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+            * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+        - dt / 2 * (∑ j ∈ Finset.range M,
+            co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+        - (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+            * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+            * dxDiff dx (muT co nc k) j * dx)
+        - (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+            * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+            * dxDiff dx (muC co nc k) j * dx)
+        - (muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0
+        - (muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M
+        - (muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0
+        - (muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M
+        + (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+        - (co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M := by
+  rw [J2_telescoped hdx hdt hM]
+  unfold Hgrad gradT gradC gradW
+  ring
+
+end FVMNew
