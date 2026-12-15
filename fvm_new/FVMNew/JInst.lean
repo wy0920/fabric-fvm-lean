@@ -188,4 +188,130 @@ theorem J1_GamS_young {M N : ℕ} {p : Params} {dx dt : ℝ}
             (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) :=
   ip_abs_le_young hdx hε _ _
 
+/-- **`J_5` 的 `[ε − ε(t_k)]δ_t C_a` 项 Young 缩并**。 -/
+theorem J5_eps_young {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {ε : ℝ}
+    (hdx : 0 ≤ dx) (hε : 0 < ε) (epsEx dCaEx : ℕ → ℝ) :
+    |ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+      ≤ (ε / 2) * ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+            (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        + (1 / (2 * ε)) * ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) :=
+  ip_abs_le_young hdx hε _ _
+
+/-- **`J_5` 的 `[ρ_s − ρ_s(t_k)]δ_t W̃` 项 Young 缩并**。 -/
+theorem J5_rhos_young {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {W Wex : ℕ → ℕ → ℝ} {k : ℕ} {ε : ℝ}
+    (hdx : 0 ≤ dx) (hε : 0 < ε) (rhosEx dWEx : ℕ → ℝ) :
+    |ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)|
+      ≤ (ε / 2) * ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+            (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        + (1 / (2 * ε)) * ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+            (fun j => dtDiff dt (sub2 Wex W) k j) :=
+  ip_abs_le_young hdx hε _ _
+
+/-- **`J_6` 的 `⟨L_x(ΔK_e, T(t_{k+1})), μ_Tδ_t e⟩` 项的估计**：
+用 `sbp_Lx` 化为梯度之和后套 `j4_coeff_sum`。 -/
+theorem J6_T_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} (dKe : ℕ → ℝ) {eps K : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps) (hK : 0 ≤ K)
+    (hdKe : ∀ j ∈ Finset.range M, (dKe j) ^ 2 ≤ K) :
+    |ip M dx (Lx M dx dKe (Tex (k + 1)))
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2)
+          + K / (4 * eps)
+              * (∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2)) := by
+  rw [sbp_Lx hdx.ne' hM dKe (Tex (k + 1))
+    (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)]
+  rw [abs_neg]
+  have hfac : (∑ j ∈ Finset.range M, dKe j * dxDiff dx (Tex (k + 1)) j
+        * dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j * dx)
+      = dx * (∑ j ∈ Finset.range M, dKe j * dxDiff dx (Tex (k + 1)) j
+          * (1 * dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [hfac, abs_mul, abs_of_pos hdx]
+  have h_main := mul_le_mul_of_nonneg_left
+    (j4_coeff_sum (s := Finset.range M)
+      (dA := dKe) (g := fun j => dxDiff dx (Tex (k + 1)) j)
+      (mu := fun _ => (1 : ℝ))
+      (d := fun j => dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j)
+      (eps := eps) (K := K) heps hK
+      (by intro j hj; simpa using hdKe j hj)) hdx.le
+  simpa [mul_assoc, mul_comm, mul_left_comm] using h_main
+
+/-- **`J_6` 的 `⟨L_x(ΔD, C_a(t_{k+1})), μ_Cδ_t ξ⟩` 项的估计**。 -/
+theorem J6_Ca_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (dD : ℕ → ℝ) {eps K : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps) (hK : 0 ≤ K)
+    (hdD : ∀ j ∈ Finset.range M, (dD j) ^ 2 ≤ K) :
+    |ip M dx (Lx M dx dD (Caex (k + 1)))
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2)
+          + K / (4 * eps)
+              * (∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2)) := by
+  rw [sbp_Lx hdx.ne' hM dD (Caex (k + 1))
+    (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)]
+  rw [abs_neg]
+  have hfac : (∑ j ∈ Finset.range M, dD j * dxDiff dx (Caex (k + 1)) j
+        * dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j * dx)
+      = dx * (∑ j ∈ Finset.range M, dD j * dxDiff dx (Caex (k + 1)) j
+          * (1 * dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [hfac, abs_mul, abs_of_pos hdx]
+  have h_main := mul_le_mul_of_nonneg_left
+    (j4_coeff_sum (s := Finset.range M)
+      (dA := dD) (g := fun j => dxDiff dx (Caex (k + 1)) j)
+      (mu := fun _ => (1 : ℝ))
+      (d := fun j => dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j)
+      (eps := eps) (K := K) heps hK
+      (by intro j hj; simpa using hdD j hj)) hdx.le
+  simpa [mul_assoc, mul_comm, mul_left_comm] using h_main
+
+/-- **`J_6` 的 `⟨L_x(ΔD_w, W̃(t_{k+1})), δ_t ζ⟩` 项的估计**。 -/
+theorem J6_W_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {W Wex : ℕ → ℕ → ℝ} {k : ℕ} (dDw : ℕ → ℝ) {eps K : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps) (hK : 0 ≤ K)
+    (hdDw : ∀ j ∈ Finset.range M, (dDw j) ^ 2 ≤ K) :
+    |ip M dx (Lx M dx dDw (Wex (k + 1)))
+        (fun j => dtDiff dt (sub2 Wex W) k j)|
+      ≤ dx * (eps * (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => dtDiff dt (sub2 Wex W) k j) j) ^ 2)
+          + K / (4 * eps)
+              * (∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2)) := by
+  rw [sbp_Lx hdx.ne' hM dDw (Wex (k + 1))
+    (fun j => dtDiff dt (sub2 Wex W) k j)]
+  rw [abs_neg]
+  have hfac : (∑ j ∈ Finset.range M, dDw j * dxDiff dx (Wex (k + 1)) j
+        * dxDiff dx (fun j => dtDiff dt (sub2 Wex W) k j) j * dx)
+      = dx * (∑ j ∈ Finset.range M, dDw j * dxDiff dx (Wex (k + 1)) j
+          * (1 * dxDiff dx (fun j => dtDiff dt (sub2 Wex W) k j) j)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [hfac, abs_mul, abs_of_pos hdx]
+  have h_main := mul_le_mul_of_nonneg_left
+    (j4_coeff_sum (s := Finset.range M)
+      (dA := dDw) (g := fun j => dxDiff dx (Wex (k + 1)) j)
+      (mu := fun _ => (1 : ℝ))
+      (d := fun j => dxDiff dx (fun j => dtDiff dt (sub2 Wex W) k j) j)
+      (eps := eps) (K := K) heps hK
+      (by intro j hj; simpa using hdDw j hj)) hdx.le
+  simpa [mul_assoc, mul_comm, mul_left_comm] using h_main
+
 end FVMNew
