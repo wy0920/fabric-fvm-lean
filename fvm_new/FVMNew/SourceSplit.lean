@@ -32,7 +32,7 @@ def Jsum (M : ℕ) (dx : ℝ) (g : ℕ → ℝ) (z : Grid) : ℝ :=
   ∑ j ∈ Finset.Ico 1 M, wMac M dx j * z j * g j
 
 /-- **`W_int` 能量步右端的四项分解**。 -/
-theorem rhs_W_int_split {M N : ℕ} {dx : ℝ} {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+theorem rhs_W_int_split {M N : ℕ} {dx : ℝ} {co : DiscCoeffs M N}
     {T Ca Tex Caex Wex W : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℕ → ℝ} :
     (∑ j ∈ Finset.Ico 1 M, wMac M dx j * sub2 Wex W (k + 1) j
         * (diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
@@ -61,4 +61,35 @@ theorem rhs_W_int_split {M N : ℕ} {dx : ℝ} {co : DiscCoeffs M N} {nc : NewCo
   rw [Finset.sum_congr rfl hterm]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
 
+/-- `Jdiff` 的 SBP 形式（`diffDiv_Ico_sum` 改写）。 -/
+theorem Jdiff_eq {M : ℕ} {dx : ℝ} (hdx : dx ≠ 0) (hM : 1 ≤ M) (K : ℕ → ℝ) (z : Grid) :
+    Jdiff M dx K z
+      = - (∑ j ∈ Finset.range M, K j * (dxDiff dx z j) ^ 2 * dx)
+        - K 0 * dxDiff dx z 0 * z 0
+        + K (M - 1) * dxDiff dx z (M - 1) * z M :=
+  diffDiv_Ico_sum hdx hM K z
+
+/-- **`W_int` 能量步的综合形式**：时间能量增量 ≤ −梯度能 − 边界项 − `Jconv` + `Jphase` + `Jtrunc`。 -/
+theorem energy_step_W_int_rhs {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℕ → ℝ} {e0 : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hrho : 0 < p.rho) (he0 : e0 < 1) (hM : 1 ≤ M)
+    (hε : ∀ j, 1 ≤ j → j ≤ M - 1 → co.eps k j = e0)
+    (h : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
+        = diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+          - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+          + gamCEerr co k j Tex T Caex Ca + RT j) :
+    p.rho * (1 - e0)
+        * ((WenergyI M dx Wex W (k + 1) - WenergyI M dx Wex W k) / (2 * dt))
+      ≤ - (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+        - co.Dw k 0 * dxDiff dx (sub2 Wex W (k + 1)) 0 * sub2 Wex W (k + 1) 0
+        + co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1) * sub2 Wex W (k + 1) M
+        - Jconv M dx (fun i => co.Dw k i) (sub2 Wex W (k + 1))
+        + Jsum M dx (fun j => gamCEerr co k j Tex T Caex Ca) (sub2 Wex W (k + 1))
+        + Jsum M dx RT (sub2 Wex W (k + 1)) := by
+  have hstep := energy_step_W_int (M := M) (dt := dt) (k := k) (e0 := e0) (nc := nc)
+    hdx hdt hrho he0 hε h
+  rw [rhs_W_int_split, Jdiff_eq hdx.ne' hM (fun i => co.Dw k i) (sub2 Wex W (k + 1))] at hstep
+  exact hstep
 end FVMNew
