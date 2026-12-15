@@ -436,4 +436,57 @@ theorem J7_time_sum_bound {M N : ℕ} {co : DiscCoeffs M N} {nc : NewCoeffs M N}
       J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
         (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)) hdt hc hTe h
 
+/-- **`J_2` 温度扩散和的时间步形式**（`diffDiv_time_leibniz`，取 `K := co.Ke k`、`μ := muT`）。 -/
+theorem J2_T_telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hdt : dt ≠ 0) :
+    - (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+          * dxDiff dx (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j * dx)
+      = - (((∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Tex T k) j) ^ 2 * dx)) / (2 * dt)
+            + dt / 2 * (∑ j ∈ Finset.range M, co.Ke k j
+                * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+                * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+            + (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+                * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+                * dxDiff dx (muT co nc k) j * dx)) := by
+  rw [diffDiv_time_leibniz hdx hdt (fun j => co.Ke k j) (muT co nc k) (sub2 Tex T) k]
+
+/-- **`J_2` 水蒸气扩散和的时间步形式**（取 `K := co.D_half k`、`μ := muC`）。 -/
+theorem J2_Ca_telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hdt : dt ≠ 0) :
+    - (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+          * dxDiff dx (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j * dx)
+      = - (((∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (sub2 Caex Ca k) j) ^ 2 * dx)) / (2 * dt)
+            + dt / 2 * (∑ j ∈ Finset.range M, co.D_half k j
+                * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+                * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+            + (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+                * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+                * dxDiff dx (muC co nc k) j * dx)) := by
+  rw [diffDiv_time_leibniz hdx hdt (fun j => co.D_half k j) (muC co nc k) (sub2 Caex Ca) k]
+
+/-- **`J_2` 自由水扩散和的时间步形式**（`grad_time_step`，`K := co.Dw k`、无 μ 权）。 -/
+theorem J2_W_telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {W Wex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hdt : dt ≠ 0) :
+    - (∑ j ∈ Finset.range M, co.Dw k j * dxDiff dx (sub2 Wex W (k + 1)) j
+          * dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j * dx)
+      = - (((∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.Dw k j * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt))
+        - dt / 2 * (∑ j ∈ Finset.range M,
+            co.Dw k j * (dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j) ^ 2 * dx) := by
+  rw [grad_time_step (M := M) (dx := dx) hdt (fun j => co.Dw k j) (sub2 Wex W) k]
+  ring
+
 end FVMNew
