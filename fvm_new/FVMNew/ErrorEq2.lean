@@ -85,7 +85,7 @@ theorem error_eq_Ca_int {p : Params} {M N : ℕ} {dx dt : ℝ}
 /-! ## 自由液态水内部行 `W_int` -/
 
 /-- `W_int` 行的右端。 -/
-def rhsW (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (dx : ℝ)
+def rhsW (_p : Params) (M N : ℕ) (co : DiscCoeffs M N) (_nc : NewCoeffs M N) (dx : ℝ)
     (k j : ℕ) (T Ca W : ℕ → ℕ → ℝ) : ℝ :=
   diffDiv dx (fun i => co.Dw k i) (W (k + 1)) j
     - divX dx (fun i => co.Dw k i) j * DeltaX dx (W (k + 1)) j
