@@ -89,4 +89,31 @@ theorem sbp_Lx {M : ℕ} {dx : ℝ} (hdx : dx ≠ 0) (hM : 1 ≤ M) (a : ℕ →
   rw [hs]
   ring
 
+/-- **桥接**：`FVMNew.ip = FVM.ip`（因 `dx · trapW M j = wMac M dx j`）。 -/
+theorem ip_eq_FVM (M : ℕ) (dx : ℝ) (f g : Grid) :
+    ip M dx f g = _root_.FVM.ip M dx f g := by
+  unfold ip
+  unfold _root_.FVM.ip
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  unfold wMac _root_.FVM.trapW
+  split_ifs <;> ring
+
+/-- `ip` 的 Cauchy–Schwarz（借用 `FVM.ip_cs`）。 -/
+theorem ip_abs_le {M : ℕ} {dx : ℝ} (hdx : 0 ≤ dx) (u v : Grid) :
+    |ip M dx u v| ≤ _root_.FVM.l2 M dx u * _root_.FVM.l2 M dx v := by
+  have h := _root_.FVM.ip_cs (M := M) (dx := dx) hdx u v
+  rw [← ip_eq_FVM (M := M) (dx := dx) (f := u) (g := v)] at h
+  exact h
+
+/-- `ip` 的 Young 不等式（借用 `FVM.ip_abs_le_young`）。 -/
+theorem ip_abs_le_young {M : ℕ} {dx : ℝ} (hdx : 0 ≤ dx) {ε : ℝ} (hε : 0 < ε) (u v : Grid) :
+    |ip M dx u v| ≤ (ε / 2) * ip M dx u u + (1 / (2 * ε)) * ip M dx v v := by
+  have h := _root_.FVM.ip_abs_le_young (M := M) (dx := dx) hdx hε u v
+  rw [← ip_eq_FVM (M := M) (dx := dx) (f := u) (g := v),
+      ← ip_eq_FVM (M := M) (dx := dx) (f := u) (g := u),
+      ← ip_eq_FVM (M := M) (dx := dx) (f := v) (g := v)] at h
+  exact h
+
 end FVMNew
