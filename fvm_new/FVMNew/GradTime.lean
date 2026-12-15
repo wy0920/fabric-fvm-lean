@@ -97,4 +97,68 @@ theorem diffDiv_sum_time_step {M : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt
         + dt / 2 * (∑ j ∈ Finset.range M,
             K j * (dxDiff dx (fun i => (z (k + 1) i - z k i) / dt) j) ^ 2 * dx) := hg
   rw [hs, hg']
+/-- **`W_int` 行的主能量步**：`tested_W_int_dt` 的右端用 `diffDiv_sum_time_step` 化开：
+扩散项 → `−(1/(2Δt))(S_{k+1}−S_k) − (Δt/2)Σ D_w(δ_x δ_t ζ)² − 两个边界项`；
+另外三块（`−divX·Δ`、`gamCEerr`、`RT`）保留为来源和。 -/
+theorem tested_W_int_dt_step {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {RT : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (h : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
+        = diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+          - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+          + gamCEerr co k j Tex T Caex Ca + RT j) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j)
+        * dtDiff dt (sub2 Wex W) k j)
+      = - (((∑ j ∈ Finset.range M, co.Dw k j
+                * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+              - (∑ j ∈ Finset.range M, co.Dw k j
+                * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt)
+            + dt / 2 * (∑ j ∈ Finset.range M,
+                co.Dw k j * (dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j) ^ 2 * dx))
+        - co.Dw k 0 * dxDiff dx (sub2 Wex W (k + 1)) 0 * dtDiff dt (sub2 Wex W) k 0
+        + co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1) * dtDiff dt (sub2 Wex W) k M
+        - (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j)
+            * dtDiff dt (sub2 Wex W) k j)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamCEerr co k j Tex T Caex Ca
+            * dtDiff dt (sub2 Wex W) k j)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j * dtDiff dt (sub2 Wex W) k j) := by
+  have htest := tested_W_int_dt (M := M) (dx := dx) (dt := dt) (k := k) (nc := nc) h
+  rw [htest]
+  have hsplit : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+          - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+          + gamCEerr co k j Tex T Caex Ca + RT j)
+        * dtDiff dt (sub2 Wex W) k j)
+      = (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j)
+        - (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+            * (divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j)
+            * dtDiff dt (sub2 Wex W) k j)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamCEerr co k j Tex T Caex Ca
+            * dtDiff dt (sub2 Wex W) k j)
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j * dtDiff dt (sub2 Wex W) k j) := by
+    have hterm : ∀ j ∈ Finset.Ico 1 M,
+        wMac M dx j
+          * (diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+            - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+            + gamCEerr co k j Tex T Caex Ca + RT j)
+          * dtDiff dt (sub2 Wex W) k j
+        = wMac M dx j * diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j
+          - wMac M dx j
+            * (divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j)
+            * dtDiff dt (sub2 Wex W) k j
+          + wMac M dx j * gamCEerr co k j Tex T Caex Ca * dtDiff dt (sub2 Wex W) k j
+          + wMac M dx j * RT j * dtDiff dt (sub2 Wex W) k j := by
+      intro j _
+      ring
+    rw [Finset.sum_congr rfl hterm]
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [hsplit]
+  rw [diffDiv_sum_time_step hdx.ne' hdt.ne' hM (fun i => co.Dw k i) (sub2 Wex W) k]
 end FVMNew
