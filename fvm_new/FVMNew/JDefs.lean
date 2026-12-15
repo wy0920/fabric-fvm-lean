@@ -87,4 +87,22 @@ def J3 {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoe
           + divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
             * dtDiff dt (sub2 Wex W) k j))
 
+/-- tex 798–803 的 `J_7^k`（边界半单元截断余项项）：
+
+`μ_{T,0} \tilde r_{1,0} δ_t e_0 + μ_{T,M} \tilde r_{1,M} δ_t e_M
+ + μ_{C,0} \tilde r_{2,0} δ_t ξ_0 + μ_{C,M} \tilde r_{2,M} δ_t ξ_M
+ + \tilde r_{3,0} δ_t ζ_0 + \tilde r_{3,M} δ_t ζ_M`，
+
+其中 `\tilde r_{m,j}^k = (Δx/2)\hat R_{m,j}^k`（`j=0,M`，`m=1,2,3`）。
+Lean 模型未定义截断余项 `\hat R`，故这里把六个 `\tilde r` 作为参数传入。 -/
+def J7 (dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
+    (rT0 rTM rC0 rCM rW0 rWM : ℝ) : ℝ :=
+  muT co nc k 0 * rT0 * dtDiff dt (sub2 Tex T) k 0
+    + muT co nc k M * rTM * dtDiff dt (sub2 Tex T) k M
+    + muC co nc k 0 * rC0 * dtDiff dt (sub2 Caex Ca) k 0
+    + muC co nc k M * rCM * dtDiff dt (sub2 Caex Ca) k M
+    + rW0 * dtDiff dt (sub2 Wex W) k 0
+    + rWM * dtDiff dt (sub2 Wex W) k M
+
 end FVMNew
