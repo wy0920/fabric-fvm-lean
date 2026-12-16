@@ -69,4 +69,118 @@ theorem storageMac_split {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [sum_range_eq_zero_Ico_last hM, sum_range_eq_zero_Ico_last hM, sum_range_eq_zero_Ico_last hM]
   ring
 
+/-- **`eq:lhs_storage` 的宏观储存项下界**：
+`c₀(‖δ_te‖²+‖δ_tξ‖²+‖δ_tζ‖²) ≤ storageMac`（`c₀ ≤ C_min μ_{T,min}`、`c₀ ≤ ε_min μ_{C,min}`、
+`c₀ ≤ ρ(1−ε₀)`）。 -/
+theorem storageMac_ge {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {Cmin muTmin epsMin muCmin eps0 c0 : ℝ}
+    (hdx : 0 < dx)
+    (hCmin : 0 ≤ Cmin) (hmuTmin : 0 ≤ muTmin)
+    (hepsMin : 0 ≤ epsMin) (hmuCmin : 0 ≤ muCmin)
+    (hrho : 0 ≤ p.rho) (heps0 : eps0 < 1) (hc0 : 0 ≤ c0)
+    (hc0T : c0 ≤ Cmin * muTmin) (hc0C : c0 ≤ epsMin * muCmin)
+    (hc0W : c0 ≤ p.rho * (1 - eps0))
+    (hCv : ∀ j, Cmin ≤ co.Cv k j)
+    (hmuT : ∀ j, muTmin ≤ muT co nc k j)
+    (heps : ∀ j, epsMin ≤ co.eps k j)
+    (hmuC : ∀ j, muCmin ≤ muC co nc k j)
+    (hWeps : ∀ j, co.eps k j ≤ eps0) :
+    c0 * (l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+          (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k := by
+  unfold storageMac ip l2sq
+  have hw : ∀ j, 0 ≤ wMac M dx j := fun j => le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have hTterm : ∀ j, c0 * (wMac M dx j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+      ≤ wMac M dx j * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+    intro j
+    have hprod : c0 ≤ co.Cv k j * muT co nc k j := by
+      have h1 : Cmin ≤ co.Cv k j := hCv j
+      have h2 : muTmin ≤ muT co nc k j := hmuT j
+      have h3 : Cmin * muTmin ≤ co.Cv k j * muT co nc k j :=
+        mul_le_mul h1 h2 hmuTmin (le_trans hCmin h1)
+      exact le_trans hc0T h3
+    have hd : 0 ≤ (dtDiff dt (sub2 Tex T) k j) ^ 2 := sq_nonneg _
+    have hprod_d : c0 * (dtDiff dt (sub2 Tex T) k j) ^ 2
+        ≤ (co.Cv k j * muT co nc k j) * (dtDiff dt (sub2 Tex T) k j) ^ 2 :=
+      mul_le_mul_of_nonneg_right hprod hd
+    have hm := mul_le_mul_of_nonneg_left hprod_d (hw j)
+    have e1 : c0 * (wMac M dx j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        = wMac M dx j * (c0 * (dtDiff dt (sub2 Tex T) k j) ^ 2) := by ring
+    have e2 : wMac M dx j * (co.Cv k j * muT co nc k j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        = wMac M dx j * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+            * (muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by ring
+    linarith [hm, e1.le, e1.ge, e2.le, e2.ge]
+  have hCterm : ∀ j, c0 * (wMac M dx j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+      ≤ wMac M dx j * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+    intro j
+    have hprod : c0 ≤ co.eps k j * muC co nc k j := by
+      have h1 : epsMin ≤ co.eps k j := heps j
+      have h2 : muCmin ≤ muC co nc k j := hmuC j
+      have h3 : epsMin * muCmin ≤ co.eps k j * muC co nc k j :=
+        mul_le_mul h1 h2 hmuCmin (le_trans hepsMin h1)
+      exact le_trans hc0C h3
+    have hd : 0 ≤ (dtDiff dt (sub2 Caex Ca) k j) ^ 2 := sq_nonneg _
+    have hprod_d : c0 * (dtDiff dt (sub2 Caex Ca) k j) ^ 2
+        ≤ (co.eps k j * muC co nc k j) * (dtDiff dt (sub2 Caex Ca) k j) ^ 2 :=
+      mul_le_mul_of_nonneg_right hprod hd
+    have hm := mul_le_mul_of_nonneg_left hprod_d (hw j)
+    have e1 : c0 * (wMac M dx j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        = wMac M dx j * (c0 * (dtDiff dt (sub2 Caex Ca) k j) ^ 2) := by ring
+    have e2 : wMac M dx j * (co.eps k j * muC co nc k j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        = wMac M dx j * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+            * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by ring
+    linarith [hm, e1.le, e1.ge, e2.le, e2.ge]
+  have hWterm : ∀ j, c0 * (wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2)
+      ≤ wMac M dx j * (p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j)
+          * dtDiff dt (sub2 Wex W) k j := by
+    intro j
+    have hle : co.eps k j ≤ eps0 := hWeps j
+    have hprod : c0 ≤ p.rho * (1 - co.eps k j) := by
+      have h1 : 1 - eps0 ≤ 1 - co.eps k j := by linarith
+      have h2 : p.rho * (1 - eps0) ≤ p.rho * (1 - co.eps k j) :=
+        mul_le_mul_of_nonneg_left h1 hrho
+      exact le_trans hc0W h2
+    have hd : 0 ≤ (dtDiff dt (sub2 Wex W) k j) ^ 2 := sq_nonneg _
+    have hprod_d : c0 * (dtDiff dt (sub2 Wex W) k j) ^ 2
+        ≤ (p.rho * (1 - co.eps k j)) * (dtDiff dt (sub2 Wex W) k j) ^ 2 :=
+      mul_le_mul_of_nonneg_right hprod hd
+    have hm := mul_le_mul_of_nonneg_left hprod_d (hw j)
+    have e1 : c0 * (wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2)
+        = wMac M dx j * (c0 * (dtDiff dt (sub2 Wex W) k j) ^ 2) := by ring
+    have e2 : wMac M dx j * (p.rho * (1 - co.eps k j) * (dtDiff dt (sub2 Wex W) k j) ^ 2)
+        = wMac M dx j * (p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j)
+            * dtDiff dt (sub2 Wex W) k j := by ring
+    linarith [hm, e1.le, e1.ge, e2.le, e2.ge]
+  have hS1 : c0 * (∑ j ∈ Finset.range (M + 1),
+        wMac M dx j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+          * (muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun j _ => hTterm j)
+  have hS2 : c0 * (∑ j ∈ Finset.range (M + 1),
+        wMac M dx j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+          * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun j _ => hCterm j)
+  have hS3 : c0 * (∑ j ∈ Finset.range (M + 1),
+        wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j * (p.rho * (1 - co.eps k j)
+          * dtDiff dt (sub2 Wex W) k j) * dtDiff dt (sub2 Wex W) k j := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun j _ => hWterm j)
+  have e : c0 * ((∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        + (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        + (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2))
+      = c0 * (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        + c0 * (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        + c0 * (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2) := by ring
+  linarith [hS1, hS2, hS3, e.le, e.ge]
+
 end FVMNew

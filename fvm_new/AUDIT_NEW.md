@@ -183,8 +183,9 @@ These points are also stated in `README.md`, Section 4.
 | Interior-sum weighted bound `Δx·Σ_{Ico} f² ≤ l2sq f` | `dx_Ico_sum_le_l2sq` | `AvgBound` | proved |
 | J_3 (`eq:est_J3`) ledger shape | `J3_le_ledger` | `JInst` | proved |
 | J_4 (`eq:est_J4`) ledger shape | `J4_le_ledger` | `JInst` | proved |
+| Storage lower bound `eq:lhs_storage`: `c₀(‖δ_te‖²+‖δ_tξ‖²+‖δ_tζ‖²) ≤ storageMac` | `storageMac_ge` | `MasterLHS` | proved (coefficient bounds explicit) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 417 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 418 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
