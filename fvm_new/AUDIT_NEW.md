@@ -173,8 +173,9 @@ These points are also stated in `README.md`, Section 4.
 | J_5 (`eq:est_J5`) closing: the `1/(2ε)` Young remainders via `l2sq_dtDiff_le` | `l2sq_nonneg`, `J5_Theta_mu_le`, `J5_young_arith`, `J5_young_rem_le` | `JInst` | proved |
 | J_5 (`eq:est_J5`) closing: square-bound term (`C_ΓΔt ≤ ε`) and combined step | `E3`, `J5_first_term_le`, `J5_le_est_step` | `JInst` | proved |
 | J_5 (`eq:est_J5`) final explicit estimate and `est_J5` assembly | `E3_le_E0`, `J5_R_eps_le`, `J5_le_est`, `J5_le_est_assembled` | `JInst` | proved |
+| J_1 (`eq:est_J1`) grid-level assembly (`est_J1` + Γ_s Young terms + E0 form) | `J1_GamS_young_C`, `J1_le_pieces`, `J1_le_est` | `JInst` | proved (radial data and Γ_s-error bounds are explicit hypotheses) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 401 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 404 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).

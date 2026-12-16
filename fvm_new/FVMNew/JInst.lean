@@ -4,6 +4,7 @@ import FVMNew.J3Convection
 import FVMNew.J4Coeff
 import FVMNew.J7TimeSum
 import FVMNew.V2Assembly
+import FVMNew.J1Young
 
 /-!
 # 第 4 步开始：把标量估计实例化到网格层 `J_i` 上
@@ -2562,5 +2563,162 @@ theorem J5_le_est_assembled {M N : ℕ} {p : Params} {dx dt : ℝ}
                   (sub2 Wex W (k + 1)) (etaSq (k + 1)))
         + CD * D2 := by ring
   linarith [hfinal, hring.le, hring.ge]
+
+/-! ### `J_1`：`est_J1` 与 `Γ_s` 项的 Young 组装 -/
+
+/-- **`J_1` 的 `Γ_s` 项（水蒸气测试）Young 缩并**。 -/
+theorem J1_GamS_young_C {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} {ε : ℝ}
+    (hdx : 0 ≤ dx) (hε : 0 < ε) (GamSEx GamS : ℕ → ℝ) :
+    |ip M dx (fun j => GamSEx j - GamS j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+      ≤ (ε / 2) * ip M dx (fun j => GamSEx j - GamS j)
+            (fun j => GamSEx j - GamS j)
+        + (1 / (2 * ε)) * ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) :=
+  ip_abs_le_young hdx hε _ _
+
+/-- **`J_1` 的 `est_J1` 实例化 + 两个 `Γ_s` 项**：
+`J_1 = tq + tR + ⟨λG, μ_Tδ_te⟩ − ⟨G, μ_Cδ_tξ⟩`，其中 `tq = q·R_b`、`tR ≤ (2/R_f²)n₂n₁`，
+且 `q, R_b` 满足 `est_J1` 的两条假设；四个 `Γ_s` 项用 Young 缩并。 -/
+theorem J1_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (GamSEx GamS : ℕ → ℝ)
+    {q Rb n1 n2 Rf Cb S D eps : ℝ}
+    (hdx : 0 ≤ dx) (heps : 0 < eps) (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (htq : tq = q * Rb) (htR : tR ≤ 2 / Rf ^ 2 * (n2 * n1))
+    (hq2 : q ^ 2 ≤ 4 / Rf ^ 2 * (n1 ^ 2 + n2 ^ 2))
+    (hRb2 : Rb ^ 2 ≤ Cb * (S ^ 2 + D ^ 2)) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR GamSEx GamS
+      ≤ (1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) + 4 * Cb * (S ^ 2 + D ^ 2))
+        + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4)
+        + (eps / 2) * (l2sq M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+            + l2sq M dx (fun j => GamSEx j - GamS j))
+        + (1 / (2 * eps)) * (l2sq M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + l2sq M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)) := by
+  have hq : |q * Rb| ≤ 1 / 16 * q ^ 2 + 4 * Rb ^ 2 := j1_cross_young
+  have hmain := est_J1 hRf hCb hq hq2 hRb2
+  have hA := J1_GamS_young (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (k := k) hdx heps GamSEx GamS
+  have hB := J1_GamS_young_C (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) hdx heps GamSEx GamS
+  simp only [ip_self_eq_l2sq] at hA hB
+  unfold J1
+  have htq_le : tq ≤ |q * Rb| := by
+    rw [htq]
+    exact le_abs_self _
+  have hpos2 : -(ip M dx (fun j => GamSEx j - GamS j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      ≤ |ip M dx (fun j => GamSEx j - GamS j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)| := by
+    have h := le_abs_self (-(ip M dx (fun j => GamSEx j - GamS j)
+      (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)))
+    simpa [abs_neg] using h
+  have htri : ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      - ip M dx (fun j => GamSEx j - GamS j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      ≤ |ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+          (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+        + |ip M dx (fun j => GamSEx j - GamS j)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)| := by
+    linarith [le_abs_self (ip M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+      (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)), hpos2]
+  linarith [hmain, hA, hB, htq_le, htR, htri]
+
+/-- **`J_1` 的显式估计（`T/E0` 形态）**：把 `J1_le_pieces` 的两个测试自积用
+`l2sq_dtDiff_le` 化为 `E0^{k+1}+E0^k`，并用 `hGerr` 界住 `Γ_s` 误差项。 -/
+theorem J1_le_est {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (GamSEx GamS : ℕ → ℝ)
+    {q Rb n1 n2 Rf Cb S D eps cTm cC CG : ℝ}
+    (etaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (heps : 0 < eps) (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC) (hCG : 0 ≤ CG)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (htq : tq = q * Rb) (htR : tR ≤ 2 / Rf ^ 2 * (n2 * n1))
+    (hq2 : q ^ 2 ≤ 4 / Rf ^ 2 * (n1 ^ 2 + n2 ^ 2))
+    (hRb2 : Rb ^ 2 ≤ Cb * (S ^ 2 + D ^ 2))
+    (hGerr : l2sq M dx (fun j => co.lam k j * (GamSEx j - GamS j))
+        + l2sq M dx (fun j => GamSEx j - GamS j)
+        ≤ CG * (l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Caex Ca (k + 1))
+            + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)))
+    (hetaK : 0 ≤ etaSq k) (hetaK1 : 0 ≤ etaSq (k + 1)) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR GamSEx GamS
+      ≤ ((1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) + 4 * Cb * (S ^ 2 + D ^ 2))
+          + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4))
+        + (eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2))
+          * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+                (etaSq (k + 1))
+            + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)) := by
+  have h := J1_le_pieces (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) tq tR GamSEx GamS
+    (q := q) (Rb := Rb) (n1 := n1) (n2 := n2) (Rf := Rf) (Cb := Cb)
+    (S := S) (D := D) (eps := eps) hdx.le heps hRf hCb htq htR hq2 hRb2
+  have hmuTle := l2sq_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => muT co nc k j) (g := dtDiff dt (sub2 Tex T) k) (c := cTm) hcTm hmuT
+  have hmuCle := l2sq_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => muC co nc k j) (g := dtDiff dt (sub2 Caex Ca) k) (c := cC) hcC hmu
+  have hT := l2sq_dtDiff_le (M := M) (dx := dx) hdx hdt (z := sub2 Tex T) k
+  have hC := l2sq_dtDiff_le (M := M) (dx := dx) hdx hdt (z := sub2 Caex Ca) k
+  have hAe0 := l2sq_nonneg (M := M) hdx (sub2 Tex T (k + 1))
+  have hAe1 := l2sq_nonneg (M := M) hdx (sub2 Tex T k)
+  have hAx0 := l2sq_nonneg (M := M) hdx (sub2 Caex Ca (k + 1))
+  have hAx1 := l2sq_nonneg (M := M) hdx (sub2 Caex Ca k)
+  have htest : (1 / (2 * eps)) *
+        (l2sq M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          + l2sq M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      ≤ (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) *
+        (l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Caex Ca (k + 1))
+          + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)) := by
+    have hm1 : l2sq M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        ≤ cTm ^ 2 * (2 / dt ^ 2 * (l2sq M dx (sub2 Tex T (k + 1))
+            + l2sq M dx (sub2 Tex T k))) :=
+      le_trans hmuTle (mul_le_mul_of_nonneg_left hT (sq_nonneg cTm))
+    have hm2 : l2sq M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        ≤ cC ^ 2 * (2 / dt ^ 2 * (l2sq M dx (sub2 Caex Ca (k + 1))
+            + l2sq M dx (sub2 Caex Ca k))) :=
+      le_trans hmuCle (mul_le_mul_of_nonneg_left hC (sq_nonneg cC))
+    have hc1 : (0 : ℝ) ≤ 1 / (2 * eps) := by positivity
+    have hmul := mul_le_mul_of_nonneg_left (add_le_add hm1 hm2) hc1
+    have hAL : 0 ≤ l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Tex T k) := by linarith
+    have hBL : 0 ≤ l2sq M dx (sub2 Caex Ca (k + 1)) + l2sq M dx (sub2 Caex Ca k) := by linarith
+    have hcA : cTm ^ 2 / (eps * dt ^ 2) ≤ (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      linarith [sq_nonneg cC]
+    have hcB : cC ^ 2 / (eps * dt ^ 2) ≤ (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      linarith [sq_nonneg cTm]
+    have hcoefA := mul_le_mul_of_nonneg_right hcA hAL
+    have hcoefB := mul_le_mul_of_nonneg_right hcB hBL
+    have heq1 : (1 / (2 * eps)) *
+          (cTm ^ 2 * (2 / dt ^ 2 * (l2sq M dx (sub2 Tex T (k + 1))
+              + l2sq M dx (sub2 Tex T k)))
+            + cC ^ 2 * (2 / dt ^ 2 * (l2sq M dx (sub2 Caex Ca (k + 1))
+                + l2sq M dx (sub2 Caex Ca k))))
+        = cTm ^ 2 / (eps * dt ^ 2)
+            * (l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Tex T k))
+          + cC ^ 2 / (eps * dt ^ 2)
+            * (l2sq M dx (sub2 Caex Ca (k + 1)) + l2sq M dx (sub2 Caex Ca k)) := by
+      field_simp
+    rw [heq1] at hmul
+    linarith [hmul, hcoefA, hcoefB]
+  have hGpart := mul_le_mul_of_nonneg_left hGerr (by positivity : (0 : ℝ) ≤ eps / 2)
+  have hE2 : l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Caex Ca (k + 1))
+        + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)
+      ≤ E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+            (etaSq (k + 1))
+        + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k) := by
+    unfold E0
+    have hz0 := l2sq_nonneg (M := M) hdx (sub2 Wex W (k + 1))
+    have hz1 := l2sq_nonneg (M := M) hdx (sub2 Wex W k)
+    linarith [hz0, hz1, hetaK, hetaK1]
+  have hcoef : 0 ≤ eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) := by positivity
+  have hmulE := mul_le_mul_of_nonneg_left hE2 hcoef
+  linarith [h, htest, hGpart, hmulE]
 
 end FVMNew
