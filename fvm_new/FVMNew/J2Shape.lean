@@ -1,4 +1,5 @@
 import FVMNew.J2Bound
+import FVMNew.J2Merge
 
 /-!
 # `J_2` 的 `j2_telescope` 形状
@@ -324,5 +325,85 @@ theorem J2_le_j2shape {M N : ℕ} {p : Params} {dx dt : ℝ}
               + Hbdy p dx co nc Tex T Caex Ca Wex W k k) := by
     linarith [hsum_eq, hX, hsumHb]
   linarith [hexp, hWS]
+
+set_option maxHeartbeats 1000000 in
+/-- **`J_2` 的 `j2_telescope` 结论形式**（`H₁ := Hbdy_{k+1}`、`H₂ := Hbdy_k`、`T₂ := 0`）。 -/
+theorem J2_j2telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {eps cT cC AmaxT AmaxC K1 K2 : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hAT : 0 ≤ ∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+    (hAC : 0 ≤ ∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+    (hAW : 0 ≤ ∑ j ∈ Finset.range M,
+        co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+    (hbT0 : 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hbTM : 0 ≤ muT co nc k M / (2 * RtM p))
+    (hbC0 : 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hbCM : 0 ≤ muC co nc k M / (2 * RdM p))
+    (heps : 0 < eps) (hcT : 0 < cT) (hcC : 0 < cC)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)
+    (hA : ∀ j ∈ Finset.range M, |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ AmaxT)
+    (hB : ∀ j ∈ Finset.range M, |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ AmaxC)
+    (hD1 : (co.D_node k 0 - co.D_half k 0) ^ 2 ≤ K1)
+    (hD2 : (co.D_node k M - co.D_half k (M - 1)) ^ 2 ≤ K2)
+    (hwT : ∀ j ∈ Finset.range M,
+      cT ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+    (hwC : ∀ j ∈ Finset.range M,
+      cC ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+    (hgT : 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgC : 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hgW : 0 ≤ gradW dx co Wex W k (k + 1))
+    (hHk : 0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W k k) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+      ≤ eps * (dx * ((∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+          + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2 + 0)
+        + (2 * (AmaxT ^ 2 * 1 ^ 2 / (4 * eps * cT))
+            + 2 * (AmaxC ^ 2 * 1 ^ 2 / (4 * eps * cC))
+            + 2 * ((K1 * (muC co nc k 0) ^ 2 + K2 * (muC co nc k M) ^ 2)
+                / (4 * eps * cC * dx)))
+          * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+              + Hbdy p dx co nc Tex T Caex Ca Wex W k k) := by
+  refine j2_telescope
+    (H1 := Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1))
+    (H2 := Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+    (T1 := dx * ((∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+      + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+    (T2 := 0) (eps := eps)
+    (C := 2 * (AmaxT ^ 2 * 1 ^ 2 / (4 * eps * cT))
+      + 2 * (AmaxC ^ 2 * 1 ^ 2 / (4 * eps * cC))
+      + 2 * ((K1 * (muC co nc k 0) ^ 2 + K2 * (muC co nc k M) ^ 2)
+          / (4 * eps * cC * dx)))
+    hdt ?_
+  have hs := J2_le_j2shape (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (eps := eps) (cT := cT) (cC := cC) (AmaxT := AmaxT) (AmaxC := AmaxC)
+    (K1 := K1) (K2 := K2)
+    hdx hdt hM hAT hAC hAW hbT0 hbTM hbC0 hbCM heps hcT hcC hAmaxT hAmaxC hK1 hK2
+    hA hB hD1 hD2 hwT hwC hgT hgC hgW hHk
+  have hT2 : eps * (dx * ((∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+      + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2 + 0)
+      = eps * (dx * ((∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+      + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2) := by ring
+  rw [hT2]
+  exact hs
 
 end FVMNew
