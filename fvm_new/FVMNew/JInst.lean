@@ -1384,4 +1384,12 @@ theorem ip_mul_sq_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid} {c : ℝ}
   rw [e1, e2]
   exact h3
 
+/-- `ip` 的自积 = `l2sq`：`⟨g,g⟩ = l2sq M dx g`。 -/
+theorem ip_self_eq_l2sq {M : ℕ} {dx : ℝ} (g : Grid) :
+    ip M dx g g = l2sq M dx g := by
+  unfold ip l2sq
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
 end FVMNew
