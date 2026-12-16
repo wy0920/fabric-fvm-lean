@@ -1739,4 +1739,36 @@ theorem CG_step {Δt A B c1 c2 CG eps δ δ' δ'' : ℝ}
     nlinarith [this]
   linarith [hmul, hstep2, hfinal, h4]
 
+/-- **“时间增量块”的加权和形式**（`CG_step` 逐点相加）：
+`Σ w·Δt(A|δ_te|+B|δ_tξ|)(c₁|δ_te|+c₂|δ_tξ|+|δ_tζ|) ≤ 3C_Γε·Σ w·(δ_te²+δ_tξ²+δ_tζ²)`。 -/
+theorem CG_sum_step {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {Δt A B c1 c2 CG eps : ℝ}
+    {dTe dTx ze : Grid}
+    (hA : A ≤ CG) (hB : B ≤ CG) (hc1 : c1 ≤ CG) (hc2 : c2 ≤ CG)
+    (hA0 : 0 ≤ A) (hB0 : 0 ≤ B) (hc10 : 0 ≤ c1) (hc20 : 0 ≤ c2)
+    (hCG : 1 ≤ CG) (hΔt : 0 ≤ Δt) (hCGt : CG * Δt ≤ eps) :
+    (∑ j ∈ Finset.range (M + 1), wMac M dx j
+        * (Δt * (A * |dTe j| + B * |dTx j|)
+          * (c1 * |dTe j| + c2 * |dTx j| + |ze j|)))
+      ≤ 3 * CG * eps * (∑ j ∈ Finset.range (M + 1), wMac M dx j
+          * ((dTe j) ^ 2 + (dTx j) ^ 2 + (ze j) ^ 2)) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro j _
+  have hw0 : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have hstep := CG_step (Δt := Δt) (A := A) (B := B) (c1 := c1) (c2 := c2) (CG := CG)
+    (eps := eps) (δ := |dTe j|) (δ' := |dTx j|) (δ'' := |ze j|)
+    hA hB hc1 hc2 hA0 hB0 hc10 hc20 hCG hΔt (abs_nonneg _) (abs_nonneg _) (abs_nonneg _) hCGt
+  have e : (|dTe j|) ^ 2 + (|dTx j|) ^ 2 + (|ze j|) ^ 2
+      = (dTe j) ^ 2 + (dTx j) ^ 2 + (ze j) ^ 2 := by rw [sq_abs, sq_abs, sq_abs]
+  rw [e] at hstep
+  have hw := mul_le_mul_of_nonneg_left hstep hw0
+  have e2 : wMac M dx j * (Δt * (A * |dTe j| + B * |dTx j|)
+        * (c1 * |dTe j| + c2 * |dTx j| + |ze j|))
+      = wMac M dx j * (Δt * (A * |dTe j| + B * |dTx j|)
+        * (c1 * |dTe j| + c2 * |dTx j| + |ze j|)) := rfl
+  have e3 : 3 * CG * eps * (wMac M dx j * ((dTe j) ^ 2 + (dTx j) ^ 2 + (ze j) ^ 2))
+      = wMac M dx j * (3 * CG * eps * ((dTe j) ^ 2 + (dTx j) ^ 2 + (ze j) ^ 2)) := by ring
+  rw [e3]
+  exact hw
+
 end FVMNew
