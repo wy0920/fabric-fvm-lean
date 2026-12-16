@@ -1496,4 +1496,32 @@ theorem l2sq_le_of_abs_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid}
     linarith [h6, h7, h8]
   exact mul_le_mul_of_nonneg_left h1 hw
 
+/-- 逐点平方界 ⟹ `l2sq` 加权和界：`(f j)² ≤ G j` ⟹ `l2sq f ≤ Σ wMac·G`（`Δx > 0`）。 -/
+theorem l2sq_le_sum_of_sq_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f : Grid} {G : ℕ → ℝ}
+    (h : ∀ j, (f j) ^ 2 ≤ G j) :
+    l2sq M dx f ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j * G j := by
+  unfold l2sq
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  exact mul_le_mul_of_nonneg_left (h j) hw
+
+/-- 逐点绝对值界 ⟹ `l2sq` 加权和界：`|f j| ≤ g j` ⟹
+`l2sq f ≤ Σ wMac·(g j)²`（`Δx > 0`）。 -/
+theorem l2sq_le_sum_of_abs_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid}
+    (h : ∀ j, |f j| ≤ g j) :
+    l2sq M dx f ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j * (g j) ^ 2 := by
+  apply l2sq_le_sum_of_sq_le hdx
+  intro j
+  have h2 := h j
+  have h3 : 0 ≤ g j := le_trans (abs_nonneg (f j)) h2
+  have h1 : (f j) ^ 2 ≤ (g j) ^ 2 := by
+    have h4 : 0 ≤ g j - |f j| := by linarith
+    have h5 : 0 ≤ g j + |f j| := by linarith [abs_nonneg (f j), h3]
+    have h6 : 0 ≤ (g j - |f j|) * (g j + |f j|) := mul_nonneg h4 h5
+    have h7 : (g j) ^ 2 - |f j| ^ 2 = (g j - |f j|) * (g j + |f j|) := by ring
+    have h8 : |f j| ^ 2 = (f j) ^ 2 := sq_abs (f j)
+    linarith [h6, h7, h8]
+  exact h1
+
 end FVMNew
