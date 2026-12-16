@@ -1524,4 +1524,11 @@ theorem l2sq_le_sum_of_abs_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid}
     linarith [h6, h7, h8]
   exact h1
 
+/-- 加权和的线性组合引理：`Σ (c·(w·a) + c·(w·b)) = c·Σ(w·a) + c·Σ(w·b)`。 -/
+theorem sum_weighted_lincomb {M : ℕ} (w : ℕ → ℝ) (c : ℝ) (a b : ℕ → ℝ) :
+    (∑ j ∈ Finset.range (M + 1), (c * (w j * a j) + c * (w j * b j)))
+      = c * (∑ j ∈ Finset.range (M + 1), w j * a j)
+        + c * (∑ j ∈ Finset.range (M + 1), w j * b j) := by
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+
 end FVMNew
