@@ -1018,4 +1018,60 @@ theorem J5_tangent_decomp {M N : ℕ} {p : Params} {dx dt : ℝ}
           (fun j => dtDiff dt (sub2 Wex W) k j)) := by ring
   linarith [h1, h3, h4]
 
+/-- **`J_5` 三个“系数差”内积项的和界**（`J5_{Cv,eps,rhos}_young` 相加）。 -/
+theorem J5_three_ips_sum {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx : ℕ → ℝ) :
+    |ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+      + |ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+      + |ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)|
+      ≤ (eps / 2) * (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+              (fun j => (co.Cv k j - CvEx j) * dTEx j)
+            + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+              (fun j => (co.eps k j - epsEx j) * dCaEx j)
+            + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+              (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j))
+        + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j)) := by
+  have h1 := J5_Cv_young (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (k := k) hdx.le heps CvEx dTEx
+  have h2 := J5_eps_young (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) hdx.le heps epsEx dCaEx
+  have h3 := J5_rhos_young (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (W := W) (Wex := Wex) (k := k) hdx.le heps rhosEx dWEx
+  have hR : (eps / 2) * (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+          (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+          (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+          (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j))
+      + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+          (fun j => dtDiff dt (sub2 Wex W) k j))
+      = ((eps / 2) * ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+              (fun j => (co.Cv k j - CvEx j) * dTEx j)
+          + (1 / (2 * eps)) * ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+        + ((eps / 2) * ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+              (fun j => (co.eps k j - epsEx j) * dCaEx j)
+          + (1 / (2 * eps)) * ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        + ((eps / 2) * ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+              (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+          + (1 / (2 * eps)) * ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j)) := by ring
+  linarith [h1, h2, h3, hR]
+
 end FVMNew
