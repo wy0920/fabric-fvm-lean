@@ -1392,4 +1392,34 @@ theorem ip_self_eq_l2sq {M : ℕ} {dx : ℝ} (g : Grid) :
   intro j _
   ring
 
+/-- **`J_5` 的 `Θ` 的耗散界**：三项 μ 加权自积 `≤ c₁²·l2sq(δ_te) + c₂²·l2sq(δ_tξ) + l2sq(δ_tζ)`。 -/
+theorem J5_Theta_le {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {c1 c2 : ℝ}
+    (hdx : 0 < dx) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
+    (h1 : ∀ j, |co.lam k j * muT co nc k j| ≤ c1)
+    (h2 : ∀ j, |muC co nc k j| ≤ c2) :
+    ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)
+      ≤ c1 ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + c2 ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k) := by
+  have a1 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => co.lam k j * muT co nc k j) (g := fun j => dtDiff dt (sub2 Tex T) k j)
+    (c := c1) hc1 h1
+  have a2 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => muC co nc k j) (g := fun j => dtDiff dt (sub2 Caex Ca) k j)
+    (c := c2) hc2 h2
+  have e1 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Tex T) k)
+  have e2 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Caex Ca) k)
+  have e3 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Wex W) k)
+  rw [e1] at a1
+  rw [e2] at a2
+  rw [e3]
+  linarith [a1, a2]
+
 end FVMNew
