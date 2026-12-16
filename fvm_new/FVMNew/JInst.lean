@@ -3167,4 +3167,270 @@ theorem J3_le_ledger {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
           (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)) := by ring
   linarith [hTsum, hCsum, hDsum, hWsum, hcomb.le, hcomb.ge, hcomb2.le, hcomb2.ge]
 
+/-! ### `J_4` 的账本形状 -/
+
+/-- **`J_4` 的账本形状**：四个系数误差项分别用 `j4_{A,B,D,Dw}_bound`，
+耗散部分化为 `ε·C·𝓣`，其余进入 `C₄`。 -/
+theorem J4_le_ledger {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dA dB dD dDw : ℕ → ℝ) {eps KA KB KD KW cTm cC : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hKA : 0 ≤ KA) (hKB : 0 ≤ KB) (hKD : 0 ≤ KD) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hdA : ∀ j ∈ Finset.range M, (dA j) ^ 2 ≤ KA)
+    (hdB : ∀ j ∈ Finset.range M, (dB j) ^ 2 ≤ KB)
+    (hdD : ∀ j ∈ Finset.Ico 1 M, (divX dx dD j) ^ 2 ≤ KD)
+    (hdDw : ∀ j ∈ Finset.Ico 1 M, (divX dx dDw j) ^ 2 ≤ KW) :
+    J4 dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dA dB dD dDw
+      ≤ eps * ((2 * cTm ^ 2 + 2 * cC ^ 2 + 2) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + (KA / (4 * eps) * slopeSq M dx (Tex (k + 1))
+          + KB / (4 * eps) * slopeSq M dx (Caex (k + 1))
+          + dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+                (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+            + KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+                (DeltaX dx (Wex (k + 1)) j) ^ 2))) := by
+  set Ts : ℝ := Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+      (fun i => dtDiff dt (sub2 Caex Ca) i)
+      (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k with hTs
+  have hTseq : l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+        + l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+        + l2sq M dx (fun j => dtDiff dt (sub2 Wex W) k j) ≤ Ts := by
+    rw [hTs, Tseq_eq]
+    linarith [hEta]
+  have hT1 := l2sq_nonneg (M := M) hdx (fun j => dtDiff dt (sub2 Tex T) k j)
+  have hT2 := l2sq_nonneg (M := M) hdx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+  have hT3 := l2sq_nonneg (M := M) hdx (fun j => dtDiff dt (sub2 Wex W) k j)
+  have hdTe : l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j) ≤ Ts := by linarith
+  have hdTx : l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j) ≤ Ts := by linarith
+  have hA := j4_A_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (k := k) dA (eps := eps) (K := KA) heps hKA hdA
+  have hB := j4_B_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) dB (eps := eps) (K := KB) heps hKB hdB
+  have hD := j4_D_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) dD (eps := eps) (K := KD) heps hKD hdD
+  have hW := j4_Dw_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (W := W) (Wex := Wex) (k := k) dDw (eps := eps) (K := KW) heps hKW hdDw
+  have hAsum : dx * (∑ j ∈ Finset.range M,
+        dA j * dxDiff dx (Tex (k + 1)) j
+          * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j)
+      ≤ eps * (2 * cTm ^ 2 * Ts)
+        + KA / (4 * eps) * slopeSq M dx (Tex (k + 1)) := by
+    have hle : dx * (∑ j ∈ Finset.range M,
+          dA j * dxDiff dx (Tex (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j)
+        ≤ dx * |∑ j ∈ Finset.range M,
+          dA j * dxDiff dx (Tex (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j| :=
+      mul_le_mul_of_nonneg_left (le_abs_self _) (le_of_lt hdx)
+    have hstep := mul_le_mul_of_nonneg_left hA (le_of_lt hdx)
+    have heq : dx * (eps * (∑ j ∈ Finset.range M,
+            (avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j) ^ 2)
+          + KA / (4 * eps) * (∑ j ∈ Finset.range M,
+              (dxDiff dx (Tex (k + 1)) j) ^ 2))
+        = eps * (dx * (∑ j ∈ Finset.range M,
+              (avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j) ^ 2))
+          + KA / (4 * eps) * (dx * (∑ j ∈ Finset.range M,
+              (dxDiff dx (Tex (k + 1)) j) ^ 2)) := by ring
+    have hslope := dx_sum_dxDiff_sq (M := M) hdx.ne' (Tex (k + 1))
+    have havg := dx_avg_sq_le_two_l2sq (M := M) hdx
+      (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    have havg' : dx * (∑ j ∈ Finset.range M,
+          (avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j) ^ 2)
+        ≤ 2 * l2sq M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+      simpa [avg] using havg
+    have hmul := l2sq_mul_sq_le (M := M) (dx := dx) hdx
+      (f := fun j => muT co nc k j) (g := dtDiff dt (sub2 Tex T) k) (c := cTm) hcTm hmuT
+    have havg2 := mul_le_mul_of_nonneg_left hmul (by norm_num : (0 : ℝ) ≤ 2)
+    have heq2 : 2 * (cTm ^ 2 * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j))
+        = 2 * cTm ^ 2 * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j) := by ring
+    have havg3 := mul_le_mul_of_nonneg_left hdTe (by positivity : (0 : ℝ) ≤ 2 * cTm ^ 2)
+    have havg_le : dx * (∑ j ∈ Finset.range M,
+          (avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j) ^ 2)
+        ≤ 2 * cTm ^ 2 * Ts := by linarith [havg', havg2, heq2.le, heq2.ge, havg3]
+    have hfinal := mul_le_mul_of_nonneg_left havg_le (le_of_lt heps)
+    rw [heq] at hstep
+    rw [hslope] at hstep
+    linarith [hle, hstep, hfinal]
+  have hBsum : dx * (∑ j ∈ Finset.range M,
+        dB j * dxDiff dx (Caex (k + 1)) j
+          * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j)
+      ≤ eps * (2 * cC ^ 2 * Ts)
+        + KB / (4 * eps) * slopeSq M dx (Caex (k + 1)) := by
+    have hle : dx * (∑ j ∈ Finset.range M,
+          dB j * dxDiff dx (Caex (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j)
+        ≤ dx * |∑ j ∈ Finset.range M,
+          dB j * dxDiff dx (Caex (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j| :=
+      mul_le_mul_of_nonneg_left (le_abs_self _) (le_of_lt hdx)
+    have hstep := mul_le_mul_of_nonneg_left hB (le_of_lt hdx)
+    have heq : dx * (eps * (∑ j ∈ Finset.range M,
+            (avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j) ^ 2)
+          + KB / (4 * eps) * (∑ j ∈ Finset.range M,
+              (dxDiff dx (Caex (k + 1)) j) ^ 2))
+        = eps * (dx * (∑ j ∈ Finset.range M,
+              (avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j) ^ 2))
+          + KB / (4 * eps) * (dx * (∑ j ∈ Finset.range M,
+              (dxDiff dx (Caex (k + 1)) j) ^ 2)) := by ring
+    have hslope := dx_sum_dxDiff_sq (M := M) hdx.ne' (Caex (k + 1))
+    have havg := dx_avg_sq_le_two_l2sq (M := M) hdx
+      (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+    have havg' : dx * (∑ j ∈ Finset.range M,
+          (avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j) ^ 2)
+        ≤ 2 * l2sq M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+      simpa [avg] using havg
+    have hmul := l2sq_mul_sq_le (M := M) (dx := dx) hdx
+      (f := fun j => muC co nc k j) (g := dtDiff dt (sub2 Caex Ca) k) (c := cC) hcC hmu
+    have havg2 := mul_le_mul_of_nonneg_left hmul (by norm_num : (0 : ℝ) ≤ 2)
+    have heq2 : 2 * (cC ^ 2 * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j))
+        = 2 * cC ^ 2 * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j) := by ring
+    have havg3 := mul_le_mul_of_nonneg_left hdTx (by positivity : (0 : ℝ) ≤ 2 * cC ^ 2)
+    have havg_le : dx * (∑ j ∈ Finset.range M,
+          (avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j) ^ 2)
+        ≤ 2 * cC ^ 2 * Ts := by linarith [havg', havg2, heq2.le, heq2.ge, havg3]
+    have hfinal := mul_le_mul_of_nonneg_left havg_le (le_of_lt heps)
+    rw [heq] at hstep
+    rw [hslope] at hstep
+    linarith [hle, hstep, hfinal]
+  have hDsum : - dx * (∑ j ∈ Finset.Ico 1 M,
+        divX dx dD j * DeltaX dx (Caex (k + 1)) j
+          * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      ≤ eps * Ts + dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)) := by
+    have hle : - dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        ≤ dx * |∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j| := by
+      have hv := le_abs_self (-(∑ j ∈ Finset.Ico 1 M,
+        divX dx dD j * DeltaX dx (Caex (k + 1)) j
+          * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      have hm := mul_le_mul_of_nonneg_left hv (le_of_lt hdx)
+      have e1 : - dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          = dx * (-(∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)) := by ring
+      have e2 : dx * |-(∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+          = dx * |∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j| := by rw [abs_neg]
+      linarith [hm, e1.le, e1.ge, e2.le, e2.ge]
+    have hstep := mul_le_mul_of_nonneg_left hD (le_of_lt hdx)
+    have heq : dx * (eps * (∑ j ∈ Finset.Ico 1 M,
+            (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+          + KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2))
+        = eps * (dx * (∑ j ∈ Finset.Ico 1 M,
+              (dtDiff dt (sub2 Caex Ca) k j) ^ 2))
+          + dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)) := by ring
+    have hIco := dx_Ico_sum_le_l2sq (M := M) hdx (dtDiff dt (sub2 Caex Ca) k)
+    have hmid := mul_le_mul_of_nonneg_left hIco (le_of_lt heps)
+    have hle2 : eps * (dx * (∑ j ∈ Finset.Ico 1 M,
+          (dtDiff dt (sub2 Caex Ca) k j) ^ 2)) ≤ eps * Ts := by
+      have h2 := mul_le_mul_of_nonneg_left hdTx (le_of_lt heps)
+      linarith [hmid, h2]
+    rw [heq] at hstep
+    linarith [hle, hstep, hle2]
+  have hWsum : - dx * (∑ j ∈ Finset.Ico 1 M,
+        divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+          * dtDiff dt (sub2 Wex W) k j)
+      ≤ eps * Ts + dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by
+    have hle : - dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j)
+        ≤ dx * |∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j| := by
+      have hv := le_abs_self (-(∑ j ∈ Finset.Ico 1 M,
+        divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+          * dtDiff dt (sub2 Wex W) k j))
+      have hm := mul_le_mul_of_nonneg_left hv (le_of_lt hdx)
+      have e1 : - dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j)
+          = dx * (-(∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j)) := by ring
+      have e2 : dx * |-(∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j)|
+          = dx * |∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j| := by rw [abs_neg]
+      linarith [hm, e1.le, e1.ge, e2.le, e2.ge]
+    have hstep := mul_le_mul_of_nonneg_left hW (le_of_lt hdx)
+    have heq : dx * (eps * (∑ j ∈ Finset.Ico 1 M,
+            (dtDiff dt (sub2 Wex W) k j) ^ 2)
+          + KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (Wex (k + 1)) j) ^ 2))
+        = eps * (dx * (∑ j ∈ Finset.Ico 1 M,
+              (dtDiff dt (sub2 Wex W) k j) ^ 2))
+          + dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by ring
+    have hIco := dx_Ico_sum_le_l2sq (M := M) hdx (dtDiff dt (sub2 Wex W) k)
+    have hmid := mul_le_mul_of_nonneg_left hIco (le_of_lt heps)
+    have hdW : l2sq M dx (fun j => dtDiff dt (sub2 Wex W) k j) ≤ Ts := by
+      linarith [hTseq, hT1, hT2]
+    have hle2 : eps * (dx * (∑ j ∈ Finset.Ico 1 M,
+          (dtDiff dt (sub2 Wex W) k j) ^ 2)) ≤ eps * Ts := by
+      have h2 := mul_le_mul_of_nonneg_left hdW (le_of_lt heps)
+      linarith [hmid, h2]
+    rw [heq] at hstep
+    linarith [hle, hstep, hle2]
+  unfold J4
+  have hsplitT : dx * (∑ j ∈ Finset.range M,
+        (dA j * dxDiff dx (Tex (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j
+          + dB j * dxDiff dx (Caex (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j))
+      = dx * (∑ j ∈ Finset.range M,
+          dA j * dxDiff dx (Tex (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j)
+        + dx * (∑ j ∈ Finset.range M,
+          dB j * dxDiff dx (Caex (k + 1)) j
+            * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j) := by
+    rw [Finset.sum_add_distrib]
+    ring
+  have hsplitD : dx * (∑ j ∈ Finset.Ico 1 M,
+        (divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+          + divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j))
+      = dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dD j * DeltaX dx (Caex (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        + dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx dDw j * DeltaX dx (Wex (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j) := by
+    rw [Finset.sum_add_distrib]
+    ring
+  rw [hsplitT, hsplitD]
+  have hcomb : eps * (2 * cTm ^ 2 * Ts) + eps * (2 * cC ^ 2 * Ts)
+        + eps * Ts + eps * Ts
+      = eps * ((2 * cTm ^ 2 + 2 * cC ^ 2 + 2) * Ts) := by ring
+  have hcomb2 : dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+        + KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2))
+      = dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2))
+        + dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by ring
+  linarith [hAsum, hBsum, hDsum, hWsum, hcomb.le, hcomb.ge, hcomb2.le, hcomb2.ge]
+
 end FVMNew
