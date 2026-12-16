@@ -950,4 +950,72 @@ theorem ip_sum_three_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (a b c : Grid) :
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
   linarith [hsum, hRHS]
 
+/-- **`J_5` 切线项的分解**：`|⟨ΔΓ_ce, λμ_Tδ_te − μ_Cδ_tξ + δ_tζ⟩|`
+`≤ (ε/2)⟨ΔΓ_ce,ΔΓ_ce⟩ + (3/(2ε))·(⟨λμ_Tδ_te⟩ + ⟨μ_Cδ_tξ⟩ + ⟨δ_tζ⟩)`。 -/
+theorem J5_tangent_decomp {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {eps : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (dGam : ℕ → ℝ) :
+    |ip M dx dGam (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+        + dtDiff dt (sub2 Wex W) k j)|
+      ≤ (eps / 2) * ip M dx dGam dGam
+        + (3 / (2 * eps)) * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j)) := by
+  have h1 := J5_tangent_young (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    hdx.le heps dGam
+  have h2 := ip_sum_three_le (M := M) (dx := dx) hdx
+    (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    (fun j => -(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    (fun j => dtDiff dt (sub2 Wex W) k j)
+  have hv : (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+        + dtDiff dt (sub2 Wex W) k j)
+      = (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+          + (-(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+          + dtDiff dt (sub2 Wex W) k j) := by
+    funext j
+    ring
+  rw [hv] at h1 ⊢
+  have h2' : ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        + (-(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        + dtDiff dt (sub2 Wex W) k j)
+      (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        + (-(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        + dtDiff dt (sub2 Wex W) k j)
+      ≤ 3 * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          + ip M dx (fun j => -(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+            (fun j => -(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+          + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+            (fun j => dtDiff dt (sub2 Wex W) k j)) := h2
+  have h2'' : ip M dx (fun j => -(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+        (fun j => -(muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      = ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+    unfold ip
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [h2''] at h2'
+  have h3 := mul_le_mul_of_nonneg_left h2' (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
+  have h4 : (1 / (2 * eps)) * (3 * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)))
+      = (3 / (2 * eps)) * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+          (fun j => dtDiff dt (sub2 Wex W) k j)) := by ring
+  linarith [h1, h3, h4]
+
 end FVMNew
