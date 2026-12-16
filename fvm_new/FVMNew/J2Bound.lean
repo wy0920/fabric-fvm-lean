@@ -371,4 +371,111 @@ theorem J2_eq_grad_bnd {M N : ℕ} {p : Params} {dx dt : ℝ}
     (Ca := Ca) (Caex := Caex) (k := k) hdt
   linear_combination hmain + hr
 
+/-- **`J_2` 的展开上界**：非正项丢弃，权变与分裂两块用和界（`wtvar_sum_bound`、
+`J2_split_sum_bound`）控制。 -/
+theorem J2_le_expanded {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hAT : 0 ≤ ∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+    (hAC : 0 ≤ ∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+    (hAW : 0 ≤ ∑ j ∈ Finset.range M,
+        co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+    (hbT0 : 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hbTM : 0 ≤ muT co nc k M / (2 * RtM p))
+    (hbC0 : 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hbCM : 0 ≤ muC co nc k M / (2 * RdM p))
+    {AmaxT AmaxC eps K1 K2 : ℝ}
+    (heps : 0 < eps) (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)
+    (hA : ∀ j ∈ Finset.range M, |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ AmaxT)
+    (hB : ∀ j ∈ Finset.range M, |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ AmaxC)
+    (hD1 : (co.D_node k 0 - co.D_half k 0) ^ 2 ≤ K1)
+    (hD2 : (co.D_node k M - co.D_half k (M - 1)) ^ 2 ≤ K2) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      ≤ - (1 / dt) * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        - (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k)
+        + dx * (eps * ((∑ j ∈ Finset.range M,
+                ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+              + (∑ j ∈ Finset.range M,
+                ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+            + (AmaxT ^ 2 * 1 ^ 2 / (4 * eps))
+                * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)
+            + (AmaxC ^ 2 * 1 ^ 2 / (4 * eps))
+                * (∑ j ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+        + (eps * ((dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+            + K1 / (4 * eps) * ((muC co nc k 0) ^ 2
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) 0) ^ 2)
+            + K2 / (4 * eps) * ((muC co nc k M) ^ 2
+                * (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) ^ 2)) := by
+  have hmain := J2_eq_grad_bnd (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    hdx.ne' hdt.ne' hM
+  have hWT := wtvar_sum_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Tex := Tex) (Ca := Ca) (Caex := Caex) (k := k)
+    (AmaxT := AmaxT) (AmaxC := AmaxC) (eps := eps)
+    (by linarith) heps hAmaxT hAmaxC hA hB
+  have hSP := J2_split_sum_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (Ca := Ca) (Caex := Caex) (k := k) (eps := eps)
+    (K1 := K1) (K2 := K2) heps hK1 hK2 hD1 hD2
+  have hsq0 : 0 ≤ (muT co nc k 0 / (2 * p.Rt0))
+        * (sub2 Tex T (k + 1) 0 - sub2 Tex T k 0) ^ 2
+      + (muT co nc k M / (2 * RtM p))
+        * (sub2 Tex T (k + 1) M - sub2 Tex T k M) ^ 2
+      + (muC co nc k 0 / (2 * p.Rd0))
+        * (sub2 Caex Ca (k + 1) 0 - sub2 Caex Ca k 0) ^ 2
+      + (muC co nc k M / (2 * RdM p))
+        * (sub2 Caex Ca (k + 1) M - sub2 Caex Ca k M) ^ 2 := by
+    have s1 := mul_nonneg hbT0 (sq_nonneg (sub2 Tex T (k + 1) 0 - sub2 Tex T k 0))
+    have s2 := mul_nonneg hbTM (sq_nonneg (sub2 Tex T (k + 1) M - sub2 Tex T k M))
+    have s3 := mul_nonneg hbC0 (sq_nonneg (sub2 Caex Ca (k + 1) 0 - sub2 Caex Ca k 0))
+    have s4 := mul_nonneg hbCM (sq_nonneg (sub2 Caex Ca (k + 1) M - sub2 Caex Ca k M))
+    linarith
+  have hA1 : - (dt / 2) * (∑ j ∈ Finset.range M, co.Ke k j
+      * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+      * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx) ≤ 0 := by
+    have := mul_nonneg (by linarith : (0 : ℝ) ≤ dt / 2) hAT
+    linarith
+  have hA2 : - (dt / 2) * (∑ j ∈ Finset.range M, co.D_half k j
+      * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+      * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx) ≤ 0 := by
+    have := mul_nonneg (by linarith : (0 : ℝ) ≤ dt / 2) hAC
+    linarith
+  have hA3 : - (dt / 2) * (∑ j ∈ Finset.range M,
+      co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx) ≤ 0 := by
+    have := mul_nonneg (by linarith : (0 : ℝ) ≤ dt / 2) hAW
+    linarith
+  have hsq : - (1 / dt) * ((muT co nc k 0 / (2 * p.Rt0))
+          * (sub2 Tex T (k + 1) 0 - sub2 Tex T k 0) ^ 2
+        + (muT co nc k M / (2 * RtM p))
+          * (sub2 Tex T (k + 1) M - sub2 Tex T k M) ^ 2
+        + (muC co nc k 0 / (2 * p.Rd0))
+          * (sub2 Caex Ca (k + 1) 0 - sub2 Caex Ca k 0) ^ 2
+        + (muC co nc k M / (2 * RdM p))
+          * (sub2 Caex Ca (k + 1) M - sub2 Caex Ca k M) ^ 2) ≤ 0 := by
+    have h1 : (0 : ℝ) ≤ 1 / dt := by positivity
+    have := mul_nonneg h1 hsq0
+    linarith
+  have n1 := neg_le_abs (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+      * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+      * dxDiff dx (muT co nc k) j * dx)
+  have n2 := neg_le_abs (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+      * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+      * dxDiff dx (muC co nc k) j * dx)
+  have n3 := le_abs_self ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+      * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+  have n4 := neg_le_abs ((co.D_node k M - co.D_half k (M - 1))
+      * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+      * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+  rw [hmain]
+  linarith [hWT, hSP, hA1, hA2, hA3, hsq, n1, n2, n3, n4]
+
 end FVMNew
