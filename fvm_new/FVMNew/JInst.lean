@@ -1624,4 +1624,13 @@ theorem l2sq_sub_add_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (a b c : Grid) :
       = 2 * l2sq M dx (fun j => a j + -b j) + 2 * l2sq M dx c := by ring
   linarith [h1, h3, e3, e4]
 
+/-- 标量提取：`l2sq (c·g) = c²·l2sq g`。 -/
+theorem l2sq_const_mul {M : ℕ} {dx : ℝ} (c : ℝ) (g : Grid) :
+    l2sq M dx (fun j => c * g j) = c ^ 2 * l2sq M dx g := by
+  unfold l2sq
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
 end FVMNew
