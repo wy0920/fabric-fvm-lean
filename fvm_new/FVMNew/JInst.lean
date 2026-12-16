@@ -1805,4 +1805,74 @@ theorem J5_ips_le {M N : ℕ} {p : Params} {dx dt : ℝ}
   have hC := mul_le_mul_of_nonneg_left hB (by positivity : (0 : ℝ) ≤ eps / 2)
   linarith [hA, hC]
 
+/-- **`J_5` 的逐项组装**（切线 + 系数差 + `R`-和，用论文版各界的右端）。 -/
+theorem J5_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dGam e xi CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℝ)
+    {eps Ec Δt A B cT cC c1 c2 c3 K1 K2 K3 : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt)
+    (hA : 0 ≤ A) (hB : 0 ≤ B) (hcT : 0 ≤ cT) (hcC : 0 ≤ cC)
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
+    (hG : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |dtDiff dt (sub2 Wex W) k j|)
+            + Δt * (A * |dtDiff dt (sub2 Tex T) k j| + B * |dtDiff dt (sub2 Caex Ca) k j|))
+    (hlam : ∀ j, |co.lam k j * muT co nc k j| ≤ cT)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hCv : ∀ j, |co.Cv k j - CvEx j| ≤ c1)
+    (heps2 : ∀ j, |co.eps k j - epsEx j| ≤ c2)
+    (hrho : ∀ j, |p.rho * (1 - co.eps k j) - rhosEx j| ≤ c3)
+    (hR1 : ∀ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) ^ 2 ≤ K1)
+    (hR2 : ∀ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) ^ 2 ≤ K2)
+    (hR3 : ∀ j ∈ Finset.Ico 1 M, (R3 j) ^ 2 ≤ K3) :
+    J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3
+      ≤ (eps / 2) * (∑ j ∈ Finset.range (M + 1), wMac M dx j
+          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (dtDiff dt (sub2 Wex W) k j) ^ 2)
+            + 4 * Δt ^ 2 * (A ^ 2 * (dtDiff dt (sub2 Tex T) k j) ^ 2
+              + B ^ 2 * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)))
+        + (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+            + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+            + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+        + (eps / 2) * (c1 ^ 2 * l2sq M dx dTEx + c2 ^ 2 * l2sq M dx dCaEx
+            + c3 ^ 2 * l2sq M dx dWEx)
+        + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+        + dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+              + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+              + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+            + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) := by
+  unfold J5
+  have ht := J5_tangent_final (M := M) (dx := dx) hdx
+    (dGam := dGam) (e := e) (xi := xi) (ze := fun j => dtDiff dt (sub2 Wex W) k j)
+    (dTe := fun j => dtDiff dt (sub2 Tex T) k j)
+    (dTx := fun j => dtDiff dt (sub2 Caex Ca) k j)
+    (lam := fun j => co.lam k j * muT co nc k j) (mu := fun j => muC co nc k j)
+    (Ec := Ec) (Δt := Δt) (A := A) (B := B) (eps := eps) (c1 := cT) (c2 := cC)
+    hEc hΔt hA hB heps hcT hcC hG hlam hmu
+  have hi := J5_ips_le (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    CvEx dTEx epsEx dCaEx rhosEx dWEx (eps := eps) (c1 := c1) (c2 := c2) (c3 := c3)
+    hdx heps hc1 hc2 hc3 hCv heps2 hrho
+  have hr := J5_R_sum_bound (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    R1 R2 R3 (eps := eps) (K1 := K1) (K2 := K2) (K3 := K3) hdx.le heps hK1 hK2 hK3 hR1 hR2 hR3
+  have a1 := le_abs_self (ip M dx dGam (fun j => co.lam k j * muT co nc k j
+      * dtDiff dt (sub2 Tex T) k j - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+      + dtDiff dt (sub2 Wex W) k j))
+  have a2 := le_abs_self (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+      (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+  have a3 := le_abs_self (ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+      (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+  have a4 := le_abs_self (ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+      (fun j => dtDiff dt (sub2 Wex W) k j))
+  have a5 := le_abs_self (dx * (∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j
+      * dtDiff dt (sub2 Tex T) k j + R2 j * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+      + R3 j * dtDiff dt (sub2 Wex W) k j)))
+  linarith [ht, hi, hr, a1, a2, a3, a4, a5]
+
 end FVMNew
