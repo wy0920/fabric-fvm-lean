@@ -1901,4 +1901,13 @@ theorem l2sq_dtDiv_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {u v : Grid} {dt : ℝ
     ring
   linarith [hw2, e2]
 
+/-- 时间差商（`dtDiff`）的 `l2sq` 界：
+`l2sq (δ_t z^k) ≤ (2/Δt²)(l2sq z^{k+1} + l2sq z^k)`。 -/
+theorem l2sq_dtDiff_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {dt : ℝ} (hdt : 0 < dt)
+    {z : ℕ → ℕ → ℝ} (k : ℕ) :
+    l2sq M dx (dtDiff dt z k)
+      ≤ 2 / dt ^ 2 * (l2sq M dx (fun j => z (k + 1) j) + l2sq M dx (fun j => z k j)) :=
+  l2sq_dtDiv_le (M := M) hdx hdt
+    (u := fun j => z (k + 1) j) (v := fun j => z k j)
+
 end FVMNew
