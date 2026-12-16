@@ -142,6 +142,87 @@ theorem dx_Ico_sum_le_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
     have hwj : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
     exact mul_nonneg hwj (sq_nonneg (f j))
 
+/-- **内点中心差分的斜率界**：`Σ_{j∈Ico 1 M} (Δ_x v_j)² ≤ slopeSq v / Δx`。 -/
+theorem Ico_DeltaX_sq_le_slopeSq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
+    (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2) ≤ slopeSq M dx v / dx := by
+  have hterm : ∀ j ∈ Finset.Ico 1 M,
+      (DeltaX dx v j) ^ 2
+        ≤ ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2) / (2 * dx ^ 2) := by
+    intro j _
+    have hsq : (v (j + 1) - v (j - 1)) ^ 2
+        ≤ 2 * ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2) := by
+      nlinarith [sq_nonneg ((v (j + 1) - v j) - (v j - v (j - 1)))]
+    have hdx2 : 0 < (2 * dx) ^ 2 := by positivity
+    unfold DeltaX
+    calc ((v (j + 1) - v (j - 1)) / (2 * dx)) ^ 2
+        = (v (j + 1) - v (j - 1)) ^ 2 / (2 * dx) ^ 2 := by field_simp
+      _ ≤ (2 * ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2)) / (2 * dx) ^ 2 :=
+          div_le_div_of_nonneg_right hsq (le_of_lt hdx2)
+      _ = ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2) / (2 * dx ^ 2) := by
+          field_simp
+  have hsum : (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+      ≤ ∑ j ∈ Finset.Ico 1 M,
+          ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2) / (2 * dx ^ 2) :=
+    Finset.sum_le_sum hterm
+  have hsplit : (∑ j ∈ Finset.Ico 1 M,
+        ((v (j + 1) - v j) ^ 2 + (v j - v (j - 1)) ^ 2) / (2 * dx ^ 2))
+      = (1 / (2 * dx ^ 2)) * ((∑ j ∈ Finset.Ico 1 M, (v (j + 1) - v j) ^ 2)
+          + (∑ j ∈ Finset.Ico 1 M, (v j - v (j - 1)) ^ 2)) := by
+    rw [← Finset.sum_div, Finset.sum_add_distrib]
+    field_simp
+  have hS1 : (∑ j ∈ Finset.Ico 1 M, (v (j + 1) - v j) ^ 2)
+      ≤ ∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2 := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro j hj
+      simp only [Finset.mem_Ico] at hj
+      simp only [Finset.mem_range]
+      omega
+    · intro j _ _
+      exact sq_nonneg _
+  have hS2 : (∑ j ∈ Finset.Ico 1 M, (v j - v (j - 1)) ^ 2)
+      ≤ ∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2 := by
+    have hinj : ∀ a ∈ Finset.Ico 1 M, ∀ b ∈ Finset.Ico 1 M, a - 1 = b - 1 → a = b := by
+      intro a ha b hb h
+      simp only [Finset.mem_Ico] at ha hb
+      omega
+    have hImg := Finset.sum_image (s := Finset.Ico 1 M) (g := fun j : ℕ => j - 1)
+      (f := fun i => (v (i + 1) - v i) ^ 2) hinj
+    have hEq : (∑ j ∈ Finset.Ico 1 M, (v j - v (j - 1)) ^ 2)
+        = ∑ i ∈ Finset.image (fun j : ℕ => j - 1) (Finset.Ico 1 M),
+            (v (i + 1) - v i) ^ 2 := by
+      rw [hImg]
+      apply Finset.sum_congr rfl
+      intro j hj
+      simp only [Finset.mem_Ico] at hj
+      have h1 : j - 1 + 1 = j := by omega
+      rw [h1]
+    rw [hEq]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      rw [Finset.mem_image] at hi
+      obtain ⟨j, hj, rfl⟩ := hi
+      simp only [Finset.mem_Ico] at hj
+      simp only [Finset.mem_range]
+      omega
+    · intro i _ _
+      exact sq_nonneg _
+  have hDelta : (∑ i ∈ Finset.range M, (v (i + 1) - v i) ^ 2) = dx * slopeSq M dx v := by
+    unfold slopeSq
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    field_simp
+  rw [hsplit] at hsum
+  calc (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+      ≤ (1 / (2 * dx ^ 2)) * ((∑ j ∈ Finset.Ico 1 M, (v (j + 1) - v j) ^ 2)
+          + (∑ j ∈ Finset.Ico 1 M, (v j - v (j - 1)) ^ 2)) := hsum
+    _ ≤ (1 / (2 * dx ^ 2)) * (2 * (∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2)) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        linarith [hS1, hS2]
+    _ = slopeSq M dx v / dx := by
+        rw [hDelta]
+        field_simp
+
 /-- 单项界：`(δ_x f_0)² ≤ Σ_{j<M} (δ_x f_j)²`（`M > 0`）。 -/
 theorem dxDiff_zero_sq_le_sum {M : ℕ} (hM : 0 < M) {dx : ℝ} (f : Grid) :
     (dxDiff dx f 0) ^ 2 ≤ ∑ j ∈ Finset.range M, (dxDiff dx f j) ^ 2 := by
