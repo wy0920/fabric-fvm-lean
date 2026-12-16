@@ -1422,4 +1422,35 @@ theorem J5_Theta_le {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [e3]
   linarith [a1, a2]
 
+/-- **`J_5` 的 `J_c`（系数差自积）的界**：
+`≤ c₁²·l2sq(dT_ex) + c₂²·l2sq(dCa_ex) + c₃²·l2sq(dW_ex)`。 -/
+theorem J5_Jc_le {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx : ℕ → ℝ) {c1 c2 c3 : ℝ}
+    (hdx : 0 < dx) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (h1 : ∀ j, |co.Cv k j - CvEx j| ≤ c1)
+    (h2 : ∀ j, |co.eps k j - epsEx j| ≤ c2)
+    (h3 : ∀ j, |p.rho * (1 - co.eps k j) - rhosEx j| ≤ c3) :
+    ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        (fun j => (co.Cv k j - CvEx j) * dTEx j)
+      + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => (co.eps k j - epsEx j) * dCaEx j)
+      + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+      ≤ c1 ^ 2 * l2sq M dx dTEx + c2 ^ 2 * l2sq M dx dCaEx + c3 ^ 2 * l2sq M dx dWEx := by
+  have a1 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => co.Cv k j - CvEx j) (g := dTEx) (c := c1) hc1 h1
+  have a2 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => co.eps k j - epsEx j) (g := dCaEx) (c := c2) hc2 h2
+  have a3 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => p.rho * (1 - co.eps k j) - rhosEx j) (g := dWEx) (c := c3) hc3 h3
+  have e1 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dTEx)
+  have e2 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dCaEx)
+  have e3 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dWEx)
+  rw [e1] at a1
+  rw [e2] at a2
+  rw [e3] at a3
+  linarith [a1, a2, a3]
+
 end FVMNew
