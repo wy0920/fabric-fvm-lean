@@ -178,8 +178,10 @@ These points are also stated in `README.md`, Section 4.
 | Master inequality → ledger: `RawMaster` + J bounds + `T₂` shift ⇒ `MasterSummed` | `RawMaster`, `masterSummed_of_raw` | `PreAbsorbGlue` | proved (`RawMaster` is the explicit interface from the energy-step assembly) |
 | J_2 (`eq:est_J2`) ledger shape: dissipative average form → `Tseq`; telescoping form | `J2_T_le_Tseq`, `J2_le_ledger` | `J2Shape` | proved (H is `Hbdy`; comparison with a global `H` sequence is still open) |
 | J_2 energy `Hbdy` → constant-coefficient `Henergy` | `Hbdy_le_Henergy` | `J2Main` | proved (explicit coefficient upper-bound hypotheses) |
+| Discrete Poincaré-type bound (`‖δ_x v‖² ≤ (8/Δx²)‖v‖²`) and slope-sum identity | `dx_sum_dxDiff_sq`, `slopeSq_le_l2sq` | `AvgBound` | proved |
+| J_6 (`eq:est_J6`) ledger shape: dissipative terms via Poincaré → `Tseq` | `dx_slope_mul_le`, `J6_le_ledger` | `JInst` | proved (coefficient-error terms remain as `C₆`) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 410 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 414 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).

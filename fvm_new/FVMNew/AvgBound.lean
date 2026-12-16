@@ -66,6 +66,56 @@ theorem dx_avg_sq_le_two_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
     mul_le_mul_of_nonneg_left h1 hdx0
   nlinarith [hmul, h2]
 
+/-- **`Δx·Σ(δ_x v_j)² = slopeSq v`**（常数系数 `1` 的 `HEngStep.gradTerm_eq_slopeSq` 特例）。 -/
+theorem dx_sum_dxDiff_sq {M : ℕ} {dx : ℝ} (hdx : dx ≠ 0) (v : Grid) :
+    dx * (∑ j ∈ Finset.range M, (dxDiff dx v j) ^ 2) = slopeSq M dx v := by
+  unfold slopeSq dxDiff
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  field_simp
+
+/-- **离散 Poincaré 型界**：`‖δ_x v‖² ≤ (8/Δx²)‖v‖²`。 -/
+theorem slopeSq_le_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
+    slopeSq M dx v ≤ 8 / dx ^ 2 * l2sq M dx v := by
+  have hpoint : ∀ j, (v (j + 1) - v j) ^ 2 ≤ 2 * ((v (j + 1)) ^ 2 + (v j) ^ 2) := by
+    intro j
+    nlinarith [sq_nonneg (v (j + 1) + v j)]
+  have hsum1 : (∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2)
+      ≤ 2 * ((∑ j ∈ Finset.range M, (v (j + 1)) ^ 2)
+          + (∑ j ∈ Finset.range M, (v j) ^ 2)) := by
+    have h := Finset.sum_le_sum (s := Finset.range M) (fun j _ => hpoint j)
+    rw [← Finset.mul_sum, Finset.sum_add_distrib] at h
+    exact h
+  have hle1 : (∑ j ∈ Finset.range M, (v (j + 1)) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), (v j) ^ 2 := by
+    have hs := Finset.sum_range_succ' (fun j => (v j) ^ 2) M
+    nlinarith [hs, sq_nonneg (v 0)]
+  have hle2 : (∑ j ∈ Finset.range M, (v j) ^ 2)
+      ≤ ∑ j ∈ Finset.range (M + 1), (v j) ^ 2 :=
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (fun x hx => Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hx)))
+      (fun x _ _ => sq_nonneg (v x))
+  have hfull : (∑ j ∈ Finset.range (M + 1), (v j) ^ 2)
+      ≤ 2 / dx * l2sq M dx v := by
+    have h := half_dx_sum_le_l2sq (M := M) hdx v
+    have hpos : 0 ≤ 2 / dx := by positivity
+    have hmul := mul_le_mul_of_nonneg_left h hpos
+    have heq : 2 / dx * (dx / 2 * (∑ j ∈ Finset.range (M + 1), (v j) ^ 2))
+        = ∑ j ∈ Finset.range (M + 1), (v j) ^ 2 := by
+      field_simp
+    linarith [hmul, heq.le, heq.ge]
+  have hsum : (∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2)
+      ≤ 8 / dx * l2sq M dx v := by
+    have hscale : 4 * (2 / dx * l2sq M dx v) = 8 / dx * l2sq M dx v := by ring
+    linarith [hsum1, hle1, hle2, hfull, hscale.le, hscale.ge]
+  unfold slopeSq
+  rw [← Finset.sum_div]
+  calc (∑ j ∈ Finset.range M, (v (j + 1) - v j) ^ 2) / dx
+      ≤ (8 / dx * l2sq M dx v) / dx :=
+        div_le_div_of_nonneg_right hsum (le_of_lt hdx)
+    _ = 8 / dx ^ 2 * l2sq M dx v := by field_simp
+
 /-- 单项界：`(δ_x f_0)² ≤ Σ_{j<M} (δ_x f_j)²`（`M > 0`）。 -/
 theorem dxDiff_zero_sq_le_sum {M : ℕ} (hM : 0 < M) {dx : ℝ} (f : Grid) :
     (dxDiff dx f 0) ^ 2 ≤ ∑ j ∈ Finset.range M, (dxDiff dx f j) ^ 2 := by
