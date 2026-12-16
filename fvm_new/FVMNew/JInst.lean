@@ -3618,4 +3618,93 @@ theorem J3_le_ledger_H {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   linarith [hJ, hTterm, hCterm, hKCaTerm, hKWH, hKCaH, hKWTerm, hsplitD.le, hsplitD.ge,
     hHcomb.le, hHcomb.ge]
 
+/-! ### `J_4` 的常数项吸收到 `D²` 型常数 -/
+
+/-- **`J_4` 的 `C₄` 吸收到常数 `C_D D²`**：把精确解梯度项合并成一个显式假设。 -/
+theorem J4_le_ledger_D {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dA dB dD dDw : ℕ → ℝ) {eps KA KB KD KW cTm cC CD : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hKA : 0 ≤ KA) (hKB : 0 ≤ KB) (hKD : 0 ≤ KD) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hdA : ∀ j ∈ Finset.range M, (dA j) ^ 2 ≤ KA)
+    (hdB : ∀ j ∈ Finset.range M, (dB j) ^ 2 ≤ KB)
+    (hdD : ∀ j ∈ Finset.Ico 1 M, (divX dx dD j) ^ 2 ≤ KD)
+    (hdDw : ∀ j ∈ Finset.Ico 1 M, (divX dx dDw j) ^ 2 ≤ KW)
+    (D2 : ℝ)
+    (hC4 : KA / (4 * eps) * slopeSq M dx (Tex (k + 1))
+        + (KB / (4 * eps) + KD * cC ^ 2 / (4 * eps)) * slopeSq M dx (Caex (k + 1))
+        + KW / (4 * eps) * slopeSq M dx (Wex (k + 1)) ≤ CD * D2) :
+    J4 dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dA dB dD dDw
+      ≤ eps * ((2 * cTm ^ 2 + 2 * cC ^ 2 + 2) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + CD * D2 := by
+  have hJ := J4_le_ledger (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) dA dB dD dDw (eps := eps) (KA := KA) (KB := KB)
+    (KD := KD) (KW := KW) (cTm := cTm) (cC := cC) dtEtaSq
+    hdx heps hKA hKB hKD hKW hcTm hcC hmuT hmu hEta hdA hdB hdD hdDw
+  have hmu_sq : ∀ j, (muC co nc k j) ^ 2 ≤ cC ^ 2 := by
+    intro j
+    have h := pow_le_pow_left₀ (abs_nonneg (muC co nc k j)) (hmu j) 2
+    rwa [sq_abs] at h
+  have hDeltaC := Ico_DeltaX_sq_le_slopeSq (M := M) hdx (Caex (k + 1))
+  have hCsum : (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+      ≤ cC ^ 2 * (slopeSq M dx (Caex (k + 1)) / dx) := by
+    calc (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+        ≤ ∑ j ∈ Finset.Ico 1 M,
+            cC ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j _
+          exact mul_le_mul_of_nonneg_right (hmu_sq j) (sq_nonneg _)
+      _ = cC ^ 2 * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (Caex (k + 1)) j) ^ 2) := by rw [Finset.mul_sum]
+      _ ≤ cC ^ 2 * (slopeSq M dx (Caex (k + 1)) / dx) :=
+          mul_le_mul_of_nonneg_left hDeltaC (sq_nonneg cC)
+  have hKDterm : dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2))
+      ≤ KD * cC ^ 2 / (4 * eps) * slopeSq M dx (Caex (k + 1)) := by
+    have hc : 0 ≤ KD / (4 * eps) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hCsum hc
+    have h2 := mul_le_mul_of_nonneg_left h1 (le_of_lt hdx)
+    have heq : dx * (KD / (4 * eps) * cC ^ 2
+          * (slopeSq M dx (Caex (k + 1)) / dx))
+        = KD * cC ^ 2 / (4 * eps) * slopeSq M dx (Caex (k + 1)) := by field_simp
+    linarith [h2, heq.le, heq.ge]
+  have hDeltaW := Ico_DeltaX_sq_le_slopeSq (M := M) hdx (Wex (k + 1))
+  have hKWterm : dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+        (DeltaX dx (Wex (k + 1)) j) ^ 2))
+      ≤ KW / (4 * eps) * slopeSq M dx (Wex (k + 1)) := by
+    have hc : 0 ≤ KW / (4 * eps) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hDeltaW hc
+    have h2 := mul_le_mul_of_nonneg_left h1 (le_of_lt hdx)
+    have heq : dx * (KW / (4 * eps) * (slopeSq M dx (Wex (k + 1)) / dx))
+        = KW / (4 * eps) * slopeSq M dx (Wex (k + 1)) := by field_simp
+    linarith [h2, heq.le, heq.ge]
+  have hsplitD : dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+        + KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2))
+      = dx * (KD / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2))
+        + dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by ring
+  have hcomb : KA / (4 * eps) * slopeSq M dx (Tex (k + 1))
+        + KB / (4 * eps) * slopeSq M dx (Caex (k + 1))
+        + KD * cC ^ 2 / (4 * eps) * slopeSq M dx (Caex (k + 1))
+        + KW / (4 * eps) * slopeSq M dx (Wex (k + 1))
+      = KA / (4 * eps) * slopeSq M dx (Tex (k + 1))
+        + (KB / (4 * eps) + KD * cC ^ 2 / (4 * eps)) * slopeSq M dx (Caex (k + 1))
+        + KW / (4 * eps) * slopeSq M dx (Wex (k + 1)) := by ring
+  linarith [hJ, hKDterm, hKWterm, hsplitD.le, hsplitD.ge, hC4, hcomb.le, hcomb.ge]
+
 end FVMNew

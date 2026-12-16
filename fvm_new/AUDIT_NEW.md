@@ -188,8 +188,9 @@ These points are also stated in `README.md`, Section 4.
 | Paper's `c₀ := min{c_mac,3/4}` and `ε := min{1/6,c₀/32}` selection | `c0Ledger`, `c0Ledger_pos`, `c0Ledger_le_cmac`, `c0Ledger_le_three_quarters`, `c0Ledger_le_one`, `preAbsorb_of_masterSummed_epsLedger` | `EpsLedger`, `PreAbsorbGlue` | proved |
 | Interior central-difference bound `Σ_{Ico}(Δ_x v)² ≤ slopeSq v / Δx` | `Ico_DeltaX_sq_le_slopeSq` | `AvgBound` | proved |
 | J_3 constant term absorbed into `Henergy` | `J3_le_ledger_H` | `JInst` | proved (coefficient positivity hypotheses) |
+| J_4 constant term absorbed into `C_D D²` | `J4_le_ledger_D` | `JInst` | proved (exact-solution gradient bound explicit) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 426 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 427 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
