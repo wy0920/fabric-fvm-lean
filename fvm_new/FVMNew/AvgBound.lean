@@ -116,6 +116,32 @@ theorem slopeSq_le_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
         div_le_div_of_nonneg_right hsum (le_of_lt hdx)
     _ = 8 / dx ^ 2 * l2sq M dx v := by field_simp
 
+/-- **内点和的加权界**：`Δx·Σ_{j∈Ico 1 M} f_j² ≤ l2sq M dx f`（`Δx > 0`）。 -/
+theorem dx_Ico_sum_le_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
+    dx * (∑ j ∈ Finset.Ico 1 M, (f j) ^ 2) ≤ l2sq M dx f := by
+  have hw : ∀ j ∈ Finset.Ico 1 M, wMac M dx j = dx := by
+    intro j hj
+    simp only [Finset.mem_Ico] at hj
+    unfold wMac
+    have h0 : j ≠ 0 := by omega
+    have hM : j ≠ M := by omega
+    simp [h0, hM]
+  have hcong : (∑ j ∈ Finset.Ico 1 M, dx * (f j) ^ 2)
+      = (∑ j ∈ Finset.Ico 1 M, wMac M dx j * (f j) ^ 2) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [hw j hj]
+  rw [Finset.mul_sum, hcong]
+  unfold l2sq
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro j hj
+    simp only [Finset.mem_Ico] at hj
+    simp only [Finset.mem_range]
+    omega
+  · intro j _ _
+    have hwj : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+    exact mul_nonneg hwj (sq_nonneg (f j))
+
 /-- 单项界：`(δ_x f_0)² ≤ Σ_{j<M} (δ_x f_j)²`（`M > 0`）。 -/
 theorem dxDiff_zero_sq_le_sum {M : ℕ} (hM : 0 < M) {dx : ℝ} (f : Grid) :
     (dxDiff dx f 0) ^ 2 ≤ ∑ j ∈ Finset.range M, (dxDiff dx f j) ^ 2 := by
