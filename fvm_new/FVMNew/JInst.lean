@@ -1358,4 +1358,30 @@ theorem J5_le_A123 {M N : ℕ} {p : Params} {dx dt : ℝ}
               + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))) := by ring
   linarith [h, hring]
 
+/-- **加权内积的系数界**：若 `|f| ≤ c` 且 `c ≥ 0`，则
+`⟨f·g, f·g⟩ ≤ c²·⟨g, g⟩`（`Δx > 0`）。 -/
+theorem ip_mul_sq_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid} {c : ℝ}
+    (hc : 0 ≤ c) (hf : ∀ j, |f j| ≤ c) :
+    ip M dx (fun j => f j * g j) (fun j => f j * g j)
+      ≤ c ^ 2 * ip M dx g g := by
+  unfold ip
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have h1 : (f j) ^ 2 ≤ c ^ 2 := by
+    have h2 := hf j
+    nlinarith [abs_nonneg (f j), sq_abs (f j), hc]
+  have h2 : (f j) ^ 2 * (g j) ^ 2 ≤ c ^ 2 * (g j) ^ 2 :=
+    mul_le_mul_of_nonneg_right h1 (sq_nonneg (g j))
+  have h3 : wMac M dx j * ((f j) ^ 2 * (g j) ^ 2)
+      ≤ wMac M dx j * (c ^ 2 * (g j) ^ 2) :=
+    mul_le_mul_of_nonneg_left h2 hw
+  have e1 : wMac M dx j * (f j * g j) * (f j * g j)
+      = wMac M dx j * ((f j) ^ 2 * (g j) ^ 2) := by ring
+  have e2 : c ^ 2 * (wMac M dx j * g j * g j)
+      = wMac M dx j * (c ^ 2 * (g j) ^ 2) := by ring
+  rw [e1, e2]
+  exact h3
+
 end FVMNew
