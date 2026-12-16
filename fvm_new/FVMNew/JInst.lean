@@ -1661,4 +1661,25 @@ theorem J5_l2sq_v_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
   have e2 : 4 * (c2 ^ 2 * l2sq M dx dTx) = 4 * c2 ^ 2 * l2sq M dx dTx := by ring
   linarith [h0, ha', hb', e1, e2]
 
+/-- **`J_5` 切线项的最终估计**（用 `J5_l2sq_v_le` 进一步界 `l2sq v`）。 -/
+theorem J5_tangent_final {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {dGam e xi ze dTe dTx lam mu : Grid} {Ec Δt A B eps c1 c2 : ℝ}
+    (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt) (hA : 0 ≤ A) (hB : 0 ≤ B) (heps : 0 < eps)
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
+    (h : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|))
+    (hf1 : ∀ j, |lam j| ≤ c1) (hf2 : ∀ j, |mu j| ≤ c2) :
+    |ip M dx dGam (fun j => lam j * dTe j - mu j * dTx j + ze j)|
+      ≤ (eps / 2) * (∑ j ∈ Finset.range (M + 1), wMac M dx j
+          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)
+            + 4 * Δt ^ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2)))
+        + (1 / (2 * eps)) * (4 * c1 ^ 2 * l2sq M dx dTe + 4 * c2 ^ 2 * l2sq M dx dTx
+            + 2 * l2sq M dx ze) := by
+  have h1 := J5_tangent_young_Gam (M := M) (dx := dx) hdx
+    (dGam := dGam) (e := e) (xi := xi) (ze := ze) (dTe := dTe) (dTx := dTx)
+    (v := fun j => lam j * dTe j - mu j * dTx j + ze j) hEc hΔt hA hB heps h
+  have h2 := J5_l2sq_v_le (M := M) (dx := dx) hdx (lam := lam) (mu := mu)
+    (dTe := dTe) (dTx := dTx) (ze := ze) hc1 hc2 hf1 hf2
+  have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
+  linarith [h1, h3]
+
 end FVMNew
