@@ -1531,4 +1531,44 @@ theorem sum_weighted_lincomb {M : ℕ} (w : ℕ → ℝ) (c : ℝ) (a b : ℕ �
         + c * (∑ j ∈ Finset.range (M + 1), w j * b j) := by
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
 
+/-- **论文的 `|ΔΓ_ce|` 界 ⟹ `l2sq dGam` 的加权和界**（右端写成求和，避免求和恒等式）。 -/
+theorem l2sq_dGam_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {dGam e xi ze dTe dTx : Grid} {Ec Δt A B : ℝ}
+    (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (h : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|)) :
+    l2sq M dx dGam ≤ ∑ j ∈ Finset.range (M + 1), wMac M dx j
+        * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)
+          + 4 * Δt ^ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2)) := by
+  refine le_trans (l2sq_le_sum_of_abs_le (M := M) (dx := dx) (f := dGam)
+    (g := fun j => Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|)) hdx h) ?_
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have key : (Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|)) ^ 2
+      ≤ 6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)
+        + 4 * Δt ^ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2) := by
+    have s1 : (|e j| + |xi j| + |ze j|) ^ 2
+        ≤ 3 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2) := by
+      have h := sq_add_three_le (|e j|) (|xi j|) (|ze j|)
+      nlinarith [h, sq_abs (e j), sq_abs (xi j), sq_abs (ze j)]
+    have s2 : (A * |dTe j| + B * |dTx j|) ^ 2
+        ≤ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2) := by
+      nlinarith [sq_nonneg (A * |dTe j| - B * |dTx j|), sq_abs (dTe j), sq_abs (dTx j),
+        sq_nonneg (A * |dTe j| + B * |dTx j|)]
+    have s3 : (Ec * (|e j| + |xi j| + |ze j|)) ^ 2
+        ≤ Ec ^ 2 * (3 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)) := by
+      have hs := mul_le_mul_of_nonneg_left s1 (sq_nonneg Ec)
+      nlinarith [hs]
+    have s4 : (Δt * (A * |dTe j| + B * |dTx j|)) ^ 2
+        ≤ Δt ^ 2 * (2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2)) := by
+      have hs := mul_le_mul_of_nonneg_left s2 (sq_nonneg Δt)
+      nlinarith [hs]
+    have s5 : (Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|)) ^ 2
+        ≤ 2 * (Ec * (|e j| + |xi j| + |ze j|)) ^ 2
+          + 2 * (Δt * (A * |dTe j| + B * |dTx j|)) ^ 2 := by
+      nlinarith [sq_nonneg (Ec * (|e j| + |xi j| + |ze j|)
+        - Δt * (A * |dTe j| + B * |dTx j|))]
+    linarith [s3, s4, s5]
+  exact mul_le_mul_of_nonneg_left key hw
+
 end FVMNew
