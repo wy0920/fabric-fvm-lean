@@ -802,4 +802,125 @@ theorem J2_split_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [hRHS2]
   linarith [hb1, hb2]
 
+/-- **`J_6` 的 `j6_combine` 形**：五项界合并为 `ε·H + (Kmax/(4ε))·D`。 -/
+theorem J6_le_shape {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dKe dD dDw dDn dDwn : ℕ → ℝ) {eps K1 K2 K3 K4 K5 Kmax : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hm1 : K1 ≤ Kmax) (hm2 : K2 ≤ Kmax) (hm3 : K3 ≤ Kmax) (hm4 : K4 ≤ Kmax)
+    (hm5 : K5 ≤ Kmax)
+    (hdKe : ∀ j ∈ Finset.range M, (dKe j) ^ 2 ≤ K1)
+    (hdD : ∀ j ∈ Finset.range M, (dD j) ^ 2 ≤ K2)
+    (hdDw : ∀ j ∈ Finset.range M, (dDw j) ^ 2 ≤ K3)
+    (hdD0 : (dDn 0 - dD 0) ^ 2 ≤ K4)
+    (hdDM : (dDn M - dD (M - 1)) ^ 2 ≤ K5) :
+    |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dKe dD dDw dDn dDwn|
+      ≤ eps * (dx * ((∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2))
+          + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + (Kmax / (4 * eps)) * (dx * ((∑ j ∈ Finset.range M,
+              (dxDiff dx (Tex (k + 1)) j) ^ 2)
+            + (∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2)
+            + (∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2))
+          + ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+          + ((muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)) := by
+  have h6 := J6_bound (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (dKe := dKe) (dD := dD) (dDw := dDw) (dDn := dDn) (dDwn := dDwn)
+    (eps := eps) (K1 := K1) (K2 := K2) (K3 := K3) (K4 := K4) (K5 := K5)
+    hdx hM heps hK1 hK2 hK3 hK4 hK5 hdKe hdD hdDw hdD0 hdDM
+  -- 非负事实
+  have n_e : 0 ≤ dx * ∑ j ∈ Finset.range M,
+      (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M,
+        (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have n_C : 0 ≤ dx * ∑ j ∈ Finset.range M,
+      (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M,
+        (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have n_W : 0 ≤ dx * ∑ j ∈ Finset.range M,
+      (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M, (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have n_Tex : 0 ≤ dx * ∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have n_Cex : 0 ≤ dx * ∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have n_Wex : 0 ≤ dx * ∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2 := by
+    have h0 : 0 ≤ ∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2 :=
+      Finset.sum_nonneg (fun j _ => sq_nonneg _)
+    positivity
+  have nK0 : 0 ≤ (muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2 := by positivity
+  have nKM : 0 ≤ (muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2 := by positivity
+  have hKe : Kmax / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2)
+      ≥ K1 / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2) := by
+    apply mul_le_mul_of_nonneg_right _ (mul_nonneg (le_of_lt hdx) (Finset.sum_nonneg (fun j _ => sq_nonneg _)))
+    rw [div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < 4 * eps)]
+    linarith
+  have hCd : Kmax / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2)
+      ≥ K2 / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2) := by
+    apply mul_le_mul_of_nonneg_right _ (mul_nonneg (le_of_lt hdx) (Finset.sum_nonneg (fun j _ => sq_nonneg _)))
+    rw [div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < 4 * eps)]
+    linarith
+  have hWd : Kmax / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2)
+      ≥ K3 / (4 * eps) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2) := by
+    apply mul_le_mul_of_nonneg_right _ (mul_nonneg (le_of_lt hdx) (Finset.sum_nonneg (fun j _ => sq_nonneg _)))
+    rw [div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < 4 * eps)]
+    linarith
+  have hB0 : Kmax / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+      ≥ K4 / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2) := by
+    apply mul_le_mul_of_nonneg_right _ nK0
+    rw [div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < 4 * eps)]
+    linarith
+  have hBM : Kmax / (4 * eps) * ((muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)
+      ≥ K5 / (4 * eps) * ((muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2) := by
+    apply mul_le_mul_of_nonneg_right _ nKM
+    rw [div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < 4 * eps)]
+    linarith
+  have hdis : (dx * (eps * (∑ j ∈ Finset.range M,
+            (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2)
+          + K1 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2))
+      + dx * (eps * (∑ j ∈ Finset.range M,
+            (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2)
+          + K2 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2))
+      + dx * (eps * (∑ j ∈ Finset.range M,
+            (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2)
+          + K3 / (4 * eps) * (∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2))
+      + (eps * (dtDiff dt (sub2 Caex Ca) k 0) ^ 2
+          + K4 / (4 * eps) * ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2))
+      + (eps * (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+          + K5 / (4 * eps) * ((muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)))
+    = eps * (dx * ((∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) j) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              (dxDiff dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) j) ^ 2)
+            + (∑ j ∈ Finset.range M,
+              (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2))
+          + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2)
+        + ((K1 / (4 * eps)) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Tex (k + 1)) j) ^ 2)
+          + (K2 / (4 * eps)) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Caex (k + 1)) j) ^ 2)
+          + (K3 / (4 * eps)) * (dx * ∑ j ∈ Finset.range M, (dxDiff dx (Wex (k + 1)) j) ^ 2)
+          + (K4 / (4 * eps)) * ((muC co nc k 0) ^ 2 * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+          + (K5 / (4 * eps)) * ((muC co nc k M) ^ 2 * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)) := by
+    ring
+  rw [hdis] at h6
+  nlinarith [h6, hKe, hCd, hWd, hB0, hBM, n_e, n_C, n_W, n_Tex, n_Cex, n_Wex, nK0, nKM,
+    hK1, hK2, hK3, hK4, hK5, hm1, hm2, hm3, hm4, hm5]
+
 end FVMNew
