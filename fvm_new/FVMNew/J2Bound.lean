@@ -315,4 +315,60 @@ theorem J2_robin_dt {M N : ℕ} {p : Params} {dx dt : ℝ}
   field_simp
   ring
 
+/-- `Hbdy = Hgrad + Bnd`。 -/
+theorem Hbdy_eq {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k m : ℕ} :
+    Hbdy p dx co nc Tex T Caex Ca Wex W k m
+      = Hgrad dx co nc Tex T Caex Ca Wex W k m
+        + Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+            (T := T) (Ca := Ca) k m := by
+  unfold Hbdy Bnd
+  ring
+
+/-- **`J_2` 的梯度+边界形式**：把 `J2_telescoped_H` 的四个 Robin 项换成
+`−(1/Δt)(Bnd_{k+1}−Bnd_k) − (1/Δt)(平方差)`（`J2_robin_dt`）。 -/
+theorem J2_eq_grad_bnd {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hdt : dt ≠ 0) (hM : 1 ≤ M) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      = - (1 / dt) * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        - (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k)
+        - dt / 2 * (∑ j ∈ Finset.range M, co.Ke k j
+            * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+            * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+        - dt / 2 * (∑ j ∈ Finset.range M, co.D_half k j
+            * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+            * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+        - dt / 2 * (∑ j ∈ Finset.range M,
+            co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+        - (1 / dt) * ((muT co nc k 0 / (2 * p.Rt0))
+              * (sub2 Tex T (k + 1) 0 - sub2 Tex T k 0) ^ 2
+            + (muT co nc k M / (2 * RtM p))
+              * (sub2 Tex T (k + 1) M - sub2 Tex T k M) ^ 2
+            + (muC co nc k 0 / (2 * p.Rd0))
+              * (sub2 Caex Ca (k + 1) 0 - sub2 Caex Ca k 0) ^ 2
+            + (muC co nc k M / (2 * RdM p))
+              * (sub2 Caex Ca (k + 1) M - sub2 Caex Ca k M) ^ 2)
+        - (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+            * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+            * dxDiff dx (muT co nc k) j * dx)
+        - (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+            * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+            * dxDiff dx (muC co nc k) j * dx)
+        + (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+        - (co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M := by
+  have hmain := J2_telescoped_H (p := p) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+    (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k) hdx hdt hM
+  have hr := J2_robin_dt (p := p) (dx := dx) (co := co) (nc := nc) (T := T) (Tex := Tex)
+    (Ca := Ca) (Caex := Caex) (k := k) hdt
+  linear_combination hmain + hr
+
 end FVMNew
