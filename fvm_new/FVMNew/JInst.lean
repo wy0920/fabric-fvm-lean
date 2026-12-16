@@ -1597,4 +1597,31 @@ theorem J5_tangent_young_Gam {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
   have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ eps / 2)
   linarith [h1, h3]
 
+/-- `l2sq` 对取负不变。 -/
+theorem l2sq_neg {M : ℕ} {dx : ℝ} (f : Grid) :
+    l2sq M dx (fun j => -f j) = l2sq M dx f := by
+  unfold l2sq
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- `l2sq` 的差加组合界：`l2sq(a−b+c) ≤ 4 l2sq a + 4 l2sq b + 2 l2sq c`。 -/
+theorem l2sq_sub_add_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (a b c : Grid) :
+    l2sq M dx (fun j => a j - b j + c j)
+      ≤ 4 * l2sq M dx a + 4 * l2sq M dx b + 2 * l2sq M dx c := by
+  have h1 := l2sq_add_le (M := M) (dx := dx) hdx (fun j => a j - b j) c
+  have h2 := l2sq_add_le (M := M) (dx := dx) hdx a (fun j => -b j)
+  have e1 : (fun j => a j - b j) = (fun j => a j + -b j) := by
+    funext j
+    ring
+  rw [e1] at h1
+  have e2 : l2sq M dx (fun j => -b j) = l2sq M dx b := l2sq_neg b
+  rw [e2] at h2
+  have h3 := mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 2)
+  have e3 : 2 * (2 * (l2sq M dx a + l2sq M dx b))
+      = 4 * l2sq M dx a + 4 * l2sq M dx b := by ring
+  have e4 : 2 * (l2sq M dx (fun j => a j + -b j) + l2sq M dx c)
+      = 2 * l2sq M dx (fun j => a j + -b j) + 2 * l2sq M dx c := by ring
+  linarith [h1, h3, e3, e4]
+
 end FVMNew
