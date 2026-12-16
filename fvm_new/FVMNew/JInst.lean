@@ -1163,4 +1163,19 @@ theorem J5_R_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [hrhs]
   exact hmul
 
+/-- 除以 2ε 的系数恒等式：`3/(2ε) + 1/(2ε) = 2/ε`（`ε ≠ 0`）。 -/
+theorem div_three_two_add (eps : ℝ) (heps : eps ≠ 0) :
+    3 / (2 * eps) + 1 / (2 * eps) = 2 / eps := by
+  field_simp
+  ring
+
+/-- `J_5` 总界合并用的系数恒等式（`E, Jc, Th, R` 为任意实数）。 -/
+theorem j5_coeff_identity (eps E Jc Th R : ℝ) (heps : eps ≠ 0) :
+    (eps / 2) * E + (3 / (2 * eps)) * Th + ((eps / 2) * Jc + (1 / (2 * eps)) * Th) + R
+      = (eps / 2) * (E + Jc) + (2 / eps) * Th + R := by
+  have hsc : 3 / (2 * eps) + 1 / (2 * eps) = 2 / eps := div_three_two_add eps heps
+  have h1 : (3 / (2 * eps)) * Th + (1 / (2 * eps)) * Th = (2 / eps) * Th := by
+    rw [← add_mul, hsc]
+  linarith [h1]
+
 end FVMNew
