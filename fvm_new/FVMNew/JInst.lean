@@ -1,4 +1,5 @@
 import FVMNew.JDefs
+import FVMNew.MainTheoremScheme
 import FVMNew.J3Convection
 import FVMNew.J4Coeff
 import FVMNew.J7TimeSum
@@ -1909,5 +1910,13 @@ theorem l2sq_dtDiff_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {dt : ℝ} (hdt : 0 <
       ≤ 2 / dt ^ 2 * (l2sq M dx (fun j => z (k + 1) j) + l2sq M dx (fun j => z k j)) :=
   l2sq_dtDiv_le (M := M) hdx hdt
     (u := fun j => z (k + 1) j) (v := fun j => z k j)
+
+/-- `Tseq` 展开：`Tseq = l2sq(δ_te) + l2sq(δ_tξ) + l2sq(δ_tζ) + (2/R_f²)·dtEtaSq`。 -/
+theorem Tseq_eq {M : ℕ} {dx Rf : ℝ} (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) (k : ℕ) :
+    Tseq M dx Rf dte dtxi dtze dtEtaSq k
+      = l2sq M dx (dte k) + l2sq M dx (dtxi k) + l2sq M dx (dtze k)
+        + 2 / Rf ^ 2 * dtEtaSq k := by
+  unfold Tseq Tdiss
+  rfl
 
 end FVMNew
