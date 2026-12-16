@@ -46,6 +46,22 @@ theorem preAbsorb_of_masterSummed {H E T : ℕ → ℝ} {c0 CE Csum M2 D2 eps dt
   have hres := preAbsorb_ledger hc0 hc1 hpos h6 h32 hH hT h'
   simpa [mul_assoc] using hres
 
+/-- **论文的 `c₀,ε` 选法**：`c₀ := min{c_mac,3/4}`、`ε := min{1/6,c₀/32}` 时
+`MasterSummed ⟹ PreAbsorb`。 -/
+theorem preAbsorb_of_masterSummed_epsLedger {H E T : ℕ → ℝ}
+    {cMac CE Csum M2 D2 dt : ℝ} {l : ℕ}
+    (hcMac : 0 < cMac) (hdt : 0 ≤ dt)
+    (hHnn : ∀ k, 0 ≤ H k) (hTnn : ∀ k, 0 ≤ T k)
+    (hmaster : MasterSummed H E T (c0Ledger cMac) CE Csum M2 D2
+      (epsLedger (c0Ledger cMac)) dt l) :
+    PreAbsorb H E T (c0Ledger cMac) CE Csum M2 D2 dt l := by
+  refine preAbsorb_of_masterSummed ?_ ?_ ?_ ?_ ?_ hdt hHnn hTnn hmaster
+  · exact c0Ledger_pos hcMac
+  · exact c0Ledger_le_one cMac
+  · exact epsLedger_pos (c0Ledger_pos hcMac)
+  · exact epsLedger_le_sixth _
+  · exact epsLedger_le_c0 _
+
 /-- 求和后的 master tested inequality（`J_1`–`J_5` 留在时间求和内，`J_6`,`J_7` 已时间求和）。 -/
 def RawMaster (H E T1 J1 J2 J3 J4 J5 J6 J7 : ℕ → ℝ)
     (c0 CE Csum M2 D2 dt : ℝ) (l : ℕ) : Prop :=

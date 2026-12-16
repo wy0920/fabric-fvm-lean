@@ -57,4 +57,19 @@ theorem eps_ledger_min {c0 : ℝ} (hc0 : 0 < c0) (hc1 : c0 ≤ 1) :
       ∧ (3 : ℝ) / 8 * c0 ≤ 13 / 32 :=
   eps_ledger hc0 hc1 (epsLedger_pos hc0) (epsLedger_le_sixth c0) (epsLedger_le_c0 c0)
 
+/-- 论文 §4.3 的 `c₀ := min{c_mac, 3/4}`。 -/
+def c0Ledger (cMac : ℝ) : ℝ := min cMac (3 / 4)
+
+theorem c0Ledger_pos {cMac : ℝ} (h : 0 < cMac) : 0 < c0Ledger cMac :=
+  lt_min h (by norm_num)
+
+theorem c0Ledger_le_cmac (cMac : ℝ) : c0Ledger cMac ≤ cMac :=
+  min_le_left _ _
+
+theorem c0Ledger_le_three_quarters (cMac : ℝ) : c0Ledger cMac ≤ 3 / 4 :=
+  min_le_right _ _
+
+theorem c0Ledger_le_one (cMac : ℝ) : c0Ledger cMac ≤ 1 :=
+  le_trans (c0Ledger_le_three_quarters cMac) (by norm_num)
+
 end FVMNew
