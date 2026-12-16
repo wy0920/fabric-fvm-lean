@@ -1682,4 +1682,61 @@ theorem J5_tangent_final {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
   have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
   linarith [h1, h3]
 
+/-- **`C_ΓΔt ≤ ε` 的代数步骤**（论文 `eq:est_J5` 的关键）：
+`Δt·(Aδ + Bδ')·(c₁δ + c₂δ' + δ'') ≤ 3·C_Γ·ε·(δ² + δ'² + δ''²)`
+（`A,B,c₁,c₂ ≤ C_Γ`、`1 ≤ C_Γ`、`C_ΓΔt ≤ ε`、`δ,δ',δ'' ≥ 0`）。 -/
+theorem CG_step {Δt A B c1 c2 CG eps δ δ' δ'' : ℝ}
+    (hA : A ≤ CG) (hB : B ≤ CG) (hc1 : c1 ≤ CG) (hc2 : c2 ≤ CG)
+    (hA0 : 0 ≤ A) (hB0 : 0 ≤ B) (hc10 : 0 ≤ c1) (hc20 : 0 ≤ c2)
+    (hCG : 1 ≤ CG) (hΔt : 0 ≤ Δt) (hδ : 0 ≤ δ) (hδ' : 0 ≤ δ') (hδ'' : 0 ≤ δ'')
+    (hCGt : CG * Δt ≤ eps) :
+    Δt * (A * δ + B * δ') * (c1 * δ + c2 * δ' + δ'')
+      ≤ 3 * CG * eps * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2) := by
+  have hAδ : 0 ≤ A * δ := mul_nonneg hA0 hδ
+  have hBδ' : 0 ≤ B * δ' := mul_nonneg hB0 hδ'
+  have hc1δ : 0 ≤ c1 * δ := mul_nonneg hc10 hδ
+  have hc2δ' : 0 ≤ c2 * δ' := mul_nonneg hc20 hδ'
+  have h1 : A * δ + B * δ' ≤ CG * (δ + δ') := by
+    have e1 : A * δ ≤ CG * δ := mul_le_mul_of_nonneg_right hA hδ
+    have e2 : B * δ' ≤ CG * δ' := mul_le_mul_of_nonneg_right hB hδ'
+    linarith [e1, e2]
+  have h2 : c1 * δ + c2 * δ' + δ'' ≤ CG * (δ + δ' + δ'') := by
+    have e1 : c1 * δ ≤ CG * δ := mul_le_mul_of_nonneg_right hc1 hδ
+    have e2 : c2 * δ' ≤ CG * δ' := mul_le_mul_of_nonneg_right hc2 hδ'
+    have e3 : δ'' ≤ CG * δ'' := by nlinarith [hCG, hδ'']
+    linarith [e1, e2, e3]
+  have h12 : (A * δ + B * δ') * (c1 * δ + c2 * δ' + δ'')
+      ≤ (CG * (δ + δ')) * (CG * (δ + δ' + δ'')) := by
+    apply mul_le_mul h1 h2
+    · linarith [hc1δ, hc2δ', hδ'']
+    · exact mul_nonneg (by linarith : (0 : ℝ) ≤ CG) (by linarith [hδ, hδ'])
+  have h3 : (δ + δ') * (δ + δ' + δ'') ≤ 3 * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2) := by
+    nlinarith [sq_nonneg (δ - δ'), sq_nonneg (δ - δ''), sq_nonneg (δ' - δ''),
+      sq_nonneg (δ + δ' - 2 * δ''), sq_nonneg (δ + δ' - δ''), sq_nonneg (δ - δ' - δ''),
+      sq_nonneg (δ' - δ - δ''), sq_nonneg (δ'' - δ - δ')]
+  have hmul : Δt * (A * δ + B * δ') * (c1 * δ + c2 * δ' + δ'')
+      ≤ Δt * ((CG * (δ + δ')) * (CG * (δ + δ' + δ''))) := by
+    have h := mul_le_mul_of_nonneg_left h12 hΔt
+    have e : Δt * (A * δ + B * δ') * (c1 * δ + c2 * δ' + δ'')
+        = Δt * ((A * δ + B * δ') * (c1 * δ + c2 * δ' + δ'')) := by ring
+    rw [e]
+    exact h
+  have hCG2 : 0 ≤ CG := by linarith
+  have hstep : (CG * (δ + δ')) * (CG * (δ + δ' + δ''))
+      ≤ CG ^ 2 * (3 * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2)) := by
+    have e : (CG * (δ + δ')) * (CG * (δ + δ' + δ''))
+        = CG ^ 2 * ((δ + δ') * (δ + δ' + δ'')) := by ring
+    rw [e]
+    exact mul_le_mul_of_nonneg_left h3 (sq_nonneg CG)
+  have hstep2 := mul_le_mul_of_nonneg_left hstep hΔt
+  have hfinal : Δt * (CG ^ 2 * (3 * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2)))
+      = 3 * CG * (CG * Δt) * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2) := by ring
+  have hCGt0 : 0 ≤ CG * Δt := mul_nonneg hCG2 hΔt
+  have h4 : 3 * CG * (CG * Δt) * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2)
+      ≤ 3 * CG * eps * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2) := by
+    have hs : (0 : ℝ) ≤ 3 * CG * (δ ^ 2 + δ' ^ 2 + δ'' ^ 2) := by positivity
+    have := mul_le_mul_of_nonneg_left hCGt hs
+    nlinarith [this]
+  linarith [hmul, hstep2, hfinal, h4]
+
 end FVMNew
