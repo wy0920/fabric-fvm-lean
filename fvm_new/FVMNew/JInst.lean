@@ -1467,4 +1467,15 @@ theorem l2sq_add_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (u v : Grid) :
     nlinarith [h1, hw]
   linarith [h2]
 
+/-- 内积的 Cauchy–Schwarz（`l2sq` 形式）：`|⟨u,v⟩| ≤ √‖u‖²·√‖v‖²`。 -/
+theorem ip_abs_le_sqrt {M : ℕ} {dx : ℝ} (hdx : 0 ≤ dx) (u v : Grid) :
+    |ip M dx u v| ≤ Real.sqrt (l2sq M dx u) * Real.sqrt (l2sq M dx v) := by
+  have h := ip_abs_le (M := M) (dx := dx) hdx u v
+  have e1 : _root_.FVM.l2 M dx u = Real.sqrt (l2sq M dx u) := by
+    rw [_root_.FVM.l2, ← ip_eq_FVM (M := M) (dx := dx) (f := u) (g := u), ip_self_eq_l2sq]
+  have e2 : _root_.FVM.l2 M dx v = Real.sqrt (l2sq M dx v) := by
+    rw [_root_.FVM.l2, ← ip_eq_FVM (M := M) (dx := dx) (f := v) (g := v), ip_self_eq_l2sq]
+  rw [e1, e2] at h
+  exact h
+
 end FVMNew
