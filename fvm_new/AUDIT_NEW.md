@@ -169,6 +169,7 @@ These points are also stated in `README.md`, Section 4.
 | L_x operator, inner product, SBP | `Lx`, `ip`, `sbp_Lx`, `ip_eq_FVM`, `ip_abs_le`, `ip_abs_le_young` | `LxOp` | proved |
 | J_1..J_7 grid-level definitions (with parameters for quantities absent from the Lean model) | `J1`..`J7`, `J2_eq`, `storageMac`, `storageMac_split` | `JDefs`, `MasterLHS` | definitions only |
 | Bounds for the J_i pieces | `j3_{T,Ca}_bound`, `j4_{A,B,D,Dw}_bound`, `J5_{tangent,Cv,eps,rhos}_young`, `J1_GamS_young`, `J6_{T,Ca,W}_bound`, `J6_bdry{0,M}_bound`, `J6_bound`, `J7_time_sum_bound`, `J2_{T,Ca,W}_telescope`, `J2_telescoped`, `wtvar_{T,Ca}_bound`, `J2_robin_{T0,TM,Ca0,CaM}_bound`, `abs_mul_mul_le` | `JInst` | proved |
+| J_5 (manuscript grouping) ingredients | `l2sq_dGam_le`, `J5_tangent_final`, `l2sq_sub_add_le`, `J5_l2sq_v_le`, `l2sq_const_mul`, `l2sq_mul_sq_le`, `ip_abs_le_young_l2sq`, `CG_step`, `CG_sum_step`, `J5_ips_le`, `J5_R_sum_bound` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
