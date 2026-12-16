@@ -1580,4 +1580,21 @@ theorem ip_abs_le_young_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 ≤ dx) {ε : ℝ} (h
       ip_self_eq_l2sq (M := M) (dx := dx) (g := v)] at h
   exact h
 
+/-- **`J_5` 切线项 + `hΔΓ` 的 Young 估计**：
+`|⟨dGam, v⟩| ≤ (ε/2)·[l2sq_dGam_le 的右端] + (1/(2ε))·l2sq v`。 -/
+theorem J5_tangent_young_Gam {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {dGam e xi ze dTe dTx v : Grid} {Ec Δt A B eps : ℝ}
+    (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt) (hA : 0 ≤ A) (hB : 0 ≤ B) (heps : 0 < eps)
+    (h : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|)) :
+    |ip M dx dGam v|
+      ≤ (eps / 2) * (∑ j ∈ Finset.range (M + 1), wMac M dx j
+          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)
+            + 4 * Δt ^ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2)))
+        + (1 / (2 * eps)) * l2sq M dx v := by
+  have h1 := ip_abs_le_young_l2sq (M := M) (dx := dx) hdx.le heps dGam v
+  have h2 := l2sq_dGam_le (M := M) hdx (dGam := dGam) (e := e) (xi := xi) (ze := ze)
+    (dTe := dTe) (dTx := dTx) hEc hΔt hA hB h
+  have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ eps / 2)
+  linarith [h1, h3]
+
 end FVMNew
