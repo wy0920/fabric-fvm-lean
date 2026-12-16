@@ -269,4 +269,50 @@ theorem gradW_ge {M N : ℕ} {dx : ℝ} (hdx : 0 ≤ dx)
   intro j hj
   exact mul_le_mul_of_nonneg_right (hw j hj) (sq_nonneg _)
 
+/-- **Robin 项的 `a(a−b)` 恒等式**：
+`−2b·a·(a−b')/Δt = −(b(a²−b'²))/Δt − b(a−b')²/Δt`。
+（由 `a(a−b') = (a²−b'²)/2 + (a−b')²/2`。） -/
+theorem robin_dt_identity (a b0 b1 dt : ℝ) (hdt : dt ≠ 0) :
+    - (2 * b0) * (a * ((a - b1) / dt))
+      = - ((b0 * a ^ 2 - b0 * b1 ^ 2) / dt) - b0 * (((a - b1) ^ 2) / dt) := by
+  field_simp
+  ring
+
+/-- 层 k 系数、层 m 误差的**边界能量**（`𝓗` 的四个边界项）。 -/
+def Bnd {M N : ℕ} (p : Params) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Tex T Caex Ca : ℕ → ℕ → ℝ) (k m : ℕ) : ℝ :=
+  (muT co nc k 0 / (2 * p.Rt0)) * (sub2 Tex T m 0) ^ 2
+    + (muT co nc k M / (2 * RtM p)) * (sub2 Tex T m M) ^ 2
+    + (muC co nc k 0 / (2 * p.Rd0)) * (sub2 Caex Ca m 0) ^ 2
+    + (muC co nc k M / (2 * RdM p)) * (sub2 Caex Ca m M) ^ 2
+
+/-- 四个 Robin 项 = `−(1/Δt)(Bnd_{k+1}−Bnd_k) − (1/Δt)·(平方项)`。 -/
+theorem J2_robin_dt {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (hdt : dt ≠ 0) :
+    - (muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0
+      - (muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M
+      - (muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0
+      - (muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M
+      = - (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+            (T := T) (Ca := Ca) k (k + 1)
+          - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+            (T := T) (Ca := Ca) k k)
+        - (1 / dt) * ((muT co nc k 0 / (2 * p.Rt0))
+              * (sub2 Tex T (k + 1) 0 - sub2 Tex T k 0) ^ 2
+            + (muT co nc k M / (2 * RtM p))
+              * (sub2 Tex T (k + 1) M - sub2 Tex T k M) ^ 2
+            + (muC co nc k 0 / (2 * p.Rd0))
+              * (sub2 Caex Ca (k + 1) 0 - sub2 Caex Ca k 0) ^ 2
+            + (muC co nc k M / (2 * RdM p))
+              * (sub2 Caex Ca (k + 1) M - sub2 Caex Ca k M) ^ 2) := by
+  unfold Bnd dtDiff
+  have e1 : (muT co nc k 0 / p.Rt0) = 2 * (muT co nc k 0 / (2 * p.Rt0)) := by ring
+  have e2 : (muT co nc k M / RtM p) = 2 * (muT co nc k M / (2 * RtM p)) := by ring
+  have e3 : (muC co nc k 0 / p.Rd0) = 2 * (muC co nc k 0 / (2 * p.Rd0)) := by ring
+  have e4 : (muC co nc k M / RdM p) = 2 * (muC co nc k M / (2 * RdM p)) := by ring
+  rw [e1, e2, e3, e4]
+  field_simp
+  ring
+
 end FVMNew
