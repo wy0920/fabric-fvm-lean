@@ -1074,4 +1074,93 @@ theorem J5_three_ips_sum {M N : ℕ} {p : Params} {dx dt : ℝ}
               (fun j => dtDiff dt (sub2 Wex W) k j)) := by ring
   linarith [h1, h2, h3, hR]
 
+/-- **`J_5` 的 `R`-和项界**（`j4_coeff_sum` 作用在 `s := Ico 1 M` 的三项上）。 -/
+theorem J5_R_sum_bound {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (R1 R2 R3 : ℕ → ℝ) {eps K1 K2 K3 : ℝ}
+    (hdx : 0 ≤ dx) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
+    (h1 : ∀ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) ^ 2 ≤ K1)
+    (h2 : ∀ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) ^ 2 ≤ K2)
+    (h3 : ∀ j ∈ Finset.Ico 1 M, (R3 j) ^ 2 ≤ K3) :
+    |dx * (∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        + R2 j * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+        + R3 j * dtDiff dt (sub2 Wex W) k j))|
+      ≤ dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+            + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+            + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+          + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) := by
+  have hA1 : |∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j)|
+      ≤ eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        + K1 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)) := by
+    simpa using j4_coeff_sum (s := Finset.Ico 1 M)
+      (dA := fun j => R1 j * muT co nc k j) (g := fun _ => (1 : ℝ))
+      (mu := fun _ => (1 : ℝ)) (d := fun j => dtDiff dt (sub2 Tex T) k j)
+      (eps := eps) (K := K1) heps hK1 h1
+  have hA2 : |∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j)|
+      ≤ eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        + K2 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)) := by
+    simpa using j4_coeff_sum (s := Finset.Ico 1 M)
+      (dA := fun j => R2 j * muC co nc k j) (g := fun _ => (1 : ℝ))
+      (mu := fun _ => (1 : ℝ)) (d := fun j => dtDiff dt (sub2 Caex Ca) k j)
+      (eps := eps) (K := K2) heps hK2 h2
+  have hA3 : |∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j)|
+      ≤ eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2)
+        + K3 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)) := by
+    simpa using j4_coeff_sum (s := Finset.Ico 1 M)
+      (dA := fun j => R3 j) (g := fun _ => (1 : ℝ))
+      (mu := fun _ => (1 : ℝ)) (d := fun j => dtDiff dt (sub2 Wex W) k j)
+      (eps := eps) (K := K3) heps hK3 h3
+  have hsplit : (∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+        + R2 j * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+        + R3 j * dtDiff dt (sub2 Wex W) k j))
+      = (∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j)) := by
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+    congr 1
+    · congr 1 <;> apply Finset.sum_congr rfl <;> intro j _ <;> ring
+    · apply Finset.sum_congr rfl
+      intro j _
+      ring
+  have htri : |(∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j))|
+      ≤ |∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j)|
+        + |∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j)|
+        + |∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j)| := by
+    have a := abs_add_le
+      (∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j))
+      (∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j))
+    have b := abs_add_le
+      ((∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j)))
+      (∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j))
+    linarith [a, b]
+  rw [hsplit, abs_mul, abs_of_nonneg hdx]
+  have hmain : |(∑ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) * 1 * (1 * dtDiff dt (sub2 Tex T) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) * 1 * (1 * dtDiff dt (sub2 Caex Ca) k j))
+        + (∑ j ∈ Finset.Ico 1 M, (R3 j) * 1 * (1 * dtDiff dt (sub2 Wex W) k j))|
+      ≤ eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        + eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        + eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2)
+        + K1 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))
+        + K2 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))
+        + K3 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)) := by
+    linarith [htri, hA1, hA2, hA3]
+  have hmul := mul_le_mul_of_nonneg_left hmain hdx
+  have hrhs : dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+          + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+          + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+        + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))
+      = dx * (eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+        + eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+        + eps * (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2)
+        + K1 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))
+        + K2 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))
+        + K3 / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) := by ring
+  rw [hrhs]
+  exact hmul
+
 end FVMNew
