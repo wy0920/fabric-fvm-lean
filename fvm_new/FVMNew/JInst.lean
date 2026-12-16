@@ -1269,4 +1269,93 @@ theorem J5_le_total {M N : ℕ} {p : Params} {dx dt : ℝ}
     linarith [hA', hB', hR']
   exact le_trans habs hmain
 
+/-- **`J_5` 的三段分解**（`est_J5` 的 `hJ : J5 ≤ A1 + A2 + A3`）：
+`A1 := (ε/2)E`，`A2 := (3/(2ε))Θ + (ε/2)J_c`，`A3 := (1/(2ε))Θ + R`。 -/
+theorem J5_le_A123 {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℝ)
+    {eps K1 K2 K3 : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
+    (h1 : ∀ j ∈ Finset.Ico 1 M, (R1 j * muT co nc k j) ^ 2 ≤ K1)
+    (h2 : ∀ j ∈ Finset.Ico 1 M, (R2 j * muC co nc k j) ^ 2 ≤ K2)
+    (h3 : ∀ j ∈ Finset.Ico 1 M, (R3 j) ^ 2 ≤ K3) :
+    J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3
+      ≤ (eps / 2) * ip M dx dGam dGam
+        + ((3 / (2 * eps)) * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+          + (eps / 2) * (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+                (fun j => (co.Cv k j - CvEx j) * dTEx j)
+              + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+                (fun j => (co.eps k j - epsEx j) * dCaEx j)
+              + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+                (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)))
+        + ((1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+          + dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+                + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+                + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+              + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))) := by
+  have h := J5_le_total (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3
+    hdx heps hK1 hK2 hK3 h1 h2 h3
+  have hring : (eps / 2) * ip M dx dGam dGam
+        + (3 / (2 * eps)) * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+        + ((eps / 2) * (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+                (fun j => (co.Cv k j - CvEx j) * dTEx j)
+              + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+                (fun j => (co.eps k j - epsEx j) * dCaEx j)
+              + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+                (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j))
+          + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+                (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+                (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+                (fun j => dtDiff dt (sub2 Wex W) k j)))
+        + dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+              + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+              + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+            + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))
+      = (eps / 2) * ip M dx dGam dGam
+        + ((3 / (2 * eps)) * (ip M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+          + (eps / 2) * (ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+                (fun j => (co.Cv k j - CvEx j) * dTEx j)
+              + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+                (fun j => (co.eps k j - epsEx j) * dCaEx j)
+              + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+                (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)))
+        + ((1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j))
+          + dx * (eps * ((∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Tex T) k j) ^ 2)
+                + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Caex Ca) k j) ^ 2)
+                + (∑ j ∈ Finset.Ico 1 M, (dtDiff dt (sub2 Wex W) k j) ^ 2))
+              + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))) := by ring
+  linarith [h, hring]
+
 end FVMNew
