@@ -1641,4 +1641,24 @@ theorem l2sq_mul_sq_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid} {c : ℝ
     ← ip_self_eq_l2sq (M := M) (dx := dx) (g := g)]
   exact ip_mul_sq_le (M := M) (dx := dx) hdx hc hf
 
+/-- `J_5` 测试函数 `v = λμ_Tδ_te − μ_Cδ_tξ + δ_tζ` 的 `l2sq` 界：
+`l2sq v ≤ 4c₁²l2sq(δ_te) + 4c₂²l2sq(δ_tξ) + 2l2sq(δ_tζ)`。 -/
+theorem J5_l2sq_v_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {lam mu dTe dTx ze : Grid} {c1 c2 : ℝ}
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
+    (h1 : ∀ j, |lam j| ≤ c1) (h2 : ∀ j, |mu j| ≤ c2) :
+    l2sq M dx (fun j => lam j * dTe j - mu j * dTx j + ze j)
+      ≤ 4 * c1 ^ 2 * l2sq M dx dTe + 4 * c2 ^ 2 * l2sq M dx dTx + 2 * l2sq M dx ze := by
+  have h0 := l2sq_sub_add_le (M := M) (dx := dx) hdx
+    (fun j => lam j * dTe j) (fun j => mu j * dTx j) ze
+  have ha := l2sq_mul_sq_le (M := M) (dx := dx) hdx (f := lam) (g := dTe) hc1 h1
+  have hb := l2sq_mul_sq_le (M := M) (dx := dx) hdx (f := mu) (g := dTx) hc2 h2
+  have ha' : 4 * l2sq M dx (fun j => lam j * dTe j)
+      ≤ 4 * (c1 ^ 2 * l2sq M dx dTe) := by linarith [ha]
+  have hb' : 4 * l2sq M dx (fun j => mu j * dTx j)
+      ≤ 4 * (c2 ^ 2 * l2sq M dx dTx) := by linarith [hb]
+  have e1 : 4 * (c1 ^ 2 * l2sq M dx dTe) = 4 * c1 ^ 2 * l2sq M dx dTe := by ring
+  have e2 : 4 * (c2 ^ 2 * l2sq M dx dTx) = 4 * c2 ^ 2 * l2sq M dx dTx := by ring
+  linarith [h0, ha', hb', e1, e2]
+
 end FVMNew
