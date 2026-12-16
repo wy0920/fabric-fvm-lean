@@ -1633,4 +1633,12 @@ theorem l2sq_const_mul {M : ℕ} {dx : ℝ} (c : ℝ) (g : Grid) :
   intro j _
   ring
 
+/-- `l2sq` 的系数界：`|f| ≤ c ⟹ l2sq(f·g) ≤ c²·l2sq g`（`Δx > 0`）。 -/
+theorem l2sq_mul_sq_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {f g : Grid} {c : ℝ}
+    (hc : 0 ≤ c) (hf : ∀ j, |f j| ≤ c) :
+    l2sq M dx (fun j => f j * g j) ≤ c ^ 2 * l2sq M dx g := by
+  rw [← ip_self_eq_l2sq (M := M) (dx := dx) (g := fun j => f j * g j),
+    ← ip_self_eq_l2sq (M := M) (dx := dx) (g := g)]
+  exact ip_mul_sq_le (M := M) (dx := dx) hdx hc hf
+
 end FVMNew
