@@ -1771,4 +1771,38 @@ theorem CG_sum_step {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {Δt A B c1 c2 CG eps : 
   rw [e3]
   exact hw
 
+/-- **`J_5` 三个系数差内积的最终界**（配 `J5_Jc_le`）：`≤ (ε/2)(c₁²l2sq dT + c₂²l2sq dCa + c₃²l2sq dW)
++ (1/(2ε))(三个加权自积)`。 -/
+theorem J5_ips_le {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx : ℕ → ℝ) {eps c1 c2 c3 : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (h1 : ∀ j, |co.Cv k j - CvEx j| ≤ c1)
+    (h2 : ∀ j, |co.eps k j - epsEx j| ≤ c2)
+    (h3 : ∀ j, |p.rho * (1 - co.eps k j) - rhosEx j| ≤ c3) :
+    |ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)|
+      + |ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)|
+      + |ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)|
+      ≤ (eps / 2) * (c1 ^ 2 * l2sq M dx dTEx + c2 ^ 2 * l2sq M dx dCaEx
+          + c3 ^ 2 * l2sq M dx dWEx)
+        + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+              (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+              (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+              (fun j => dtDiff dt (sub2 Wex W) k j)) := by
+  have hA := J5_three_ips_sum (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    hdx heps CvEx dTEx epsEx dCaEx rhosEx dWEx
+  have hB := J5_Jc_le (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    CvEx dTEx epsEx dCaEx rhosEx dWEx (c1 := c1) (c2 := c2) (c3 := c3)
+    hdx hc1 hc2 hc3 h1 h2 h3
+  have hC := mul_le_mul_of_nonneg_left hB (by positivity : (0 : ℝ) ≤ eps / 2)
+  linarith [hA, hC]
+
 end FVMNew
