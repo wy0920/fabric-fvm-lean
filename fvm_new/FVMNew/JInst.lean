@@ -1453,4 +1453,18 @@ theorem J5_Jc_le {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [e3] at a3
   linarith [a1, a2, a3]
 
+/-- `l2sq` 的三角型界：`l2sq (u+v) ≤ 2(l2sq u + l2sq v)`（`Δx > 0`）。 -/
+theorem l2sq_add_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (u v : Grid) :
+    l2sq M dx (fun j => u j + v j) ≤ 2 * (l2sq M dx u + l2sq M dx v) := by
+  unfold l2sq
+  rw [mul_add, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have h1 : (u j + v j) ^ 2 ≤ 2 * ((u j) ^ 2 + (v j) ^ 2) := by
+    nlinarith [sq_nonneg (u j - v j)]
+  have h2 : (u j + v j) ^ 2 * wMac M dx j ≤ 2 * ((u j) ^ 2 + (v j) ^ 2) * wMac M dx j := by
+    nlinarith [h1, hw]
+  linarith [h2]
+
 end FVMNew
