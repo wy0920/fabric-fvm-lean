@@ -1919,4 +1919,181 @@ theorem Tseq_eq {M : ℕ} {dx Rf : ℝ} (dte dtxi dtze : ℕ → Grid) (dtEtaSq 
   unfold Tseq Tdiss
   rfl
 
+/-! ### `J_5` 收尾（1）：`1/(2ε)` 型 Young 余项 → `ℰ₀` -/
+
+/-- `l2sq` 非负（`Δx > 0`）。 -/
+theorem l2sq_nonneg {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (f : Grid) :
+    0 ≤ l2sq M dx f := by
+  unfold l2sq
+  apply Finset.sum_nonneg
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  exact mul_nonneg hw (sq_nonneg (f j))
+
+/-- 三项 `μ` 加权自积的界（测试权 `μ_T` 本身，不含 `λ`）。 -/
+theorem J5_Theta_mu_le {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {c1 c2 : ℝ}
+    (hdx : 0 < dx) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
+    (h1 : ∀ j, |muT co nc k j| ≤ c1)
+    (h2 : ∀ j, |muC co nc k j| ≤ c2) :
+    ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)
+      ≤ c1 ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + c2 ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k) := by
+  have a1 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => muT co nc k j) (g := dtDiff dt (sub2 Tex T) k) (c := c1) hc1 h1
+  have a2 := ip_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => muC co nc k j) (g := dtDiff dt (sub2 Caex Ca) k) (c := c2) hc2 h2
+  have e1 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Tex T) k)
+  have e2 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Caex Ca) k)
+  have e3 := ip_self_eq_l2sq (M := M) (dx := dx) (g := dtDiff dt (sub2 Wex W) k)
+  rw [e1] at a1
+  rw [e2] at a2
+  rw [e3]
+  linarith [a1, a2]
+
+/-- 标量版：`(1/(2ε))` 型 Young 余项合并的算术。 -/
+theorem J5_young_arith {eps dt α β γ a1 a2 a3 b1 b2 b3 d1 d2 d3 : ℝ}
+    (heps : 0 < eps) (hdt : 0 < dt) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
+    (hb1 : 0 ≤ b1) (hb2 : 0 ≤ b2) (hb3 : 0 ≤ b3)
+    (hd1 : 0 ≤ d1) (hd2 : 0 ≤ d2) (hd3 : 0 ≤ d3)
+    (hA : a1 ≤ 2 / dt ^ 2 * (b1 + d1))
+    (hB : a2 ≤ 2 / dt ^ 2 * (b2 + d2))
+    (hC : a3 ≤ 2 / dt ^ 2 * (b3 + d3)) :
+    (1 / (2 * eps)) * (α * a1 + β * a2 + γ * a3)
+      ≤ (α + β + γ) / (eps * dt ^ 2) * ((b1 + b2 + b3) + (d1 + d2 + d3)) := by
+  have hpos2 : 0 < 2 / dt ^ 2 := by positivity
+  have h1 : α * a1 ≤ α * (2 / dt ^ 2 * (b1 + d1)) := mul_le_mul_of_nonneg_left hA hα
+  have h2 : β * a2 ≤ β * (2 / dt ^ 2 * (b2 + d2)) := mul_le_mul_of_nonneg_left hB hβ
+  have h3 : γ * a3 ≤ γ * (2 / dt ^ 2 * (b3 + d3)) := mul_le_mul_of_nonneg_left hC hγ
+  have hE : α * (b1 + d1) + β * (b2 + d2) + γ * (b3 + d3)
+      ≤ (α + β + γ) * ((b1 + b2 + b3) + (d1 + d2 + d3)) := by
+    have hx : b1 + d1 ≤ (b1 + b2 + b3) + (d1 + d2 + d3) := by linarith
+    have hy : b2 + d2 ≤ (b1 + b2 + b3) + (d1 + d2 + d3) := by linarith
+    have hz : b3 + d3 ≤ (b1 + b2 + b3) + (d1 + d2 + d3) := by linarith
+    have e1 := mul_le_mul_of_nonneg_left hx hα
+    have e2 := mul_le_mul_of_nonneg_left hy hβ
+    have e3 := mul_le_mul_of_nonneg_left hz hγ
+    linarith [e1, e2, e3]
+  have hcomb : α * a1 + β * a2 + γ * a3
+      ≤ (2 / dt ^ 2) *
+          ((α + β + γ) * ((b1 + b2 + b3) + (d1 + d2 + d3))) := by
+    have hsum := add_le_add (add_le_add h1 h2) h3
+    have heq : α * (2 / dt ^ 2 * (b1 + d1))
+        + β * (2 / dt ^ 2 * (b2 + d2)) + γ * (2 / dt ^ 2 * (b3 + d3))
+        = (2 / dt ^ 2) * (α * (b1 + d1) + β * (b2 + d2) + γ * (b3 + d3)) := by ring
+    have hE' := mul_le_mul_of_nonneg_left hE hpos2.le
+    linarith [hsum, heq.le, heq.ge, hE']
+  have hstep := mul_le_mul_of_nonneg_left hcomb
+    (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
+  have heq2 : (1 / (2 * eps)) * ((2 / dt ^ 2) *
+        ((α + β + γ) * ((b1 + b2 + b3) + (d1 + d2 + d3))))
+      = (α + β + γ) / (eps * dt ^ 2) * ((b1 + b2 + b3) + (d1 + d2 + d3)) := by
+    field_simp
+  exact hstep.trans heq2.le
+
+/-- **`J_5` 的 `1/(2ε)` 型 Young 余项转成 `ℰ₀`**：把
+`(1/(2ε))·[4c_T²‖δ_te‖²+4c_C²‖δ_tξ‖²+2‖δ_tζ‖²]` 与
+`(1/(2ε))·[‖μ_Tδ_te‖²+‖μ_Cδ_tξ‖²+‖δ_tζ‖²]` 用 `l2sq_dtDiff_le` 化为
+`((4c_T²+c_{Tμ}²+5c_C²+3)/(εΔt²))·(E3^{k+1}+E3^k)`，
+其中 `E3^k = ‖e^k‖²+‖ξ^k‖²+‖ζ^k‖²`（`e=Tex−T` 等）。 -/
+theorem J5_young_rem_le {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {eps cT cTm cC : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (heps : 0 < eps)
+    (hcT : 0 ≤ cT) (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hlam : ∀ j, |co.lam k j * muT co nc k j| ≤ cT)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC) :
+    (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+            (fun j => dtDiff dt (sub2 Wex W) k j))
+    ≤ (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3) / (eps * dt ^ 2) *
+        ((l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Caex Ca (k + 1))
+            + l2sq M dx (sub2 Wex W (k + 1)))
+          + (l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)
+            + l2sq M dx (sub2 Wex W k))) := by
+  have hTh := J5_Theta_mu_le (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (c1 := cTm) (c2 := cC) hdx hcTm hcC hmuT hmu
+  have hA := l2sq_dtDiff_le (M := M) (dx := dx) hdx hdt (z := sub2 Tex T) k
+  have hB := l2sq_dtDiff_le (M := M) (dx := dx) hdx hdt (z := sub2 Caex Ca) k
+  have hC := l2sq_dtDiff_le (M := M) (dx := dx) hdx hdt (z := sub2 Wex W) k
+  have h1 := mul_le_mul_of_nonneg_left hTh
+    (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
+  have h2 := J5_young_arith (eps := eps) (dt := dt)
+    (α := 4 * cT ^ 2 + cTm ^ 2) (β := 5 * cC ^ 2) (γ := 3)
+    (a1 := l2sq M dx (dtDiff dt (sub2 Tex T) k))
+    (a2 := l2sq M dx (dtDiff dt (sub2 Caex Ca) k))
+    (a3 := l2sq M dx (dtDiff dt (sub2 Wex W) k))
+    (b1 := l2sq M dx (sub2 Tex T (k + 1)))
+    (b2 := l2sq M dx (sub2 Caex Ca (k + 1)))
+    (b3 := l2sq M dx (sub2 Wex W (k + 1)))
+    (d1 := l2sq M dx (sub2 Tex T k))
+    (d2 := l2sq M dx (sub2 Caex Ca k))
+    (d3 := l2sq M dx (sub2 Wex W k))
+    heps hdt (by positivity) (by positivity) (by norm_num)
+    (l2sq_nonneg hdx _) (l2sq_nonneg hdx _) (l2sq_nonneg hdx _)
+    (l2sq_nonneg hdx _) (l2sq_nonneg hdx _) (l2sq_nonneg hdx _)
+    hA hB hC
+  have h1' : (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+      + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+        (fun j => dtDiff dt (sub2 Wex W) k j))
+      ≤ (1 / (2 * eps)) * (cTm ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k)) := h1
+  have h2' : (1 / (2 * eps)) * ((4 * cT ^ 2 + cTm ^ 2) * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 5 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 3 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      ≤ (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3) / (eps * dt ^ 2) *
+        ((l2sq M dx (sub2 Tex T (k + 1)) + l2sq M dx (sub2 Caex Ca (k + 1))
+            + l2sq M dx (sub2 Wex W (k + 1)))
+          + (l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)
+            + l2sq M dx (sub2 Wex W k))) := h2
+  have hadd := add_le_add_left h1'
+    ((1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k)))
+  have hEq : (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      + (1 / (2 * eps)) * (cTm ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      = (1 / (2 * eps)) * ((4 * cT ^ 2 + cTm ^ 2) * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 5 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 3 * l2sq M dx (dtDiff dt (sub2 Wex W) k)) := by ring
+  have hadd' : (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      + (1 / (2 * eps)) * (ip M dx (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+            (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+          + ip M dx (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+            (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+          + ip M dx (fun j => dtDiff dt (sub2 Wex W) k j)
+            (fun j => dtDiff dt (sub2 Wex W) k j))
+      ≤ (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + 4 * cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + 2 * l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      + (1 / (2 * eps)) * (cTm ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + cC ^ 2 * l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k)) := by
+    linarith [hadd]
+  exact le_trans (le_trans hadd' hEq.le) h2'
+
 end FVMNew
