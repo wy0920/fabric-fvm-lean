@@ -1571,4 +1571,13 @@ theorem l2sq_dGam_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
     linarith [s3, s4, s5]
   exact mul_le_mul_of_nonneg_left key hw
 
+/-- Young 不等式（`l2sq` 形式）：`|⟨u,v⟩| ≤ (ε/2)l2sq u + (1/(2ε))l2sq v`。 -/
+theorem ip_abs_le_young_l2sq {M : ℕ} {dx : ℝ} (hdx : 0 ≤ dx) {ε : ℝ} (hε : 0 < ε)
+    (u v : Grid) :
+    |ip M dx u v| ≤ (ε / 2) * l2sq M dx u + (1 / (2 * ε)) * l2sq M dx v := by
+  have h := ip_abs_le_young (M := M) (dx := dx) hdx hε u v
+  rw [ip_self_eq_l2sq (M := M) (dx := dx) (g := u),
+      ip_self_eq_l2sq (M := M) (dx := dx) (g := v)] at h
+  exact h
+
 end FVMNew
