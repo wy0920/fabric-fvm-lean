@@ -1875,4 +1875,30 @@ theorem J5_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
       + R3 j * dtDiff dt (sub2 Wex W) k j)))
   linarith [ht, hi, hr, a1, a2, a3, a4, a5]
 
+/-- 时间差商的 `l2sq` 界：`l2sq((u−v)/Δt) ≤ (2/Δt²)(l2sq u + l2sq v)`（`Δt > 0`）。 -/
+theorem l2sq_dtDiv_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) {u v : Grid} {dt : ℝ} (hdt : 0 < dt) :
+    l2sq M dx (fun j => (u j - v j) / dt)
+      ≤ 2 / dt ^ 2 * (l2sq M dx u + l2sq M dx v) := by
+  unfold l2sq
+  rw [mul_add, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro j _
+  have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+  have h1 : (u j - v j) ^ 2 ≤ 2 * ((u j) ^ 2 + (v j) ^ 2) := by
+    nlinarith [sq_nonneg (u j + v j)]
+  have h2 : ((u j - v j) / dt) ^ 2 ≤ (2 / dt ^ 2) * ((u j) ^ 2 + (v j) ^ 2) := by
+    have hdt2 : (0 : ℝ) < dt ^ 2 := by positivity
+    have e : ((u j - v j) / dt) ^ 2 = (u j - v j) ^ 2 / dt ^ 2 := by
+      field_simp
+    have h3 : (2 / dt ^ 2) * ((u j) ^ 2 + (v j) ^ 2) * dt ^ 2
+        = 2 * ((u j) ^ 2 + (v j) ^ 2) := by
+      field_simp
+    rw [e, div_le_iff₀ hdt2, h3]
+    exact h1
+  have hw2 := mul_le_mul_of_nonneg_left h2 hw
+  have e2 : wMac M dx j * ((2 / dt ^ 2) * ((u j) ^ 2 + (v j) ^ 2))
+      = 2 / dt ^ 2 * (wMac M dx j * (u j) ^ 2) + 2 / dt ^ 2 * (wMac M dx j * (v j) ^ 2) := by
+    ring
+  linarith [hw2, e2]
+
 end FVMNew
