@@ -1664,22 +1664,23 @@ theorem J5_l2sq_v_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
 
 /-- **`J_5` 切线项的最终估计**（用 `J5_l2sq_v_le` 进一步界 `l2sq v`）。 -/
 theorem J5_tangent_final {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
-    {dGam e xi ze dTe dTx lam mu : Grid} {Ec Δt A B eps c1 c2 : ℝ}
+    {dGam e xi zeLag dTe dTx dze lam mu : Grid} {Ec Δt A B eps c1 c2 : ℝ}
     (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt) (hA : 0 ≤ A) (hB : 0 ≤ B) (heps : 0 < eps)
     (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2)
-    (h : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |ze j|) + Δt * (A * |dTe j| + B * |dTx j|))
+    (h : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |zeLag j|)
+      + Δt * (A * |dTe j| + B * |dTx j|))
     (hf1 : ∀ j, |lam j| ≤ c1) (hf2 : ∀ j, |mu j| ≤ c2) :
-    |ip M dx dGam (fun j => lam j * dTe j - mu j * dTx j + ze j)|
+    |ip M dx dGam (fun j => lam j * dTe j - mu j * dTx j + dze j)|
       ≤ (eps / 2) * (∑ j ∈ Finset.range (M + 1), wMac M dx j
-          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (ze j) ^ 2)
+          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (zeLag j) ^ 2)
             + 4 * Δt ^ 2 * (A ^ 2 * (dTe j) ^ 2 + B ^ 2 * (dTx j) ^ 2)))
         + (1 / (2 * eps)) * (4 * c1 ^ 2 * l2sq M dx dTe + 4 * c2 ^ 2 * l2sq M dx dTx
-            + 2 * l2sq M dx ze) := by
+            + 2 * l2sq M dx dze) := by
   have h1 := J5_tangent_young_Gam (M := M) (dx := dx) hdx
-    (dGam := dGam) (e := e) (xi := xi) (ze := ze) (dTe := dTe) (dTx := dTx)
-    (v := fun j => lam j * dTe j - mu j * dTx j + ze j) hEc hΔt hA hB heps h
+    (dGam := dGam) (e := e) (xi := xi) (ze := zeLag) (dTe := dTe) (dTx := dTx)
+    (v := fun j => lam j * dTe j - mu j * dTx j + dze j) hEc hΔt hA hB heps h
   have h2 := J5_l2sq_v_le (M := M) (dx := dx) hdx (lam := lam) (mu := mu)
-    (dTe := dTe) (dTx := dTx) (ze := ze) hc1 hc2 hf1 hf2
+    (dTe := dTe) (dTx := dTx) (ze := dze) hc1 hc2 hf1 hf2
   have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * eps))
   linarith [h1, h3]
 
@@ -1816,7 +1817,7 @@ theorem J5_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hcT : 0 ≤ cT) (hcC : 0 ≤ cC)
     (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
     (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
-    (hG : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |dtDiff dt (sub2 Wex W) k j|)
+    (hG : ∀ j, |dGam j| ≤ Ec * (|e j| + |xi j| + |sub2 Wex W k j|)
             + Δt * (A * |dtDiff dt (sub2 Tex T) k j| + B * |dtDiff dt (sub2 Caex Ca) k j|))
     (hlam : ∀ j, |co.lam k j * muT co nc k j| ≤ cT)
     (hmu : ∀ j, |muC co nc k j| ≤ cC)
@@ -1829,7 +1830,7 @@ theorem J5_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
     J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
         dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3
       ≤ (eps / 2) * (∑ j ∈ Finset.range (M + 1), wMac M dx j
-          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (dtDiff dt (sub2 Wex W) k j) ^ 2)
+          * (6 * Ec ^ 2 * ((e j) ^ 2 + (xi j) ^ 2 + (sub2 Wex W k j) ^ 2)
             + 4 * Δt ^ 2 * (A ^ 2 * (dtDiff dt (sub2 Tex T) k j) ^ 2
               + B ^ 2 * (dtDiff dt (sub2 Caex Ca) k j) ^ 2)))
         + (1 / (2 * eps)) * (4 * cT ^ 2 * l2sq M dx (dtDiff dt (sub2 Tex T) k)
@@ -1849,7 +1850,8 @@ theorem J5_le_pieces {M N : ℕ} {p : Params} {dx dt : ℝ}
             + (K1 + K2 + K3) / (4 * eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) := by
   unfold J5
   have ht := J5_tangent_final (M := M) (dx := dx) hdx
-    (dGam := dGam) (e := e) (xi := xi) (ze := fun j => dtDiff dt (sub2 Wex W) k j)
+    (dGam := dGam) (e := e) (xi := xi) (zeLag := sub2 Wex W k)
+    (dze := fun j => dtDiff dt (sub2 Wex W) k j)
     (dTe := fun j => dtDiff dt (sub2 Tex T) k j)
     (dTx := fun j => dtDiff dt (sub2 Caex Ca) k j)
     (lam := fun j => co.lam k j * muT co nc k j) (mu := fun j => muC co nc k j)
