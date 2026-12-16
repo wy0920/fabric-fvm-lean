@@ -46,6 +46,17 @@ theorem preAbsorb_of_masterSummed {H E T : ℕ → ℝ} {c0 CE Csum M2 D2 eps dt
   have hres := preAbsorb_ledger hc0 hc1 hpos h6 h32 hH hT h'
   simpa [mul_assoc] using hres
 
+/-- 求和后的 master tested inequality（`J_1`–`J_5` 留在时间求和内，`J_6`,`J_7` 已时间求和）。 -/
+def RawMaster (H E T1 J1 J2 J3 J4 J5 J6 J7 : ℕ → ℝ)
+    (c0 CE Csum M2 D2 dt : ℝ) (l : ℕ) : Prop :=
+  ∀ m, m ≤ l →
+    H (m + 1) + c0 * dt * (∑ k ∈ Finset.range (m + 1), T1 k)
+      ≤ CE * (E (m + 1) + E m)
+        + Csum * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+        + M2 * D2
+        + dt * (∑ k ∈ Finset.range (m + 1), (J1 k + J2 k + J3 k + J4 k + J5 k))
+        + J6 m + J7 m
+
 /-- **`ledger_sum7` 的时间求和版**：`J_1`–`J_5` 逐层界对 `k ≤ m` 求和（乘 `Δt`），
 `J_6`,`J_7` 取已时间求和（含端点 `H^{m+1}`）的界，得到论文的
 `3εH^{m+1} + 7εΔtΣT₁ + 4εΔtΣT₂ + C` 总预算。 -/
@@ -158,5 +169,61 @@ theorem ledger_sum7_summed {m : ℕ} {eps dt : ℝ} (hdt : 0 ≤ dt)
     ring
   rw [hL, hR]
   linarith [hled]
+
+/-- **由原始 master 不等式与七项 `J` 估计得到 `MasterSummed`**：
+`RawMaster` + `ledger_sum7_summed` + `T₂` 的半整数移位 `T₂ ≤ T₁`
+（`sum_half_shift_le` 提供）+ 常数项吸收，得到系数 `(1−3ε),(c0−11ε)`。 -/
+theorem masterSummed_of_raw {H E T1 T2 : ℕ → ℝ}
+    {J1 J2 J3 J4 J5 J6 J7 C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {c0 CE Csum M2 D2 eps dt CE' Csum' M2' : ℝ} {l : ℕ}
+    (hdt : 0 ≤ dt) (heps : 0 < eps)
+    (hT2le : ∀ m, m ≤ l → dt * (∑ k ∈ Finset.range (m + 1), T2 k)
+      ≤ dt * (∑ k ∈ Finset.range (m + 1), T1 k))
+    (hraw : RawMaster H E T1 J1 J2 J3 J4 J5 J6 J7 c0 CE Csum M2 D2 dt l)
+    (h1 : ∀ k ≤ l, J1 k ≤ eps * (T1 k + T2 k) + C1 k)
+    (h2 : ∀ k ≤ l, J2 k ≤ eps * (T1 k + T2 k) + C2 k)
+    (h3 : ∀ k ≤ l, J3 k ≤ eps * T1 k + C3 k)
+    (h4 : ∀ k ≤ l, J4 k ≤ eps * T1 k + C4 k)
+    (h5 : ∀ k ≤ l, J5 k ≤ 2 * eps * T1 k + C5 k)
+    (h6 : ∀ m ≤ l, J6 m ≤ eps * (dt * ((∑ k ∈ Finset.range (m + 1), T1 k)
+          + (∑ k ∈ Finset.range (m + 1), T2 k))) + eps * H (m + 1) + C6 m)
+    (h7 : ∀ m ≤ l, J7 m ≤ 2 * eps * H (m + 1)
+          + eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k)) + C7 m)
+    (hC : ∀ m ≤ l, dt * (∑ k ∈ Finset.range (m + 1),
+            (C1 k + C2 k + C3 k + C4 k + C5 k)) + C6 m + C7 m
+          ≤ CE' * (E (m + 1) + E m)
+            + Csum' * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+            + M2' * D2) :
+    MasterSummed H E T1 c0 (CE + CE') (Csum + Csum') (M2 + M2') D2 eps dt l := by
+  unfold MasterSummed
+  intro m hm
+  have hled := ledger_sum7_summed (m := m) hdt
+    (J1 := J1) (J2 := J2) (J3 := J3) (J4 := J4) (J5 := J5)
+    (J6 := J6) (J7 := J7) (T1 := T1) (T2 := T2) (H := H)
+    (C1 := C1) (C2 := C2) (C3 := C3) (C4 := C4) (C5 := C5)
+    (C6 := C6) (C7 := C7) (eps := eps) (dt := dt)
+    (fun k hk => h1 k (le_trans hk hm))
+    (fun k hk => h2 k (le_trans hk hm))
+    (fun k hk => h3 k (le_trans hk hm))
+    (fun k hk => h4 k (le_trans hk hm))
+    (fun k hk => h5 k (le_trans hk hm))
+    (h6 m hm) (h7 m hm)
+  have hT2 := hT2le m hm
+  have hT2' : 4 * eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k))
+      ≤ 4 * eps * (dt * (∑ k ∈ Finset.range (m + 1), T1 k)) :=
+    mul_le_mul_of_nonneg_left hT2 (by positivity)
+  have hrawm := hraw m hm
+  have hCm := hC m hm
+  have hR : (CE + CE') * (E (m + 1) + E m)
+        + (Csum + Csum') * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+        + (M2 + M2') * D2
+      = (CE * (E (m + 1) + E m)
+          + Csum * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+          + M2 * D2)
+        + (CE' * (E (m + 1) + E m)
+          + Csum' * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+          + M2' * D2) := by ring
+  rw [hR]
+  linarith [hrawm, hled, hT2', hCm]
 
 end FVMNew
