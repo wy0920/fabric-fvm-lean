@@ -406,4 +406,134 @@ theorem J2_j2telescope {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [hT2]
   exact hs
 
+/-- **`J_2` 耗散项与 `Tseq` 的对齐**：差分平均形式
+`Δx Σ avg(δ_te)² + Δx Σ avg(δ_tξ)² + (δ_tξ_0)² + (δ_tξ_M)²`
+`≤ (2 + 4/Δx)·𝓣^{k+1/2}`（`AvgBound` + `sobolev_linf`）。 -/
+theorem J2_T_le_Tseq {M : ℕ} {dx dt Rf : ℝ}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dtEtaSq : ℕ → ℝ) (hdx : 0 < dx) (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    dx * ((∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+          + (∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+        + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+      ≤ (2 + 4 / dx) *
+          Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k := by
+  have hA := dx_avg_sq_le_two_l2sq (M := M) hdx (fun j => dtDiff dt (sub2 Tex T) k j)
+  have hB := dx_avg_sq_le_two_l2sq (M := M) hdx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+  have hb0 := sobolev_linf (M := M) hdx (v := fun j => dtDiff dt (sub2 Caex Ca) k j)
+    (j := 0) (Nat.zero_le M)
+  have hbM := sobolev_linf (M := M) hdx (v := fun j => dtDiff dt (sub2 Caex Ca) k j)
+    (j := M) (le_refl M)
+  have hze := l2sq_nonneg (M := M) hdx (fun j => dtDiff dt (sub2 Wex W) k j)
+  have ha := l2sq_nonneg (M := M) hdx (fun j => dtDiff dt (sub2 Tex T) k j)
+  have hT : l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+        + l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+      ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k := by
+    rw [Tseq_eq]
+    linarith [hze, hEta]
+  have hsum : dx * ((∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+      = dx * (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+        + dx * (∑ j ∈ Finset.range M,
+          ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2) := by
+    ring
+  have htotal : dx * ((∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2) ^ 2)
+          + (∑ j ∈ Finset.range M,
+            ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2) ^ 2))
+        + (dtDiff dt (sub2 Caex Ca) k 0) ^ 2 + (dtDiff dt (sub2 Caex Ca) k M) ^ 2
+      ≤ 2 * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+        + 2 * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+        + 2 / dx * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+        + 2 / dx * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j) := by
+    rw [hsum]
+    linarith [hA, hB, hb0, hbM]
+  have hcoef : 2 ≤ 2 + 4 / dx := by
+    have : 0 ≤ 4 / dx := by positivity
+    linarith
+  have h1 : 2 * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+      ≤ (2 + 4 / dx) * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j) :=
+    mul_le_mul_of_nonneg_right hcoef ha
+  have h2 : 2 * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+        + 2 / dx * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+        + 2 / dx * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+      = (2 + 4 / dx) * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j) := by ring
+  have h3 : (2 + 4 / dx) * l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+        + (2 + 4 / dx) * l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)
+      = (2 + 4 / dx) * (l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+          + l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j)) := by ring
+  have h4 : (2 + 4 / dx) * (l2sq M dx (fun j => dtDiff dt (sub2 Tex T) k j)
+          + l2sq M dx (fun j => dtDiff dt (sub2 Caex Ca) k j))
+      ≤ (2 + 4 / dx) * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k :=
+    mul_le_mul_of_nonneg_left hT (by positivity)
+  linarith [htotal, h1, h2, h3, h4]
+
+/-- **`J_2` 的账本形状**：把 `J2_j2telescope` 的耗散项换成 `(2+4/Δx)·𝓣`，
+得到 `J_2 + (1/Δt)(H^{k+1}−H^k) ≤ ε·C_T·𝓣 + C(H^{k+1}+H^k)`。 -/
+theorem J2_le_ledger {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {eps cT cC AmaxT AmaxC K1 K2 : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hAT : 0 ≤ ∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+    (hAC : 0 ≤ ∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+    (hAW : 0 ≤ ∑ j ∈ Finset.range M,
+        co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+    (hbT0 : 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hbTM : 0 ≤ muT co nc k M / (2 * RtM p))
+    (hbC0 : 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hbCM : 0 ≤ muC co nc k M / (2 * RdM p))
+    (heps : 0 < eps) (hcT : 0 < cT) (hcC : 0 < cC)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)
+    (hA : ∀ j ∈ Finset.range M, |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ AmaxT)
+    (hB : ∀ j ∈ Finset.range M, |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ AmaxC)
+    (hD1 : (co.D_node k 0 - co.D_half k 0) ^ 2 ≤ K1)
+    (hD2 : (co.D_node k M - co.D_half k (M - 1)) ^ 2 ≤ K2)
+    (hwT : ∀ j ∈ Finset.range M,
+      cT ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+    (hwC : ∀ j ∈ Finset.range M,
+      cC ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+    (hgT : 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgC : 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hgW : 0 ≤ gradW dx co Wex W k (k + 1))
+    (hHk : 0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+      ≤ eps * ((2 + 4 / dx) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + (2 * (AmaxT ^ 2 * 1 ^ 2 / (4 * eps * cT))
+            + 2 * (AmaxC ^ 2 * 1 ^ 2 / (4 * eps * cC))
+            + 2 * ((K1 * (muC co nc k 0) ^ 2 + K2 * (muC co nc k M) ^ 2)
+                / (4 * eps * cC * dx)))
+          * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+              + Hbdy p dx co nc Tex T Caex Ca Wex W k k) := by
+  have h := J2_j2telescope (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (eps := eps) (cT := cT) (cC := cC) (AmaxT := AmaxT) (AmaxC := AmaxC)
+    (K1 := K1) (K2 := K2)
+    hdx hdt hM hAT hAC hAW hbT0 hbTM hbC0 hbCM heps hcT hcC hAmaxT hAmaxC hK1 hK2
+    hA hB hD1 hD2 hwT hwC hgT hgC hgW hHk
+  have hT := J2_T_le_Tseq (M := M) (dx := dx) (dt := dt) (Rf := Rf)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    dtEtaSq hdx hEta
+  have hmul := mul_le_mul_of_nonneg_left hT (le_of_lt heps)
+  linarith [h, hmul]
+
 end FVMNew

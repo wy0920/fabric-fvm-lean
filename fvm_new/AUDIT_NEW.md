@@ -176,8 +176,9 @@ These points are also stated in `README.md`, Section 4.
 | J_1 (`eq:est_J1`) grid-level assembly (`est_J1` + Γ_s Young terms + E0 form) | `J1_GamS_young_C`, `J1_le_pieces`, `J1_le_est` | `JInst` | proved (radial data and Γ_s-error bounds are explicit hypotheses) |
 | Ledger closure: summed ledger and `MasterSummed` → `PreAbsorb` | `MasterSummed`, `preAbsorb_of_masterSummed`, `ledger_sum7_summed` | `PreAbsorbGlue` | proved (`MasterSummed` is the explicit interface from the energy-step assembly) |
 | Master inequality → ledger: `RawMaster` + J bounds + `T₂` shift ⇒ `MasterSummed` | `RawMaster`, `masterSummed_of_raw` | `PreAbsorbGlue` | proved (`RawMaster` is the explicit interface from the energy-step assembly) |
+| J_2 (`eq:est_J2`) ledger shape: dissipative average form → `Tseq`; telescoping form | `J2_T_le_Tseq`, `J2_le_ledger` | `J2Shape` | proved (H is `Hbdy`; comparison with a global `H` sequence is still open) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 407 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 409 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
