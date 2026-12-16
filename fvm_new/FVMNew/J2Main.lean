@@ -106,4 +106,84 @@ theorem Hgrad_le_Hbdy {M N : ℕ} {p : Params} {dx : ℝ}
   have h4 := mul_nonneg hCM (sq_nonneg (sub2 Caex Ca m M))
   linarith
 
+/-- **`Hbdy` 与常数系数 `Henergy` 的对齐**：若层 `k` 的系数满足逐点半节点/边界上界，
+则 `Hbdy k m ≤ Henergy`（参数 `aT,aC,aW,bT0,...`）。 -/
+theorem Hbdy_le_Henergy {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k m : ℕ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ}
+    (hdx : 0 < dx)
+    (hT : ∀ j ∈ Finset.range M,
+      co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2) ≤ 2 * aT)
+    (hC : ∀ j ∈ Finset.range M,
+      co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2) ≤ 2 * aC)
+    (hW : ∀ j ∈ Finset.range M, co.Dw k j ≤ 2 * aW)
+    (hbT0 : muT co nc k 0 / (2 * p.Rt0) ≤ bT0)
+    (hbTM : muT co nc k M / (2 * RtM p) ≤ bTM)
+    (hbC0 : muC co nc k 0 / (2 * p.Rd0) ≤ bC0)
+    (hbCM : muC co nc k M / (2 * RdM p) ≤ bCM) :
+    Hbdy p dx co nc Tex T Caex Ca Wex W k m
+      ≤ Henergy M dx (sub2 Tex T m) (sub2 Caex Ca m) (sub2 Wex W m)
+          aT aC aW bT0 bTM bC0 bCM := by
+  have hTsum : (∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Tex T m) j) ^ 2 * dx) / 2
+      ≤ aT * (∑ j ∈ Finset.range M,
+          (sub2 Tex T m (j + 1) - sub2 Tex T m j) ^ 2 / dx) := by
+    rw [Finset.sum_div, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh := hT j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Tex T m) j) ^ 2 * dx / 2 := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Tex T m) j) ^ 2 * dx / 2
+        = (co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+            * ((dxDiff dx (sub2 Tex T m) j) ^ 2 * dx / 2) := by ring
+      _ ≤ (2 * aT) * ((dxDiff dx (sub2 Tex T m) j) ^ 2 * dx / 2) := hstep
+      _ = aT * ((sub2 Tex T m (j + 1) - sub2 Tex T m j) ^ 2 / dx) := by
+          unfold dxDiff
+          field_simp
+  have hCsum : (∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx) / 2
+      ≤ aC * (∑ j ∈ Finset.range M,
+          (sub2 Caex Ca m (j + 1) - sub2 Caex Ca m j) ^ 2 / dx) := by
+    rw [Finset.sum_div, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh := hC j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx / 2 := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx / 2
+        = (co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+            * ((dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx / 2) := by ring
+      _ ≤ (2 * aC) * ((dxDiff dx (sub2 Caex Ca m) j) ^ 2 * dx / 2) := hstep
+      _ = aC * ((sub2 Caex Ca m (j + 1) - sub2 Caex Ca m j) ^ 2 / dx) := by
+          unfold dxDiff
+          field_simp
+  have hWsum : (∑ j ∈ Finset.range M, co.Dw k j
+        * (dxDiff dx (sub2 Wex W m) j) ^ 2 * dx) / 2
+      ≤ aW * (∑ j ∈ Finset.range M,
+          (sub2 Wex W m (j + 1) - sub2 Wex W m j) ^ 2 / dx) := by
+    rw [Finset.sum_div, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh := hW j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Wex W m) j) ^ 2 * dx / 2 := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc co.Dw k j * (dxDiff dx (sub2 Wex W m) j) ^ 2 * dx / 2
+        = co.Dw k j * ((dxDiff dx (sub2 Wex W m) j) ^ 2 * dx / 2) := by ring
+      _ ≤ (2 * aW) * ((dxDiff dx (sub2 Wex W m) j) ^ 2 * dx / 2) := hstep
+      _ = aW * ((sub2 Wex W m (j + 1) - sub2 Wex W m j) ^ 2 / dx) := by
+          unfold dxDiff
+          field_simp
+  have hb0 := mul_le_mul_of_nonneg_right hbT0 (sq_nonneg (sub2 Tex T m 0))
+  have hbM := mul_le_mul_of_nonneg_right hbTM (sq_nonneg (sub2 Tex T m M))
+  have hc0 := mul_le_mul_of_nonneg_right hbC0 (sq_nonneg (sub2 Caex Ca m 0))
+  have hcM := mul_le_mul_of_nonneg_right hbCM (sq_nonneg (sub2 Caex Ca m M))
+  unfold Hbdy Hgrad gradT gradC gradW Henergy slopeSq
+  linarith [hTsum, hCsum, hWsum, hb0, hbM, hc0, hcM]
+
 end FVMNew
