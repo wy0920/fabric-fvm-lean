@@ -923,4 +923,31 @@ theorem J6_le_shape {M N : ℕ} {p : Params} {dx dt : ℝ}
   nlinarith [h6, hKe, hCd, hWd, hB0, hBM, n_e, n_C, n_W, n_Tex, n_Cex, n_Wex, nK0, nKM,
     hK1, hK2, hK3, hK4, hK5, hm1, hm2, hm3, hm4, hm5]
 
+/-- 三项平方和不等式：`(a+b+c)² ≤ 3(a²+b²+c²)`。 -/
+theorem sq_add_three_le (a b c : ℝ) : (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2) := by
+  nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+
+/-- `ip` 的三项组合：`⟨a+b+c, a+b+c⟩ ≤ 3(⟨a,a⟩+⟨b,b⟩+⟨c,c⟩)`（`Δx ≥ 0`）。 -/
+theorem ip_sum_three_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (a b c : Grid) :
+    ip M dx (fun j => a j + b j + c j) (fun j => a j + b j + c j)
+      ≤ 3 * (ip M dx a a + ip M dx b b + ip M dx c c) := by
+  unfold ip
+  have h1 : ∀ j ∈ Finset.range (M + 1),
+      wMac M dx j * (a j + b j + c j) * (a j + b j + c j)
+        ≤ 3 * (wMac M dx j * a j * a j + wMac M dx j * b j * b j
+          + wMac M dx j * c j * c j) := by
+    intro j _
+    have hw : 0 ≤ wMac M dx j := le_trans (by linarith [hdx]) (wMac_ge hdx j)
+    nlinarith [sq_add_three_le (a j) (b j) (c j), hw]
+  have hsum := Finset.sum_le_sum h1
+  have hRHS : (∑ j ∈ Finset.range (M + 1), 3 * (wMac M dx j * a j * a j
+        + wMac M dx j * b j * b j + wMac M dx j * c j * c j))
+      = 3 * ((∑ j ∈ Finset.range (M + 1), wMac M dx j * a j * a j)
+        + (∑ j ∈ Finset.range (M + 1), wMac M dx j * b j * b j)
+        + (∑ j ∈ Finset.range (M + 1), wMac M dx j * c j * c j)) := by
+    rw [← Finset.mul_sum]
+    congr 1
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  linarith [hsum, hRHS]
+
 end FVMNew
