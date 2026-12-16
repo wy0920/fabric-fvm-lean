@@ -183,4 +183,41 @@ theorem storageMac_ge {M N : ℕ} {p : Params} {dx dt : ℝ}
         + c0 * (∑ j ∈ Finset.range (M + 1), wMac M dx j * (dtDiff dt (sub2 Wex W) k j) ^ 2) := by ring
   linarith [hS1, hS2, hS3, e.le, e.ge]
 
+/-- 论文 `c_mac := min{C_min μ_{T,min}, ε_min μ_{C,min}, ρ(1−ε₀)}`。 -/
+def cmac (Cmin muTmin epsMin muCmin rho eps0 : ℝ) : ℝ :=
+  min (Cmin * muTmin) (min (epsMin * muCmin) (rho * (1 - eps0)))
+
+/-- **`eq:lhs_storage` 的 `c_mac` 版本**。 -/
+theorem storageMac_ge_cmac {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {Cmin muTmin epsMin muCmin eps0 : ℝ}
+    (hdx : 0 < dx)
+    (hCmin : 0 ≤ Cmin) (hmuTmin : 0 ≤ muTmin)
+    (hepsMin : 0 ≤ epsMin) (hmuCmin : 0 ≤ muCmin)
+    (hrho : 0 ≤ p.rho) (heps0 : eps0 < 1)
+    (hCv : ∀ j, Cmin ≤ co.Cv k j)
+    (hmuT : ∀ j, muTmin ≤ muT co nc k j)
+    (heps : ∀ j, epsMin ≤ co.eps k j)
+    (hmuC : ∀ j, muCmin ≤ muC co nc k j)
+    (hWeps : ∀ j, co.eps k j ≤ eps0) :
+    cmac Cmin muTmin epsMin muCmin p.rho eps0
+      * (l2sq M dx (dtDiff dt (sub2 Tex T) k)
+        + l2sq M dx (dtDiff dt (sub2 Caex Ca) k)
+        + l2sq M dx (dtDiff dt (sub2 Wex W) k))
+      ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+          (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k := by
+  refine storageMac_ge (c0 := cmac Cmin muTmin epsMin muCmin p.rho eps0)
+    hdx hCmin hmuTmin hepsMin hmuCmin hrho heps0 ?_ ?_ ?_ ?_
+    hCv hmuT heps hmuC hWeps
+  · unfold cmac
+    exact le_min (mul_nonneg hCmin hmuTmin)
+      (le_min (mul_nonneg hepsMin hmuCmin) (mul_nonneg hrho (by linarith)))
+  · unfold cmac
+    exact min_le_left _ _
+  · unfold cmac
+    exact le_trans (min_le_right _ _) (min_le_left _ _)
+  · unfold cmac
+    exact le_trans (min_le_right _ _) (min_le_right _ _)
+
 end FVMNew
