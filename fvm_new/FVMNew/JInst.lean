@@ -3433,4 +3433,189 @@ theorem J4_le_ledger {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
           (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by ring
   linarith [hAsum, hBsum, hDsum, hWsum, hcomb.le, hcomb.ge, hcomb2.le, hcomb2.ge]
 
+/-! ### `J_3` 的常数项吸收到 `Henergy` -/
+
+/-- **`J_3` 的 `C₃` 吸收到 `Henergy`**：在系数正定假设下，
+`J₃ ≤ ε·C_T·𝓣^{k+1/2} + C_H·𝓗^{k+1}`。 -/
+theorem J3_le_ledger_H {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps AmaxT AmaxC KCa KW cTm cC : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC) (hKCa : 0 ≤ KCa) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hAT : ∀ j ∈ Finset.range M, |-(co.epsH k j * co.u k j * p.Cva)| ≤ AmaxT)
+    (hAC : ∀ j ∈ Finset.range M, |-(co.epsH k j * co.u k j)| ≤ AmaxC)
+    (hDivD : ∀ j ∈ Finset.Ico 1 M, (divX dx (fun i => co.D_half k i) j) ^ 2 ≤ KCa)
+    (hDivW : ∀ j ∈ Finset.Ico 1 M, (divX dx (fun i => co.Dw k i) j) ^ 2 ≤ KW)
+    {aT aC aW bT0 bTM bC0 bCM : ℝ}
+    (haT : 0 < aT) (haC : 0 < aC) (haW : 0 < aW)
+    (hbT0 : 0 ≤ bT0) (hbTM : 0 ≤ bTM) (hbC0 : 0 ≤ bC0) (hbCM : 0 ≤ bCM) :
+    J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      ≤ eps * ((2 * cTm ^ 2 + 2 * cC ^ 2 + 2) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + (AmaxT ^ 2 / (4 * eps * aT) + AmaxC ^ 2 / (4 * eps * aC)
+            + KCa * cC ^ 2 / (4 * eps * aC) + KW / (4 * eps * aW))
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM := by
+  have hJ := J3_le_ledger (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) (eps := eps) (AmaxT := AmaxT) (AmaxC := AmaxC)
+    (KCa := KCa) (KW := KW) (cTm := cTm) (cC := cC) dtEtaSq
+    hdx heps hAmaxT hAmaxC hKCa hKW hcTm hcC hmuT hmu hEta hAT hAC hDivD hDivW
+  have hsT : 0 ≤ slopeSq M dx (sub2 Tex T (k + 1)) := by
+    unfold slopeSq
+    apply Finset.sum_nonneg
+    intro j _
+    exact div_nonneg (sq_nonneg _) (le_of_lt hdx)
+  have hsC : 0 ≤ slopeSq M dx (sub2 Caex Ca (k + 1)) := by
+    unfold slopeSq
+    apply Finset.sum_nonneg
+    intro j _
+    exact div_nonneg (sq_nonneg _) (le_of_lt hdx)
+  have hsW : 0 ≤ slopeSq M dx (sub2 Wex W (k + 1)) := by
+    unfold slopeSq
+    apply Finset.sum_nonneg
+    intro j _
+    exact div_nonneg (sq_nonneg _) (le_of_lt hdx)
+  have hb0 : 0 ≤ bT0 * (sub2 Tex T (k + 1) 0) ^ 2 := mul_nonneg hbT0 (sq_nonneg _)
+  have hbM : 0 ≤ bTM * (sub2 Tex T (k + 1) M) ^ 2 := mul_nonneg hbTM (sq_nonneg _)
+  have hc0 : 0 ≤ bC0 * (sub2 Caex Ca (k + 1) 0) ^ 2 := mul_nonneg hbC0 (sq_nonneg _)
+  have hcM : 0 ≤ bCM * (sub2 Caex Ca (k + 1) M) ^ 2 := mul_nonneg hbCM (sq_nonneg _)
+  have hHbound : aT * slopeSq M dx (sub2 Tex T (k + 1))
+        + aC * slopeSq M dx (sub2 Caex Ca (k + 1))
+        + aW * slopeSq M dx (sub2 Wex W (k + 1))
+      ≤ Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+          aT aC aW bT0 bTM bC0 bCM := by
+    unfold Henergy
+    linarith [hb0, hbM, hc0, hcM]
+  have hTe_le : aT * slopeSq M dx (sub2 Tex T (k + 1))
+      ≤ Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+          aT aC aW bT0 bTM bC0 bCM := by
+    have h1 : 0 ≤ aC * slopeSq M dx (sub2 Caex Ca (k + 1)) := mul_nonneg (le_of_lt haC) hsC
+    have h2 : 0 ≤ aW * slopeSq M dx (sub2 Wex W (k + 1)) := mul_nonneg (le_of_lt haW) hsW
+    linarith [hHbound, h1, h2, hb0, hbM, hc0, hcM]
+  have hTc_le : aC * slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+          aT aC aW bT0 bTM bC0 bCM := by
+    have h1 : 0 ≤ aT * slopeSq M dx (sub2 Tex T (k + 1)) := mul_nonneg (le_of_lt haT) hsT
+    have h2 : 0 ≤ aW * slopeSq M dx (sub2 Wex W (k + 1)) := mul_nonneg (le_of_lt haW) hsW
+    linarith [hHbound, h1, h2, hb0, hbM, hc0, hcM]
+  have hTw_le : aW * slopeSq M dx (sub2 Wex W (k + 1))
+      ≤ Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+          aT aC aW bT0 bTM bC0 bCM := by
+    have h1 : 0 ≤ aT * slopeSq M dx (sub2 Tex T (k + 1)) := mul_nonneg (le_of_lt haT) hsT
+    have h2 : 0 ≤ aC * slopeSq M dx (sub2 Caex Ca (k + 1)) := mul_nonneg (le_of_lt haC) hsC
+    linarith [hHbound, h1, h2, hb0, hbM, hc0, hcM]
+  have hTterm : AmaxT ^ 2 / (4 * eps) * slopeSq M dx (sub2 Tex T (k + 1))
+      ≤ AmaxT ^ 2 / (4 * eps * aT) *
+          Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+            aT aC aW bT0 bTM bC0 bCM := by
+    have hc : 0 ≤ AmaxT ^ 2 / (4 * eps * aT) := by positivity
+    have hm := mul_le_mul_of_nonneg_left hTe_le hc
+    have heq : AmaxT ^ 2 / (4 * eps * aT)
+          * (aT * slopeSq M dx (sub2 Tex T (k + 1)))
+        = AmaxT ^ 2 / (4 * eps) * slopeSq M dx (sub2 Tex T (k + 1)) := by field_simp
+    linarith [hm, heq.le, heq.ge]
+  have hCterm : AmaxC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ AmaxC ^ 2 / (4 * eps * aC) *
+          Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+            aT aC aW bT0 bTM bC0 bCM := by
+    have hc : 0 ≤ AmaxC ^ 2 / (4 * eps * aC) := by positivity
+    have hm := mul_le_mul_of_nonneg_left hTc_le hc
+    have heq : AmaxC ^ 2 / (4 * eps * aC)
+          * (aC * slopeSq M dx (sub2 Caex Ca (k + 1)))
+        = AmaxC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1)) := by field_simp
+    linarith [hm, heq.le, heq.ge]
+  have hmu_sq : ∀ j, (muC co nc k j) ^ 2 ≤ cC ^ 2 := by
+    intro j
+    have h := pow_le_pow_left₀ (abs_nonneg (muC co nc k j)) (hmu j) 2
+    rwa [sq_abs] at h
+  have hDeltaC := Ico_DeltaX_sq_le_slopeSq (M := M) hdx (sub2 Caex Ca (k + 1))
+  have hCsum : (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+      ≤ cC ^ 2 * (slopeSq M dx (sub2 Caex Ca (k + 1)) / dx) := by
+    calc (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+        ≤ ∑ j ∈ Finset.Ico 1 M,
+            cC ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j _
+          exact mul_le_mul_of_nonneg_right (hmu_sq j) (sq_nonneg _)
+      _ = cC ^ 2 * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2) := by rw [Finset.mul_sum]
+      _ ≤ cC ^ 2 * (slopeSq M dx (sub2 Caex Ca (k + 1)) / dx) :=
+          mul_le_mul_of_nonneg_left hDeltaC (sq_nonneg cC)
+  have hKCaTerm : dx * (KCa / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+      ≤ KCa * cC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1)) := by
+    have hc : 0 ≤ KCa / (4 * eps) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hCsum hc
+    have h2 := mul_le_mul_of_nonneg_left h1 (le_of_lt hdx)
+    have heq : dx * (KCa / (4 * eps) * cC ^ 2
+          * (slopeSq M dx (sub2 Caex Ca (k + 1)) / dx))
+        = KCa * cC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1)) := by field_simp
+    linarith [h2, heq.le, heq.ge]
+  have hKCaH : KCa * cC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ KCa * cC ^ 2 / (4 * eps * aC) *
+          Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+            aT aC aW bT0 bTM bC0 bCM := by
+    have hc : 0 ≤ KCa * cC ^ 2 / (4 * eps * aC) := by positivity
+    have hm := mul_le_mul_of_nonneg_left hTc_le hc
+    have heq : KCa * cC ^ 2 / (4 * eps * aC)
+          * (aC * slopeSq M dx (sub2 Caex Ca (k + 1)))
+        = KCa * cC ^ 2 / (4 * eps) * slopeSq M dx (sub2 Caex Ca (k + 1)) := by field_simp
+    linarith [hm, heq.le, heq.ge]
+  have hDeltaW := Ico_DeltaX_sq_le_slopeSq (M := M) hdx (sub2 Wex W (k + 1))
+  have hKWTerm : dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+        (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+      ≤ KW / (4 * eps) * slopeSq M dx (sub2 Wex W (k + 1)) := by
+    have hc : 0 ≤ KW / (4 * eps) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hDeltaW hc
+    have h2 := mul_le_mul_of_nonneg_left h1 (le_of_lt hdx)
+    have heq : dx * (KW / (4 * eps) * (slopeSq M dx (sub2 Wex W (k + 1)) / dx))
+        = KW / (4 * eps) * slopeSq M dx (sub2 Wex W (k + 1)) := by field_simp
+    linarith [h2, heq.le, heq.ge]
+  have hKWH : KW / (4 * eps) * slopeSq M dx (sub2 Wex W (k + 1))
+      ≤ KW / (4 * eps * aW) *
+          Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+            aT aC aW bT0 bTM bC0 bCM := by
+    have hc : 0 ≤ KW / (4 * eps * aW) := by positivity
+    have hm := mul_le_mul_of_nonneg_left hTw_le hc
+    have heq : KW / (4 * eps * aW) * (aW * slopeSq M dx (sub2 Wex W (k + 1)))
+        = KW / (4 * eps) * slopeSq M dx (sub2 Wex W (k + 1)) := by field_simp
+    linarith [hm, heq.le, heq.ge]
+  have hsplitD : dx * (KCa / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+        + KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+      = dx * (KCa / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+        + dx * (KW / (4 * eps) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)) := by ring
+  have hHcomb : AmaxT ^ 2 / (4 * eps * aT)
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM
+        + AmaxC ^ 2 / (4 * eps * aC)
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM
+        + KCa * cC ^ 2 / (4 * eps * aC)
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM
+        + KW / (4 * eps * aW)
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM
+      = (AmaxT ^ 2 / (4 * eps * aT) + AmaxC ^ 2 / (4 * eps * aC)
+            + KCa * cC ^ 2 / (4 * eps * aC) + KW / (4 * eps * aW))
+          * Henergy M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1)) (sub2 Wex W (k + 1))
+              aT aC aW bT0 bTM bC0 bCM := by ring
+  linarith [hJ, hTterm, hCterm, hKCaTerm, hKWH, hKCaH, hKWTerm, hsplitD.le, hsplitD.ge,
+    hHcomb.le, hHcomb.ge]
+
 end FVMNew
