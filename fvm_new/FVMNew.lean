@@ -97,6 +97,7 @@ import FVMNew.JInst
 import FVMNew.AvgBound
 import FVMNew.J2Main
 import FVMNew.J2Bound
+import FVMNew.J2Shape
 import FVMNew.HEngAlign
 import FVMNew.HEngStep
 import FVMNew.Lemma21
