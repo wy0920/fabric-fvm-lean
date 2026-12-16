@@ -70,6 +70,7 @@ import FVMNew.ErrorEq3
 import FVMNew.ErrorEq4
 import FVMNew.PerStepFromSum
 import FVMNew.EnergyAssembly
+import FVMNew.PreAbsorbGlue
 import FVMNew.H2Grid
 import FVMNew.H2Absorb
 import FVMNew.H2E0
