@@ -439,4 +439,52 @@ theorem h5_of_J5_le_est_assembled {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef] at h
   exact h
 
+/-- 单层的 `J1_le_pieces` ⇒ theorem1 中 `h1` 形状（`GamS = 0`、显式 `C1`）。 -/
+theorem h1_of_J1_le_pieces {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (dGam : ℕ → ℝ)
+    {q Rb n1 n2 Cb S D eps : ℝ}
+    (dtEtaSq : ℕ → ℝ) (T2 : ℝ)
+    (hdx : 0 ≤ dx) (heps : 0 < eps) (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (htq : tq = q * Rb) (htR : tR ≤ 2 / Rf ^ 2 * (n2 * n1))
+    (hq2 : q ^ 2 ≤ 4 / Rf ^ 2 * (n1 ^ 2 + n2 ^ 2))
+    (hRb2 : Rb ^ 2 ≤ Cb * (S ^ 2 + D ^ 2))
+    (hTseqnn : 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hT2nn : 0 ≤ T2) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        tq tR dGam (fun _ => 0)
+      ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+        + ((1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) + 4 * Cb * (S ^ 2 + D ^ 2))
+          + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4)
+          + (eps / 2) * (l2sq M dx (fun j => co.lam k j * dGam j)
+              + l2sq M dx dGam)
+          + (1 / (2 * eps)) * (l2sq M dx (fun j => muT co nc k j
+                  * dtDiff dt (sub2 Tex T) k j)
+              + l2sq M dx (fun j => muC co nc k j
+                  * dtDiff dt (sub2 Caex Ca) k j))) := by
+  have h := J1_le_pieces (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k)
+    tq tR dGam (fun _ => 0) (q := q) (Rb := Rb) (n1 := n1) (n2 := n2)
+    (Rf := Rf) (Cb := Cb) (S := S) (D := D) (eps := eps)
+    hdx heps hRf hCb htq htR hq2 hRb2
+  simp only [Pi.zero_apply, sub_zero] at h
+  have hnonneg : 0 ≤ eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + eps * T2 := by
+    exact add_nonneg (mul_nonneg (le_of_lt heps) hTseqnn)
+      (mul_nonneg (le_of_lt heps) hT2nn)
+  have hrhs : eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+      = eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + eps * T2 := by ring
+  rw [hrhs]
+  linarith
+
 end FVMNew
