@@ -127,4 +127,54 @@ theorem hT2le_of_pointwise_le {M l : ℕ} {dx dt Rf : ℝ}
   exact mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum (fun k _ => hT2 k)) hdt
 
+/-- `hTseq` 的默认径向项版本：直接取 `radLHS k = (2/R_f²)·dtEtaSq k`。 -/
+theorem hTseq_of_coeff_bounds {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    {Cmin muTmin epsMin muCmin eps0 c0 : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx)
+    (hCmin : 0 ≤ Cmin) (hmuTmin : 0 ≤ muTmin)
+    (hepsMin : 0 ≤ epsMin) (hmuCmin : 0 ≤ muCmin)
+    (hrho : 0 ≤ p.rho) (heps0 : eps0 < 1)
+    (hc0 : 0 ≤ c0)
+    (hc0cmac : c0 ≤ cmac Cmin muTmin epsMin muCmin p.rho eps0)
+    (hc01 : c0 ≤ 1)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hCv : ∀ k j, Cmin ≤ co.Cv k j)
+    (hmuT : ∀ k j, muTmin ≤ muT co nc k j)
+    (heps : ∀ k j, epsMin ≤ co.eps k j)
+    (hmuC : ∀ k j, muCmin ≤ muC co nc k j)
+    (hWeps : ∀ k j, co.eps k j ≤ eps0) :
+    ∀ k ≤ l,
+      c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + 2 / Rf ^ 2 * dtEtaSq k := by
+  intro k _
+  exact hTseq_of_layer_bounds (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+    (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (Cmin := Cmin) (muTmin := muTmin) (epsMin := epsMin) (muCmin := muCmin)
+    (eps0 := eps0) (c0 := c0) dtEtaSq hdx hCmin hmuTmin hepsMin hmuCmin
+    hrho heps0 hc0 hc0cmac hc01 hEta hCv hmuT heps hmuC hWeps k
+
+/-- 逐层 H2 估计 ⇒ `H2Absorb`（显式 `T := Tseq` 形态）。 -/
+theorem hH2_of_perLayer_Tseq {M l : ℕ} {dx Rf : ℝ}
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) {E : ℕ → ℝ}
+    {c0 CE dt Kmax K : ℝ}
+    (hc0 : 0 < c0) (hCend : 0 < 1 / 2 + CE) (hdt : 0 ≤ dt) (hKmax : 1 ≤ Kmax)
+    (hTnn : ∀ k, 0 ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k)
+    (hEnn : ∀ k, 0 ≤ E k)
+    (h2 : ∀ m, m ≤ l + 1 →
+      E m ≤ (c0 / (16 * (1 / 2 + CE))) * dt
+          * (∑ k ∈ Finset.range m, Tseq M dx Rf dte dtxi dtze dtEtaSq k)
+        + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + CE)))))
+            * (∑ k ∈ Finset.range m, (E (k + 1) + E k)))
+    (hK : K = Kmax * 16 * (1 / 2 + CE) ^ 2 / c0) :
+    H2Absorb E (fun k => Tseq M dx Rf dte dtxi dtze dtEtaSq k) c0 CE K dt l := by
+  exact hH2_of_perLayer hc0 hCend hdt hKmax hTnn hEnn h2 hK
+
 end FVMNew
