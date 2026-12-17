@@ -693,6 +693,90 @@ theorem Hglob_succ_le_Henergy {M N : ℕ} {p : Params} {dx : ℝ}
       (bT0 := bT0) (bTM := bTM) (bC0 := bC0) (bCM := bCM)
       hdx hT hC hW hbT0 hbTM hbC0 hbCM
 
+/-- 反向比较：若层 `m` 的系数满足逐点下界 `2a ≤ coeff` 且边界下界 `b ≤ bc`，
+则 `Henergy ≤ Hglob (m+1)`。 -/
+theorem Henergy_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {m : ℕ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ}
+    (hdx : 0 < dx)
+    (hT : ∀ j ∈ Finset.range M, 2 * aT ≤ coeffT co nc m j)
+    (hC : ∀ j ∈ Finset.range M, 2 * aC ≤ coeffC co nc m j)
+    (hW : ∀ j ∈ Finset.range M, 2 * aW ≤ coeffW co m j)
+    (hbT0 : bT0 ≤ bcT0 p co nc m) (hbTM : bTM ≤ bcTM p co nc m)
+    (hbC0 : bC0 ≤ bcC0 p co nc m) (hbCM : bCM ≤ bcCM p co nc m) :
+    Henergy M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1)) (sub2 Wex W (m + 1))
+        aT aC aW bT0 bTM bC0 bCM
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1) := by
+  rw [Hglob_succ]
+  have hTsum : aT * (∑ j ∈ Finset.range M,
+        (sub2 Tex T (m + 1) (j + 1) - sub2 Tex T (m + 1) j) ^ 2 / dx)
+      ≤ (∑ j ∈ Finset.range M, co.Ke m j
+          * ((muT co nc m j + muT co nc m (j + 1)) / 2)
+          * (dxDiff dx (sub2 Tex T (m + 1)) j) ^ 2 * dx) / 2 := by
+    rw [Finset.mul_sum, Finset.sum_div]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh : 2 * aT ≤ co.Ke m j * ((muT co nc m j + muT co nc m (j + 1)) / 2) := by
+      simpa [coeffT] using hT j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Tex T (m + 1)) j) ^ 2 * dx := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc aT * ((sub2 Tex T (m + 1) (j + 1) - sub2 Tex T (m + 1) j) ^ 2 / dx)
+        = (2 * aT) * ((dxDiff dx (sub2 Tex T (m + 1)) j) ^ 2 * dx) / 2 := by
+            unfold dxDiff
+            field_simp
+      _ ≤ (co.Ke m j * ((muT co nc m j + muT co nc m (j + 1)) / 2))
+            * ((dxDiff dx (sub2 Tex T (m + 1)) j) ^ 2 * dx) / 2 := by linarith
+      _ = co.Ke m j * ((muT co nc m j + muT co nc m (j + 1)) / 2)
+            * (dxDiff dx (sub2 Tex T (m + 1)) j) ^ 2 * dx / 2 := by ring
+  have hCsum : aC * (∑ j ∈ Finset.range M,
+        (sub2 Caex Ca (m + 1) (j + 1) - sub2 Caex Ca (m + 1) j) ^ 2 / dx)
+      ≤ (∑ j ∈ Finset.range M, co.D_half m j
+          * ((muC co nc m j + muC co nc m (j + 1)) / 2)
+          * (dxDiff dx (sub2 Caex Ca (m + 1)) j) ^ 2 * dx) / 2 := by
+    rw [Finset.mul_sum, Finset.sum_div]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh : 2 * aC ≤ co.D_half m j * ((muC co nc m j + muC co nc m (j + 1)) / 2) := by
+      simpa [coeffC] using hC j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Caex Ca (m + 1)) j) ^ 2 * dx := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc aC * ((sub2 Caex Ca (m + 1) (j + 1) - sub2 Caex Ca (m + 1) j) ^ 2 / dx)
+        = (2 * aC) * ((dxDiff dx (sub2 Caex Ca (m + 1)) j) ^ 2 * dx) / 2 := by
+            unfold dxDiff
+            field_simp
+      _ ≤ (co.D_half m j * ((muC co nc m j + muC co nc m (j + 1)) / 2))
+            * ((dxDiff dx (sub2 Caex Ca (m + 1)) j) ^ 2 * dx) / 2 := by linarith
+      _ = co.D_half m j * ((muC co nc m j + muC co nc m (j + 1)) / 2)
+            * (dxDiff dx (sub2 Caex Ca (m + 1)) j) ^ 2 * dx / 2 := by ring
+  have hWsum : aW * (∑ j ∈ Finset.range M,
+        (sub2 Wex W (m + 1) (j + 1) - sub2 Wex W (m + 1) j) ^ 2 / dx)
+      ≤ (∑ j ∈ Finset.range M, co.Dw m j
+          * (dxDiff dx (sub2 Wex W (m + 1)) j) ^ 2 * dx) / 2 := by
+    rw [Finset.mul_sum, Finset.sum_div]
+    apply Finset.sum_le_sum
+    intro j hj
+    have hh : 2 * aW ≤ co.Dw m j := by
+      simpa [coeffW] using hW j hj
+    have hw : 0 ≤ (dxDiff dx (sub2 Wex W (m + 1)) j) ^ 2 * dx := by positivity
+    have hstep := mul_le_mul_of_nonneg_right hh hw
+    calc aW * ((sub2 Wex W (m + 1) (j + 1) - sub2 Wex W (m + 1) j) ^ 2 / dx)
+        = (2 * aW) * ((dxDiff dx (sub2 Wex W (m + 1)) j) ^ 2 * dx) / 2 := by
+            unfold dxDiff
+            field_simp
+      _ ≤ co.Dw m j * ((dxDiff dx (sub2 Wex W (m + 1)) j) ^ 2 * dx) / 2 := by linarith
+      _ = co.Dw m j * (dxDiff dx (sub2 Wex W (m + 1)) j) ^ 2 * dx / 2 := by ring
+  have hb0 := mul_le_mul_of_nonneg_right hbT0 (sq_nonneg (sub2 Tex T (m + 1) 0))
+  have hbM := mul_le_mul_of_nonneg_right hbTM (sq_nonneg (sub2 Tex T (m + 1) M))
+  have hc0 := mul_le_mul_of_nonneg_right hbC0 (sq_nonneg (sub2 Caex Ca (m + 1) 0))
+  have hcM := mul_le_mul_of_nonneg_right hbCM (sq_nonneg (sub2 Caex Ca (m + 1) M))
+  unfold Henergy Hbdy Hgrad gradT gradC gradW slopeSq
+  unfold bcT0 at hb0
+  unfold bcTM at hbM
+  unfold bcC0 at hc0
+  unfold bcCM at hcM
+  linarith [hTsum, hCsum, hWsum, hb0, hbM, hc0, hcM]
+
 /-- 零初值误差使 `Hglob 0 = 0`。 -/
 theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}

@@ -214,6 +214,7 @@ These points are also stated in `README.md`, Section 4.
 | `Hbdy` layer-change bound: under coefficient-variation and lower-bound hypotheses, `|Hbdy j m − Hbdy (j+1) m| ≤ (Σ δᵢ/cᵢ)·Hbdy j m` | `coeffT/C/W`, `bcT0/TM/C0/CM`, `gradT/C/W_eq_sum`, `abs_weighted_grad_diff_le`, `grad_weighted_change_le`, `boundary_change_le`, `abs_Hbdy_layer_change_le` | `EnergyTelescope` | proved |
 | Absorbing the layer-change bound into the `J₂` global-`H` telescope: `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + C·ΣHbdy j(j+1)` | `sum_J2_telescope_globalH_of_var` | `EnergyTelescope` | proved |
 | `Hglob (m+1) ≤ Henergy` under layer-`m` coefficient upper bounds | `Hglob_succ_le_Henergy` | `EnergyTelescope` | proved |
+| `Henergy ≤ Hglob (m+1)` under layer-`m` coefficient lower bounds | `Henergy_le_Hglob_succ` | `EnergyTelescope` | proved |
 | Zero initial error implies `Hglob 0 = 0` | `Hglob_zero_eq_zero` | `EnergyTelescope` | proved |
 | Energy inequality assembly: master sum + storage dissipation lower bound + `J₂` global-`H` telescope ⇒ `c₀Σ𝓣 + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ Σ(J₁+J₃+⋯+J₇) + ΣJ₂RHS + C·ΣHbdy` | `energy_inequality_of_master_and_J2` | `EnergyTelescope` | proved |
 | `RawMaster` from the energy inequality: `H:=Hglob`, `J₆/J₇` time-summed, layer-change absorbed into `Csum ΔtΣ(H+E)` | `rawMaster_of_energy` | `RawMasterAssembly` | proved |
@@ -236,7 +237,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 508 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 509 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
