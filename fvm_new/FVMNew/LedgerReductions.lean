@@ -1153,6 +1153,35 @@ theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hC1, hE0k, hE0k1, hHk, hHk1]
 
+/-- `C₁_mixed_absorption` 的常数项具体化为 `C1const` 的版本。 -/
+theorem C1_mixed_absorption_const {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps CG cTm cC Cb S D n1 n2 : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt) (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (hC1 : 0 ≤ C1coef eps CG cTm cC dt)
+    (hE0k : 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hE0k1 : 0 ≤ E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+      (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :
+    C1const Rf Cb S D n1 n2 + C1coef eps CG cTm cC dt
+        * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+          + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+      ≤ C1coef eps CG cTm cC dt
+          * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1))
+            - E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + (2 * C1coef eps CG cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k
+              + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + C1const Rf Cb S D n1 n2 := by
+  exact C1_mixed_absorption (p := p) (Rf := Rf) (etaSq := etaSq)
+    (K1 := C1const Rf Cb S D n1 n2)
+    hdt (C1const_nonneg hRf hCb) hC1 hE0k hE0k1 hHk hHk1
+
 /-- `C1coef ≥ 0` 的基本充分条件。 -/
 theorem C1coef_nonneg {eps CG cTm cC dt : ℝ}
     (heps : 0 < eps) (hdt : 0 < dt) (hCG : 0 ≤ CG)
