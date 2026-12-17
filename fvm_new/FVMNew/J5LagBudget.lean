@@ -193,4 +193,73 @@ theorem master_tested_of_budget_J5lag {p : Params} {M N : ℕ} {dx dt : ℝ}
     (rhosEx := rhosEx) (dWEx := dWEx) (R1 := R1) (R2 := R2) (R3 := R3)
     hdx hdt hM hEcur hbudget'
 
+/-- **求和版**：论文原样 `MasterErrorEqsDGam` + 无 lag 的 `J5rest` 预算。 -/
+theorem master_tested_summed_of_budget_J5lag {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {m : ℕ}
+    {GamEx dTGamEx HEx CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℕ → ℝ}
+    {RT_T RT_C RT_W : ℕ → ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hE : ∀ k ≤ m, MasterErrorEqsDGam p M N dx dt co nc T Ca W Tex Caex Wex k
+      (fun j => GamEx k j) (fun j => dTGamEx k j) (fun j => HEx k j)
+      (RT_T k) (RT_C k) (RT_W k) (RT0_T k) (RTM_T k) (RT0_C k) (RTM_C k)
+      (RT0_W k) (RTM_W k))
+    {radLHS tq tR J4 J6 J7 : ℕ → ℝ}
+    (hbudget : ∀ k ≤ m,
+      TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T k) (RT0_T k) (RTM_T k)
+          (T := T) (Tex := Tex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C k) (RT0_C k) (RTM_C k)
+          (Ca := Ca) (Caex := Caex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := RT_W k) (RT0_W k) (RTM_W k)
+          (W := W) (Wex := Wex) k
+        + radLHS k
+        ≤ (tq k + tR k) + J4 k
+          + J5rest p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (fun j => CvEx k j)
+              (fun j => dTEx k j) (fun j => epsEx k j) (fun j => dCaEx k j)
+              (fun j => rhosEx k j) (fun j => dWEx k j)
+              (fun j => R1 k j) (fun j => R2 k j) (fun j => R3 k j)
+          + J6 k + J7 k) :
+    (∑ k ∈ Finset.range (m + 1),
+        (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k))
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+              (tq k) (tR k) (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+            + J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+                (Caex := Caex) (Wex := Wex) k
+            + J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+                (Caex := Caex) (Wex := Wex) k
+            + J4 k
+            + J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+                (Caex := Caex) (Wex := Wex) k
+                (dGamCE co k (fun j => GamEx k j) (fun j => dTGamEx k j)
+                  (fun j => HEx k j) Tex T Caex Ca)
+                (fun j => CvEx k j) (fun j => dTEx k j) (fun j => epsEx k j)
+                (fun j => dCaEx k j) (fun j => rhosEx k j) (fun j => dWEx k j)
+                (fun j => R1 k j) (fun j => R2 k j) (fun j => R3 k j)
+            + J6 k + J7 k) := by
+  apply Finset.sum_le_sum
+  intro k hk
+  have hk' : k ≤ m := by
+    have := Finset.mem_range.mp hk
+    omega
+  exact master_tested_of_budget_J5lag (p := p) (M := M) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k)
+    (RT_T := RT_T k) (RT_C := RT_C k) (RT_W := RT_W k)
+    (RT0_T := RT0_T k) (RTM_T := RTM_T k) (RT0_C := RT0_C k) (RTM_C := RTM_C k)
+    (RT0_W := RT0_W k) (RTM_W := RTM_W k)
+    (radLHS := radLHS k) (tq := tq k) (tR := tR k) (J4 := J4 k)
+    (J6 := J6 k) (J7 := J7 k)
+    (GamEx := fun j => GamEx k j) (dTGamEx := fun j => dTGamEx k j)
+    (HEx := fun j => HEx k j) (CvEx := fun j => CvEx k j)
+    (dTEx := fun j => dTEx k j) (epsEx := fun j => epsEx k j)
+    (dCaEx := fun j => dCaEx k j) (rhosEx := fun j => rhosEx k j)
+    (dWEx := fun j => dWEx k j) (R1 := fun j => R1 k j)
+    (R2 := fun j => R2 k j) (R3 := fun j => R3 k j)
+    hdx hdt hM (hE k hk') (hbudget k hk')
+
 end FVMNew
