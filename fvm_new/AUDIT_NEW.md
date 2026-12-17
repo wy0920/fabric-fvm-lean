@@ -366,6 +366,10 @@ as hypotheses.
 跨层版本 `masterErrorEqsFull_all_of_exactFamily` / `hbudget_all_of_exactFamily`
 （`ExactFamily`）已装箱进 `Theorem1FromExactFamily.theorem1_of_exactFamily`。
 
-当前尚未从实际模型推出的输入主要是：一般 `hC` 吸收账本（已有模板
-`HLedgerReduction.hC_of_telescoping_bounds`）、系数界/系数时间变化界等模型常数实例化、
-以及 `h1–h7` 归约中的各小参数/斜率/径向参数条件。`J₁` 径向常数与各系数模型仍需实例化。
+一般 `hC` 账本已组件化组装：`hC_of_component_bounds`、`hC_of_named_component_bounds`、
+`hC_of_named_component_bounds_hvar`，以及 `C2 := C2expr` 的命名常数版
+`hC_of_named_component_bounds_hvar_C2expr_named`；`C₁/C₃/C₄/C₅` 的序列级槽位界
+（`C1_slot_bound`、`C3_slot_bound`、`C4_slot_bound`、`C5_slot_bound`）已证，
+`C₂` 由 `hvar` 驱动（`C2_variable_absorption`）。
+当前尚未从实际模型推出的输入主要是：把 `h1–h7` 的实际估计逐条实例化到七个 `hC` 槽位、
+系数界/系数时间变化界等模型常数实例化，以及各小参数/斜率/正则性条件。
