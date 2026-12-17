@@ -178,6 +178,36 @@ theorem hH2_of_perLayer_Tseq {M l : ℕ} {dx Rf : ℝ}
     H2Absorb E (fun k => Tseq M dx Rf dte dtxi dtze dtEtaSq k) c0 CE K dt l := by
   exact hH2_of_perLayer hc0 hCend hdt hKmax hTnn hEnn h2 hK
 
+/-- theorem1 中 `hH2` 的直接形态：`T` 取默认 `Tseq`（含三类 `dtDiff` 与 `dtEtaSq`）。 -/
+theorem hH2_Tseq_of_perLayer {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {dtEtaSq E : ℕ → ℝ}
+    {c0 CE Kmax K : ℝ}
+    (hc0 : 0 < c0) (hCend : 0 < 1 / 2 + CE) (hdt : 0 ≤ dt) (hKmax : 1 ≤ Kmax)
+    (hTnn : ∀ k, 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hEnn : ∀ k, 0 ≤ E k)
+    (h2 : ∀ m, m ≤ l + 1 →
+      E m ≤ (c0 / (16 * (1 / 2 + CE))) * dt
+          * (∑ k ∈ Finset.range m, Tseq M dx Rf
+              (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + CE)))))
+            * (∑ k ∈ Finset.range m, (E (k + 1) + E k)))
+    (hK : K = Kmax * 16 * (1 / 2 + CE) ^ 2 / c0) :
+    H2Absorb E (fun k => Tseq M dx Rf
+      (fun i => dtDiff dt (sub2 Tex T) i)
+      (fun i => dtDiff dt (sub2 Caex Ca) i)
+      (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k) c0 CE K dt l := by
+  exact hH2_of_perLayer_Tseq (M := M) (l := l) (dx := dx) (Rf := Rf)
+    (dte := fun i => dtDiff dt (sub2 Tex T) i)
+    (dtxi := fun i => dtDiff dt (sub2 Caex Ca) i)
+    (dtze := fun i => dtDiff dt (sub2 Wex W) i)
+    dtEtaSq (E := E) (c0 := c0) (CE := CE) (dt := dt) (Kmax := Kmax) (K := K)
+    hc0 hCend hdt hKmax hTnn hEnn h2 hK
+
 /-- `hJ2` 的自然选择：`J2RHS k = J2 k + (1/dt)(Hbdy(k+1) − Hbdy k)`。 -/
 def J2RHSOf {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}

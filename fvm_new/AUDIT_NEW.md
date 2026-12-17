@@ -253,6 +253,7 @@ These points are also stated in `README.md`, Section 4.
 | 单层 `J1_le_pieces`（`GamS=0`）⇒ theorem1 中 `h1` 形状（显式 `C1`，含 `GamS`/测试自积项） | `h1_of_J1_le_pieces` | `LedgerReductions` | proved |
 | `hJ2` 的自然选择：`J2RHSOf k = J2 k + (1/dt)(Hbdy(k+1)−Hbdy k)`，该选择下 `hJ2` 自动成立 | `J2RHSOf`, `hJ2_of_J2RHSOf` | `PremiseReductions` | proved |
 | `J2_le_j2form` ⇒ `h2` 对 `J2RHSOf` 的界（显式 `C2 = C(Hgrad_{k+1}+Hgrad_k) + (1/dt)(Bnd_{k+1}−Bnd_k)`） | `h2_of_J2_le_j2form` | `LedgerReductions` | proved |
+| theorem1 `hH2` 的直接形态（`T` 取默认 `Tseq`，含三类 `dtDiff` 与 `dtEtaSq`） | `hH2_Tseq_of_perLayer` | `PremiseReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -288,7 +289,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 598 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 599 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
