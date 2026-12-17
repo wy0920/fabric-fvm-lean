@@ -175,4 +175,117 @@ theorem CartComp_CR_bdry_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
   rw [wMac_zero M dx, wMac_last M dx]
   ring
 
+/-! ## W 行分量 -/
+
+def dDwW {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => h.DwE j - co.Dw k j
+def testW {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => dtDiff dt (sub2 h.Wex W) k j
+
+def rtWdiff {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => diffDiv dx (dDwW h) (h.Wex (k + 1)) j
+def rt0Wdiff {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (2 / dx) * dDwW h 0 * dxDiff dx (h.Wex (k + 1)) 0
+def rtMWdiff {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  -(2 / dx) * dDwW h (M - 1) * dxDiff dx (h.Wex (k + 1)) (M - 1)
+
+def rtWnc {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => - divX dx (dDwW h) j * DeltaX dx (h.Wex (k + 1)) j
+
+def rtWstor {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => p.rho * (h.epsE j - co.eps k j) * dtDiff dt h.Wex k j
+def rt0Wstor {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  p.rho * (h.epsE 0 - co.eps k 0) * dtDiff dt h.Wex k 0
+def rtMWstor {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  p.rho * (h.epsE M - co.eps k M) * dtDiff dt h.Wex k M
+
+def rtWR {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ := fun j => h.R3 j
+def rt0WR {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ := h.R3 0
+def rtMWR {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ := h.R3 M
+
+/-- W 行保守扩散系数误差 tested 项 = `J₆` 的 W 部分 `⟨Lx(ΔDw,Wex), δ_tζ⟩`。 -/
+theorem WrtComp_Wdiff_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hM : 1 ≤ M) :
+    WrtComp (M := M) (dx := dx) dt (RT := rtWdiff h)
+        (rt0Wdiff h) (rtMWdiff h) (W := W) (Wex := h.Wex) k
+      = ip M dx (Lx M dx (dDwW h) (h.Wex (k + 1))) (fun j => dtDiff dt (sub2 h.Wex W) k j) := by
+  unfold WrtComp rtWdiff rt0Wdiff rtMWdiff
+  rw [ip_Lx_eq (M := M) (dx := dx) hM (dDwW h) (h.Wex (k + 1))
+    (fun j => dtDiff dt (sub2 h.Wex W) k j)]
+  repeat rw [add_left_cancel_iff]
+  ring
+
+/-- W 行非保守扩散系数误差 tested 项 = `J₄` 的 `δ̄_x(ΔD_w)Δ_xW_ex` 项。 -/
+theorem WrtComp_Wnc_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hM : 1 ≤ M) :
+    WrtComp (M := M) (dx := dx) dt (RT := rtWnc h) 0 0 (W := W) (Wex := h.Wex) k
+      = - dx * (∑ j ∈ Finset.Ico 1 M,
+            divX dx (dDwW h) j * DeltaX dx (h.Wex (k + 1)) j
+              * dtDiff dt (sub2 h.Wex W) k j) := by
+  unfold WrtComp rtWnc
+  simp only [mul_zero, zero_mul, add_zero]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
+  have hjM : j ≠ M := by have := (Finset.mem_Ico.mp hj).2; omega
+  rw [wMac_eq (M := M) (dx := dx) hj1 hjM]
+  ring
+
+/-- W 行储存系数误差 tested 项 = `J₅rest` 的 `ρ_s` 项。 -/
+theorem WrtComp_Wstor_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hM : 1 ≤ M) :
+    WrtComp (M := M) (dx := dx) dt (RT := rtWstor h)
+        (rt0Wstor h) (rtMWstor h) (W := W) (Wex := h.Wex) k
+      = ip M dx (fun j => p.rho * (h.epsE j - co.eps k j) * dtDiff dt h.Wex k j)
+          (fun j => dtDiff dt (sub2 h.Wex W) k j) := by
+  unfold WrtComp ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+    * (p.rho * (h.epsE j - co.eps k j) * dtDiff dt h.Wex k j)
+    * dtDiff dt (sub2 h.Wex W) k j)]
+  simp only [rtWstor, rt0Wstor, rtMWstor]
+  ring
+
+/-- W 行内点 `R₃` tested 项 = `J₅rest` 的 `R₃` 内点部分。 -/
+theorem WrtComp_WR_int_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j * h.R3 j
+        * dtDiff dt (sub2 h.Wex W) k j)
+      = dx * (∑ j ∈ Finset.Ico 1 M, h.R3 j
+          * dtDiff dt (sub2 h.Wex W) k j) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
+  have hjM : j ≠ M := by have := (Finset.mem_Ico.mp hj).2; omega
+  rw [wMac_eq (M := M) (dx := dx) hj1 hjM]
+  ring
+
+/-- W 行边界 `R₃` tested 项 = `J₇` 的 W 边界部分（`r_W = (dx/2)R₃`）。 -/
+theorem WrtComp_WR_bdry_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) :
+    wMac M dx 0 * h.R3 0 * dtDiff dt (sub2 h.Wex W) k 0
+      + wMac M dx M * h.R3 M * dtDiff dt (sub2 h.Wex W) k M
+      = dx / 2 * h.R3 0 * dtDiff dt (sub2 h.Wex W) k 0
+        + dx / 2 * h.R3 M * dtDiff dt (sub2 h.Wex W) k M := by
+  rw [wMac_zero M dx, wMac_last M dx]
+
 end FVMNew
