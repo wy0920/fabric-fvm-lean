@@ -217,6 +217,7 @@ These points are also stated in `README.md`, Section 4.
 | Direct conditional Theorem 1 from the energy inequality + `J₁–J₇` estimates + `hC` + `H2Absorb` | `theorem1_of_energy_inequality` | `RawMasterAssembly` | proved |
 | Direct conditional Theorem 1 from the summed master inequality and `J₂` ledger bound (via energy-inequality assembly) | `theorem1_of_master_and_J2` | `RawMasterAssembly` | proved |
 | Direct conditional Theorem 1 from `MasterErrorEqs` + master budget + `J₂` ledger bound (eliminating `hsum` via `master_tested_summed_of_budget`) | `theorem1_of_budget_and_J2` | `Theorem1FromBudget` | proved |
+| `J₂` ledger bound from coefficient bounds (deriving the nonnegativity/gradient hypotheses internally) | `J2_le_ledger_of_bounds` | `J2LedgerBounds` | proved |
 | Nonnegativity of `Hgrad`, `Hbdy`, and `Hglob` from nonnegative coefficients/boundary coefficients | `Hgrad_nonneg`, `Hbdy_nonneg`, `Hglob_nonneg_of_layer_bounds` | `EnergyTelescope` | proved |
 | `Δt`-order layer-change bound: coefficient variation `Δt·vᵢ` and lower bounds ⇒ `|Hbdy j m − Hbdy (j+1) m| ≤ Δt·(Σ vᵢ/cᵢ)·Hbdy j m` | `abs_Hbdy_layer_change_le_of_dt` | `EnergyTelescope` | proved |
 | `hvar` from global coefficient-variation/lower bounds | `hvar_of_layer_bounds` | `EnergyTelescope` | proved |
@@ -226,5 +227,5 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound and `D_node` modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 499 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 500 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
