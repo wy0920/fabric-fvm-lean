@@ -1138,6 +1138,31 @@ theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hC1, hE0k, hE0k1, hHk, hHk1]
 
+/-- `C1coef ≥ 0` 的基本充分条件。 -/
+theorem C1coef_nonneg {eps CG cTm cC dt : ℝ}
+    (heps : 0 < eps) (hdt : 0 < dt) (hCG : 0 ≤ CG)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC) :
+    0 ≤ C1coef eps CG cTm cC dt := by
+  unfold C1coef
+  have h1 : 0 ≤ eps * CG / 2 := by positivity
+  have h2 : 0 ≤ (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) :=
+    div_nonneg (by nlinarith [sq_nonneg cTm, sq_nonneg cC]) (by positivity)
+  linarith
+
+/-- `C5coef ≥ 0` 的基本充分条件。 -/
+theorem C5coef_nonneg {eps Ec cT cTm cC dt : ℝ}
+    (heps : 0 < eps) (hdt : 0 < dt) (hEc : 0 ≤ Ec)
+    (hcT : 0 ≤ cT) (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC) :
+    0 ≤ C5coef eps Ec cT cTm cC dt := by
+  unfold C5coef epsScale5
+  have h3 : 0 < eps / 3 := by positivity
+  have h1 : 0 ≤ 3 * (eps / 3) * Ec ^ 2 := by positivity
+  have h2 : 0 ≤ (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3)
+      / (eps / 3 * dt ^ 2) :=
+    div_nonneg (by nlinarith [sq_nonneg cT, sq_nonneg cTm, sq_nonneg cC])
+      (by positivity)
+  linarith
+
 /-- `h₂` 的 `C₂` 逐层吸收：把 `Hgrad k(k+1)≤Hglob(k+1)`、`Hgrad k k≤Hglob k`、
 `Bnd k(k+1)≤Hglob(k+1)` 与 `Bnd k k≥0` 代入后，
 `dt·C₂ ≤ (C+1/dt)dt(Hglob(k+1)+Hglob k+E0^k)`（`K2=0`）。 -/
