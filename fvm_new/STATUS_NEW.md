@@ -1,0 +1,48 @@
+# Theorem 1 形式化进度盘点（round 39 / 600 theorems）
+
+## 已闭合的主链
+
+1. **精确关系 → 九条误差方程**（`ExactInterior.lean`）
+   - `ExactInteriorData`：九条精确单元关系（T/Ca/W 内点 + 六条边界）及显式 RT 定义；
+   - `masterErrorEqsFull_of_exactInterior`：`ExactInteriorData` + `CoupledSchemeNew` ⇒ `MasterErrorEqsFull`。
+2. **显式 RT → J 分量**（`ExactBudget.lean`, `ExactBudgetCW.lean`）
+   - T 行：`TrtComp_exactRT_T_eq_budget`；
+   - Ca 行：`CartComp_exactRT_C_eq_budget`；
+   - W 行：`WrtComp_exactRT_W_eq_budget`；
+   - 三行合并：`budget_eq_of_exactInterior`，以及 `hbudget_of_exactInterior`。
+3. **跨层桥接与 Theorem 1 wrapper**（`ExactFamily.lean`, `Theorem1FromExactFamily.lean`）
+   - `masterErrorEqsFull_all_of_exactFamily`：精确数据族 + `CoupledSchemeNew` ⇒ 所有层 `MasterErrorEqsFull`；
+   - `hbudget_all_of_exactFamily`：所有层 `hbudget` 不等式；
+   - `theorem1_of_exactFamily`：直接调用 `theorem1_of_budget_Full`，`hE/hbudget` 由精确族自动给出。
+
+## 已归约的论文估计前提
+
+| 前提 | 归约到 | Lean 定理/定义 |
+|---|---|---|
+| `hTseq` | 全局系数下界 + `radLHS = (2/Rf²)dtEtaSq` | `hTseq_of_coeff_bounds_rad`, `hTseq_of_coeff_bounds` |
+| `hvar` | 系数时间变化界 + 正下界 | `hvar_of_coeff_time_bounds` |
+| `hH2` | 逐层 H2 估计 | `hH2_of_perLayer`, `hH2_of_perLayer_Tseq`, `hH2_Tseq_of_perLayer` |
+| `hT2le` | 逐层 `T2 ≤ Tseq` | `hT2le_of_pointwise_le` |
+| `h1` | `J1_le_pieces`（`GamS=0`） | `h1_of_J1_le_pieces` |
+| `h2` / `hJ2` | `J2_le_j2form`，取 `J2RHS=J2RHSOf` | `J2RHSOf`, `hJ2_of_J2RHSOf`, `h2_of_J2_le_j2form` |
+| `h3`, `h4` | `J3_le_ledger` / `J4_le_ledger`（`epsScale` 缩放） | `h3_of_J3_le_ledger`, `h4_of_J4_le_ledger` |
+| `h5` | `J5_le_est_assembled`（`epsScale5=eps/3`） | `h5_of_J5_le_est_assembled` |
+| `h6` | 逐层 `J6_le_ledger` + 时间求和（`epsScale6`） | `h6_of_J6_le_ledger` |
+| `h7` | 逐层 `|J7| ≤ c(dx²+dt)` + `J7_time_sum_bound` | `h7_of_J7_time_sum_bound` |
+
+## 仍未从实际模型推出的输入
+
+* **`hC`**：`C1..C7` 的 E_c 吸收到 `CE',Csum',M2'` 的账本不等式；只有零账本一致性特例
+  `hC_of_zeroC`。
+* **系数界 / 系数时间变化界**（供 `hTseq/hvar/hH2` 使用）与具体模型参数（如
+  `cmac, cmin, eps0, Kmax, ...`）的实例化；
+* `h1` 的径向参数 `tq=q·Rb`, `tR≤2/Rf²·n2n1`, `q²≤4/Rf²(n1²+n2²)`,
+  `Rb²≤Cb(S²+D²)`；
+* 各 `J` 估计的显式小参数条件（`epsScale` 缩放后的 `ε≤3`、`CG·Δt≤ε/3`、
+  系数/斜率界、`hcap` 等）；
+* 截断余项 `R1,R2,R3` 的 Taylor 正则性估计（仍按论文作为数据/假设）；
+* 初值 `Hglob 0 =0`、`Hglob≥0`、`E≥0`、`Tseq≥0` 等最终非负性条件。
+
+## 构建状态
+
+`lake build` 成功；`FVMNew` 共 **600** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
