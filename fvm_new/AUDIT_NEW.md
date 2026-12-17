@@ -266,6 +266,7 @@ These points are also stated in `README.md`, Section 4.
 | 测试权时间差商界：`‖μ_T δ_t e‖² ≤ cTm²·Tseq`，`‖μ_C δ_t ξ‖² ≤ cC²·Tseq`（含 `Tseq` 分量界） | `l2sq_muT_dte_le_Tseq`, `l2sq_muC_dtxi_le_Tseq` | `PremiseReductions` | proved |
 | 耦合测试权界：`‖λ μ_T δ_t e‖² ≤ cT²·Tseq`（`|λμ_T|≤cT`） | `l2sq_lam_muT_dte_le_Tseq` | `PremiseReductions` | proved |
 | `E0` 非负与其三个 `l2sq` 分量界（`l2sq e, l2sq ξ, l2sq ζ ≤ E0`） | `E0_nonneg`, `l2sq_sub2T_le_E0`, `l2sq_sub2Ca_le_E0`, `l2sq_sub2W_le_E0` | `PremiseReductions` | proved |
+| `J1_le_est`（带 `hGerr`）⇒ `h1` 形状，`C1 = 常数 + (εCG/2+(cTm²+cC²)/(εΔt²))·(E0^{k+1}+E0^k)` | `h1_of_J1_le_est` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -301,7 +302,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 620 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 621 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

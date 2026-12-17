@@ -591,4 +591,53 @@ theorem h1_of_J1_le_pieces_auto {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     dtEtaSq T2 hdx heps hRf (by norm_num) hspec.1 hspec.2.1 hspec.2.2.1
     hspec.2.2.2 hTseqnn hT2nn
 
+/-- `J1_le_est`（带 `GamS` 误差界 `hGerr`）⇒ `h1` 形状，`C1` 由常数、
+`(εCG/2+(cTm²+cC²)/(εΔt²))·(E0^{k+1}+E0^k)` 组成。 -/
+theorem h1_of_J1_le_est {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (dGam : ℕ → ℝ)
+    {q Rb n1 n2 Cb S D eps cTm cC CG : ℝ}
+    (etaSq dtEtaSq : ℕ → ℝ) (T2 : ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (heps : 0 < eps)
+    (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC) (hCG : 0 ≤ CG)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (htq : tq = q * Rb) (htR : tR ≤ 2 / Rf ^ 2 * (n2 * n1))
+    (hq2 : q ^ 2 ≤ 4 / Rf ^ 2 * (n1 ^ 2 + n2 ^ 2))
+    (hRb2 : Rb ^ 2 ≤ Cb * (S ^ 2 + D ^ 2))
+    (hGerr : l2sq M dx (fun j => co.lam k j * dGam j) + l2sq M dx dGam
+      ≤ CG * (l2sq M dx (sub2 Tex T (k + 1))
+          + l2sq M dx (sub2 Caex Ca (k + 1))
+          + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)))
+    (hetaK : 0 ≤ etaSq k) (hetaK1 : 0 ≤ etaSq (k + 1))
+    (hTseqnn : 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hT2nn : 0 ≤ T2) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        tq tR dGam (fun _ => 0)
+      ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+        + ((1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) + 4 * Cb * (S ^ 2 + D ^ 2))
+          + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4)
+          + (eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2))
+              * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+                + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                    (sub2 Wex W (k + 1)) (etaSq (k + 1)))) := by
+  have h := J1_le_est (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k) tq tR dGam (fun _ => 0)
+    (q := q) (Rb := Rb) (n1 := n1) (n2 := n2) (Rf := Rf) (Cb := Cb)
+    (S := S) (D := D) (eps := eps) (cTm := cTm) (cC := cC) (CG := CG)
+    etaSq hdx hdt heps hRf hCb hcTm hcC hCG hmuT hmu htq htR hq2 hRb2
+    (by simpa using hGerr) hetaK hetaK1
+  have hnonneg : 0 ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2) :=
+    mul_nonneg (le_of_lt heps) (add_nonneg hTseqnn hT2nn)
+  linarith
+
 end FVMNew
