@@ -1316,4 +1316,81 @@ theorem master_tested_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
     ring
   linarith [hid, hbudget, hJ1]
 
+/-! ### `D_node − D_half` 修正项与 `J₅` 分解 -/
+
+/-- `J₂` 与宏观行方程之间的 `D_node − D_half` 边界修正项。 -/
+def Dcorr {M N : ℕ} (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {Ca Caex : ℕ → ℕ → ℝ} (dx dt : ℝ) (k : ℕ) : ℝ :=
+  (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+      * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+    - (co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+      * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M
+
+/-- 若 `D_node = D_half`（两端点），则梯度+Robin 分量恰等于 `J₂`。 -/
+theorem grad_robin_components_eq_J2_of_dnode {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hdt : dt ≠ 0) (hM : 1 ≤ M)
+    (hD0 : co.D_node k 0 = co.D_half k 0)
+    (hDM : co.D_node k M = co.D_half k (M - 1)) :
+    TgradComp dx dt co nc (T := T) (Tex := Tex) k
+      + CagradComp dx dt co nc (Ca := Ca) (Caex := Caex) k
+      + WgradComp dx dt co (W := W) (Wex := Wex) k
+      + TrobComp p dx dt co nc (T := T) (Tex := Tex) k
+      + CarobComp p dx dt co nc (Ca := Ca) (Caex := Caex) k
+      = J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k := by
+  rw [grad_robin_components_eq_J2 (M := M) (p := p) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    hdx hdt hM]
+  rw [hD0, hDM]
+  ring
+
+/-- `J₅` 中除切线项 `ip dGam v` 之外的其余项。 -/
+def J5rest (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℝ) : ℝ :=
+  ip M dx (fun j => (co.Cv k j - CvEx j) * dTEx j)
+      (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    + ip M dx (fun j => (co.eps k j - epsEx j) * dCaEx j)
+        (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+    + ip M dx (fun j => (p.rho * (1 - co.eps k j) - rhosEx j) * dWEx j)
+        (fun j => dtDiff dt (sub2 Wex W) k j)
+    + dx * (∑ j ∈ Finset.Ico 1 M,
+        (R1 j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+          + R2 j * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+          + R3 j * dtDiff dt (sub2 Wex W) k j))
+
+/-- `J₅ =` 切线项 `+` 其余项。 -/
+theorem J5_eq_tangent_add_rest {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℝ) :
+    J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+        (Wex := Wex) k dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3
+      = ip M dx dGam
+          (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+            - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+            + dtDiff dt (sub2 Wex W) k j)
+        + J5rest p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+            (Caex := Caex) (Wex := Wex) k CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 := by
+  unfold J5 J5rest
+  ring
+
+/-- 取 `dGam = Γ_ce` 误差、其余系数误差与 `R` 项为零时，`J₅` 恰为切线 `ip`。 -/
+theorem J5_tangent_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} :
+    J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+        (Wex := Wex) k (fun j => gamCEerr co k j Tex T Caex Ca)
+        (fun j => co.Cv k j) (fun _ => 0) (fun j => co.eps k j) (fun _ => 0)
+        (fun j => p.rho * (1 - co.eps k j)) (fun _ => 0)
+        (fun _ => 0) (fun _ => 0) (fun _ => 0)
+      = ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+          (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+            - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+            + dtDiff dt (sub2 Wex W) k j) := by
+  unfold J5
+  simp [ip]
+
 end FVMNew
