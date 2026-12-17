@@ -1083,6 +1083,33 @@ theorem C5_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hK5, hE0k, hE0k1, hHk, hHk1]
 
+/-- 序列级 `C₅` 槽位界（供 `hC_of_named_component_bounds_hvar` 的 `hC5` 使用）。 -/
+theorem C5_slot_bound {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps Ec cT cTm cC CD D2 : ℝ} {etaSq : ℕ → ℝ} {l : ℕ}
+    (hdt : 0 < dt) (hC5nn : 0 ≤ C5coef eps Ec cT cTm cC dt)
+    (hE0 : ∀ k, 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hH : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k) :
+    ∀ k ≤ l,
+      C5coef eps Ec cT cTm cC dt
+          * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+            + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+          + CD * D2
+        ≤ C5coef eps Ec cT cTm cC dt
+            * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1))
+              - E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+          + (2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+              * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                + Hglob p dx co nc Tex T Caex Ca Wex W k
+                + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+          + CD * D2 := by
+  intro k _
+  exact C5_mixed_absorption (Rf := Rf) (etaSq := etaSq) hdt hC5nn
+    (hE0 k) (hE0 (k + 1)) (hH k) (hH (k + 1))
+
 /-- 逐层常数界求和：若每层 `C k ≤ K` 且 `(m+1)Δt ≤ Te`，则 `Δt·Σ_{k≤m} C k ≤ Te·K`
 （`h₆` 的 `C₆` 常数型余项吸收）。 -/
 theorem weighted_sum_le_const {C : ℕ → ℝ} {dt Te K : ℝ} {m : ℕ}
@@ -1194,6 +1221,34 @@ theorem C1_mixed_absorption_const {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   exact C1_mixed_absorption (p := p) (Rf := Rf) (etaSq := etaSq)
     (K1 := C1const Rf Cb S D n1 n2)
     hdt (C1const_nonneg hRf hCb) hC1 hE0k hE0k1 hHk hHk1
+
+/-- 序列级 `C₁` 槽位界（供 `hC_of_named_component_bounds_hvar` 的 `hC1` 使用）：
+`C1const+C1coef·(E0^k+E0^{k+1})` 的混合吸收对 `k≤l` 逐点成立。 -/
+theorem C1_slot_bound {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps CG cTm cC Cb S D n1 n2 : ℝ} {etaSq : ℕ → ℝ} {l : ℕ}
+    (hdt : 0 < dt) (hRf : 0 < Rf) (hCb : 0 ≤ Cb)
+    (hC1nn : 0 ≤ C1coef eps CG cTm cC dt)
+    (hE0 : ∀ k, 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hH : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k) :
+    ∀ k ≤ l,
+      C1const Rf Cb S D n1 n2 + C1coef eps CG cTm cC dt
+          * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+            + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+        ≤ C1coef eps CG cTm cC dt
+            * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1))
+              - E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+          + (2 * C1coef eps CG cTm cC dt / dt) * dt
+              * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                + Hglob p dx co nc Tex T Caex Ca Wex W k
+                + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+          + C1const Rf Cb S D n1 n2 := by
+  intro k _
+  exact C1_mixed_absorption_const (etaSq := etaSq) hdt hRf hCb hC1nn
+    (hE0 k) (hE0 (k + 1)) (hH k) (hH (k + 1))
 
 /-- `C1coef ≥ 0` 的基本充分条件。 -/
 theorem C1coef_nonneg {eps CG cTm cC dt : ℝ}
