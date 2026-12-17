@@ -1138,4 +1138,87 @@ theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hC1, hE0k, hE0k1, hHk, hHk1]
 
+/-- `h₂` 的 `C₂` 逐层吸收：把 `Hgrad k(k+1)≤Hglob(k+1)`、`Hgrad k k≤Hglob k`、
+`Bnd k(k+1)≤Hglob(k+1)` 与 `Bnd k k≥0` 代入后，
+`dt·C₂ ≤ (C+1/dt)dt(Hglob(k+1)+Hglob k+E0^k)`（`K2=0`）。 -/
+theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    {C E0k : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt) (hC : 0 ≤ C) (hE0k : 0 ≤ E0k)
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hHg1 : Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hHg0 : Hgrad dx co nc Tex T Caex Ca Wex W k k
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hB1 : Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hB0 : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k k) :
+    dt * (C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k))
+      ≤ (C + 1 / dt) * dt
+          * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+            + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k) := by
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  have hH1 : Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := hHg1
+  have hH0 : Hgrad dx co nc Tex T Caex Ca Wex W k k
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W k := hHg0
+  have hstep : C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+        + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+      + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+          (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+        - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+          (T := T) (Ca := Ca) k k)
+      ≤ C * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + (1 / dt) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    have h1 : C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        ≤ C * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k) := by
+      apply mul_le_mul_of_nonneg_left _ hC
+      linarith
+    have h2 : (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+          (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+        - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+          (T := T) (Ca := Ca) k k)
+        ≤ (1 / dt) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      linarith
+    linarith
+  have hmulti := mul_le_mul_of_nonneg_left hstep (le_of_lt hdt)
+  have hr : dt * (C * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + (1 / dt) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+      = C * dt * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    field_simp [hdtne]
+    try ring
+  have hgoal : (C + 1 / dt) * dt
+      * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k)
+      = C * dt * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + C * dt * E0k
+        + (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+            + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k) := by
+    field_simp [hdtne]
+    try ring
+  rw [hgoal]
+  have hnonneg : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+      + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k := by
+    linarith
+  have hCdtE0 : 0 ≤ C * dt * E0k :=
+    mul_nonneg (mul_nonneg hC (le_of_lt hdt)) hE0k
+  linarith [hmulti, hr, hnonneg, hCdtE0]
+
 end FVMNew
