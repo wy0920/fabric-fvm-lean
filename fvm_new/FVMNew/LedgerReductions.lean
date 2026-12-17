@@ -1101,6 +1101,37 @@ theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hL, hR, ← e1, ← e2, ← e3, ← e4]
   nlinarith [h1, h2, h3, h4]
 
+/-- 序列级 `C₄` 槽位界：四个精确解正则性常数界（对 `k≤l` 一致）⇒
+`C₄^k ≤ (KA ST+KB SC+KD Sa+KW Sw)/(4ε_s)`，可直接作为 `hC4` 假设。 -/
+theorem C4_slot_bound {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {l : ℕ}
+    {eps KA KB KD KW cTm cC ST SC Sa Sw : ℝ}
+    (heps : 0 < eps)
+    (hKA : 0 ≤ KA) (hKB : 0 ≤ KB) (hKD : 0 ≤ KD) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hST : ∀ k ≤ l, slopeSq M dx (Tex (k + 1)) ≤ ST)
+    (hSC : ∀ k ≤ l, slopeSq M dx (Caex (k + 1)) ≤ SC)
+    (hSa : ∀ k ≤ l, dx * (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2) ≤ Sa)
+    (hSw : ∀ k ≤ l, dx * (∑ j ∈ Finset.Ico 1 M,
+        (DeltaX dx (Wex (k + 1)) j) ^ 2) ≤ Sw) :
+    ∀ k ≤ l,
+      KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+        + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+        + dx * (KD / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+            + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (Wex (k + 1)) j) ^ 2))
+      ≤ (KA * ST + KB * SC + KD * Sa + KW * Sw)
+          / (4 * epsScale eps cTm cC) := by
+  intro k hk
+  exact C4_le_const_absorption (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k) (eps := eps) (KA := KA) (KB := KB)
+    (KD := KD) (KW := KW) (cTm := cTm) (cC := cC) (ST := ST) (SC := SC)
+    (Sa := Sa) (Sw := Sw) heps hKA hKB hKD hKW hcTm hcC
+    (hST k hk) (hSC k hk) (hSa k hk) (hSw k hk)
 /-- `h5` 的 `E0` 状态项系数。 -/
 noncomputable def C5coef (eps Ec cT cTm cC dt : ℝ) : ℝ :=
   3 * epsScale5 eps * Ec ^ 2

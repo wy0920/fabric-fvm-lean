@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 82 / 653 theorems）
+# Theorem 1 形式化进度盘点（round 84 / 654 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **653** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **654** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 
 ## `hC` 组件槽位映射（汇入 `hC_of_component_bounds`）
 
@@ -59,7 +59,7 @@
 | `C₁` | `h1_of_J1_le_est`, `C1_mixed_absorption_const`, `C1_slot_bound` | `C1const+C1coef·(E0^k+E0^{k+1})` → 混合型 | `a=C1coef, b=2C1coef/Δt, K=C1const` |
 | `C₂` | `C2_variable_absorption`（`hvar` 驱动，`hC2eq` + 非负假设） | `dt·C₂ ≤ (C+1/Δt+C·Δt·Cvar)dt(H^{k+1}+H^k+E0^k)` | `a=0, b=C+1/Δt+C·Δt·Cvar` |
 | `C₃` | `C3_le_Hglob_absorption`, `Hglob_bound_to_slot`, `C3_slot_bound` | `C₃ ≤ K3·Hglob^{k+1} ≤ K3(H^{k+1}+H^k+E0^k)` | `a=0, b=K3/Δt` |
-| `C₄` | `C4_le_const_absorption` | 纯常数 `K4` | `a=b=0, K=K4` |
+| `C₄` | `C4_le_const_absorption`, `C4_slot_bound` | 纯常数 `K4` | `a=b=0, K=K4` |
 | `C₅` | `C5_mixed_absorption`, `C5_slot_bound` | `C5coef·(E0^k+E0^{k+1})+CD·D2` → 混合型 | `a=C5coef, b=2C5coef/Δt, K=CD·D2` |
 | `C₆` | `C6_weighted_const_absorption` | `dt·ΣC₆^k ≤ Te·K6`（常数） | `a=b=0, K=Te·K6` |
 | `C₇` | `h7_of_J7_time_sum_bound`, `C7const` | 纯常数 `C7const=Te·c·(dx²+Δt)` | `a=b=0, K=C7const` |
