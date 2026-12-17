@@ -58,6 +58,40 @@ theorem Tseq_le_storage_add_rad {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [Tseq_eq]
   linarith [hle, hrad]
 
+/-- **逐层耗散下界（全局系数界版）**：若所有层满足系数下界与 `c₀ ≤ c_mac`，则
+`c₀𝓣 ≤ storageMac + (2/R_f²)ΔtEtaSq` 对所有层成立。 -/
+theorem hTseq_of_layer_bounds {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {Cmin muTmin epsMin muCmin eps0 c0 : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx)
+    (hCmin : 0 ≤ Cmin) (hmuTmin : 0 ≤ muTmin)
+    (hepsMin : 0 ≤ epsMin) (hmuCmin : 0 ≤ muCmin)
+    (hrho : 0 ≤ p.rho) (heps0 : eps0 < 1)
+    (hc0 : 0 ≤ c0)
+    (hc0cmac : c0 ≤ cmac Cmin muTmin epsMin muCmin p.rho eps0)
+    (hc01 : c0 ≤ 1)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hCv : ∀ k j, Cmin ≤ co.Cv k j)
+    (hmuT : ∀ k j, muTmin ≤ muT co nc k j)
+    (heps : ∀ k j, epsMin ≤ co.eps k j)
+    (hmuC : ∀ k j, muCmin ≤ muC co nc k j)
+    (hWeps : ∀ k j, co.eps k j ≤ eps0) :
+    ∀ k, c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + 2 / Rf ^ 2 * dtEtaSq k := by
+  intro k
+  exact Tseq_le_storage_add_rad (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+    (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (Cmin := Cmin) (muTmin := muTmin) (epsMin := epsMin)
+    (muCmin := muCmin) (eps0 := eps0) (c0 := c0) (dtEtaSq := dtEtaSq)
+    hdx hCmin hmuTmin hepsMin hmuCmin hrho heps0 hc0 hc0cmac hc01
+    (hEta k) (hCv k) (hmuT k) (heps k) (hmuC k) (hWeps k)
+
 /-- **耗散项时间求和**：逐层 `c₀𝓣 ≤ storageMac + radLHS` 与求和 master 不等式
 给出 `c₀ Δt Σ𝓣 ≤ Δt Σ(J₁+⋯+J₇)`。 -/
 theorem summed_dissipation_le_Jsum {M N : ℕ} {p : Params} {dx dt Rf : ℝ}

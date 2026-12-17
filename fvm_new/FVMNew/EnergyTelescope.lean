@@ -578,6 +578,49 @@ theorem abs_Hbdy_layer_change_le_of_dt {M N : ℕ} {p : Params} {dx dt : ℝ}
   rw [hEq] at h
   exact h
 
+/-- **全局层间差界**：若所有层的系数变化为 `Δt·vᵢ`、系数有正下界，则
+`hvar`（对所有 `j<l`）成立。 -/
+theorem hvar_of_layer_bounds {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {l : ℕ}
+    {vT vC vW vbT0 vbTM vbC0 vbCM cT cC cW cB_T0 cB_TM cB_C0 cB_CM : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (hvT : 0 ≤ vT) (hvC : 0 ≤ vC) (hvW : 0 ≤ vW)
+    (hvbT0 : 0 ≤ vbT0) (hvbTM : 0 ≤ vbTM)
+    (hvbC0 : 0 ≤ vbC0) (hvbCM : 0 ≤ vbCM)
+    (hcT : 0 < cT) (hcC : 0 < cC) (hcW : 0 < cW)
+    (hcB_T0 : 0 < cB_T0) (hcB_TM : 0 < cB_TM)
+    (hcB_C0 : 0 < cB_C0) (hcB_CM : 0 < cB_CM)
+    (hδT : ∀ k i, i ∈ Finset.range M →
+      |coeffT co nc k i - coeffT co nc (k + 1) i| ≤ dt * vT)
+    (hδC : ∀ k i, i ∈ Finset.range M →
+      |coeffC co nc k i - coeffC co nc (k + 1) i| ≤ dt * vC)
+    (hδW : ∀ k i, i ∈ Finset.range M →
+      |coeffW co k i - coeffW co (k + 1) i| ≤ dt * vW)
+    (hδbT0 : ∀ k, |bcT0 p co nc k - bcT0 p co nc (k + 1)| ≤ dt * vbT0)
+    (hδbTM : ∀ k, |bcTM p co nc k - bcTM p co nc (k + 1)| ≤ dt * vbTM)
+    (hδbC0 : ∀ k, |bcC0 p co nc k - bcC0 p co nc (k + 1)| ≤ dt * vbC0)
+    (hδbCM : ∀ k, |bcCM p co nc k - bcCM p co nc (k + 1)| ≤ dt * vbCM)
+    (hlT : ∀ k i, i ∈ Finset.range M → cT ≤ coeffT co nc k i)
+    (hlC : ∀ k i, i ∈ Finset.range M → cC ≤ coeffC co nc k i)
+    (hlW : ∀ k i, i ∈ Finset.range M → cW ≤ coeffW co k i)
+    (hlbT0 : ∀ k, cB_T0 ≤ bcT0 p co nc k) (hlbTM : ∀ k, cB_TM ≤ bcTM p co nc k)
+    (hlbC0 : ∀ k, cB_C0 ≤ bcC0 p co nc k) (hlbCM : ∀ k, cB_CM ≤ bcCM p co nc k) :
+    ∀ j < l,
+      |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+        ≤ dt * (vT / cT + vC / cC + vW / cW
+            + vbT0 / cB_T0 + vbTM / cB_TM + vbC0 / cB_C0 + vbCM / cB_CM)
+          * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+  intro j _
+  exact abs_Hbdy_layer_change_le_of_dt (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (j := j) (m := j + 1)
+    hdx hdt hvT hvC hvW hvbT0 hvbTM hvbC0 hvbCM
+    (hδT j) (hδC j) (hδW j) (hδbT0 j) (hδbTM j) (hδbC0 j) (hδbCM j)
+    hcT hcC hcW hcB_T0 hcB_TM hcB_C0 hcB_CM
+    (hlT j) (hlC j) (hlW j) (hlbT0 j) (hlbTM j) (hlbC0 j) (hlbCM j)
+
 /-- **层间差吸收后的 `J₂` 全局 `H` 望远镜**：若层间差 `|Hbdy j(j+1)−Hbdy (j+1)(j+1)| ≤ Δt·C·Hbdy j(j+1)`，
 则 `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + C·ΣHbdy j(j+1)`。 -/
 theorem sum_J2_telescope_globalH_of_var {M N : ℕ} {p : Params} {dx dt : ℝ}
