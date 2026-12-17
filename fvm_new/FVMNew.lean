@@ -115,6 +115,7 @@ import FVMNew.ExactBudget
 import FVMNew.ExactBudgetCW
 import FVMNew.ExactBudgetFull
 import FVMNew.ExactFamily
+import FVMNew.Theorem1FromExactFamily
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger
 import FVMNew.AvgBound
