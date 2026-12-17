@@ -1833,6 +1833,32 @@ theorem Hglob_bound_to_slot {C K H1 H0 E0k : ℝ}
     C ≤ K * (H1 + H0 + E0k) := by
   nlinarith [hC, hK, hH0, hE0]
 
+/-- `h₆` 的逐层常数界 `C6const`。 -/
+noncomputable def C6const (eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM : ℝ) : ℝ :=
+  (K1 * ST + K2 * SC + K3 * SW + K4 * SB0 + K5 * SBM)
+    / (4 * epsScale6 eps dx cTm cC)
+
+/-- `C6const ≥ 0`（`eps>0, dx>0`，常数界非负）。 -/
+theorem C6const_nonneg {eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hST : 0 ≤ ST) (hSC : 0 ≤ SC) (hSW : 0 ≤ SW)
+    (hSB0 : 0 ≤ SB0) (hSBM : 0 ≤ SBM) :
+    0 ≤ C6const eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM := by
+  unfold C6const
+  have hDpos : 0 < 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx := by
+    have hx2 : 0 < dx ^ 2 := by positivity
+    have hc : 0 ≤ cTm ^ 2 + cC ^ 2 + 1 := by nlinarith [sq_nonneg cTm, sq_nonneg cC]
+    have h1 : 0 ≤ 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) :=
+      mul_nonneg (div_nonneg (by norm_num) (le_of_lt hx2)) hc
+    have h2 : 0 < 4 / dx := by positivity
+    linarith
+  have hEpos : 0 < epsScale6 eps dx cTm cC := by
+    unfold epsScale6
+    exact div_pos heps hDpos
+  apply div_nonneg
+  · nlinarith [hK1, hK2, hK3, hK4, hK5, hST, hSC, hSW, hSB0, hSBM]
+  · positivity
 /-- `h6` 的逐层 `C₆` 常数余项整体吸收：以精确解的五个常数界
 `ST,SC,SW,SB0,SBM` 表示 `C₆^k ≤ C6const`，并由 `(m+1)Δt≤Te` 得
 `Δt·Σ_{k≤m} C₆^k ≤ Te·C6const`。 -/
