@@ -1102,4 +1102,40 @@ theorem weighted_sum_le_const {C : ℕ → ℝ} {dt Te K : ℝ} {m : ℕ}
   rw [hring] at hm
   exact le_trans hm hTeK
 
+/-- `h1` 的 `E0` 状态项系数。 -/
+noncomputable def C1coef (eps CG cTm cC dt : ℝ) : ℝ :=
+  eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2)
+
+/-- `h1` 的 `C₁` 状态项与 `E0`/`Hglob` 混合吸收形式（常数项 `K1` 保留）。 -/
+theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps CG cTm cC K1 : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt)
+    (hK1 : 0 ≤ K1) (hC1 : 0 ≤ C1coef eps CG cTm cC dt)
+    (hE0k : 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hE0k1 : 0 ≤ E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+      (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :
+    K1 + C1coef eps CG cTm cC dt
+        * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+          + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+      ≤ C1coef eps CG cTm cC dt
+          * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1))
+            - E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + (2 * C1coef eps CG cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k
+              + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + K1 := by
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  have hcoef : (2 * C1coef eps CG cTm cC dt / dt) * dt
+      = 2 * C1coef eps CG cTm cC dt := by
+    field_simp [hdtne]
+  rw [hcoef]
+  nlinarith [hC1, hE0k, hE0k1, hHk, hHk1]
+
 end FVMNew
