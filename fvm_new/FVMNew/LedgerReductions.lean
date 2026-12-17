@@ -818,4 +818,163 @@ theorem deltaX_sq_sum_le_slopeSq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (hM : 1 ≤
         mul_le_mul_of_nonneg_left hcomb (le_of_lt hdx)
     _ = slopeSq M dx v := htot
 
+/-- `J₃` 的 `μ_C` 加权 `Δ_x` 平方和吸收：`dx Σ μ_C²(Δ_x C_a)² ≤ cC²·slopeSq C_a`。 -/
+theorem deltaX_muC_sq_le_slopeSq {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Caex Ca : ℕ → ℕ → ℝ} {k : ℕ} {cC : ℝ}
+    (hdx : 0 < dx) (hM : 1 ≤ M) (hcC : 0 ≤ cC)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC) :
+    dx * (∑ j ∈ Finset.Ico 1 M, (muC co nc k j) ^ 2
+        * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+      ≤ cC ^ 2 * slopeSq M dx (sub2 Caex Ca (k + 1)) := by
+  have h1 := mul_le_mul_of_nonneg_left
+    (deltaX_sq_sum_le_slopeSq (M := M) hdx hM (sub2 Caex Ca (k + 1)))
+    (sq_nonneg cC)
+  have h2 : dx * (∑ j ∈ Finset.Ico 1 M, (muC co nc k j) ^ 2
+        * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+      ≤ cC ^ 2 * (dx * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)) := by
+    calc dx * (∑ j ∈ Finset.Ico 1 M, (muC co nc k j) ^ 2
+          * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+        ≤ dx * (∑ j ∈ Finset.Ico 1 M,
+            cC ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2) := by
+          apply mul_le_mul_of_nonneg_left _ (le_of_lt hdx)
+          apply Finset.sum_le_sum
+          intro j _
+          have hsq : (muC co nc k j) ^ 2 ≤ cC ^ 2 :=
+            sq_le_sq.mpr (by simpa [abs_of_nonneg hcC] using hmu j)
+          exact mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
+      _ = cC ^ 2 * (dx * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)) := by
+          rw [← Finset.mul_sum]
+          ring
+  exact le_trans h2 h1
+
+/-- `h3` 中的 `C₃` 全体状态项吸收到 `Hglob`：四条 `slopeSq`/`Δ_x` 项在权下界、
+梯度非负与边界项非负条件下被 `((AmaxT²+AmaxC²+KCa cC²+KW)/(2 ε_s))·Hglob` 控制。 -/
+theorem C3_le_Hglob_absorption {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps AmaxT AmaxC KCa KW cTm cC : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hM : 1 ≤ M)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hKCa : 0 ≤ KCa) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hwT : ∀ j ∈ Finset.range M,
+      1 ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+    (hwC : ∀ j ∈ Finset.range M,
+      1 ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+    (hwW : ∀ j ∈ Finset.range M, 1 ≤ co.Dw k j)
+    (hgradT : 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgradC : 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hgradW : 0 ≤ gradW dx co Wex W k (k + 1))
+    (hbnd : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)) :
+    AmaxT ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Tex T (k + 1))
+      + AmaxC ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Caex Ca (k + 1))
+      + dx * (KCa / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+          + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+    ≤ ((AmaxT ^ 2 + AmaxC ^ 2 + KCa * cC ^ 2 + KW)
+        / (2 * epsScale eps cTm cC))
+        * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  set E : ℝ := epsScale eps cTm cC with hE
+  have hDpos : 0 < 2 * cTm ^ 2 + 2 * cC ^ 2 + 2 := by
+    nlinarith [sq_nonneg cTm, sq_nonneg cC]
+  have hEpos : 0 < E := by
+    rw [hE]
+    unfold epsScale
+    exact div_pos heps hDpos
+  have h4Epos : 0 < 4 * E := by linarith
+  have h2Epos : 0 < 2 * E := by linarith
+  have hT := slopeSq_le_two_Hglob (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (k := k) hdx hwT hgradC hgradW hbnd
+  have hC := slopeSq_Ca_le_two_Hglob (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (k := k) hdx hwC hgradT hgradW hbnd
+  have hW := slopeSq_W_le_two_Hglob (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (k := k) hdx hwW hgradT hgradC hbnd
+  have hD := deltaX_muC_sq_le_slopeSq (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Caex := Caex) (Ca := Ca) (k := k) (cC := cC)
+    hdx hM hcC hmu
+  have hDW := deltaX_sq_sum_le_slopeSq (M := M) (dx := dx) hdx hM
+    (sub2 Wex W (k + 1))
+  have hD' : dx * (∑ j ∈ Finset.Ico 1 M, (muC co nc k j) ^ 2
+      * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+      ≤ cC ^ 2 * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) := by
+    calc dx * (∑ j ∈ Finset.Ico 1 M, (muC co nc k j) ^ 2
+          * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+        ≤ cC ^ 2 * slopeSq M dx (sub2 Caex Ca (k + 1)) := hD
+      _ ≤ cC ^ 2 * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :=
+          mul_le_mul_of_nonneg_left hC (sq_nonneg cC)
+  have hDW' : dx * (∑ j ∈ Finset.Ico 1 M,
+      (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)
+      ≤ 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    calc dx * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)
+        ≤ slopeSq M dx (sub2 Wex W (k + 1)) := hDW
+      _ ≤ 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := hW
+  have hT1 : AmaxT ^ 2 / (4 * E) * slopeSq M dx (sub2 Tex T (k + 1))
+      ≤ AmaxT ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    calc AmaxT ^ 2 / (4 * E) * slopeSq M dx (sub2 Tex T (k + 1))
+        ≤ AmaxT ^ 2 / (4 * E) * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :=
+          mul_le_mul_of_nonneg_left hT
+            (div_nonneg (sq_nonneg AmaxT) (le_of_lt h4Epos))
+      _ = AmaxT ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+          field_simp [ne_of_gt hEpos]
+          try ring
+  have hC1 : AmaxC ^ 2 / (4 * E) * slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ AmaxC ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    calc AmaxC ^ 2 / (4 * E) * slopeSq M dx (sub2 Caex Ca (k + 1))
+        ≤ AmaxC ^ 2 / (4 * E) * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :=
+          mul_le_mul_of_nonneg_left hC
+            (div_nonneg (sq_nonneg AmaxC) (le_of_lt h4Epos))
+      _ = AmaxC ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+          field_simp [ne_of_gt hEpos]
+          try ring
+  have hD1 : KCa / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+      ≤ KCa * cC ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    calc KCa / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+        ≤ KCa / (4 * E) * (cC ^ 2 * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))) :=
+          mul_le_mul_of_nonneg_left hD' (div_nonneg hKCa (le_of_lt h4Epos))
+      _ = KCa * cC ^ 2 / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+          field_simp [ne_of_gt hEpos]
+          try ring
+  have hW1 : KW / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+        (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+      ≤ KW / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    calc KW / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+        ≤ KW / (4 * E) * (2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :=
+          mul_le_mul_of_nonneg_left hDW' (div_nonneg hKW (le_of_lt h4Epos))
+      _ = KW / (2 * E) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+          field_simp [ne_of_gt hEpos]
+          try ring
+  have hcoeff : (AmaxT ^ 2 + AmaxC ^ 2 + KCa * cC ^ 2 + KW) / (2 * E)
+      = AmaxT ^ 2 / (2 * E) + AmaxC ^ 2 / (2 * E)
+        + KCa * cC ^ 2 / (2 * E) + KW / (2 * E) := by
+    field_simp [ne_of_gt hEpos]
+    try ring
+  have hL : AmaxT ^ 2 / (4 * E) * slopeSq M dx (sub2 Tex T (k + 1))
+      + AmaxC ^ 2 / (4 * E) * slopeSq M dx (sub2 Caex Ca (k + 1))
+      + dx * (KCa / (4 * E) * (∑ j ∈ Finset.Ico 1 M,
+            (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+          + KW / (4 * E) * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+      = (AmaxT ^ 2 / (4 * E) * slopeSq M dx (sub2 Tex T (k + 1))
+          + AmaxC ^ 2 / (4 * E) * slopeSq M dx (sub2 Caex Ca (k + 1)))
+        + (KCa / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2))
+            + KW / (4 * E) * (dx * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))) := by ring
+  rw [hL, hcoeff]
+  nlinarith [hT1, hC1, hD1, hW1]
+
 end FVMNew
