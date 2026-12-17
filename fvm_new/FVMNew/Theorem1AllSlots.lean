@@ -61,7 +61,7 @@ theorem theorem1_of_exactFamily_allSlots {M N : ℕ} {p : Params} {dx dt Rf : �
     (hc0 : 0 < c0) (hc01 : c0 ≤ 1) (heps : 0 < eps) (heps6 : eps ≤ 1 / 6)
     (heps32 : eps ≤ c0 / 32)
     (hTe : (l : ℝ) * dt ≤ Te)
-    (hCvar : 0 ≤ Cvar) (hD2 : 0 ≤ D2) (hK : 0 ≤ K)
+    (hCvar : 0 ≤ Cvar) (hK : 0 ≤ K)
     (hM0pos : 0 < ((max Cvar 0) + Csum') + K)
     (hsmall : (((max Cvar 0) + Csum') + K) * dt ≤ 1 / 4)
     (hH0 : Hglob p dx co nc Tex T Caex Ca Wex W 0 = 0)
@@ -261,6 +261,6 @@ theorem theorem1_of_exactFamily_allSlots {M N : ℕ} {p : Params} {dx dt Rf : �
   exact theorem1_of_exactFamily
     hfam hs hlN hTex hCaex hWex hGam hdTGam hHE hGS hCvE hdTEx hepsE
     hdCaEx hrhosEx hdWEx hR1 hR2 hR3 hJ4 hJ6 hJ7 hrad hdx hdt hM hc0 hc01
-    heps heps6 heps32 hTe hCvar hD2 hM2_nn hCsum_nn hK hM0pos hsmall hH0 hHnn
+    heps heps6 heps32 hTe hCvar hD2pos.le hM2_nn hCsum_nn hK hM0pos hsmall hH0 hHnn
     hEnn hT1nn hY0 hTseq hJ2 hvar hT2le h1 h2 h3 h4 h5 h6 h7 hC' hH2
 end FVMNew

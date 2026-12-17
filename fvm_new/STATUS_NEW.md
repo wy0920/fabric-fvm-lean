@@ -127,3 +127,6 @@
 Wrapper 强化（round 120）：`theorem1_of_exactFamily_allSlots` 已把
 `hM2' : 0 ≤ M2'` 与 `hCsum' : 0 ≤ Csum'` 两个非负假设删除，改为在证明中用
 `hM2def`/`hCSdef` 与 `hCM2_nonneg`/`hCCsum_nonneg` 自动推出。
+
+Wrapper 再强化（round 121）：`hD2 : 0 ≤ D2` 也已从
+`theorem1_of_exactFamily_allSlots` 的签名中删除，改由更强的 `hD2pos : 0 < D2` 推出。
