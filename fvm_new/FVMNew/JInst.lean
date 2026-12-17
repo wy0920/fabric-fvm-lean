@@ -3707,4 +3707,43 @@ theorem J4_le_ledger_D {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
         + KW / (4 * eps) * slopeSq M dx (Wex (k + 1)) := by ring
   linarith [hJ, hKDterm, hKWterm, hsplitD.le, hsplitD.ge, hC4, hcomb.le, hcomb.ge]
 
+/-- **`J_6` 的 `C₆` 吸收到常数 `C_D D²`**：把精确解梯度与边界项合并成一个显式假设。 -/
+theorem J6_le_ledger_D {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (dKe dD dDw dDn dDwn : ℕ → ℝ) {eps K1 K2 K3 K4 K5 cTm cC CD : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (hM : 1 ≤ M) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hdKe : ∀ j ∈ Finset.range M, (dKe j) ^ 2 ≤ K1)
+    (hdD : ∀ j ∈ Finset.range M, (dD j) ^ 2 ≤ K2)
+    (hdDw : ∀ j ∈ Finset.range M, (dDw j) ^ 2 ≤ K3)
+    (hdD0 : (dDn 0 - dD 0) ^ 2 ≤ K4)
+    (hdDM : (dDn M - dD (M - 1)) ^ 2 ≤ K5)
+    (D2 : ℝ)
+    (hC6 : K1 / (4 * eps) * slopeSq M dx (Tex (k + 1))
+        + K2 / (4 * eps) * slopeSq M dx (Caex (k + 1))
+        + K3 / (4 * eps) * slopeSq M dx (Wex (k + 1))
+        + K4 / (4 * eps) * ((muC co nc k 0) ^ 2
+            * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+        + K5 / (4 * eps) * ((muC co nc k M) ^ 2
+            * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2) ≤ CD * D2) :
+    |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+        (Wex := Wex) k dKe dD dDw dDn dDwn|
+      ≤ eps * ((8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        + CD * D2 := by
+  have h := J6_le_ledger (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) dKe dD dDw dDn dDwn (eps := eps) (K1 := K1) (K2 := K2)
+    (K3 := K3) (K4 := K4) (K5 := K5) (cTm := cTm) (cC := cC) dtEtaSq
+    hdx hM heps hK1 hK2 hK3 hK4 hK5 hcTm hcC hmuT hmu hEta hdKe hdD hdDw hdD0 hdDM
+  linarith [h, hC6]
+
 end FVMNew

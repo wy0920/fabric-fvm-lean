@@ -96,6 +96,7 @@ import FVMNew.JDefs
 import FVMNew.MasterLHS
 import FVMNew.MasterRows
 import FVMNew.JInst
+import FVMNew.DissipationLink
 import FVMNew.AvgBound
 import FVMNew.J2Main
 import FVMNew.J2Bound
