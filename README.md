@@ -172,8 +172,11 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
    * The generic `hC` ledger is assembled componentwise
      (`hC_of_component_bounds`, `hC_of_named_component_bounds`,
      `hC_of_named_component_bounds_hvar`, `hC_of_named_component_bounds_hvar_C2expr`);
-     the remaining step is to instantiate the seven slot hypotheses from the `h1–h7`
-     wrappers and discharge the model coefficient/regularity inputs.
+     `FVMNew/HCFullSlots.lean`'s `hC_of_all_slots` now instantiates all seven
+     slots with `C1expr..C5expr`, `C6seq`, `C7seq` and the named constants
+     `C1const`, `C3K`–`C6K`, `C7const`.  The remaining step is to route these
+     inputs through the `theorem1_of_exactFamily` interface and discharge the
+     model coefficient/regularity inputs.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows use the paper's
   `D_node` boundary coefficient. The legacy `Assembly.lean` still contains the earlier

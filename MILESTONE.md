@@ -69,12 +69,22 @@ Per-component bounds (`FVMNew/LedgerReductions.lean`):
 The slot-by-slot map and the final assembly recipe are in
 `fvm_new/STATUS_NEW.md`.
 
+### Rounds 101–111: all-slot hC assembly completed
+
+* Named sequences: `C1expr`, `C2expr`, `C3expr`, `C4expr`, `C5expr`,
+  `C6seq`, `C7seq`; named constants `C3K`, `C4K`, `C5K`, `C6K`, `C7const`.
+* Slot bounds: `C1_slot_bound`, `C3_slot_bound`, `C4_slot_bound`,
+  `C5_slot_bound`, `C6_slot_bound`, `C6_slot_bound_l`, `C7_slot_bound`;
+  `C2_variable_absorption` is used through `C2expr_eq`.
+* Capstone `FVMNew/HCFullSlots.lean`:
+  `hC_of_all_slots` instantiates all seven slots of
+  `hC_of_named_component_bounds_hvar_C2expr_named` and yields the `hC`
+  estimate with constants `hCCE`, `hCCsum`, `hCM2`.
+
 ## Remaining work
 
-1. Instantiate the seven `C_i` slot hypotheses of
-   `hC_of_named_component_bounds_hvar_C2expr_named` from the actual `h1–h7`
-   wrappers (the `C₁/C₃/C₄/C₅` slot bounds are ready; `C₂` is ready with
-   `hC2eq`; `C₆/C₇` remain weighted/constant expressions).
+1. Connect `hC_of_all_slots` to the `hC` parameter of
+   `theorem1_of_exactFamily` (with `CE'=hCCE`, `Csum'=hCCsum`, `M2'=hCM2`).
 2. Discharge model coefficient bounds, coefficient time-variation bounds,
    smallness conditions, regularity/Taylor-remainder hypotheses, and the
    initial nonnegativity/`Hglob 0=0` inputs.
