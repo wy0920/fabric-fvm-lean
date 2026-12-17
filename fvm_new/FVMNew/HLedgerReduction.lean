@@ -237,4 +237,53 @@ theorem hC_of_mixed_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
   rw [hdiv]
   nlinarith [hmul, h67, hle1, hle2, hconst]
 
+/-- 分项版混合吸收：对 `C₁,…,C₇` 分别给出界，逐项相加后套用 `hC_of_mixed_bounds`。 -/
+theorem hC_of_component_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {D2 dt Te : ℝ} {l : ℕ}
+    {a1 b1 K1 a2 b2 K2 a3 b3 K3 a4 b4 K4 a5 b5 K5 a6 b6 K6 a7 b7 K7 : ℝ}
+    (hdt : 0 ≤ dt)
+    (ha : 0 ≤ a1 + a2 + a3 + a4 + a5) (hb : 0 ≤ b1 + b2 + b3 + b4 + b5)
+    (ha6 : 0 ≤ a6 + a7) (hb6 : 0 ≤ b6 + b7)
+    (hK15 : 0 ≤ K1 + K2 + K3 + K4 + K5)
+    (hD2pos : 0 < D2) (hTe : (l : ℝ) * dt ≤ Te)
+    (hE0 : 0 ≤ E 0) (hEnn : ∀ k, 0 ≤ E k) (hHnn : ∀ k, 0 ≤ H k)
+    (hC1 : ∀ k ≤ l, C1 k ≤ a1 * (E (k + 1) - E k)
+        + b1 * dt * (H (k + 1) + H k + E k) + K1)
+    (hC2 : ∀ k ≤ l, C2 k ≤ a2 * (E (k + 1) - E k)
+        + b2 * dt * (H (k + 1) + H k + E k) + K2)
+    (hC3 : ∀ k ≤ l, C3 k ≤ a3 * (E (k + 1) - E k)
+        + b3 * dt * (H (k + 1) + H k + E k) + K3)
+    (hC4 : ∀ k ≤ l, C4 k ≤ a4 * (E (k + 1) - E k)
+        + b4 * dt * (H (k + 1) + H k + E k) + K4)
+    (hC5 : ∀ k ≤ l, C5 k ≤ a5 * (E (k + 1) - E k)
+        + b5 * dt * (H (k + 1) + H k + E k) + K5)
+    (hC6 : ∀ m ≤ l, C6 m ≤ a6 * (E (m + 1) + E m)
+        + b6 * dt * (H (m + 1) + H m + E m) + K6)
+    (hC7 : ∀ m ≤ l, C7 m ≤ a7 * (E (m + 1) + E m)
+        + b7 * dt * (H (m + 1) + H m + E m) + K7) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          (C1 k + C2 k + C3 k + C4 k + C5 k)) + C6 m + C7 m
+        ≤ ((a1 + a2 + a3 + a4 + a5) * dt + (a6 + a7)) * (E (m + 1) + E m)
+          + ((b1 + b2 + b3 + b4 + b5) * dt + (b6 + b7)) * dt
+              * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+          + (((Te + dt) * (K1 + K2 + K3 + K4 + K5) + (K6 + K7)) / D2) * D2 := by
+  refine hC_of_mixed_bounds (E := E) (H := H) (D2 := D2) (dt := dt) (Te := Te)
+    (a := a1 + a2 + a3 + a4 + a5) (b := b1 + b2 + b3 + b4 + b5)
+    (a6 := a6 + a7) (b6 := b6 + b7) (K15 := K1 + K2 + K3 + K4 + K5)
+    (K67 := K6 + K7) (C1 := C1) (C2 := C2) (C3 := C3) (C4 := C4)
+    (C5 := C5) (C6 := C6) (C7 := C7) (l := l)
+    hdt ha hb ha6 hb6 hD2pos hTe hK15 hE0 hEnn hHnn ?_ ?_
+  · intro k hk
+    have h1 := hC1 k hk
+    have h2 := hC2 k hk
+    have h3 := hC3 k hk
+    have h4 := hC4 k hk
+    have h5 := hC5 k hk
+    nlinarith [h1, h2, h3, h4, h5]
+  · intro m hm
+    have h6 := hC6 m hm
+    have h7 := hC7 m hm
+    nlinarith [h6, h7]
+
 end FVMNew
