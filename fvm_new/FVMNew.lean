@@ -94,6 +94,7 @@ import FVMNew.BdryStepDt
 import FVMNew.LxOp
 import FVMNew.JDefs
 import FVMNew.MasterLHS
+import FVMNew.MasterRows
 import FVMNew.JInst
 import FVMNew.AvgBound
 import FVMNew.J2Main
