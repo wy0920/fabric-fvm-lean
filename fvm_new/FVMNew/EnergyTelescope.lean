@@ -577,4 +577,87 @@ theorem sum_J2_telescope_globalH_of_var {M N : ℕ} {p : Params} {dx dt : ℝ}
           rw [Finset.mul_sum]
   linarith [h, hvar_sum]
 
+/-- 若层 `m` 的系数满足常数上界，则 `Hglob (m+1) ≤ Henergy`。 -/
+theorem Hglob_succ_le_Henergy {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {m : ℕ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ}
+    (hdx : 0 < dx)
+    (hT : ∀ j ∈ Finset.range M, coeffT co nc m j ≤ 2 * aT)
+    (hC : ∀ j ∈ Finset.range M, coeffC co nc m j ≤ 2 * aC)
+    (hW : ∀ j ∈ Finset.range M, coeffW co m j ≤ 2 * aW)
+    (hbT0 : bcT0 p co nc m ≤ bT0) (hbTM : bcTM p co nc m ≤ bTM)
+    (hbC0 : bcC0 p co nc m ≤ bC0) (hbCM : bcCM p co nc m ≤ bCM) :
+    Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+      ≤ Henergy M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1)) (sub2 Wex W (m + 1))
+          aT aC aW bT0 bTM bC0 bCM := by
+  rw [Hglob_succ]
+  simpa [coeffT, coeffC, coeffW, bcT0, bcTM, bcC0, bcCM] using
+    Hbdy_le_Henergy (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+      (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+      (k := m) (m := m + 1) (aT := aT) (aC := aC) (aW := aW)
+      (bT0 := bT0) (bTM := bTM) (bC0 := bC0) (bCM := bCM)
+      hdx hT hC hW hbT0 hbTM hbC0 hbCM
+
+/-- 零初值误差使 `Hglob 0 = 0`。 -/
+theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    (hT0 : ∀ j, j ≤ M → sub2 Tex T 0 j = 0)
+    (hC0 : ∀ j, j ≤ M → sub2 Caex Ca 0 j = 0)
+    (hW0 : ∀ j, j ≤ M → sub2 Wex W 0 j = 0) :
+    Hglob p dx co nc Tex T Caex Ca Wex W 0 = 0 := by
+  have hT : ∀ j ∈ Finset.range M, dxDiff dx (sub2 Tex T 0) j = 0 := by
+    intro j hj
+    have hjM : j < M := Finset.mem_range.mp hj
+    unfold dxDiff
+    rw [hT0 (j + 1) (by omega), hT0 j (by omega)]
+    ring
+  have hC : ∀ j ∈ Finset.range M, dxDiff dx (sub2 Caex Ca 0) j = 0 := by
+    intro j hj
+    have hjM : j < M := Finset.mem_range.mp hj
+    unfold dxDiff
+    rw [hC0 (j + 1) (by omega), hC0 j (by omega)]
+    ring
+  have hW : ∀ j ∈ Finset.range M, dxDiff dx (sub2 Wex W 0) j = 0 := by
+    intro j hj
+    have hjM : j < M := Finset.mem_range.mp hj
+    unfold dxDiff
+    rw [hW0 (j + 1) (by omega), hW0 j (by omega)]
+    ring
+  have hsumT : gradT dx co nc Tex T 0 0 = 0 := by
+    rw [gradT_eq_sum]
+    apply Finset.sum_eq_zero
+    intro j hj
+    rw [hT j hj]
+    ring
+  have hsumC : gradC dx co nc Caex Ca 0 0 = 0 := by
+    rw [gradC_eq_sum]
+    apply Finset.sum_eq_zero
+    intro j hj
+    rw [hC j hj]
+    ring
+  have hsumW : gradW dx co Wex W 0 0 = 0 := by
+    rw [gradW_eq_sum]
+    apply Finset.sum_eq_zero
+    intro j hj
+    rw [hW j hj]
+    ring
+  have hbnd0T : (muT co nc 0 0 / (2 * p.Rt0)) * (sub2 Tex T 0 0) ^ 2 = 0 := by
+    rw [hT0 0 (by omega)]
+    ring
+  have hbndMT : (muT co nc 0 M / (2 * RtM p)) * (sub2 Tex T 0 M) ^ 2 = 0 := by
+    rw [hT0 M le_rfl]
+    ring
+  have hbnd0C : (muC co nc 0 0 / (2 * p.Rd0)) * (sub2 Caex Ca 0 0) ^ 2 = 0 := by
+    rw [hC0 0 (by omega)]
+    ring
+  have hbndMC : (muC co nc 0 M / (2 * RdM p)) * (sub2 Caex Ca 0 M) ^ 2 = 0 := by
+    rw [hC0 M le_rfl]
+    ring
+  rw [Hglob_zero]
+  unfold Hbdy Hgrad
+  rw [hsumT, hsumC, hsumW, hbnd0T, hbndMT, hbnd0C, hbndMC]
+  ring
+
 end FVMNew

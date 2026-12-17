@@ -210,10 +210,12 @@ These points are also stated in `README.md`, Section 4.
 | Abstract telescope bound and `J₂` global-`H` telescope: `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + (1/Δt)Σ|layer-change|` | `sum_telescope_le_add_abs`, `sum_J2_telescope_globalH` | `EnergyTelescope` | proved |
 | `Hbdy` layer-change bound: under coefficient-variation and lower-bound hypotheses, `|Hbdy j m − Hbdy (j+1) m| ≤ (Σ δᵢ/cᵢ)·Hbdy j m` | `coeffT/C/W`, `bcT0/TM/C0/CM`, `gradT/C/W_eq_sum`, `abs_weighted_grad_diff_le`, `grad_weighted_change_le`, `boundary_change_le`, `abs_Hbdy_layer_change_le` | `EnergyTelescope` | proved |
 | Absorbing the layer-change bound into the `J₂` global-`H` telescope: `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + C·ΣHbdy j(j+1)` | `sum_J2_telescope_globalH_of_var` | `EnergyTelescope` | proved |
+| `Hglob (m+1) ≤ Henergy` under layer-`m` coefficient upper bounds | `Hglob_succ_le_Henergy` | `EnergyTelescope` | proved |
+| Zero initial error implies `Hglob 0 = 0` | `Hglob_zero_eq_zero` | `EnergyTelescope` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 486 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 488 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
