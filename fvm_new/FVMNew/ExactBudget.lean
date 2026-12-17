@@ -173,4 +173,107 @@ theorem TrtComp_TR_bdry_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
   rw [wMac_zero M dx, wMac_last M dx]
   ring
 
+/-- 逐点：`exactRT_T = 对流 + 扩散 + 储存 + R₁`。 -/
+theorem exactRT_T_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) (j : ℕ) :
+    exactRT_T h j
+      = rtTconv h j + rtTdiff h j + rtTstor h j + rtTR h j := by
+  have hflux : fluxDiv dx (dAT h) (h.Tex (k + 1)) j
+      = fluxDiv dx (exactA p h.epsHE h.uE) (h.Tex (k + 1)) j
+        - fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva))
+            (h.Tex (k + 1)) j := by
+    unfold dAT
+    exact fluxDiv_sub_left dx (exactA p h.epsHE h.uE)
+      (fun i => -(co.epsH k i * co.u k i * p.Cva)) (h.Tex (k + 1)) j
+  have hdiv : h.Tex (k + 1) j * divX dx (fun i => -dAT h i) j
+      = h.Tex (k + 1) j * divX dx (fun i => h.epsHE i * h.uE i * p.Cva) j
+        - h.Tex (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j := by
+    have h1 : (fun i => -dAT h i)
+        = fun i => h.epsHE i * h.uE i * p.Cva
+            - co.epsH k i * co.u k i * p.Cva := by
+      funext i
+      unfold dAT exactA
+      ring
+    rw [h1, divX_sub]
+    ring
+  have hdiff : diffDiv dx (dKeT h) (h.Tex (k + 1)) j
+      = diffDiv dx h.KeE (h.Tex (k + 1)) j
+        - diffDiv dx (fun i => co.Ke k i) (h.Tex (k + 1)) j := by
+    unfold dKeT
+    exact diffDiv_sub_left dx h.KeE (fun i => co.Ke k i) (h.Tex (k + 1)) j
+  unfold exactRT_T rtTconv rtTdiff rtTstor rtTR
+  rw [hflux, hdiv, hdiff]
+  ring
+
+theorem exactRT0_T_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRT0_T h = rt0Tconv h + rt0Tdiff h + rt0Tstor h + rt0TR h := by
+  unfold exactRT0_T rt0Tconv rt0Tdiff rt0Tstor rt0TR dAT dKeT
+  ring
+
+theorem exactRTM_T_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRTM_T h = rtMTconv h + rtMTdiff h + rtMTstor h + rtMTR h := by
+  unfold exactRTM_T rtMTconv rtMTdiff rtMTstor rtMTR dAT dKeT
+  ring
+
+/-- `exactRT_T` 的 tested 值 = 四个分量 tested 值之和。 -/
+theorem TrtComp_exactRT_T_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) :
+    TrtComp (M := M) (dx := dx) dt co nc (RT := exactRT_T h)
+        (exactRT0_T h) (exactRTM_T h) (T := T) (Tex := h.Tex) k
+      = TrtComp (M := M) (dx := dx) dt co nc (RT := rtTconv h)
+            (rt0Tconv h) (rtMTconv h) (T := T) (Tex := h.Tex) k
+        + TrtComp (M := M) (dx := dx) dt co nc (RT := rtTdiff h)
+            (rt0Tdiff h) (rtMTdiff h) (T := T) (Tex := h.Tex) k
+        + TrtComp (M := M) (dx := dx) dt co nc (RT := rtTstor h)
+            (rt0Tstor h) (rtMTstor h) (T := T) (Tex := h.Tex) k
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * h.R1 j
+            * (muT co nc k j * dtDiff dt (sub2 h.Tex T) k j))
+        + wMac M dx 0 * h.R1 0
+            * (muT co nc k 0 * dtDiff dt (sub2 h.Tex T) k 0)
+        + wMac M dx M * h.R1 M
+            * (muT co nc k M * dtDiff dt (sub2 h.Tex T) k M) := by
+  unfold TrtComp
+  rw [exactRT0_T_pointwise h, exactRTM_T_pointwise h]
+  have hsum : (∑ j ∈ Finset.Ico 1 M, wMac M dx j * exactRT_T h j
+        * (muT co nc k j * dtDiff dt (sub2 h.Tex T) k j))
+      = ∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (rtTconv h j + rtTdiff h j + rtTstor h j + rtTR h j)
+          * (muT co nc k j * dtDiff dt (sub2 h.Tex T) k j) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [exactRT_T_pointwise h j]
+  rw [hsum]
+  simp only [rtTR, rt0TR, rtMTR, mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+/-- T 行完整 budget 恒等式：`TrtComp(exactRT_T)` 等于 `J₄_T + J₆_T + J₅rest_T + J₇_T`。 -/
+theorem TrtComp_exactRT_T_eq_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    TrtComp (M := M) (dx := dx) dt co nc (RT := exactRT_T h)
+        (exactRT0_T h) (exactRTM_T h) (T := T) (Tex := h.Tex) k
+      = dx * (∑ j ∈ Finset.range M,
+            dAT h j * dxDiff dx (h.Tex (k + 1)) j
+              * avg (fun i => muT co nc k i * dtDiff dt (sub2 h.Tex T) k i) j)
+        + ip M dx (Lx M dx (dKeT h) (h.Tex (k + 1)))
+            (fun j => muT co nc k j * dtDiff dt (sub2 h.Tex T) k j)
+        + ip M dx (fun j => (co.Cv k j - h.CvE j) * dtDiff dt h.Tex k j)
+            (fun j => muT co nc k j * dtDiff dt (sub2 h.Tex T) k j)
+        + dx * (∑ j ∈ Finset.Ico 1 M, h.R1 j
+            * (muT co nc k j * dtDiff dt (sub2 h.Tex T) k j))
+        + muT co nc k 0 * (dx / 2 * h.R1 0)
+            * dtDiff dt (sub2 h.Tex T) k 0
+        + muT co nc k M * (dx / 2 * h.R1 M)
+            * dtDiff dt (sub2 h.Tex T) k M := by
+  rw [TrtComp_exactRT_T_decomp h, TrtComp_Tconv_eq h hdx hM,
+    TrtComp_Tdiff_eq h hM, TrtComp_Tstor_eq h hM]
+  have hi := TrtComp_TR_int_eq (T := T) (nc := nc) h
+  have hb := TrtComp_TR_bdry_eq (T := T) (nc := nc) h
+  linarith [hi, hb]
+
 end FVMNew
