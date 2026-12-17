@@ -117,3 +117,9 @@
 已把上述方案落地：在 `theorem1_of_exactFamily` 的输入（外加 `hEdef`、
 `hC1def..hC7def`、`hCEdef`、`hCSdef`、`hM2def` 与槽位原始假设）下，
 由 `hC_of_all_slots` 直接得到 Theorem 1 的完整结论。
+
+### 公理依赖审计（round 115）
+
+`#print axioms FVMNew.hC_of_all_slots` 与
+`#print axioms FVMNew.theorem1_of_exactFamily_allSlots` 均只依赖
+`[propext, Classical.choice, Quot.sound]`（无自定义 axiom）。
