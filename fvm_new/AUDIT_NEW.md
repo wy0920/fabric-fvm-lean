@@ -242,6 +242,7 @@ These points are also stated in `README.md`, Section 4.
 | Exact-family bridge: `∀ k, ExactInteriorData` + `CoupledSchemeNew` ⇒ all-layer `MasterErrorEqsFull` with exact RTs (requires sequence compatibility) | `masterErrorEqsFull_all_of_exactFamily` | `ExactFamily` | proved |
 | Exact-family bridge: all-layer concrete `hbudget` inequality under `∀ k≤l, radLHS k ≤ tq k + tR k` | `hbudget_all_of_exactFamily` | `ExactFamily` | proved |
 | `theorem1_of_budget_Full` wrapper: `hE`/`hbudget` supplied by exact data family + `CoupledSchemeNew` + compatibilities + `radLHS ≤ tq+tR`; remaining paper estimates (`h1–h7`, `hC`, `hH2`, `hTseq`, `hJ2`, `hvar`, `hT2le`, etc.) stay as hypotheses | `theorem1_of_exactFamily` | `Theorem1FromExactFamily` | proved |
+| Premise reductions: `hTseq` from global coefficient lower bounds with `radLHS = (2/R_f²)ΔtEtaSq`; `hvar` from coefficient time-change bounds; `hH2` from per-layer H2 with `K = Kmax·16C_end²/c₀` | `hTseq_of_coeff_bounds_rad`, `hvar_of_coeff_time_bounds`, `hH2_of_perLayer` | `PremiseReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -277,7 +278,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 584 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 587 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）

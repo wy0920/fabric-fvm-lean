@@ -1,0 +1,117 @@
+import FVMNew.DissipationLink
+import FVMNew.EnergyTelescope
+import FVMNew.H2Absorb
+
+/-!
+# 论文估计前提的归约接口
+
+把 `theorem1_of_exactFamily` / `theorem1_of_budget_Full` 中若干“成品形态”
+前提（`hTseq`,`hvar`,`hH2`）接到已有估计引理上：
+
+* `hTseq_of_coeff_bounds_rad`：由系数下界 + `radLHS = (2/R_f²)ΔtEtaSq` 给出 `hTseq`；
+* `hvar_of_coeff_time_bounds`：由系数时间变化界与正下界给出 `hvar`；
+* `hH2_of_perLayer`：由逐层 H2 估计给出 `H2Absorb`（带 `K = Kmax·16C_end²/c₀`）。
+-/
+
+noncomputable section
+
+open FVM
+
+namespace FVMNew
+
+/-- 由全局系数下界证明 `hTseq`（预算中的径向项取 `radLHS = 2/R_f²·dtEtaSq`）。 -/
+theorem hTseq_of_coeff_bounds_rad {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {radLHS : ℕ → ℝ}
+    {Cmin muTmin epsMin muCmin eps0 c0 : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx)
+    (hCmin : 0 ≤ Cmin) (hmuTmin : 0 ≤ muTmin)
+    (hepsMin : 0 ≤ epsMin) (hmuCmin : 0 ≤ muCmin)
+    (hrho : 0 ≤ p.rho) (heps0 : eps0 < 1)
+    (hc0 : 0 ≤ c0)
+    (hc0cmac : c0 ≤ cmac Cmin muTmin epsMin muCmin p.rho eps0)
+    (hc01 : c0 ≤ 1)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hCv : ∀ k j, Cmin ≤ co.Cv k j)
+    (hmuT : ∀ k j, muTmin ≤ muT co nc k j)
+    (heps : ∀ k j, epsMin ≤ co.eps k j)
+    (hmuC : ∀ k j, muCmin ≤ muC co nc k j)
+    (hWeps : ∀ k j, co.eps k j ≤ eps0)
+    (hrad : ∀ k, radLHS k = 2 / Rf ^ 2 * dtEtaSq k) :
+    ∀ k ≤ l,
+      c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k := by
+  intro k _
+  have h := hTseq_of_layer_bounds (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+    (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (Cmin := Cmin) (muTmin := muTmin) (epsMin := epsMin) (muCmin := muCmin)
+    (eps0 := eps0) (c0 := c0) dtEtaSq hdx hCmin hmuTmin hepsMin hmuCmin
+    hrho heps0 hc0 hc0cmac hc01 hEta hCv hmuT heps hmuC hWeps k
+  simpa [hrad k] using h
+
+/-- 由系数时间变化界与正下界证明 `hvar`（`Cvar` 取各系数的相对变化和）。 -/
+theorem hvar_of_coeff_time_bounds {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {l : ℕ}
+    {vT vC vW vbT0 vbTM vbC0 vbCM cT cC cW cB_T0 cB_TM cB_C0 cB_CM Cvar : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (hvT : 0 ≤ vT) (hvC : 0 ≤ vC) (hvW : 0 ≤ vW)
+    (hvbT0 : 0 ≤ vbT0) (hvbTM : 0 ≤ vbTM)
+    (hvbC0 : 0 ≤ vbC0) (hvbCM : 0 ≤ vbCM)
+    (hcT : 0 < cT) (hcC : 0 < cC) (hcW : 0 < cW)
+    (hcB_T0 : 0 < cB_T0) (hcB_TM : 0 < cB_TM)
+    (hcB_C0 : 0 < cB_C0) (hcB_CM : 0 < cB_CM)
+    (hδT : ∀ k i, i ∈ Finset.range M →
+      |coeffT co nc k i - coeffT co nc (k + 1) i| ≤ dt * vT)
+    (hδC : ∀ k i, i ∈ Finset.range M →
+      |coeffC co nc k i - coeffC co nc (k + 1) i| ≤ dt * vC)
+    (hδW : ∀ k i, i ∈ Finset.range M →
+      |coeffW co k i - coeffW co (k + 1) i| ≤ dt * vW)
+    (hδbT0 : ∀ k, |bcT0 p co nc k - bcT0 p co nc (k + 1)| ≤ dt * vbT0)
+    (hδbTM : ∀ k, |bcTM p co nc k - bcTM p co nc (k + 1)| ≤ dt * vbTM)
+    (hδbC0 : ∀ k, |bcC0 p co nc k - bcC0 p co nc (k + 1)| ≤ dt * vbC0)
+    (hδbCM : ∀ k, |bcCM p co nc k - bcCM p co nc (k + 1)| ≤ dt * vbCM)
+    (hlT : ∀ k i, i ∈ Finset.range M → cT ≤ coeffT co nc k i)
+    (hlC : ∀ k i, i ∈ Finset.range M → cC ≤ coeffC co nc k i)
+    (hlW : ∀ k i, i ∈ Finset.range M → cW ≤ coeffW co k i)
+    (hlbT0 : ∀ k, cB_T0 ≤ bcT0 p co nc k) (hlbTM : ∀ k, cB_TM ≤ bcTM p co nc k)
+    (hlbC0 : ∀ k, cB_C0 ≤ bcC0 p co nc k) (hlbCM : ∀ k, cB_CM ≤ bcCM p co nc k)
+    (hCvar : Cvar = vT / cT + vC / cC + vW / cW
+      + vbT0 / cB_T0 + vbTM / cB_TM + vbC0 / cB_C0 + vbCM / cB_CM) :
+    ∀ j < l,
+      |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+        ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+  intro j hj
+  have h := hvar_of_layer_bounds (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (l := l)
+    (vT := vT) (vC := vC) (vW := vW) (vbT0 := vbT0) (vbTM := vbTM)
+    (vbC0 := vbC0) (vbCM := vbCM) (cT := cT) (cC := cC) (cW := cW)
+    (cB_T0 := cB_T0) (cB_TM := cB_TM) (cB_C0 := cB_C0) (cB_CM := cB_CM)
+    hdx hdt hvT hvC hvW hvbT0 hvbTM hvbC0 hvbCM hcT hcC hcW
+    hcB_T0 hcB_TM hcB_C0 hcB_CM hδT hδC hδW hδbT0 hδbTM hδbC0 hδbCM
+    hlT hlC hlW hlbT0 hlbTM hlbC0 hlbCM j hj
+  rw [hCvar]
+  exact h
+
+/-- 逐层 H2 估计 ⇒ `H2Absorb`，并把 `K` 实例化为 `Kmax·16C_end²/c₀`。 -/
+theorem hH2_of_perLayer {E T : ℕ → ℝ} {c0 CE dt Kmax K : ℝ} {l : ℕ}
+    (hc0 : 0 < c0) (hCend : 0 < 1 / 2 + CE) (hdt : 0 ≤ dt) (hKmax : 1 ≤ Kmax)
+    (hTnn : ∀ k, 0 ≤ T k) (hEnn : ∀ k, 0 ≤ E k)
+    (h2 : ∀ m, m ≤ l + 1 →
+      E m ≤ (c0 / (16 * (1 / 2 + CE))) * dt * (∑ k ∈ Finset.range m, T k)
+        + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + CE)))))
+            * (∑ k ∈ Finset.range m, (E (k + 1) + E k)))
+    (hK : K = Kmax * 16 * (1 / 2 + CE) ^ 2 / c0) :
+    H2Absorb E T c0 CE K dt l := by
+  rw [hK]
+  exact h2Absorb_of_h2 hc0 hCend hdt hKmax hTnn hEnn h2
+
+end FVMNew
