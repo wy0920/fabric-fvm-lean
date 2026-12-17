@@ -216,6 +216,8 @@ These points are also stated in `README.md`, Section 4.
 | Paper-literal error equations with full `ΔΓ_ce` and full `Γ_s` error (`MasterErrorEqsFull`); conversion to `MasterErrorEqsDGam` by moving `Γ_s` lag into RT (T: ×`λ`, Ca: unweighted) | `MasterErrorEqsFull`, `MasterErrorEqsFull.toMasterErrorEqsDGam` | `GammaSLag` | proved |
 | `J₁(dGamS) − J₁(gamSerr)` equals the weighted `ip` of `Γ_s` lag | `J1_dGamS_sub_gamSerr` | `GammaSLag` | proved |
 | Full paper-error-equation budget: `MasterErrorEqsFull` + lag-free `J5rest` budget ⇒ master inequality with `J₁(dGamS)` and `J5(dGamCE)` | `master_tested_of_budget_Full` | `FullBudget` | proved |
+| Summed version of the full-error-equation (`dGamS` + `dGamCE`) master budget | `master_tested_summed_of_budget_Full` | `FullBudget` | proved |
+| Full paper-literal top-level Theorem 1: `MasterErrorEqsFull` (`dGamCE` + `dGamS`) + lag-free `J5rest` budget + `h1` for `J₁(dGamS)` + `h5` for `J₅(dGamCE)` | `theorem1_of_budget_Full` | `Theorem1FromBudgetFull` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -251,14 +253,15 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 530 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 532 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
 
 顶层条件定理为 `theorem1_of_budget_and_J2`（预算含 `ip`）、
 `theorem1_of_budget_J5rest`（论文无 `ip` 的 `J5rest` 预算）与
-`theorem1_of_budget_J5lag`（论文原样 `MasterErrorEqsDGam` + 无 lag 的 `J5rest` 预算），
+`theorem1_of_budget_J5lag`（`MasterErrorEqsDGam` + 无 lag 的 `J5rest` 预算）与
+`theorem1_of_budget_Full`（完整 `MasterErrorEqsFull` + 无 lag 的 `J5rest` 预算）：
 输入为误差方程、master 预算、系数界与 `J₁–J₇` 账本估计、`hC`、`H2Absorb`。其中可继续下降的接口：
 
 * `hsum`：由 `master_tested_summed_of_budget` 在定理内部消去；

@@ -103,6 +103,7 @@ import FVMNew.RawMasterAssembly
 import FVMNew.Theorem1FromBudget
 import FVMNew.Theorem1FromBudgetJ5Rest
 import FVMNew.Theorem1FromBudgetJ5Lag
+import FVMNew.Theorem1FromBudgetFull
 import FVMNew.J2LedgerBounds
 import FVMNew.J5RestBudget
 import FVMNew.J5Lag
