@@ -1387,6 +1387,22 @@ theorem C2expr_eq {M N : ℕ} {p : Params} {dx dt : ℝ}
               (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
             - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
               (T := T) (Ca := Ca) k k) := rfl
+/-- 取 `C2 := C2expr ...` 时，`hC_of_named_component_bounds_hvar` 的 `hC2eq` 假设自动满足。 -/
+theorem C2expr_hC2eq {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {l : ℕ} {C : ℝ} :
+    ∀ k ≤ l,
+      C2expr (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+        k C
+      = C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k) := by
+  intro k _
+  exact C2expr_eq k C
 theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
