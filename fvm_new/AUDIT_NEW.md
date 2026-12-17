@@ -288,6 +288,7 @@ These points are also stated in `README.md`, Section 4.
 | `h1` 的常数项 `C1const = (n1²+n2²)/(4Rf²)+4Cb(S²+D²)+n1²+n2²/Rf⁴` 及其非负性（`Rf>0,Cb≥0`） | `C1const`, `C1const_nonneg` | `LedgerReductions` | proved |
 | `C1_mixed_absorption` 的具体常数版：`K1` 取 `C1const`（非负性由 `C1const_nonneg` 自动给出） | `C1_mixed_absorption_const` | `LedgerReductions` | proved |
 | `Hglob` 型界直接槽位化：`C≤K·H^{k+1}`、`K,H^k,E0^k≥0` ⇒ `C≤K(H^{k+1}+H^k+E0^k)` | `Hglob_bound_to_slot` | `LedgerReductions` | proved |
+| `C1const`、`C1coef` 与 `h1_of_J1_le_est` 中常数/系数写法的对齐等式 | `C1const_eq`, `C1coef_eq` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -323,7 +324,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 647 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 649 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

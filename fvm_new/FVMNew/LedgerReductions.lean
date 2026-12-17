@@ -1121,6 +1121,19 @@ theorem C1const_nonneg {Rf Cb S D n1 n2 : ℝ}
   have h3 : 0 ≤ n1 ^ 2 + n2 ^ 2 / Rf ^ 4 := by positivity
   linarith
 
+/-- `C1const` 与 `h1_of_J1_le_est` 中常数项写法一致。 -/
+theorem C1const_eq {Rf Cb S D n1 n2 : ℝ} :
+    C1const Rf Cb S D n1 n2
+      = (1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) + 4 * Cb * (S ^ 2 + D ^ 2))
+        + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4) := by
+  unfold C1const
+  ring
+
+/-- `C1coef` 与 `h1_of_J1_le_est` 中系数写法一致。 -/
+theorem C1coef_eq {eps CG cTm cC dt : ℝ} :
+    C1coef eps CG cTm cC dt
+      = eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2) := rfl
+
 /-- `h1` 的 `C₁` 状态项与 `E0`/`Hglob` 混合吸收形式（常数项 `K1` 保留）。 -/
 theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
