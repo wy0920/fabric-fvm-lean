@@ -1363,9 +1363,30 @@ theorem C5coef_nonneg {eps Ec cT cTm cC dt : ℝ}
       (by positivity)
   linarith
 
-/-- `h₂` 的 `C₂` 逐层吸收：把 `Hgrad k(k+1)≤Hglob(k+1)`、`Hgrad k k≤Hglob k`、
-`Bnd k(k+1)≤Hglob(k+1)` 与 `Bnd k k≥0` 代入后，
-`dt·C₂ ≤ (C+1/dt)dt(Hglob(k+1)+Hglob k+E0^k)`（`K2=0`）。 -/
+
+/-- `h₂` 中的逐层 `C₂` 余项表达式（`hC2eq` 的自然候选）。 -/
+noncomputable def C2expr {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} (k : ℕ) (C : ℝ) : ℝ :=
+  C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+    + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+          (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+        - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+          (T := T) (Ca := Ca) k k)
+
+theorem C2expr_eq {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} (k : ℕ) (C : ℝ) :
+    C2expr (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+        k C
+      = C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k) := rfl
 theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
