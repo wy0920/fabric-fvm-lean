@@ -223,12 +223,15 @@ These points are also stated in `README.md`, Section 4.
 | `hvar` from global coefficient-variation/lower bounds | `hvar_of_layer_bounds` | `EnergyTelescope` | proved |
 | `hTseq` from global coefficient lower bounds: `c₀𝓣 ≤ storageMac + (2/R_f²)ΔtEtaSq` for every layer | `hTseq_of_layer_bounds` | `DissipationLink` | proved |
 | `hHnn` from coefficient positive lower bounds and boundary nonnegativity | `Hglob_nonneg_of_bounds` | `EnergyTelescope` | proved |
+| `J₁` grid/radial split: `J₁(tq,tR) = (tq+tR) + J₁(0,0)` | `J1_eq_grid_add_radial` | `NoDcorrBudget` | proved |
+| `D_node = D_half` (both ends) ⇒ `Dcorr = 0` | `Dcorr_eq_zero_of_dnode` | `NoDcorrBudget` | proved |
+| No-`Dcorr` branch when `D_node = D_half`: macro identity, `master_tested_of_budget`, and summed version | `master_macro_identity_noDcorr`, `master_tested_of_budget_noDcorr`, `master_tested_summed_of_budget_noDcorr` | `NoDcorrBudget` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound and `D_node` modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 501 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 506 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
@@ -245,3 +248,7 @@ Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 目前唯一尚未从实际模型推出的核心分析输入是 `hbudget`（`RT` 到
 `J₄/J₅rest/J₆/J₇` 的分解与径向项）；`D_node` 边界模型（`Dcorr` 是否消去）与
 `J₁` 径向常数仍待确认。
+
+若确认采用 `D_node = D_half` 的边界约定，`NoDcorrBudget` 已提供无 `Dcorr` 的
+`master_tested_summed_of_budget_noDcorr` 可直接替换 `hsum` 来源；否则保留当前
+`Dcorr` 分支即可。
