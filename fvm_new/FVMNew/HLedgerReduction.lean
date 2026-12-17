@@ -11,6 +11,8 @@ import FVMNew.LedgerReductions
 
 noncomputable section
 
+open FVM
+
 namespace FVMNew
 
 theorem hC_of_telescoping_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
@@ -362,6 +364,142 @@ theorem hC_of_named_component_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
     have h3 := hC3 k hk
     have hdtne : dt ≠ 0 := ne_of_gt hdt
     have hcoef : K3 / dt * dt = K3 := by field_simp [hdtne]
+    simpa [hcoef] using h3
+  · intro k hk
+    simpa using hC4 k hk
+  · intro k hk
+    simpa using hC5 k hk
+  · intro m hm
+    simpa using hC6 m hm
+  · intro m hm
+    simpa using hC7 m hm
+
+/-- 把 `C₂` 槽位由 `hvar` 驱动的 `C2_variable_absorption` 填上后的名称化 `hC` 组装：
+`C₂` 系数为 `C+1/Δt+C·Δt·Cvar`，其余槽位同 `hC_of_named_component_bounds`。 -/
+theorem hC_of_named_component_bounds_hvar {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {E C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {D2 dt Te eps CG cTm cC C Ec cT K1 K3 K4 K5 K6 K7 Cvar : ℝ} {l : ℕ}
+    (hdt : 0 < dt) (hD2pos : 0 < D2) (hTe : (l : ℝ) * dt ≤ Te)
+    (hC1nn : 0 ≤ C1coef eps CG cTm cC dt)
+    (hC5nn : 0 ≤ C5coef eps Ec cT cTm cC dt)
+    (hC : 0 ≤ C) (hCvar : 0 ≤ Cvar)
+    (hK1 : 0 ≤ K1) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4)
+    (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6) (hK7 : 0 ≤ K7)
+    (hE0 : 0 ≤ E 0) (hEnn : ∀ k, 0 ≤ E k)
+    (hHnn : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hC1 : ∀ k ≤ l,
+      C1 k ≤ C1coef eps CG cTm cC dt * (E (k + 1) - E k)
+        + (2 * C1coef eps CG cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)
+        + K1)
+    (hC3 : ∀ k ≤ l,
+      C3 k ≤ K3 * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k + E k))
+    (hC4 : ∀ k ≤ l, C4 k ≤ K4)
+    (hC5 : ∀ k ≤ l,
+      C5 k ≤ C5coef eps Ec cT cTm cC dt * (E (k + 1) - E k)
+        + (2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)
+        + K5)
+    (hC6 : ∀ m ≤ l, C6 m ≤ K6)
+    (hC7 : ∀ m ≤ l, C7 m ≤ K7)
+    (hC2eq : ∀ k ≤ l,
+      C2 k = C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k))
+    (hHg1nn : ∀ k ≤ l, 0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1))
+    (hBnd1nn : ∀ k ≤ l, 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+      (Caex := Caex) (T := T) (Ca := Ca) k (k + 1))
+    (hBnd0nn : ∀ k ≤ l, 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+      (Caex := Caex) (T := T) (Ca := Ca) k k)
+    (hvar : ∀ j < l, |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+      ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          (C1 k + C2 k + C3 k + C4 k + C5 k)) + C6 m + C7 m
+        ≤ ((C1coef eps CG cTm cC dt + C5coef eps Ec cT cTm cC dt) * dt)
+            * (E (m + 1) + E m)
+          + ((2 * C1coef eps CG cTm cC dt / dt
+              + (C + 1 / dt + C * (dt * Cvar)) / dt + K3 / dt
+              + 2 * C5coef eps Ec cT cTm cC dt / dt) * dt) * dt
+              * (∑ k ∈ Finset.range (m + 1),
+                (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                  + Hglob p dx co nc Tex T Caex Ca Wex W k + E k))
+          + (((Te + dt) * (K1 + K4 + K5) + (K6 + K7)) / D2) * D2 := by
+  have hC2b : ∀ k ≤ l,
+      C2 k ≤ (C + 1 / dt + C * (dt * Cvar))
+        * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k + E k) := by
+    intro k hk
+    have hv := C2_variable_absorption (Cvar := Cvar) (etaSq := fun _ => 0)
+      (C := C) (E0k := E k) hdt hC hCvar (hEnn k) (hHnn k) (hHnn (k + 1))
+      (Hgrad_le_Hglob_succ (hBnd1nn k hk))
+      (Bnd_le_Hglob_succ (hHg1nn k hk)) (hBnd0nn k hk) hk hvar
+    have hv' : dt * C2 k
+        ≤ (C + 1 / dt + C * (dt * Cvar)) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k) := by
+      simpa [hC2eq k hk] using hv
+    have h' : dt * C2 k
+        ≤ dt * ((C + 1 / dt + C * (dt * Cvar))
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)) := by
+      calc dt * C2 k ≤ (C + 1 / dt + C * (dt * Cvar)) * dt
+              * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                + Hglob p dx co nc Tex T Caex Ca Wex W k + E k) := hv'
+        _ = dt * ((C + 1 / dt + C * (dt * Cvar))
+              * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)) := by ring
+    exact le_of_mul_le_mul_left h' hdt
+  have hB2nn : 0 ≤ C + 1 / dt + C * (dt * Cvar) := by
+    have h1 : 0 ≤ 1 / dt := div_nonneg (by norm_num) (le_of_lt hdt)
+    have h2 : 0 ≤ C * (dt * Cvar) :=
+      mul_nonneg hC (mul_nonneg (le_of_lt hdt) hCvar)
+    linarith
+  have hb2 : 0 ≤ (C + 1 / dt + C * (dt * Cvar)) / dt :=
+    div_nonneg hB2nn (le_of_lt hdt)
+  have hb1 : 0 ≤ 2 * C1coef eps CG cTm cC dt / dt :=
+    div_nonneg (by linarith) (le_of_lt hdt)
+  have hb5 : 0 ≤ 2 * C5coef eps Ec cT cTm cC dt / dt :=
+    div_nonneg (by linarith) (le_of_lt hdt)
+  have hb3 : 0 ≤ K3 / dt := div_nonneg hK3 (le_of_lt hdt)
+  have h := hC_of_component_bounds (E := E)
+    (H := fun k => Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (C1 := C1) (C2 := C2) (C3 := C3) (C4 := C4) (C5 := C5)
+    (C6 := C6) (C7 := C7) (D2 := D2) (dt := dt) (Te := Te) (l := l)
+    (a1 := C1coef eps CG cTm cC dt) (b1 := 2 * C1coef eps CG cTm cC dt / dt)
+    (K1 := K1)
+    (a2 := 0) (b2 := (C + 1 / dt + C * (dt * Cvar)) / dt) (K2 := 0)
+    (a3 := 0) (b3 := K3 / dt) (K3 := 0)
+    (a4 := 0) (b4 := 0) (K4 := K4)
+    (a5 := C5coef eps Ec cT cTm cC dt)
+    (b5 := 2 * C5coef eps Ec cT cTm cC dt / dt) (K5 := K5)
+    (a6 := 0) (b6 := 0) (K6 := K6)
+    (a7 := 0) (b7 := 0) (K7 := K7)
+    (by linarith) (by linarith) (by linarith) (by norm_num) (by norm_num)
+    (by linarith) hD2pos hTe hE0 hEnn hHnn ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · intro m hm
+    simpa using h m hm
+  · intro k hk
+    simpa using hC1 k hk
+  · intro k hk
+    have h2 := hC2b k hk
+    have hcoef : (C + dt⁻¹ + C * (dt * Cvar)) / dt * dt
+        = C + dt⁻¹ + C * (dt * Cvar) := by
+      field_simp [ne_of_gt hdt]
+      try ring
+    simpa [hcoef] using h2
+  · intro k hk
+    have h3 := hC3 k hk
+    have hcoef : K3 / dt * dt = K3 := by field_simp [ne_of_gt hdt]
     simpa [hcoef] using h3
   · intro k hk
     simpa using hC4 k hk
