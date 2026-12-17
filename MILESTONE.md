@@ -1,4 +1,4 @@
-# Milestone at goal round 100
+# Milestone (round 100; verification snapshot updated at round 119)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -7,10 +7,10 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18562 jobs)` |
-| `FVMNew` theorems (`^theorem `) | 663 |
+| `lake build` | `Build completed successfully (18566 jobs)` |
+| `FVMNew` theorems (`^theorem `) | 679 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
-| `#print axioms theorem1_of_exactFamily` | `[propext, Classical.choice, Quot.sound]` |
+| `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | last synced commit | see repository HEAD |
 
 ## Main conditional theorem
