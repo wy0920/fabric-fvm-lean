@@ -346,4 +346,97 @@ theorem h6_of_J6_le_ledger {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hgoal]
   linarith [hsum_le, hnonneg1, hnonneg2]
 
+/-- `J5` 的小参数缩放：`eps/3`（使 `J5_le_est_assembled` 的 `6ε` 变成 `2ε`）。 -/
+def epsScale5 (eps : ℝ) : ℝ := eps / 3
+
+/-- 缩放的 `J5_le_est_assembled` ⇒ theorem1 中 `h5` 形状（系数 `2ε`，显式 `C5`）。 -/
+theorem h5_of_J5_le_est_assembled {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    (dGam CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℕ → ℝ)
+    {eps Ec Δt A B CG cT cTm cC c1 c2 c3 K1 K2 K3 CD : ℝ}
+    (dtEtaSq etaSq : ℕ → ℝ) (D2 : ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (heps : 0 < eps) (heps1 : eps ≤ 3)
+    (hEc : 0 ≤ Ec) (hΔt : 0 ≤ Δt)
+    (hA0 : 0 ≤ A) (hB0 : 0 ≤ B) (hAC : A ≤ CG) (hBC : B ≤ CG)
+    (hCG : 1 ≤ CG) (hCGt : CG * Δt ≤ eps / 3)
+    (hcT : 0 ≤ cT) (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hetaK : ∀ k, 0 ≤ etaSq k) (hetaK1 : ∀ k, 0 ≤ etaSq (k + 1))
+    (hG : ∀ k j, |dGam k j| ≤ Ec * (|sub2 Tex T k j| + |sub2 Caex Ca k j|
+            + |sub2 Wex W k j|)
+            + Δt * (A * |dtDiff dt (sub2 Tex T) k j| + B * |dtDiff dt (sub2 Caex Ca) k j|))
+    (hlam : ∀ k j, |co.lam k j * muT co nc k j| ≤ cT)
+    (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ k j, |muC co nc k j| ≤ cC)
+    (hCv : ∀ k j, |co.Cv k j - CvEx k j| ≤ c1)
+    (heps2 : ∀ k j, |co.eps k j - epsEx k j| ≤ c2)
+    (hrho : ∀ k j, |p.rho * (1 - co.eps k j) - rhosEx k j| ≤ c3)
+    (hR1 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
+      (R1 k j * muT co nc k j) ^ 2 ≤ K1)
+    (hR2 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
+      (R2 k j * muC co nc k j) ^ 2 ≤ K2)
+    (hR3 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (R3 k j) ^ 2 ≤ K3)
+    (hD2 : ∀ k,
+      (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx (dTEx k) + c2 ^ 2 * l2sq M dx (dCaEx k)
+              + c3 ^ 2 * l2sq M dx (dWEx k))
+            + dx * ((K1 + K2 + K3) / (4 * epsScale5 eps)
+                * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))
+          ≤ CD * D2)
+    (hE0K : ∀ k, 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hE0K1 : ∀ k, 0 ≤ E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+      (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+    (hTseq : ∀ k, 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+      (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k) :
+    ∀ k ≤ l,
+      J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (dGam k) (CvEx k) (dTEx k) (epsEx k) (dCaEx k)
+          (rhosEx k) (dWEx k) (R1 k) (R2 k) (R3 k)
+        ≤ 2 * eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+          + (3 * epsScale5 eps * Ec ^ 2
+              + (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3)
+                  / (epsScale5 eps * dt ^ 2))
+              * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+                + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                    (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+          + CD * D2 := by
+  intro k hk
+  have he3 : 0 < epsScale5 eps := by
+    unfold epsScale5
+    positivity
+  have he1 : epsScale5 eps ≤ 1 := by
+    unfold epsScale5
+    linarith
+  have hCGt' : CG * Δt ≤ epsScale5 eps := by
+    unfold epsScale5
+    exact hCGt
+  have h := J5_le_est_assembled (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k)
+    (dGam := dGam k) (CvEx := CvEx k) (dTEx := dTEx k) (epsEx := epsEx k)
+    (dCaEx := dCaEx k) (rhosEx := rhosEx k) (dWEx := dWEx k)
+    (R1 := R1 k) (R2 := R2 k) (R3 := R3 k)
+    (eps := epsScale5 eps) (Ec := Ec) (Δt := Δt) (A := A) (B := B) (CG := CG)
+    (cT := cT) (cTm := cTm) (cC := cC) (c1 := c1) (c2 := c2) (c3 := c3)
+    (K1 := K1) (K2 := K2) (K3 := K3) (Rf := Rf) (CD := CD)
+    (dtEtaSq := dtEtaSq) (etaSq := etaSq) (D2 := D2)
+    hdx hdt he3 he1 hEc hΔt hA0 hB0 hAC hBC hCG hCGt' hcT hcTm hcC hc1 hc2 hc3
+    hK1 hK2 hK3 (hEta k) (hetaK k) (hetaK1 k) (hG k) (hlam k) (hmuT k) (hmu k)
+    (hCv k) (heps2 k) (hrho k) (hR1 k) (hR2 k) (hR3 k) (hD2 k)
+    (hE0K k) (hE0K1 k) (hTseq k)
+  have hcoef : 6 * epsScale5 eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i)
+        dtEtaSq k
+      = 2 * eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i)
+        dtEtaSq k := by
+    unfold epsScale5
+    ring
+  rw [hcoef] at h
+  exact h
+
 end FVMNew
