@@ -244,4 +244,49 @@ theorem hC_of_zeroC {E H : ℕ → ℝ} {D2 dt : ℝ} {l : ℕ} :
   intro m _
   simp
 
+/-- `h1` 的径向参数条件（`tq=q·Rb`, `tR≤2/Rf²·n2n1`, `q²≤4/Rf²(n1²+n2²)`,
+`Rb²≤Cb(S²+D²)`）对任意 `tq,tR` 与 `Rf>0` 都可满足：可取
+`q=tq, Rb=1, Cb=1, S=1, D=0` 及充分大的 `n1=n2`。 -/
+theorem exists_J1_radial_params {Rf tq tR : ℝ} (hRf : 0 < Rf) :
+    ∃ q Rb n1 n2 Cb S D : ℝ,
+      tq = q * Rb ∧ tR ≤ 2 / Rf ^ 2 * (n2 * n1)
+        ∧ q ^ 2 ≤ 4 / Rf ^ 2 * (n1 ^ 2 + n2 ^ 2)
+        ∧ Rb ^ 2 ≤ Cb * (S ^ 2 + D ^ 2) := by
+  set N : ℝ := max 1 (max (|tq| * Rf) (tR * Rf ^ 2 / 2)) with hNdef
+  have hN1 : 1 ≤ N := le_max_left _ _
+  have hNtq : |tq| * Rf ≤ N := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hNtR : tR * Rf ^ 2 / 2 ≤ N := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hNpos : 0 < N := lt_of_lt_of_le zero_lt_one hN1
+  have hNnn : 0 ≤ N := le_of_lt hNpos
+  have hRf2 : 0 < Rf ^ 2 := by positivity
+  have hN2 : N ≤ N ^ 2 := by nlinarith
+  refine ⟨tq, 1, N, N, 1, 1, 0, ?_, ?_, ?_, ?_⟩
+  · ring
+  · have hcase : tR ≤ 2 / Rf ^ 2 * (N * N) := by
+      by_cases htr : 0 ≤ tR
+      · have h1 : tR * Rf ^ 2 / 2 ≤ N := hNtR
+        have h2 : tR * Rf ^ 2 / 2 ≤ N ^ 2 := le_trans h1 hN2
+        have h3 : tR * Rf ^ 2 ≤ 2 * N ^ 2 := by linarith
+        have h4 : tR ≤ (2 * N ^ 2) / Rf ^ 2 := by
+          rw [le_div_iff₀ hRf2]
+          linarith
+        have h5 : (2 * N ^ 2) / Rf ^ 2 = 2 / Rf ^ 2 * (N * N) := by ring
+        linarith
+      · have htr' : tR ≤ 0 := le_of_not_ge htr
+        have hRHSnn : 0 ≤ 2 / Rf ^ 2 * (N * N) := by positivity
+        linarith
+    linarith
+  · have hsq : (|tq| * Rf) ^ 2 ≤ N ^ 2 := by
+      have hab : 0 ≤ |tq| * Rf := mul_nonneg (abs_nonneg tq) (le_of_lt hRf)
+      simpa [sq] using mul_self_le_mul_self hab hNtq
+    have hsq2 : (|tq| * Rf) ^ 2 = tq ^ 2 * Rf ^ 2 := by
+      rw [mul_pow, sq_abs]
+    have hq2 : tq ^ 2 * Rf ^ 2 ≤ N ^ 2 := by linarith
+    have h4 : tq ^ 2 ≤ 8 * N ^ 2 / Rf ^ 2 := by
+      rw [le_div_iff₀ hRf2]
+      nlinarith
+    calc tq ^ 2 ≤ 8 * N ^ 2 / Rf ^ 2 := h4
+      _ = 4 / Rf ^ 2 * (N ^ 2 + N ^ 2) := by ring
+  · norm_num
+
 end FVMNew

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 47 / 604 theorems）
+# Theorem 1 形式化进度盘点（round 48 / 605 theorems）
 
 ## 已闭合的主链
 
@@ -40,7 +40,8 @@
 * **系数界 / 系数时间变化界**（供 `hTseq/hvar/hH2` 使用）与具体模型参数（如
   `cmac, cmin, eps0, Kmax, ...`）的实例化；
 * `h1` 的径向参数 `tq=q·Rb`, `tR≤2/Rf²·n2n1`, `q²≤4/Rf²(n1²+n2²)`,
-  `Rb²≤Cb(S²+D²)`；
+  `Rb²≤Cb(S²+D²)` 已证对任意 `tq,tR` 与 `Rf>0` 可满足
+  （`exists_J1_radial_params`），只需在应用 `h1_of_J1_le_pieces` 时取该存在性参数；
 * 各 `J` 估计的显式小参数条件（`epsScale` 缩放后的 `ε≤3`、`CG·Δt≤ε/3`、
   系数/斜率界、`hcap` 等）；
 * 截断余项 `R1,R2,R3` 的 Taylor 正则性估计（仍按论文作为数据/假设）；
@@ -48,4 +49,4 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **604** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **605** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
