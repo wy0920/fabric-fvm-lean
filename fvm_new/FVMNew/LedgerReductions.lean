@@ -2016,4 +2016,40 @@ theorem C6_slot_bound {M N m : ℕ} {p : Params} {dx dt Rf : ℝ}
   simpa [C6seq, C6const] using
     C6_weighted_const_absorption (p := p) (Rf := Rf) (T := T) (Ca := Ca) (W := W) hdx hdt heps hTe hK1 hK2 hK3 hK4 hK5
       hcTm hcC hST hSC hSW hSB0 hSBM hslopeT hslopeC hslopeW hb0 hbM
+/-- `h₆` 槽位界（`hTe : l·Δt≤Te` 版本，对所有 `m≤l`）：
+`C6seq m ≤ (Te+Δt)·C6const`。 -/
+theorem C6_slot_bound_l {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ}
+    {ST SC SW SB0 SBM Te : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (heps : 0 < eps) (hTe : (l : ℝ) * dt ≤ Te)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hST : 0 ≤ ST) (hSC : 0 ≤ SC) (hSW : 0 ≤ SW)
+    (hSB0 : 0 ≤ SB0) (hSBM : 0 ≤ SBM)
+    (hslopeT : ∀ k ≤ l, slopeSq M dx (Tex (k + 1)) ≤ ST)
+    (hslopeC : ∀ k ≤ l, slopeSq M dx (Caex (k + 1)) ≤ SC)
+    (hslopeW : ∀ k ≤ l, slopeSq M dx (Wex (k + 1)) ≤ SW)
+    (hb0 : ∀ k ≤ l, (muC co nc k 0) ^ 2
+      * (dxDiff dx (Caex (k + 1)) 0) ^ 2 ≤ SB0)
+    (hbM : ∀ k ≤ l, (muC co nc k M) ^ 2
+      * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2 ≤ SBM) :
+    ∀ m ≤ l,
+      C6seq (dx := dx) (dt := dt) (co := co) (nc := nc)
+          (Tex := Tex) (Caex := Caex) (Wex := Wex)
+          (eps := eps) (K1 := K1) (K2 := K2) (K3 := K3) (K4 := K4) (K5 := K5)
+          (cTm := cTm) (cC := cC) m
+        ≤ (Te + dt) * C6const eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM := by
+  intro m hm
+  have hTe_m : ((m : ℝ) + 1) * dt ≤ Te + dt := by
+    have hml : (m : ℝ) ≤ l := by exact_mod_cast hm
+    nlinarith [hTe, hdt, hml]
+  exact C6_slot_bound (p := p) (Rf := Rf) (T := T) (Ca := Ca) (W := W)
+    hdx hdt heps hTe_m hK1 hK2 hK3 hK4 hK5 hcTm hcC hST hSC hSW hSB0 hSBM
+    (fun k hk => hslopeT k (le_trans hk hm))
+    (fun k hk => hslopeC k (le_trans hk hm))
+    (fun k hk => hslopeW k (le_trans hk hm))
+    (fun k hk => hb0 k (le_trans hk hm))
+    (fun k hk => hbM k (le_trans hk hm))
 end FVMNew
