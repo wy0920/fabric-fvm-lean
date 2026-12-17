@@ -680,4 +680,83 @@ theorem slopeSq_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
         unfold Hgrad
         ring
 
+/-- 水蒸气权下界 `1 ≤ D_half μ̄_C` + 其余梯度项与边界项非负 ⇒
+`slopeSq C_a ≤ 2·Hglob`。 -/
+theorem slopeSq_Ca_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : 0 < dx)
+    (hw : ∀ j ∈ Finset.range M,
+      1 ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+    (hgradT : 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgradW : 0 ≤ gradW dx co Wex W k (k + 1))
+    (hbnd : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)) :
+    slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  have hgrad := gradC_ge (M := M) (N := N) (dx := dx) (co := co) (nc := nc)
+    (Caex := Caex) (Ca := Ca) (k := k) (m := k + 1) (cγ := 1) hdx.le hw
+  have hslope : dx * (∑ j ∈ Finset.range M,
+        (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+      = slopeSq M dx (sub2 Caex Ca (k + 1)) := by
+    unfold slopeSq dxDiff
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    field_simp [ne_of_gt hdx]
+  have hgrad' : slopeSq M dx (sub2 Caex Ca (k + 1))
+      ≤ gradC dx co nc Caex Ca k (k + 1) := by
+    simpa [hslope] using hgrad
+  calc
+    slopeSq M dx (sub2 Caex Ca (k + 1))
+        ≤ gradC dx co nc Caex Ca k (k + 1) := hgrad'
+    _ ≤ gradT dx co nc Tex T k (k + 1) + gradC dx co nc Caex Ca k (k + 1)
+          + gradW dx co Wex W k (k + 1)
+          + 2 * Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k (k + 1) := by
+        linarith [hgradT, hgradW, hbnd]
+    _ = 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+        rw [Hglob_succ k, Hbdy_eq]
+        unfold Hgrad
+        ring
+
+/-- 自由水权下界 `1 ≤ D_w` + 其余梯度项与边界项非负 ⇒
+`slopeSq ζ ≤ 2·Hglob`。 -/
+theorem slopeSq_W_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : 0 < dx)
+    (hw : ∀ j ∈ Finset.range M, 1 ≤ co.Dw k j)
+    (hgradT : 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgradC : 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hbnd : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)) :
+    slopeSq M dx (sub2 Wex W (k + 1))
+      ≤ 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  have hgrad := gradW_ge (M := M) (N := N) (dx := dx) (co := co)
+    (Wex := Wex) (W := W) (k := k) (m := k + 1) (cγ := 1) hdx.le hw
+  have hslope : dx * (∑ j ∈ Finset.range M,
+        (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2)
+      = slopeSq M dx (sub2 Wex W (k + 1)) := by
+    unfold slopeSq dxDiff
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    field_simp [ne_of_gt hdx]
+  have hgrad' : slopeSq M dx (sub2 Wex W (k + 1))
+      ≤ gradW dx co Wex W k (k + 1) := by
+    simpa [hslope] using hgrad
+  calc
+    slopeSq M dx (sub2 Wex W (k + 1))
+        ≤ gradW dx co Wex W k (k + 1) := hgrad'
+    _ ≤ gradT dx co nc Tex T k (k + 1) + gradC dx co nc Caex Ca k (k + 1)
+          + gradW dx co Wex W k (k + 1)
+          + 2 * Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k (k + 1) := by
+        linarith [hgradT, hgradC, hbnd]
+    _ = 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+        rw [Hglob_succ k, Hbdy_eq]
+        unfold Hgrad
+        ring
+
 end FVMNew
