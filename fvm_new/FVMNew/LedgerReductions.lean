@@ -1265,4 +1265,94 @@ theorem Hglob_bound_to_mixed {C K dt H1 H0 E0k : ℝ}
   rw [hR]
   nlinarith [hC, hK, hH0, hE0]
 
+/-- `h6` 的逐层 `C₆` 常数余项整体吸收：以精确解的五个常数界
+`ST,SC,SW,SB0,SBM` 表示 `C₆^k ≤ C6const`，并由 `(m+1)Δt≤Te` 得
+`Δt·Σ_{k≤m} C₆^k ≤ Te·C6const`。 -/
+theorem C6_weighted_const_absorption {M N m : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ}
+    {ST SC SW SB0 SBM Te : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (heps : 0 < eps) (hTe : ((m : ℝ) + 1) * dt ≤ Te)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hST : 0 ≤ ST) (hSC : 0 ≤ SC) (hSW : 0 ≤ SW)
+    (hSB0 : 0 ≤ SB0) (hSBM : 0 ≤ SBM)
+    (hslopeT : ∀ k ≤ m, slopeSq M dx (Tex (k + 1)) ≤ ST)
+    (hslopeC : ∀ k ≤ m, slopeSq M dx (Caex (k + 1)) ≤ SC)
+    (hslopeW : ∀ k ≤ m, slopeSq M dx (Wex (k + 1)) ≤ SW)
+    (hb0 : ∀ k ≤ m, (muC co nc k 0) ^ 2
+      * (dxDiff dx (Caex (k + 1)) 0) ^ 2 ≤ SB0)
+    (hbM : ∀ k ≤ m, (muC co nc k M) ^ 2
+      * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2 ≤ SBM) :
+    dt * (∑ k ∈ Finset.range (m + 1),
+        (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+          + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+          + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+          + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+              * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+          + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+              * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)))
+      ≤ Te * ((K1 * ST + K2 * SC + K3 * SW + K4 * SB0 + K5 * SBM)
+          / (4 * epsScale6 eps dx cTm cC)) := by
+  have hDpos : 0 < 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx := by
+    have hx2 : 0 < dx ^ 2 := by positivity
+    have hc : 0 ≤ cTm ^ 2 + cC ^ 2 + 1 := by nlinarith [sq_nonneg cTm, sq_nonneg cC]
+    have h1 : 0 ≤ 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) :=
+      mul_nonneg (div_nonneg (by norm_num) (le_of_lt hx2)) hc
+    have h2 : 0 < 4 / dx := by positivity
+    linarith
+  have hEpos : 0 < epsScale6 eps dx cTm cC := by
+    unfold epsScale6
+    exact div_pos heps hDpos
+  have h4pos : 0 < 4 * epsScale6 eps dx cTm cC := by positivity
+  have hKconst : 0 ≤ (K1 * ST + K2 * SC + K3 * SW + K4 * SB0 + K5 * SBM)
+      / (4 * epsScale6 eps dx cTm cC) :=
+    div_nonneg (by nlinarith [hK1, hK2, hK3, hK4, hK5, hST, hSC, hSW, hSB0, hSBM])
+      (le_of_lt h4pos)
+  have hlayer : ∀ k ≤ m,
+      (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+        + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+        + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+        + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+            * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+        + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+            * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))
+      ≤ (K1 * ST + K2 * SC + K3 * SW + K4 * SB0 + K5 * SBM)
+          / (4 * epsScale6 eps dx cTm cC) := by
+    intro k hk
+    have h1 := mul_le_mul_of_nonneg_left (hslopeT k hk)
+      (div_nonneg hK1 (le_of_lt h4pos))
+    have h2 := mul_le_mul_of_nonneg_left (hslopeC k hk)
+      (div_nonneg hK2 (le_of_lt h4pos))
+    have h3 := mul_le_mul_of_nonneg_left (hslopeW k hk)
+      (div_nonneg hK3 (le_of_lt h4pos))
+    have h4 := mul_le_mul_of_nonneg_left (hb0 k hk)
+      (div_nonneg hK4 (le_of_lt h4pos))
+    have h5 := mul_le_mul_of_nonneg_left (hbM k hk)
+      (div_nonneg hK5 (le_of_lt h4pos))
+    have hEne : epsScale6 eps dx cTm cC ≠ 0 := ne_of_gt hEpos
+    have hEq : (K1 * ST + K2 * SC + K3 * SW + K4 * SB0 + K5 * SBM)
+        / (4 * epsScale6 eps dx cTm cC)
+        = K1 * ST / (4 * epsScale6 eps dx cTm cC)
+          + K2 * SC / (4 * epsScale6 eps dx cTm cC)
+          + K3 * SW / (4 * epsScale6 eps dx cTm cC)
+          + K4 * SB0 / (4 * epsScale6 eps dx cTm cC)
+          + K5 * SBM / (4 * epsScale6 eps dx cTm cC) := by
+      field_simp [hEne]
+      try ring
+    have e1 : K1 / (4 * epsScale6 eps dx cTm cC) * ST
+        = K1 * ST / (4 * epsScale6 eps dx cTm cC) := by ring
+    have e2 : K2 / (4 * epsScale6 eps dx cTm cC) * SC
+        = K2 * SC / (4 * epsScale6 eps dx cTm cC) := by ring
+    have e3 : K3 / (4 * epsScale6 eps dx cTm cC) * SW
+        = K3 * SW / (4 * epsScale6 eps dx cTm cC) := by ring
+    have e4 : K4 / (4 * epsScale6 eps dx cTm cC) * SB0
+        = K4 * SB0 / (4 * epsScale6 eps dx cTm cC) := by ring
+    have e5 : K5 / (4 * epsScale6 eps dx cTm cC) * SBM
+        = K5 * SBM / (4 * epsScale6 eps dx cTm cC) := by ring
+    rw [hEq, ← e1, ← e2, ← e3, ← e4, ← e5]
+    nlinarith [h1, h2, h3, h4, h5]
+  exact weighted_sum_le_const hdt hTe hlayer hKconst
+
 end FVMNew
