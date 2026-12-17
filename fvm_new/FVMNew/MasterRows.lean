@@ -1130,4 +1130,137 @@ theorem conv_components_eq_J3 {p : Params} {M N : ℕ} {dx dt : ℝ}
   simp only [mul_add, add_mul, Finset.sum_add_distrib]
   ring
 
+/-! ### Master tested inequality 的行误差方程包 -/
+
+/-- 九条 `δ_t` 误差方程（`T`、`Ca`、`W` 的内点与两边界）。 -/
+structure MasterErrorEqs (p : Params) (M N : ℕ) (dx dt : ℝ)
+    (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (T Ca W Tex Caex Wex : ℕ → ℕ → ℝ) (k : ℕ)
+    (RT_T RT_C RT_W : ℕ → ℝ)
+    (RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℝ) : Prop where
+  T_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    co.Cv k j * dtDiff dt (sub2 Tex T) k j
+      = fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+        + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+        + diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+        + co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+            + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+        + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+            - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+            + (1 - co.eps k j) * nc.kappa k j
+                * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j))
+        + RT_T j
+  T_b0 : co.Cv k 0 * dtDiff dt (sub2 Tex T) k 0
+      = (-(co.epsH k 0 * co.u k 0 * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) 0
+        + (2 / dx) * (co.Ke k 0 * dxDiff dx (sub2 Tex T (k + 1)) 0
+            - sub2 Tex T (k + 1) 0 / p.Rt0)
+        + co.lam k 0 * gamCEerr co k 0 Tex T Caex Ca
+        + co.lam k 0 * gamSerr p nc co k 0 Tex T Caex Ca
+        + RT0_T
+  T_bM : co.Cv k M * dtDiff dt (sub2 Tex T) k M
+      = (-(co.epsH k (M - 1) * co.u k (M - 1) * p.Cva))
+          * dxDiff dx (sub2 Tex T (k + 1)) (M - 1)
+        + (2 / dx) * ((-sub2 Tex T (k + 1) M) / RtM p
+            - co.Ke k (M - 1) * dxDiff dx (sub2 Tex T (k + 1)) (M - 1))
+        + co.lam k M * gamCEerr co k M Tex T Caex Ca
+        + co.lam k M * gamSerr p nc co k M Tex T Caex Ca
+        + RTM_T
+  Ca_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    co.eps k j * dtDiff dt (sub2 Caex Ca) k j
+      = fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+        + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+        + diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+        - divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+        - gamCEerr co k j Tex T Caex Ca
+        - gamSerr p nc co k j Tex T Caex Ca
+        + RT_C j
+  Ca_b0 : co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0
+      = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        - gamCEerr co k 0 Tex T Caex Ca
+        - gamSerr p nc co k 0 Tex T Caex Ca
+        + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            - sub2 Caex Ca (k + 1) 0 / p.Rd0)
+        + RT0_C
+  Ca_bM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
+      = (-(co.epsH k (M - 1) * co.u k (M - 1)))
+          * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+        - gamCEerr co k M Tex T Caex Ca
+        - gamSerr p nc co k M Tex T Caex Ca
+        + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
+            - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+        + RTM_C
+  W_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
+      = diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+        - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+        + gamCEerr co k j Tex T Caex Ca + RT_W j
+  W_b0 : p.rho * (1 - co.eps k 0) * dtDiff dt (sub2 Wex W) k 0
+      = (2 / dx) * co.Dw k 0 * dxDiff dx (sub2 Wex W (k + 1)) 0
+        + gamCEerr co k 0 Tex T Caex Ca + RT0_W
+  W_bM : p.rho * (1 - co.eps k M) * dtDiff dt (sub2 Wex W) k M
+      = -(2 / dx) * co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1)
+        + gamCEerr co k M Tex T Caex Ca + RTM_W
+
+/-- **Master tested inequality 的宏观恒等式**（`J₂` 带 `D_node−D_half` 修正、`J₁` 取网格部分）：
+`storageMac = (J₂ − Dcorr) + J₃ + ip(Γ_ce err) + J₁网格 + 三行 RT 分量`。 -/
+theorem master_macro_identity {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {RT_T RT_C RT_W : ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hE : MasterErrorEqs p M N dx dt co nc T Ca W Tex Caex Wex k
+      RT_T RT_C RT_W RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W) :
+    storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      = (J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k
+          - (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+              * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+          + (co.D_node k M - co.D_half k (M - 1))
+              * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+              * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+        + J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k
+        + ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j)
+        + J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k 0 0
+            (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+        + (TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T) RT0_T RTM_T
+              (T := T) (Tex := Tex) k
+          + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C) RT0_C RTM_C
+              (Ca := Ca) (Caex := Caex) k
+          + WrtComp (M := M) (dx := dx) dt (RT := RT_W) RT0_W RTM_W
+              (W := W) (Wex := Wex) k) := by
+  have hT := master_T_row_decomp (p := p) (M := M) (dx := dx) (dt := dt) (co := co)
+    (nc := nc) (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex)
+    (k := k) (RT := RT_T) (RT0 := RT0_T) (RTM := RTM_T)
+    hdx hdt hM hE.T_int hE.T_b0 hE.T_bM
+  have hCa := master_Ca_row_decomp (p := p) (M := M) (dx := dx) (dt := dt) (co := co)
+    (nc := nc) (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k)
+    (RT := RT_C) (RT0 := RT0_C) (RTM := RTM_C)
+    hdx hdt hM hE.Ca_int hE.Ca_b0 hE.Ca_bM
+  have hW := master_W_row_decomp (p := p) (M := M) (dx := dx) (dt := dt) (co := co)
+    (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (k := k) (RT := RT_W) (RT0 := RT0_W) (RTM := RTM_W)
+    hdx hdt hM hE.W_int hE.W_b0 hE.W_bM
+  have hrow := storageMac_eq_of_rows (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) hM hT hCa hW
+  rw [hrow]
+  rw [← grad_robin_components_eq_J2 (M := M) (p := p) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+        (k := k) hdx.ne' hdt.ne' hM,
+      ← conv_components_eq_J3 (M := M) (p := p) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+        (k := k) hdx.ne' hM,
+      ← gamCE_components_eq_ip (M := M) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+        (k := k) hM,
+      ← TgamS_add_CagamS_eq_J1 (M := M) (p := p) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) hM]
+  ring
+
 end FVMNew
