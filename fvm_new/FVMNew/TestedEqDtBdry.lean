@@ -69,7 +69,7 @@ theorem tested_Ca_b0_dt {p : Params} {M N : ℕ} {dx dt : ℝ}
         = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           - gamCEerr co k 0 Tex T Caex Ca
           - gamSerr p nc co k 0 Tex T Caex Ca
-          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
               - sub2 Caex Ca (k + 1) 0 / p.Rd0)
           + RT) :
     wMac M dx 0 * (co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0)
@@ -78,7 +78,7 @@ theorem tested_Ca_b0_dt {p : Params} {M N : ℕ} {dx dt : ℝ}
           * ((-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - gamCEerr co k 0 Tex T Caex Ca
             - gamSerr p nc co k 0 Tex T Caex Ca
-            + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
                 - sub2 Caex Ca (k + 1) 0 / p.Rd0)
             + RT)
           * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0) := by
@@ -94,7 +94,7 @@ theorem tested_Ca_bM_dt {p : Params} {M N : ℕ} {dx dt : ℝ}
           - gamCEerr co k M Tex T Caex Ca
           - gamSerr p nc co k M Tex T Caex Ca
           + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+              - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
           + RT) :
     wMac M dx M * (co.eps k M * dtDiff dt (sub2 Caex Ca) k M)
         * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
@@ -104,7 +104,7 @@ theorem tested_Ca_bM_dt {p : Params} {M N : ℕ} {dx dt : ℝ}
             - gamCEerr co k M Tex T Caex Ca
             - gamSerr p nc co k M Tex T Caex Ca
             + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-                - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+                - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
             + RT)
           * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) := by
   rw [h]

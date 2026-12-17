@@ -56,12 +56,7 @@ theorem theorem1_of_budget_and_J2 {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
               - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
               + dtDiff dt (sub2 Wex W) k j)
         + radLHS k
-        ≤ (tq k + tR k) + J4 k + J5 k + J6 k + J7 k
-          + ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
-                * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
-            - (co.D_node k M - co.D_half k (M - 1))
-                * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
-                * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M))
+        ≤ (tq k + tR k) + J4 k + J5 k + J6 k + J7 k)
     (hTseq : ∀ k ≤ l,
       c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
           (fun i => dtDiff dt (sub2 Caex Ca) i)

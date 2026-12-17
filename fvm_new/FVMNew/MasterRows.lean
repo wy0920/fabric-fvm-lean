@@ -219,7 +219,7 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
         = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           - gamCEerr co k 0 Tex T Caex Ca
           - gamSerr p nc co k 0 Tex T Caex Ca
-          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
               - sub2 Caex Ca (k + 1) 0 / p.Rd0)
           + RT0)
     (hBM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
@@ -228,7 +228,7 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
           - gamCEerr co k M Tex T Caex Ca
           - gamSerr p nc co k M Tex T Caex Ca
           + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+              - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
           + RTM) :
     (∑ j ∈ Finset.Ico 1 M, wMac M dx j
         * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
@@ -277,6 +277,11 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
               - gamSerr p nc co k M Tex T Caex Ca + RTM)
             * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
         - (1 / RdM p) * sub2 Caex Ca (k + 1) M
+            * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+        + (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+        - (co.D_node k M - co.D_half k (M - 1))
+            * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
             * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) := by
   have hI := tested_Ca_int_dt_step2 (p := p) (M := M) (dx := dx) (dt := dt) (co := co)
     (nc := nc) (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) (RT := RT)
@@ -287,7 +292,7 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
     (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) (RT := RTM) hdx hBM
   have hb0' : wMac M dx 0 * (co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0)
         * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
-      = co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+      = co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
         + wMac M dx 0
             * ((-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
@@ -298,7 +303,7 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
             * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0) := by linarith [hb0]
   have hbM' : wMac M dx M * (co.eps k M * dtDiff dt (sub2 Caex Ca) k M)
         * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
-      = - (co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+      = - (co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
             * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M))
         + wMac M dx M
             * ((-(co.epsH k (M - 1) * co.u k (M - 1)))
@@ -620,7 +625,7 @@ theorem master_Ca_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
         = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           - gamCEerr co k 0 Tex T Caex Ca
           - gamSerr p nc co k 0 Tex T Caex Ca
-          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
               - sub2 Caex Ca (k + 1) 0 / p.Rd0)
           + RT0)
     (hBM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
@@ -629,7 +634,7 @@ theorem master_Ca_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
           - gamCEerr co k M Tex T Caex Ca
           - gamSerr p nc co k M Tex T Caex Ca
           + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+              - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
           + RTM) :
     (∑ j ∈ Finset.Ico 1 M, wMac M dx j
         * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
@@ -648,7 +653,12 @@ theorem master_Ca_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
         + CarobComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
             (Ca := Ca) (Caex := Caex) k
         + CartComp (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
-            (RT := RT) RT0 RTM (Ca := Ca) (Caex := Caex) k := by
+            (RT := RT) RT0 RTM (Ca := Ca) (Caex := Caex) k
+        + (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+        - (co.D_node k M - co.D_half k (M - 1))
+            * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) := by
   rw [master_Ca_row (p := p) (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
     (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k)
     (RT := RT) (RT0 := RT0) (RTM := RTM) hdx hdt hM hInt hB0 hBM]
@@ -925,7 +935,8 @@ theorem CarobComp_eq {M N : ℕ} {p : Params} (dx dt : ℝ) (co : DiscCoeffs M N
   unfold CarobComp
   field_simp
 
-/-- **梯度时间分量 + Robin 分量 = `J₂` 减去 `D_node − D_half` 修正项**。 -/
+/-- **梯度时间分量 + Robin 分量 = `J₂` 减去 `D_node − D_half` 边界分裂项**（用 `Dcorr` 记；
+在 `master_Ca_row` 的 `D_node` 边界项中会加回并相消）。 -/
 theorem grad_robin_components_eq_J2 {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
@@ -1178,7 +1189,7 @@ structure MasterErrorEqs (p : Params) (M N : ℕ) (dx dt : ℝ)
       = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
         - gamCEerr co k 0 Tex T Caex Ca
         - gamSerr p nc co k 0 Tex T Caex Ca
-        + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - sub2 Caex Ca (k + 1) 0 / p.Rd0)
         + RT0_C
   Ca_bM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
@@ -1187,7 +1198,7 @@ structure MasterErrorEqs (p : Params) (M N : ℕ) (dx dt : ℝ)
         - gamCEerr co k M Tex T Caex Ca
         - gamSerr p nc co k M Tex T Caex Ca
         + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-            - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+            - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
         + RTM_C
   W_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
     p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
@@ -1201,8 +1212,8 @@ structure MasterErrorEqs (p : Params) (M N : ℕ) (dx dt : ℝ)
       = -(2 / dx) * co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1)
         + gamCEerr co k M Tex T Caex Ca + RTM_W
 
-/-- **Master tested inequality 的宏观恒等式**（`J₂` 带 `D_node−D_half` 修正、`J₁` 取网格部分）：
-`storageMac = (J₂ − Dcorr) + J₃ + ip(Γ_ce err) + J₁网格 + 三行 RT 分量`。 -/
+/-- **Master tested inequality 的宏观恒等式**（论文边界格式下 `D_node` 已并入 `J₂`，
+`J₁` 取网格部分）：`storageMac = J₂ + J₃ + ip(Γ_ce err) + J₁网格 + 三行 RT 分量`。 -/
 theorem master_macro_identity {p : Params} {M N : ℕ} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
@@ -1213,13 +1224,8 @@ theorem master_macro_identity {p : Params} {M N : ℕ} {dx dt : ℝ}
       RT_T RT_C RT_W RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W) :
     storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
         (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
-      = (J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+      = J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
             (Wex := Wex) k
-          - (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
-              * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
-          + (co.D_node k M - co.D_half k (M - 1))
-              * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
-              * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
         + J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
             (Wex := Wex) k
         + ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
@@ -1250,18 +1256,22 @@ theorem master_macro_identity {p : Params} {M N : ℕ} {dx dt : ℝ}
     (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
     (Wex := Wex) (k := k) hM hT hCa hW
   rw [hrow]
-  rw [← grad_robin_components_eq_J2 (M := M) (p := p) (co := co) (nc := nc)
-        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
-        (k := k) hdx.ne' hdt.ne' hM,
-      ← conv_components_eq_J3 (M := M) (p := p) (co := co) (nc := nc)
-        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
-        (k := k) hdx.ne' hM,
-      ← gamCE_components_eq_ip (M := M) (co := co) (nc := nc)
-        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
-        (k := k) hM,
-      ← TgamS_add_CagamS_eq_J1 (M := M) (p := p) (co := co) (nc := nc)
-        (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) hM]
-  ring
+  have hJ2 := grad_robin_components_eq_J2 (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (k := k) hdx.ne' hdt.ne' hM
+  have hJ3 := conv_components_eq_J3 (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (k := k) hdx.ne' hM
+  have hCE := gamCE_components_eq_ip (M := M) (dx := dx) (dt := dt)
+    (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (k := k) hM
+  have hS := TgamS_add_CagamS_eq_J1 (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) hM
+  linarith [hJ2, hJ3, hCE, hS]
 
 /-- **Master tested inequality（带预算假设的总装）**：
 若 `RT` 与 `Γ_ce` 项及径向 LHS 满足论文的 `J₄`–`J₇` 预算，则
@@ -1286,12 +1296,7 @@ theorem master_tested_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
               - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
               + dtDiff dt (sub2 Wex W) k j)
         + radLHS
-        ≤ (tq + tR) + J4 + J5 + J6 + J7
-          + ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
-                * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
-            - (co.D_node k M - co.D_half k (M - 1))
-                * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
-                * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)) :
+        ≤ (tq + tR) + J4 + J5 + J6 + J7) :
     storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
         (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
       + radLHS
@@ -1318,7 +1323,8 @@ theorem master_tested_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
 
 /-! ### `D_node − D_half` 修正项与 `J₅` 分解 -/
 
-/-- `J₂` 与宏观行方程之间的 `D_node − D_half` 边界修正项。 -/
+/-- `J₂` 中 `D_node − D_half` 边界分裂项的代数记号（论文边界格式下与 `master_Ca_row` 的
+边界项相消，见 `master_macro_identity`）。 -/
 def Dcorr {M N : ℕ} (co : DiscCoeffs M N) (nc : NewCoeffs M N)
     {Ca Caex : ℕ → ℕ → ℝ} (dx dt : ℝ) (k : ℕ) : ℝ :=
   (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
@@ -1417,12 +1423,7 @@ theorem master_tested_summed_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
               - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
               + dtDiff dt (sub2 Wex W) k j)
         + radLHS k
-        ≤ (tq k + tR k) + J4 k + J5 k + J6 k + J7 k
-          + ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
-                * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
-            - (co.D_node k M - co.D_half k (M - 1))
-                * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
-                * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)) :
+        ≤ (tq k + tR k) + J4 k + J5 k + J6 k + J7 k) :
     (∑ k ∈ Finset.range (m + 1), (storageMac (p := p) (dx := dx) (dt := dt)
           (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
           (Wex := Wex) k + radLHS k))

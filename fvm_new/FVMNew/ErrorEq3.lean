@@ -114,7 +114,7 @@ def rhsCab0 (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N) 
   (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (Ca (k + 1)) 0
     - gamCE co k 0 T Ca
     - gamS p nc co k 0 T Ca
-    + (2 / dx) * (co.D_half k 0 * dxDiff dx (Ca (k + 1)) 0
+    + (2 / dx) * (co.D_node k 0 * dxDiff dx (Ca (k + 1)) 0
         - (Ca (k + 1) 0 - co.Cain (k + 1)) / p.Rd0)
 
 theorem rhsCab0_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
@@ -123,7 +123,7 @@ theorem rhsCab0_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoef
       = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
         - gamCEerr co k 0 Tex T Caex Ca
         - gamSerr p nc co k 0 Tex T Caex Ca
-        + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - sub2 Caex Ca (k + 1) 0 / p.Rd0) := by
   unfold rhsCab0 gamCEerr gamSerr sub2
   simp only [dxDiff, gamCE, gamS, sC, sT, s0]
@@ -139,7 +139,7 @@ theorem error_eq_Ca_b0 {p : Params} {M N : ℕ} {dx dt : ℝ}
       = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
         - gamCEerr co k 0 Tex T Caex Ca
         - gamSerr p nc co k 0 Tex T Caex Ca
-        + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - sub2 Caex Ca (k + 1) 0 / p.Rd0)
         + RT := by
   have hsub : co.eps k 0 * (dtDiff dt Caex k 0 - dtDiff dt Ca k 0)
@@ -161,7 +161,7 @@ def rhsCabM (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N) 
     - gamCE co k M T Ca
     - gamS p nc co k M T Ca
     + (2 / dx) * ((co.Caenv (k + 1) - Ca (k + 1) M) / RdM p
-        - co.D_half k (M - 1) * dxDiff dx (Ca (k + 1)) (M - 1))
+        - co.D_node k M * dxDiff dx (Ca (k + 1)) (M - 1))
 
 theorem rhsCabM_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
     (dx : ℝ) (k : ℕ) (T Ca Tex Caex : ℕ → ℕ → ℝ) :
@@ -171,7 +171,7 @@ theorem rhsCabM_sub (p : Params) (M N : ℕ) (co : DiscCoeffs M N) (nc : NewCoef
         - gamCEerr co k M Tex T Caex Ca
         - gamSerr p nc co k M Tex T Caex Ca
         + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-            - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) := by
+            - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)) := by
   unfold rhsCabM gamCEerr gamSerr sub2
   simp only [dxDiff, gamCE, gamS, sC, sT, s0]
   ring
@@ -188,7 +188,7 @@ theorem error_eq_Ca_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
         - gamCEerr co k M Tex T Caex Ca
         - gamSerr p nc co k M Tex T Caex Ca
         + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-            - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+            - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
         + RT := by
   have hsub : co.eps k M * (dtDiff dt Caex k M - dtDiff dt Ca k M)
       = rhsCabM p M N co nc dx k Tex Caex - rhsCabM p M N co nc dx k T Ca + RT := by

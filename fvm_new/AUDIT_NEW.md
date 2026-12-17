@@ -198,9 +198,9 @@ These points are also stated in `README.md`, Section 4.
 | Gradient and Robin components = `J₂` minus the `D_node−D_half` boundary corrections | `grad_comp_eq`, `TgradComp_eq`, `CagradComp_eq`, `WgradComp_eq`, `TrobComp_eq`, `CarobComp_eq`, `grad_robin_components_eq_J2` | `MasterRows` | proved |
 | Convection components of `T`+`Ca`+`W` rows = `J₃` | `conv_factor`, `sum_Ico_conv_identity`, `conv_comp_eq`, `TconvComp_eq`, `CaconvComp_eq`, `WconvComp_eq`, `conv_components_eq_J3` | `MasterRows` | proved |
 | Nine `δ_t` error equations bundled as `MasterErrorEqs` | `MasterErrorEqs` | `MasterRows` | structure |
-| Master macro identity: `storageMac = (J₂−Dcorr)+J₃+ip(Γ_ce err)+J₁_grid+RT parts` | `master_macro_identity` | `MasterRows` | proved (from `MasterErrorEqs`) |
-| Master tested inequality conditional on RT/Γ_ce/radial budget: `storageMac + radLHS ≤ J₁+⋯+J₇` | `master_tested_of_budget` | `MasterRows` | proved (budget hypothesis explicit) |
-| `D_node−D_half` correction `Dcorr`; exact `J₂` equality when `D_node=D_half` | `Dcorr`, `grad_robin_components_eq_J2_of_dnode` | `MasterRows` | proved |
+| Master macro identity (paper boundary `D_node`): `storageMac = J₂+J₃+ip(Γ_ce err)+J₁_grid+RT parts` | `master_macro_identity` | `MasterRows` | proved (from `MasterErrorEqs`) |
+| Master tested inequality conditional on RT/Γ_ce/radial budget: `storageMac + radLHS ≤ J₁+⋯+J₇` (budget has no `Dcorr`) | `master_tested_of_budget` | `MasterRows` | proved (budget hypothesis explicit) |
+| `D_node−D_half` boundary splitting remains inside `J₂` (and `Dcorr` as its algebraic difference); exact `J₂` equality in the degenerate `D_node=D_half` case | `Dcorr`, `grad_robin_components_eq_J2_of_dnode` | `MasterRows` | proved |
 | `J₅` split into tangent `ip dGam v` and remainder `J5rest`; tangent instantiation `dGam=Γ_ce err` | `J5rest`, `J5_eq_tangent_add_rest`, `J5_tangent_eq` | `MasterRows` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -223,15 +223,15 @@ These points are also stated in `README.md`, Section 4.
 | `hvar` from global coefficient-variation/lower bounds | `hvar_of_layer_bounds` | `EnergyTelescope` | proved |
 | `hTseq` from global coefficient lower bounds: `c₀𝓣 ≤ storageMac + (2/R_f²)ΔtEtaSq` for every layer | `hTseq_of_layer_bounds` | `DissipationLink` | proved |
 | `hHnn` from coefficient positive lower bounds and boundary nonnegativity | `Hglob_nonneg_of_bounds` | `EnergyTelescope` | proved |
+| Paper boundary discretization: `Ca_b0/Ca_bM` (and boundary error equations) use boundary nodal `D_node k 0` / `D_node k M`; master macro identity and RT budgets contain no `Dcorr`; `J₂` retains the `(D_node−D_half)` splitting | `Ca_b0`, `Ca_bM`, `rhsCab0`, `rhsCabM`, `Ca_b0_step`, `Ca_bM_step`, `energy_step_Ca_b0`, `energy_step_Ca_bM`, `tested_Ca_b0_dt`, `tested_Ca_bM_dt`, `master_Ca_row`, `master_Ca_row_decomp`, `master_macro_identity`, `master_tested_of_budget`, `master_tested_summed_of_budget` | `Model`, `ErrorEq3`, `BdryStepDt`, `EnergyStepBdry2`, `TestedEqDtBdry`, `MasterRows` | proved |
 | `J₁` grid/radial split: `J₁(tq,tR) = (tq+tR) + J₁(0,0)` | `J1_eq_grid_add_radial` | `NoDcorrBudget` | proved |
 | `D_node = D_half` (both ends) ⇒ `Dcorr = 0` | `Dcorr_eq_zero_of_dnode` | `NoDcorrBudget` | proved |
-| No-`Dcorr` branch when `D_node = D_half`: macro identity, `master_tested_of_budget`, and summed version | `master_macro_identity_noDcorr`, `master_tested_of_budget_noDcorr`, `master_tested_summed_of_budget_noDcorr` | `NoDcorrBudget` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
-| **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound and `D_node` modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
+| **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 506 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 503 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
@@ -245,10 +245,9 @@ Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 * `hHnn`：`Hglob_nonneg_of_bounds`（系数正下界、边界非负）；
 * `hJ2`：`J2_le_ledger_of_bounds`（系数上下界、`D_node` 边界差界、`J₂` 斜率界等）。
 
-目前唯一尚未从实际模型推出的核心分析输入是 `hbudget`（`RT` 到
-`J₄/J₅rest/J₆/J₇` 的分解与径向项）；`D_node` 边界模型（`Dcorr` 是否消去）与
-`J₁` 径向常数仍待确认。
+边界模型现已按论文的左/右矩形 + 分部积分合并后的形式对齐：`Ca_b0/Ca_bM` 使用边界
+节点 `D_node k 0` / `D_node k M`，`master_macro_identity` 与预算中不再有 `Dcorr`。
+`J₂` 定义中的 `(D_node−D_half)` 边界分裂仍保留（这是论文 `J₂` 本身的分裂项）。
 
-若确认采用 `D_node = D_half` 的边界约定，`NoDcorrBudget` 已提供无 `Dcorr` 的
-`master_tested_summed_of_budget_noDcorr` 可直接替换 `hsum` 来源；否则保留当前
-`Dcorr` 分支即可。
+目前唯一尚未从实际模型推出的核心分析输入仍是 `hbudget`（`RT` 到
+`J₄/J₅rest/J₆/J₇` 的分解与径向项）；`J₁` 径向常数与边界外的系数模型仍需实例化。

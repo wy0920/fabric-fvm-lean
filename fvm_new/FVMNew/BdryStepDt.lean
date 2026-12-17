@@ -133,12 +133,12 @@ theorem Ca_b0_step {p : Params} {M N : ℕ} {dx dt : ℝ}
         = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           - gamCEerr co k 0 Tex T Caex Ca
           - gamSerr p nc co k 0 Tex T Caex Ca
-          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
               - sub2 Caex Ca (k + 1) 0 / p.Rd0)
           + RT) :
     wMac M dx 0 * (co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0)
         * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
-      - co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+      - co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
       = wMac M dx 0
           * ((-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
@@ -149,7 +149,7 @@ theorem Ca_b0_step {p : Params} {M N : ℕ} {dx dt : ℝ}
         - (1 / p.Rd0) * sub2 Caex Ca (k + 1) 0
             * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0) := by
   have ht := tested_Ca_b0_dt (M := M) (dx := dx) (dt := dt) (k := k) (nc := nc) h
-  have hc := b0_combine (M := M) (dx := dx) hdx.ne' (co.D_half k 0)
+  have hc := b0_combine (M := M) (dx := dx) hdx.ne' (co.D_node k 0)
     (dxDiff dx (sub2 Caex Ca (k + 1)) 0) (sub2 Caex Ca (k + 1) 0)
     (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0) p.Rd0
   rw [ht]
@@ -166,11 +166,11 @@ theorem Ca_bM_step {p : Params} {M N : ℕ} {dx dt : ℝ}
           - gamCEerr co k M Tex T Caex Ca
           - gamSerr p nc co k M Tex T Caex Ca
           + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+              - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
           + RT) :
     wMac M dx M * (co.eps k M * dtDiff dt (sub2 Caex Ca) k M)
         * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
-      + co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+      + co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
           * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
       = wMac M dx M
           * ((-(co.epsH k (M - 1) * co.u k (M - 1)))
@@ -182,7 +182,7 @@ theorem Ca_bM_step {p : Params} {M N : ℕ} {dx dt : ℝ}
         - (1 / RdM p) * sub2 Caex Ca (k + 1) M
             * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) := by
   have ht := tested_Ca_bM_dt (M := M) (dx := dx) (dt := dt) (k := k) (nc := nc) h
-  have hc := bM_combine (M := M) (dx := dx) hdx.ne' (co.D_half k (M - 1))
+  have hc := bM_combine (M := M) (dx := dx) hdx.ne' (co.D_node k M)
     (sub2 Caex Ca (k + 1) M) (dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
     (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) (RdM p)
   rw [ht]

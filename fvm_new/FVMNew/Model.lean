@@ -113,7 +113,7 @@ structure CoupledSchemeNew (p : Params) (M N : ℕ) (dx dt : ℝ)
       = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (Ca (k + 1)) 0
         - gamCE co k 0 T Ca
         - gamS p nc co k 0 T Ca
-        + (2 / dx) * (co.D_half k 0 * dxDiff dx (Ca (k + 1)) 0
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (Ca (k + 1)) 0
             - (Ca (k + 1) 0 - co.Cain (k + 1)) / p.Rd0)
   -- 右边界：水蒸气
   Ca_bM : ∀ k, k < N →
@@ -123,7 +123,7 @@ structure CoupledSchemeNew (p : Params) (M N : ℕ) (dx dt : ℝ)
         - gamCE co k M T Ca
         - gamS p nc co k M T Ca
         + (2 / dx) * ((co.Caenv (k + 1) - Ca (k + 1) M) / RdM p
-            - co.D_half k (M - 1) * dxDiff dx (Ca (k + 1)) (M - 1))
+            - co.D_node k M * dxDiff dx (Ca (k + 1)) (M - 1))
   -- 左边界：自由液态水
   W_b0 : ∀ k, k < N →
     p.rho * (1 - co.eps k 0) * dtDiff dt W k 0

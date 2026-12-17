@@ -26,7 +26,8 @@ structure DiscCoeffs (M N : ℕ) where
   Cv : ℕ → ℕ → ℝ
   /-- 节点量 `ε_j^k`。 -/
   eps : ℕ → ℕ → ℝ
-  /-- 节点量 `D_j^k := (D_aε/τ)_j^k`（Robin 项的分母）。 -/
+  /-- 节点量 `D_j^k := (D_aε/τ)_j^k`（论文边界节点扩散系数 `D_0^k, D_M^k`，
+  用于 `FVMNew` 的 `Ca_b0/Ca_bM` 边界半胞）。 -/
   D_node : ℕ → ℕ → ℝ
   /-- 节点量 `λ_j^k`。 -/
   lam : ℕ → ℕ → ℝ

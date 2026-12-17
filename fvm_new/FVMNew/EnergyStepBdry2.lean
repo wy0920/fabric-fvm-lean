@@ -63,7 +63,7 @@ theorem energy_step_Ca_b0 {p : Params} {M N : ℕ} {dx dt : ℝ}
         = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
           - gamCEerr co k 0 Tex T Caex Ca
           - gamSerr p nc co k 0 Tex T Caex Ca
-          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
               - sub2 Caex Ca (k + 1) 0 / p.Rd0)
           + RT) :
     cc * ((wMac M dx 0 * sub2 Caex Ca (k + 1) 0 ^ 2
@@ -72,7 +72,7 @@ theorem energy_step_Ca_b0 {p : Params} {M N : ℕ} {dx dt : ℝ}
           * ((-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - gamCEerr co k 0 Tex T Caex Ca
             - gamSerr p nc co k 0 Tex T Caex Ca
-            + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
                 - sub2 Caex Ca (k + 1) 0 / p.Rd0)
             + RT) := by
   have hgen := energy_step_of_pointwise (s := {0}) (w := fun j => wMac M dx j)
@@ -82,7 +82,7 @@ theorem energy_step_Ca_b0 {p : Params} {M N : ℕ} {dx dt : ℝ}
       (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
         - gamCEerr co k 0 Tex T Caex Ca
         - gamSerr p nc co k 0 Tex T Caex Ca
-        + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
             - sub2 Caex Ca (k + 1) 0 / p.Rd0)
         + RT) (k := k) (by
           intro j hj
@@ -103,7 +103,7 @@ theorem energy_step_Ca_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
           - gamCEerr co k M Tex T Caex Ca
           - gamSerr p nc co k M Tex T Caex Ca
           + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+              - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
           + RT) :
     cc * ((wMac M dx M * sub2 Caex Ca (k + 1) M ^ 2
         - wMac M dx M * sub2 Caex Ca k M ^ 2) / (2 * dt))
@@ -113,7 +113,7 @@ theorem energy_step_Ca_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
             - gamCEerr co k M Tex T Caex Ca
             - gamSerr p nc co k M Tex T Caex Ca
             + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-                - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+                - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
             + RT) := by
   have hgen := energy_step_of_pointwise (s := {M}) (w := fun j => wMac M dx j)
     (hw := fun j _ => le_trans (by linarith : (0 : ℝ) ≤ dx / 2) (wMac_ge hdx j))
@@ -124,7 +124,7 @@ theorem energy_step_Ca_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
         - gamCEerr co k M Tex T Caex Ca
         - gamSerr p nc co k M Tex T Caex Ca
         + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
-            - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+            - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
         + RT) (k := k) (by
           intro j hj
           rw [Finset.mem_singleton] at hj
