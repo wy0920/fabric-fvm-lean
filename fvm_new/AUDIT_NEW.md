@@ -347,7 +347,7 @@ These points are also stated in `README.md`, Section 4.
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
-| **Remaining** | generic `hC` assembly is proved (`hC_of_component_bounds`, `hC_of_named_component_bounds`, `hC_of_named_component_bounds_hvar`; `C₁/C₃/C₄/C₅` slot bounds proved); still to do: instantiate the remaining slot hypotheses from `h1–h7` and discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
+| **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
 **Total**: 677 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
