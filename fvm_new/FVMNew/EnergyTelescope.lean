@@ -660,4 +660,116 @@ theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hsumT, hsumC, hsumW, hbnd0T, hbndMT, hbnd0C, hbndMC]
   ring
 
+/-- **能量不等式的总装**：把求和 master 不等式、`storageMac` 耗散下界与 `J₂` 的全局 `H`
+望远镜合成为含 `Hglob(m+1) + c₀Σ𝓣` 的能量不等式。 -/
+theorem energy_inequality_of_master_and_J2 {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {m : ℕ}
+    {radLHS tq tR J1 J2 J3 J4 J5 J6 J7 J2RHS : ℕ → ℝ}
+    {c0 Cvar : ℝ} {dtEtaSq : ℕ → ℝ}
+    (hdt : 0 < dt)
+    (hsum : (∑ k ∈ Finset.range (m + 1),
+          (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+              (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+            + radLHS k))
+        ≤ ∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+    (hTseq : ∀ k ≤ m,
+      c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k)
+    (hJ2 : ∀ k ≤ m,
+      J2 k + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W k k) ≤ J2RHS k)
+    (hvar : ∀ j < m,
+      |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+        ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) :
+    c0 * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          - Hglob p dx co nc Tex T Caex Ca Wex W 0)
+      ≤ (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + (∑ k ∈ Finset.range (m + 1), J2RHS k)
+        + Cvar * (∑ j ∈ Finset.range m,
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+  have htele := sum_J2_telescope_globalH_of_var (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (m := m) (J2 := J2) (RHS := J2RHS)
+    (Cvar := Cvar) hdt hJ2 hvar
+  have hEq : (∑ k ∈ Finset.range (m + 1),
+        (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+      = (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + (∑ k ∈ Finset.range (m + 1), J2 k) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    ring
+  have hsum1 : (∑ k ∈ Finset.range (m + 1),
+        (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k))
+        + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+            - Hglob p dx co nc Tex T Caex Ca Wex W 0)
+      ≤ (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + ((∑ k ∈ Finset.range (m + 1), J2 k)
+          + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+              - Hglob p dx co nc Tex T Caex Ca Wex W 0)) := by
+    have h1 : (∑ k ∈ Finset.range (m + 1),
+        (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k))
+        ≤ ∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k) := hsum
+    have h2 := add_le_add_right h1 ((1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          - Hglob p dx co nc Tex T Caex Ca Wex W 0))
+    have h3 : (∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+          + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+              - Hglob p dx co nc Tex T Caex Ca Wex W 0)
+        = (∑ k ∈ Finset.range (m + 1),
+            (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+          + ((∑ k ∈ Finset.range (m + 1), J2 k)
+            + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+                - Hglob p dx co nc Tex T Caex Ca Wex W 0)) := by
+      rw [hEq]
+      ring
+    linarith [h2, h3]
+  have htot : (∑ k ∈ Finset.range (m + 1),
+        (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k))
+        + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+            - Hglob p dx co nc Tex T Caex Ca Wex W 0)
+      ≤ (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + (∑ k ∈ Finset.range (m + 1), J2RHS k)
+        + Cvar * (∑ j ∈ Finset.range m,
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+    linarith [hsum1, htele]
+  have hTseq_sum : c0 * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+              (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+            + radLHS k) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro k hk
+    have hk' : k ≤ m := by
+      have := Finset.mem_range.mp hk
+      omega
+    exact hTseq k hk'
+  linarith [htot, hTseq_sum]
+
 end FVMNew

@@ -212,10 +212,11 @@ These points are also stated in `README.md`, Section 4.
 | Absorbing the layer-change bound into the `J₂` global-`H` telescope: `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + C·ΣHbdy j(j+1)` | `sum_J2_telescope_globalH_of_var` | `EnergyTelescope` | proved |
 | `Hglob (m+1) ≤ Henergy` under layer-`m` coefficient upper bounds | `Hglob_succ_le_Henergy` | `EnergyTelescope` | proved |
 | Zero initial error implies `Hglob 0 = 0` | `Hglob_zero_eq_zero` | `EnergyTelescope` | proved |
+| Energy inequality assembly: master sum + storage dissipation lower bound + `J₂` global-`H` telescope ⇒ `c₀Σ𝓣 + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ Σ(J₁+J₃+⋯+J₇) + ΣJ₂RHS + C·ΣHbdy` | `energy_inequality_of_master_and_J2` | `EnergyTelescope` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 488 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 489 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
