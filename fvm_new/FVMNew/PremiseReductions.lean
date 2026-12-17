@@ -443,4 +443,25 @@ theorem l2sq_muC_dtxi_le_Tseq {M N : ℕ} {p : Params} {dx Rf dt : ℝ}
     (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k hEta
   exact le_trans hmul (mul_le_mul_of_nonneg_left hle (sq_nonneg cC))
 
+/-- `‖λ μ_T δ_t e‖² ≤ cT² · Tseq`（`|λ μ_T| ≤ cT`）。 -/
+theorem l2sq_lam_muT_dte_le_Tseq {M N : ℕ} {p : Params} {dx Rf dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {cT : ℝ}
+    (hdx : 0 < dx) (hcT : 0 ≤ cT)
+    (hlam : ∀ j, |co.lam k j * muT co nc k j| ≤ cT)
+    (dtEtaSq : ℕ → ℝ) (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    l2sq M dx (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+      ≤ cT ^ 2 * Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k := by
+  have hmul := l2sq_mul_sq_le (M := M) (dx := dx) hdx
+    (f := fun j => co.lam k j * muT co nc k j)
+    (g := fun j => dtDiff dt (sub2 Tex T) k j) hcT hlam
+  have hle := l2sq_dte_le_Tseq (M := M) (dx := dx) (Rf := Rf) hdx
+    (fun i => dtDiff dt (sub2 Tex T) i)
+    (fun i => dtDiff dt (sub2 Caex Ca) i)
+    (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k hEta
+  exact le_trans hmul (mul_le_mul_of_nonneg_left hle (sq_nonneg cT))
+
 end FVMNew
