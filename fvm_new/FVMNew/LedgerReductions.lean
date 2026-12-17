@@ -1479,6 +1479,10 @@ theorem Bnd_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
 /-- `h7` 的常数余项 `Te·c·(dx²+Δt)`。 -/
 noncomputable def C7const (c Te dx dt : ℝ) : ℝ := Te * (c * (dx ^ 2 + dt))
 
+/-- `h7` 结论中的常数余项恰为 `C7const`。 -/
+theorem C7const_eq (c Te dx dt : ℝ) :
+    C7const c Te dx dt = Te * (c * (dx ^ 2 + dt)) := rfl
+
 /-- `h7` 常数余项非负（`c,Δt,Te ≥ 0`）。 -/
 theorem C7const_nonneg {c Te dx dt : ℝ} (hc : 0 ≤ c) (hdt : 0 ≤ dt)
     (hTe : 0 ≤ Te) : 0 ≤ C7const c Te dx dt := by
