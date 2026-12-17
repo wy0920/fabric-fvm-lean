@@ -218,6 +218,11 @@ These points are also stated in `README.md`, Section 4.
 | Full paper-error-equation budget: `MasterErrorEqsFull` + lag-free `J5rest` budget ⇒ master inequality with `J₁(dGamS)` and `J5(dGamCE)` | `master_tested_of_budget_Full` | `FullBudget` | proved |
 | Summed version of the full-error-equation (`dGamS` + `dGamCE`) master budget | `master_tested_summed_of_budget_Full` | `FullBudget` | proved |
 | Full paper-literal top-level Theorem 1: `MasterErrorEqsFull` (`dGamCE` + `dGamS`) + lag-free `J5rest` budget + `h1` for `J₁(dGamS)` + `h5` for `J₅(dGamCE)` | `theorem1_of_budget_Full` | `Theorem1FromBudgetFull` | proved |
+| Exact-coefficient interior model: exact data `ExactInteriorData` (exact solution/coefficients and exact cell relations with remainders `R₁,R₂,R₃`) | `ExactInteriorData`, `exactA`, `exactB`, `exactGamCE` | `ExactInterior` | structure/defs |
+| Interior T error equation with explicit `RT_T` (exact-minus-scheme coefficient errors + `R₁` + `(Cv−CvE)δ_t T_ex`) | `ExactInteriorData.error_T_int` | `ExactInterior` | proved |
+| Interior Ca error equation with explicit `RT_C` | `ExactInteriorData.error_Ca_int` | `ExactInterior` | proved |
+| Interior W error equation with explicit `RT_W` | `ExactInteriorData.error_W_int` | `ExactInterior` | proved |
+| Difference-operator linearity helpers for exact RT bookkeeping | `fluxDiv_sub_left`, `divX_sub`, `diffDiv_sub_left`, `DeltaX_sub` | `ExactInterior` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -253,7 +258,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 532 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 539 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
