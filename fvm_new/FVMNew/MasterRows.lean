@@ -655,4 +655,175 @@ theorem master_Ca_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
   simp only [mul_add, add_mul, Finset.sum_add_distrib]
   ring
 
+/-! ### `ip` 的线性性与 `Γ_s` / `Γ_ce` 分量的 `ip` 形式 -/
+
+theorem ip_add_right {M : ℕ} {dx : ℝ} (f g h : Grid) :
+    ip M dx f (fun j => g j + h j) = ip M dx f g + ip M dx f h := by
+  unfold ip
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+theorem ip_sub_right {M : ℕ} {dx : ℝ} (f g h : Grid) :
+    ip M dx f (fun j => g j - h j) = ip M dx f g - ip M dx f h := by
+  unfold ip
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+theorem ip_mul_left_eq_mul_right {M : ℕ} {dx : ℝ} (c f g : Grid) :
+    ip M dx (fun j => c j * f j) g = ip M dx f (fun j => c j * g j) := by
+  unfold ip
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+theorem ip_mul_left_eq_mul_right_assoc {M : ℕ} {dx : ℝ} (c h f v : Grid) :
+    ip M dx (fun j => c j * f j) (fun j => h j * v j)
+      = ip M dx f (fun j => c j * h j * v j) := by
+  unfold ip
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- `T` 行 `Γ_s` 分量 = `ip (λ·Γ_s 误差) (μ_Tδ_te)`。 -/
+theorem TgamSComp_eq_ip {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    TgamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = ip M dx (fun j => co.lam k j * gamSerr p nc co k j Tex T Caex Ca)
+          (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+  unfold TgamSComp ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+        * (co.lam k j * gamSerr p nc co k j Tex T Caex Ca)
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))]
+  ring
+
+/-- `Ca` 行 `Γ_s` 分量 = `−ip (Γ_s 误差) (μ_Cδ_tξ)`。 -/
+theorem CagamSComp_eq_ip {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    CagamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = - ip M dx (fun j => gamSerr p nc co k j Tex T Caex Ca)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+  unfold CagamSComp ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+        * gamSerr p nc co k j Tex T Caex Ca
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))]
+  ring
+
+/-- `T` 行 + `Ca` 行的 `Γ_s` 分量合并成 `J₁` 的网格 `ip` 部分。 -/
+theorem TgamS_add_CagamS_eq_ip {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    TgamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      + CagamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = ip M dx (fun j => gamSerr p nc co k j Tex T Caex Ca)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+  rw [TgamSComp_eq_ip (M := M) hM, CagamSComp_eq_ip (M := M) hM]
+  rw [ip_mul_left_eq_mul_right_assoc (M := M) (dx := dx)
+    (c := fun j => co.lam k j) (h := fun j => muT co nc k j)
+    (f := fun j => gamSerr p nc co k j Tex T Caex Ca)
+    (v := fun j => dtDiff dt (sub2 Tex T) k j)]
+  rw [ip_sub_right (M := M) (dx := dx)
+    (f := fun j => gamSerr p nc co k j Tex T Caex Ca)
+    (g := fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    (h := fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)]
+  ring
+
+/-- `T` 行 + `Ca` 行 `Γ_s` 分量 = `J₁`（取 `tq=tR=0`、`GamSEx=gamSerr`、`GamS=0`）。 -/
+theorem TgamS_add_CagamS_eq_J1 {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    TgamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      + CagamSComp p dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k 0 0
+          (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0) := by
+  rw [TgamS_add_CagamS_eq_ip (M := M) hM]
+  rw [ip_sub_right (M := M) (dx := dx)
+    (f := fun j => gamSerr p nc co k j Tex T Caex Ca)
+    (g := fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    (h := fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)]
+  rw [← ip_mul_left_eq_mul_right_assoc (M := M) (dx := dx)
+    (c := fun j => co.lam k j) (h := fun j => muT co nc k j)
+    (f := fun j => gamSerr p nc co k j Tex T Caex Ca)
+    (v := fun j => dtDiff dt (sub2 Tex T) k j)]
+  unfold J1
+  simp
+
+/-- `T` 行 `Γ_ce` 分量 = `ip (λ·Γ_ce 误差) (μ_Tδ_te)`。 -/
+theorem TgamCEComp_eq_ip {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    TgamCEComp dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = ip M dx (fun j => co.lam k j * gamCEerr co k j Tex T Caex Ca)
+          (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j) := by
+  unfold TgamCEComp gamCEerr ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+        * (co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+          + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j)))
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))]
+  ring
+
+/-- `Ca` 行 `Γ_ce` 分量 = `−ip (Γ_ce 误差) (μ_Cδ_tξ)`。 -/
+theorem CagamCEComp_eq_ip {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    CagamCEComp dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      = - ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+  unfold CagamCEComp gamCEerr ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+        * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+          + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))]
+  ring
+
+/-- `W` 行 `Γ_ce` 分量 = `ip (Γ_ce 误差) (δ_tζ)`。 -/
+theorem WgamCEComp_eq_ip {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    WgamCEComp dx dt co (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+        (Wex := Wex) k
+      = ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+          (fun j => dtDiff dt (sub2 Wex W) k j) := by
+  unfold WgamCEComp gamCEerr ip
+  rw [sum_range_eq_zero_Ico_last hM (fun j => wMac M dx j
+        * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+          + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+        * dtDiff dt (sub2 Wex W) k j)]
+  ring
+
+/-- 三行 `Γ_ce` 分量合并 = `ip (Γ_ce 误差) (λμ_Tδ_te − μ_Cδ_tξ + δ_tζ)`。 -/
+theorem gamCE_components_eq_ip {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M) :
+    TgamCEComp dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      + CagamCEComp dx dt co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+      + WgamCEComp dx dt co (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k
+      = ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+          (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+            - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+            + dtDiff dt (sub2 Wex W) k j) := by
+  rw [TgamCEComp_eq_ip (M := M) hM, CagamCEComp_eq_ip (M := M) hM,
+    WgamCEComp_eq_ip (M := M) (nc := nc) hM]
+  rw [ip_mul_left_eq_mul_right_assoc (M := M) (dx := dx)
+    (c := fun j => co.lam k j) (h := fun j => muT co nc k j)
+    (f := fun j => gamCEerr co k j Tex T Caex Ca)
+    (v := fun j => dtDiff dt (sub2 Tex T) k j)]
+  rw [ip_add_right (M := M) (dx := dx)
+    (f := fun j => gamCEerr co k j Tex T Caex Ca)
+    (g := fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+      - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+    (h := fun j => dtDiff dt (sub2 Wex W) k j)]
+  rw [ip_sub_right (M := M) (dx := dx)
+    (f := fun j => gamCEerr co k j Tex T Caex Ca)
+    (g := fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+    (h := fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)]
+  ring
+
 end FVMNew
