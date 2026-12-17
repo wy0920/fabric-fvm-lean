@@ -232,4 +232,16 @@ theorem hJ2_of_J2RHSOf {M N l : ℕ} {p : Params} {dx dt : ℝ}
   intro k _
   exact le_refl _
 
+/-- `hC` 的一致性特例：当 `C₁=…=C₇=0` 且 `CE'=Csum'=M2'=0` 时，账本不等式自动成立。 -/
+theorem hC_of_zeroC {E H : ℕ → ℝ} {D2 dt : ℝ} {l : ℕ} :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          ((0 : ℝ) + 0 + 0 + 0 + 0)) + 0 + 0
+        ≤ 0 * (E (m + 1) + E m)
+          + 0 * dt * (∑ k ∈ Finset.range (m + 1),
+              (H (k + 1) + H k + E k))
+          + 0 * D2 := by
+  intro m _
+  simp
+
 end FVMNew
