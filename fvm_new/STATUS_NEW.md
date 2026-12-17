@@ -100,3 +100,13 @@
 `C2_variable_absorption`（经 `C2expr_eq` 与 `hvar`），得到 `hCCE/hCCsum/hCM2`
 形式的 `hC` 结论，常数分别为
 `C1const`、`C3K`、`C4K`、`C5K`、`C6K`、`C7const`。
+
+## 与 `theorem1_of_exactFamily` 对接（下一步）
+
+`hC_of_all_slots` 的结论直接对应 `theorem1_of_exactFamily` 的 `hC` 参数：取
+`E := fun k => E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)`，
+`C1 := C1expr ...`，`C2 := C2expr ...`，`C3 := C3expr ...`，
+`C4 := C4expr ...`，`C5 := C5expr ...`，`C6 := C6seq ...`，`C7 := C7seq ...`，
+以及 `CE' := hCCE ...`、`Csum' := hCCsum ...`、`M2' := hCM2 ...`。
+其余 `hH2/hTseq/hvar/hT2le` 等参数保持不变。尚未写出把 `hC_of_all_slots`
+注入 `theorem1_of_exactFamily` 的最终包装定理。
