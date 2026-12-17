@@ -1813,6 +1813,14 @@ theorem C7const_nonneg {c Te dx dt : ℝ} (hc : 0 ≤ c) (hdt : 0 ≤ dt)
   have hsq : 0 ≤ dx ^ 2 := sq_nonneg dx
   exact mul_nonneg hTe (mul_nonneg hc (by linarith))
 
+/-- `h₇` 槽位的常数序列 `C7seq := fun _ => C7const c Te dx dt`。 -/
+noncomputable def C7seq (c Te dx dt : ℝ) : ℕ → ℝ := fun _ => C7const c Te dx dt
+
+/-- `h₇` 槽位界：`C7seq c Te dx dt m ≤ C7const c Te dx dt`。 -/
+theorem C7_slot_bound {c Te dx dt : ℝ} {l : ℕ} :
+    ∀ m ≤ l, C7seq c Te dx dt m ≤ C7const c Te dx dt := by
+  intro m _
+  exact le_rfl
 /-- 把 `C ≤ K·H^{k+1}`（`K≥0`）转成 `hC_of_component_bounds` 的混合型：
 `C ≤ (K/Δt)Δt(H^{k+1}+H^k+E0^k)`。 -/
 theorem Hglob_bound_to_mixed {C K dt H1 H0 E0k : ℝ}
