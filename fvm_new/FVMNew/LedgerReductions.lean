@@ -1350,6 +1350,29 @@ theorem C1_mixed_absorption_const {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     (K1 := C1const Rf Cb S D n1 n2)
     hdt (C1const_nonneg hRf hCb) hC1 hE0k hE0k1 hHk hHk1
 
+/-- `h₁` 槽位中的 `C₁` 序列表达式（`C1const + C1coef·(E0^k+E0^{k+1})`）。 -/
+noncomputable def C1expr {M N : ℕ} {dx dt Rf : ℝ}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps CG cTm cC Cb S D n1 n2 : ℝ}
+    (etaSq : ℕ → ℝ) (k : ℕ) : ℝ :=
+  C1const Rf Cb S D n1 n2 + C1coef eps CG cTm cC dt
+    * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+      + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+          (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+
+/-- `C1expr` 展开等式。 -/
+theorem C1expr_eq {M N : ℕ} {dx dt Rf : ℝ}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps CG cTm cC Cb S D n1 n2 : ℝ}
+    (etaSq : ℕ → ℝ) (k : ℕ) :
+    C1expr (M := M) (N := N) (dx := dx) (dt := dt) (Rf := Rf) (Tex := Tex) (T := T)
+        (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+        (eps := eps) (CG := CG) (cTm := cTm) (cC := cC) (Cb := Cb)
+        (S := S) (D := D) (n1 := n1) (n2 := n2) etaSq k
+      = C1const Rf Cb S D n1 n2 + C1coef eps CG cTm cC dt
+          * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+            + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1))) := rfl
 /-- 序列级 `C₁` 槽位界（供 `hC_of_named_component_bounds_hvar` 的 `hC1` 使用）：
 `C1const+C1coef·(E0^k+E0^{k+1})` 的混合吸收对 `k≤l` 逐点成立。 -/
 theorem C1_slot_bound {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
