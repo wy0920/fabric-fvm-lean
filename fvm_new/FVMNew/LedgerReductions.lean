@@ -2112,4 +2112,35 @@ theorem C6_slot_bound_l {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
     (fun k hk => hslopeW k (le_trans hk hm))
     (fun k hk => hb0 k (le_trans hk hm))
     (fun k hk => hbM k (le_trans hk hm))
+/-- `h7` 的全局常数版：在 `l·Δt≤Te` 下取 `C7 := C7seq c (Te+Δt) dx dt`，
+把 `h7_of_J7_time_sum_bound` 的逐 `m` 版本推广到所有 `m≤l`。 -/
+theorem h7_of_J7_le_const_l {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps c Te : ℝ} (rT0 rTM rC0 rCM rW0 rWM : ℕ → ℝ) {T2 : ℕ → ℝ}
+    (heps : 0 ≤ eps) (hdt : 0 ≤ dt) (hc : 0 ≤ c) (hTe : (l : ℝ) * dt ≤ Te)
+    (hJ7 : ∀ k ≤ l,
+      |J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)|
+        ≤ c * (dx ^ 2 + dt))
+    (hHnn : ∀ m ≤ l, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1))
+    (hT2nn : ∀ m ≤ l, 0 ≤ dt * (∑ k ∈ Finset.range (m + 1), T2 k)) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k))
+        ≤ 2 * eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          + eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k))
+          + C7seq c (Te + dt) dx dt m := by
+  intro m hm
+  have hTe_m : ((m : ℝ) + 1) * dt ≤ Te + dt := by
+    have hml : (m : ℝ) ≤ l := by exact_mod_cast hm
+    nlinarith [hTe, hdt, hml]
+  have h := h7_of_J7_time_sum_bound (M := M) (N := N) (p := p) (dx := dx)
+    (dt := dt) (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+    (Tex := Tex) (Caex := Caex) (Wex := Wex) (eps := eps) (c := c) (Te := Te + dt)
+    (m := m) rT0 rTM rC0 rCM rW0 rWM heps hdt hc hTe_m
+    (fun k hk => hJ7 k (le_trans hk hm)) (hHnn m hm) (hT2nn m hm)
+  simpa [C7seq, C7const] using h
+
 end FVMNew
