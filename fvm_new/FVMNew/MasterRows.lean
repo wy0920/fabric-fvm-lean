@@ -310,4 +310,39 @@ theorem master_Ca_row {p : Params} {M N : ℕ} {dx dt : ℝ}
   rw [hI, hb0', hbM']
   ring
 
+/-- **三行合并**：若 `T`,`Ca`,`W` 三行的储存项恒等式右端分别为 `rT,rCa,rW`
+（内点 + 两个边界），则 `storageMac = rT + rCa + rW`。 -/
+theorem storageMac_eq_of_rows {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} (hM : 1 ≤ M)
+    {rT rCa rW : ℝ}
+    (hT : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+              * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+              * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+          + wMac M dx 0 * (co.Cv k 0 * dtDiff dt (sub2 Tex T) k 0)
+              * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+          + wMac M dx M * (co.Cv k M * dtDiff dt (sub2 Tex T) k M)
+              * (muT co nc k M * dtDiff dt (sub2 Tex T) k M) = rT)
+    (hCa : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+              * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+              * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+          + wMac M dx 0 * (co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+              * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+          + wMac M dx M * (co.eps k M * dtDiff dt (sub2 Caex Ca) k M)
+              * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M) = rCa)
+    (hW : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+              * (p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j)
+              * dtDiff dt (sub2 Wex W) k j)
+          + wMac M dx 0 * (p.rho * (1 - co.eps k 0) * dtDiff dt (sub2 Wex W) k 0)
+              * dtDiff dt (sub2 Wex W) k 0
+          + wMac M dx M * (p.rho * (1 - co.eps k M) * dtDiff dt (sub2 Wex W) k M)
+              * dtDiff dt (sub2 Wex W) k M = rW) :
+    storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      = rT + rCa + rW := by
+  have hsplit := storageMac_split (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) hM
+  linarith [hsplit, hT, hCa, hW]
+
 end FVMNew
