@@ -1253,4 +1253,16 @@ theorem C7const_nonneg {c Te dx dt : ℝ} (hc : 0 ≤ c) (hdt : 0 ≤ dt)
   have hsq : 0 ≤ dx ^ 2 := sq_nonneg dx
   exact mul_nonneg hTe (mul_nonneg hc (by linarith))
 
+/-- 把 `C ≤ K·H^{k+1}`（`K≥0`）转成 `hC_of_component_bounds` 的混合型：
+`C ≤ (K/Δt)Δt(H^{k+1}+H^k+E0^k)`。 -/
+theorem Hglob_bound_to_mixed {C K dt H1 H0 E0k : ℝ}
+    (hdt : 0 < dt) (hK : 0 ≤ K) (hH0 : 0 ≤ H0) (hE0 : 0 ≤ E0k)
+    (hC : C ≤ K * H1) :
+    C ≤ (K / dt) * dt * (H1 + H0 + E0k) := by
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  have hR : (K / dt) * dt * (H1 + H0 + E0k) = K * (H1 + H0 + E0k) := by
+    field_simp [hdtne]
+  rw [hR]
+  nlinarith [hC, hK, hH0, hE0]
+
 end FVMNew
