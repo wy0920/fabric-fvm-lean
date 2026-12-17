@@ -1106,6 +1106,21 @@ theorem weighted_sum_le_const {C : ℕ → ℝ} {dt Te K : ℝ} {m : ℕ}
 noncomputable def C1coef (eps CG cTm cC dt : ℝ) : ℝ :=
   eps * CG / 2 + (cTm ^ 2 + cC ^ 2) / (eps * dt ^ 2)
 
+/-- `h1` 的常数项（`J1_le_pieces` 的几何/径向常数部分）。 -/
+noncomputable def C1const (Rf Cb S D n1 n2 : ℝ) : ℝ :=
+  1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2)
+    + 4 * Cb * (S ^ 2 + D ^ 2)
+    + (n1 ^ 2 + n2 ^ 2 / Rf ^ 4)
+
+/-- `C1const ≥ 0`（`Rf>0, Cb≥0`）。 -/
+theorem C1const_nonneg {Rf Cb S D n1 n2 : ℝ}
+    (hRf : 0 < Rf) (hCb : 0 ≤ Cb) : 0 ≤ C1const Rf Cb S D n1 n2 := by
+  unfold C1const
+  have h1 : 0 ≤ 1 / (4 * Rf ^ 2) * (n1 ^ 2 + n2 ^ 2) := by positivity
+  have h2 : 0 ≤ 4 * Cb * (S ^ 2 + D ^ 2) := by positivity
+  have h3 : 0 ≤ n1 ^ 2 + n2 ^ 2 / Rf ^ 4 := by positivity
+  linarith
+
 /-- `h1` 的 `C₁` 状态项与 `E0`/`Hglob` 混合吸收形式（常数项 `K1` 保留）。 -/
 theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
