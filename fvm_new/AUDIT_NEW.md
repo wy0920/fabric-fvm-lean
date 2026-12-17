@@ -209,6 +209,8 @@ These points are also stated in `README.md`, Section 4.
 | `J₅` with full `ΔΓ_ce` split as `ip gamCEerr + J5restDelta` (rest includes lag weighted term) | `J5restDelta`, `J5_eq_tangent_add_rest_delta` | `J5Lag` | proved |
 | Master budget with full-`ΔΓ_ce` lag term included in `J5restDelta`, single-layer and summed | `master_tested_of_budget_J5restDelta`, `master_tested_summed_of_budget_J5restDelta` | `J5Lag` | proved |
 | Paper-literal error equations using full `dGamCE` (`MasterErrorEqsDGam`) and conversion to `MasterErrorEqs` by moving lag terms into RT (T/W add, Ca subtract) | `MasterErrorEqsDGam`, `MasterErrorEqsDGam.toMasterErrorEqs` | `J5Lag` | proved |
+| RT component shift identities when lag is moved into RT (`TrtComp_shift`, `CartComp_shift`, `WrtComp_shift`, `ip_lag_combine`) | `TrtComp_shift`, `CartComp_shift`, `WrtComp_shift`, `ip_lag_combine` | `J5LagBudget` | proved |
+| Paper-literal budget path: `MasterErrorEqsDGam` + lag-free `J5rest` budget ⇒ master inequality with `J5(dGamCE)` (conclusion has full `ΔΓ_ce`) | `master_tested_of_budget_J5lag` | `J5LagBudget` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -243,7 +245,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 519 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 524 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
