@@ -1254,6 +1254,13 @@ theorem C5expr_eq {M N : ℕ} {dx dt : ℝ}
             + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
                 (sub2 Wex W (k + 1)) (etaSq (k + 1)))
         + CD * D2 := rfl
+/-- `C₅` 槽位常数项 `K5 = CD·D2`。 -/
+noncomputable def C5K (CD D2 : ℝ) : ℝ := CD * D2
+
+/-- `C5K ≥ 0`。 -/
+theorem C5K_nonneg {CD D2 : ℝ} (hCD : 0 ≤ CD) (hD2 : 0 ≤ D2) : 0 ≤ C5K CD D2 := by
+  unfold C5K
+  exact mul_nonneg hCD hD2
 /-- `h5` 的 `C₅` 状态项与 `E0`/`Hglob` 混合吸收形式：
 `K(E0^k+E0^{k+1})+CD·D2 ≤ K(E0^{k+1}−E0^k)+ (2K/Δt)Δt(H^{k+1}+H^k+E0^k)+CD·D2`。 -/
 theorem C5_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
@@ -1936,6 +1943,21 @@ theorem C6seq_eq {M N : ℕ} {dx dt : ℝ}
               * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
           + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
               * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))) := rfl
+/-- `h₆` 槽位在 `l·Δt≤Te` 口径下的常数界 `K6 = (Te+Δt)·C6const`。 -/
+noncomputable def C6K (eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM Te dt : ℝ) : ℝ :=
+  (Te + dt) * C6const eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM
+
+/-- `C6K ≥ 0`。 -/
+theorem C6K_nonneg {eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM Te dt : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hST : 0 ≤ ST) (hSC : 0 ≤ SC) (hSW : 0 ≤ SW)
+    (hSB0 : 0 ≤ SB0) (hSBM : 0 ≤ SBM)
+    (hTe : 0 ≤ Te) (hdt : 0 ≤ dt) :
+    0 ≤ C6K eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM Te dt := by
+  unfold C6K
+  exact mul_nonneg (by linarith)
+    (C6const_nonneg hdx heps hK1 hK2 hK3 hK4 hK5 hST hSC hSW hSB0 hSBM)
 /-- `h6` 的逐层 `C₆` 常数余项整体吸收：以精确解的五个常数界
 `ST,SC,SW,SB0,SBM` 表示 `C₆^k ≤ C6const`，并由 `(m+1)Δt≤Te` 得
 `Δt·Σ_{k≤m} C₆^k ≤ Te·C6const`。 -/
