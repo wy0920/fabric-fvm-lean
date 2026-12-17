@@ -1403,6 +1403,8 @@ theorem C2expr_hC2eq {M N : ℕ} {p : Params} {dx dt : ℝ}
               (T := T) (Ca := Ca) k k) := by
   intro k _
   exact C2expr_eq k C
+
+/-- `h₂` 的 `C₂` 逐层吸收（`Hgrad`/`Bnd` 关系假设形式；`hvar` 版本见 `C2_variable_absorption`）。 -/
 theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
     {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
