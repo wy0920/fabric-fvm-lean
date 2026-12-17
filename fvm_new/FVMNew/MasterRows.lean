@@ -2,6 +2,7 @@ import FVMNew.GradTime
 import FVMNew.BdryStepDt
 import FVMNew.MasterLHS
 import FVMNew.ErrorEq2
+import FVMNew.EnergyStepW
 
 /-!
 # Master tested inequality：逐行组装（先做 `W` 行）
@@ -947,6 +948,186 @@ theorem grad_robin_components_eq_J2 {M N : ℕ} {p : Params} {dx dt : ℝ}
     CarobComp_eq (M := M) (p := p) dx dt co nc (Ca := Ca) (Caex := Caex) (k := k)]
   rw [J2_eq (M := M) (dx := dx) (dt := dt) (p := p) (co := co) (nc := nc)
     (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k) hdx hM]
+  ring
+
+/-! ### 对流项与 `J₃` 的对应 -/
+
+/-- 对流组合恒等式：`fluxDiv(−A)e + e·divX(A) = −½(A_j δ_x e_j + A_{j−1} δ_x e_{j−1})`。 -/
+theorem conv_factor {dx : ℝ} (hdx : dx ≠ 0) (A : ℕ → ℝ) (e : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    fluxDiv dx (fun i => -A i) e j + e j * divX dx A j
+      = -(1 / 2) * (A j * dxDiff dx e j + A (j - 1) * dxDiff dx e (j - 1)) := by
+  have h1 : j - 1 + 1 = j := Nat.sub_add_cancel hj
+  unfold fluxDiv divX avg dxDiff
+  simp only [h1]
+  field_simp
+  ring
+
+/-- 对流项指标恒等式（边界 + 内点 → `j<M` 的平均测试）。 -/
+theorem sum_Ico_conv_identity {M : ℕ} (hM : 1 ≤ M) (C v : ℕ → ℝ) :
+    C 0 * v 0 + C (M - 1) * v M
+      + (∑ j ∈ Finset.Ico 1 M, (C j + C (j - 1)) * v j)
+      = ∑ j ∈ Finset.range M, C j * (v j + v (j + 1)) := by
+  rw [sum_Ico_eq_range_succ hM (fun j => (C j + C (j - 1)) * v j)]
+  have hM1 : M - 1 + 1 = M := Nat.sub_add_cancel hM
+  have hsum : (∑ i ∈ Finset.range (M - 1), (C (i + 1) + C (i + 1 - 1)) * v (i + 1))
+      = (∑ i ∈ Finset.range (M - 1), C (i + 1) * v (i + 1))
+        + (∑ i ∈ Finset.range (M - 1), C i * v (i + 1)) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    have h : i + 1 - 1 = i := by omega
+    rw [h]
+    ring
+  rw [hsum]
+  have hR : (∑ j ∈ Finset.range M, C j * (v j + v (j + 1)))
+      = (∑ j ∈ Finset.range M, C j * v j) + (∑ j ∈ Finset.range M, C j * v (j + 1)) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [hR]
+  have hL1 : (C 0 * v 0 + ∑ i ∈ Finset.range (M - 1), C (i + 1) * v (i + 1))
+      = ∑ j ∈ Finset.range M, C j * v j := by
+    have h := Finset.sum_range_succ' (fun j => C j * v j) (M - 1)
+    rw [hM1] at h
+    linarith [h]
+  have hL2 : ((∑ i ∈ Finset.range (M - 1), C i * v (i + 1)) + C (M - 1) * v M)
+      = ∑ j ∈ Finset.range M, C j * v (j + 1) := by
+    have h := Finset.sum_range_succ (fun j => C j * v (j + 1)) (M - 1)
+    rw [hM1] at h
+    linarith [h]
+  linarith [hL1, hL2]
+
+/-- **一般对流分量**：内点 `fluxDiv(−A)+e·divX(A)`、两边界通量与 `dx·Σ A δ_x e·avg v` 的对应。 -/
+theorem conv_comp_eq {M : ℕ} {dx : ℝ} (hdx : dx ≠ 0) (hM : 1 ≤ M)
+    (A : ℕ → ℝ) (e v : Grid) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (fluxDiv dx (fun i => -A i) e j + e j * divX dx A j) * v j)
+      + wMac M dx 0 * ((-(A 0)) * dxDiff dx e 0) * v 0
+      + wMac M dx M * ((-(A (M - 1))) * dxDiff dx e (M - 1)) * v M
+      = dx * (∑ j ∈ Finset.range M, (-(A j)) * dxDiff dx e j * avg v j) := by
+  set C : ℕ → ℝ := fun j => A j * dxDiff dx e j with hC
+  have hInt : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (fluxDiv dx (fun i => -A i) e j + e j * divX dx A j) * v j)
+      = ∑ j ∈ Finset.Ico 1 M, - (dx / 2) * ((C j + C (j - 1)) * v j) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    simp only [Finset.mem_Ico] at hj
+    have hj1 : 1 ≤ j := hj.1
+    have hjM : j ≠ M := by have := hj.2; omega
+    rw [wMac_eq (M := M) (dx := dx) hj1 hjM]
+    rw [conv_factor (dx := dx) hdx A e hj1]
+    rw [hC]
+    ring
+  have hB : wMac M dx 0 * ((-(A 0)) * dxDiff dx e 0) * v 0
+        + wMac M dx M * ((-(A (M - 1))) * dxDiff dx e (M - 1)) * v M
+      = - (dx / 2) * (C 0 * v 0 + C (M - 1) * v M) := by
+    rw [wMac_zero M dx, wMac_last M dx, hC]
+    ring
+  have hsumneg : (∑ j ∈ Finset.Ico 1 M, - (dx / 2) * ((C j + C (j - 1)) * v j))
+      = - (dx / 2) * (∑ j ∈ Finset.Ico 1 M, (C j + C (j - 1)) * v j) := by
+    rw [Finset.mul_sum]
+  have hid := sum_Ico_conv_identity (M := M) hM C v
+  calc (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (fluxDiv dx (fun i => -A i) e j + e j * divX dx A j) * v j)
+        + wMac M dx 0 * ((-(A 0)) * dxDiff dx e 0) * v 0
+        + wMac M dx M * ((-(A (M - 1))) * dxDiff dx e (M - 1)) * v M
+      = ∑ j ∈ Finset.Ico 1 M, - (dx / 2) * ((C j + C (j - 1)) * v j)
+          - (dx / 2) * (C 0 * v 0 + C (M - 1) * v M) := by
+        linarith [hInt, hB]
+    _ = - (dx / 2) * (C 0 * v 0 + C (M - 1) * v M
+          + (∑ j ∈ Finset.Ico 1 M, (C j + C (j - 1)) * v j)) := by
+        rw [hsumneg]
+        ring
+    _ = - (dx / 2) * (∑ j ∈ Finset.range M, C j * (v j + v (j + 1))) := by
+        rw [hid]
+    _ = dx * (∑ j ∈ Finset.range M, (-(A j)) * dxDiff dx e j * avg v j) := by
+        conv_lhs => rw [Finset.mul_sum]
+        conv_rhs => rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [hC]
+        unfold avg
+        ring
+
+theorem TconvComp_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Tex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    TconvComp p dx dt co nc (T := T) (Tex := Tex) k
+      = dx * (∑ j ∈ Finset.range M,
+          (-(co.epsH k j * co.u k j * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) j
+            * avg (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j) := by
+  unfold TconvComp
+  exact conv_comp_eq (M := M) hdx hM
+    (fun j => co.epsH k j * co.u k j * p.Cva)
+    (sub2 Tex T (k + 1)) (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+
+theorem CaconvComp_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    CaconvComp p dx dt co nc (Ca := Ca) (Caex := Caex) k
+      = dx * (∑ j ∈ Finset.range M,
+            (-(co.epsH k j * co.u k j)) * dxDiff dx (sub2 Caex Ca (k + 1)) j
+              * avg (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j)
+        - dx * (∑ j ∈ Finset.Ico 1 M,
+            divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+              * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+  unfold CaconvComp
+  have hconv := conv_comp_eq (M := M) hdx hM
+    (fun j => co.epsH k j * co.u k j)
+    (sub2 Caex Ca (k + 1)) (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)
+  have hdiff : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j)
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      = dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+            * muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    simp only [Finset.mem_Ico] at hj
+    rw [wMac_eq (M := M) (dx := dx) hj.1 (by omega)]
+    ring
+  linarith [hconv, hdiff]
+
+theorem WconvComp_eq {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    WconvComp dx dt co (W := W) (Wex := Wex) k
+      = - dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j) := by
+  unfold WconvComp
+  have h : (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j)
+        * dtDiff dt (sub2 Wex W) k j)
+      = dx * (∑ j ∈ Finset.Ico 1 M,
+          divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+            * dtDiff dt (sub2 Wex W) k j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    simp only [Finset.mem_Ico] at hj
+    rw [wMac_eq (M := M) (dx := dx) hj.1 (by omega)]
+    ring
+  rw [h]
+  ring
+
+/-- **三行对流分量合并 = `J₃`**。 -/
+theorem conv_components_eq_J3 {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    TconvComp p dx dt co nc (T := T) (Tex := Tex) k
+      + CaconvComp p dx dt co nc (Ca := Ca) (Caex := Caex) k
+      + WconvComp dx dt co (W := W) (Wex := Wex) k
+      = J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k := by
+  rw [TconvComp_eq (M := M) (p := p) (T := T) (Tex := Tex) hdx hM,
+    CaconvComp_eq (M := M) (p := p) (Ca := Ca) (Caex := Caex) hdx hM,
+    WconvComp_eq (M := M) (W := W) (Wex := Wex) hdx hM]
+  unfold J3
+  simp only [mul_add, add_mul, Finset.sum_add_distrib]
   ring
 
 end FVMNew

@@ -196,8 +196,9 @@ These points are also stated in `README.md`, Section 4.
 | `Γ_s` components of `T`+`Ca` rows = `J₁` grid `ip` part | `TgamSComp_eq_ip`, `CagamSComp_eq_ip`, `TgamS_add_CagamS_eq_ip`, `TgamS_add_CagamS_eq_J1` | `MasterRows` | proved |
 | `Γ_ce` components of `T`+`Ca`+`W` rows = `ip(Γ_ce err)(λμ_Tδ_te−μ_Cδ_tξ+δ_tζ)` | `TgamCEComp_eq_ip`, `CagamCEComp_eq_ip`, `WgamCEComp_eq_ip`, `gamCE_components_eq_ip` | `MasterRows` | proved |
 | Gradient and Robin components = `J₂` minus the `D_node−D_half` boundary corrections | `grad_comp_eq`, `TgradComp_eq`, `CagradComp_eq`, `WgradComp_eq`, `TrobComp_eq`, `CarobComp_eq`, `grad_robin_components_eq_J2` | `MasterRows` | proved |
+| Convection components of `T`+`Ca`+`W` rows = `J₃` | `conv_factor`, `sum_Ico_conv_identity`, `conv_comp_eq`, `TconvComp_eq`, `CaconvComp_eq`, `WconvComp_eq`, `conv_components_eq_J3` | `MasterRows` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 453 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 460 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
