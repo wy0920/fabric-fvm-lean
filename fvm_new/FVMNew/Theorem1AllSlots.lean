@@ -61,8 +61,7 @@ theorem theorem1_of_exactFamily_allSlots {M N : ℕ} {p : Params} {dx dt Rf : �
     (hc0 : 0 < c0) (hc01 : c0 ≤ 1) (heps : 0 < eps) (heps6 : eps ≤ 1 / 6)
     (heps32 : eps ≤ c0 / 32)
     (hTe : (l : ℝ) * dt ≤ Te)
-    (hCvar : 0 ≤ Cvar) (hD2 : 0 ≤ D2) (hM2' : 0 ≤ M2')
-    (hCsum' : 0 ≤ Csum') (hK : 0 ≤ K)
+    (hCvar : 0 ≤ Cvar) (hD2 : 0 ≤ D2) (hK : 0 ≤ K)
     (hM0pos : 0 < ((max Cvar 0) + Csum') + K)
     (hsmall : (((max Cvar 0) + Csum') + K) * dt ≤ 1 / 4)
     (hH0 : Hglob p dx co nc Tex T Caex Ca Wex W 0 = 0)
@@ -221,6 +220,28 @@ theorem theorem1_of_exactFamily_allSlots {M N : ℕ} {p : Params} {dx dt Rf : �
     have hk := congrFun hEdef k
     rw [← hk]
     exact hEnn k
+  have hC1nn : 0 ≤ C1coef eps CG cTm cC dt :=
+    C1coef_nonneg heps hdt hCG hcTm hcC
+  have hC5nn : 0 ≤ C5coef eps Ec cT cTm cC dt :=
+    C5coef_nonneg heps hdt hEc hcT hcTm hcC
+  have hK3nn : 0 ≤ C3K eps cTm cC AmaxT AmaxC KCa KW :=
+    C3K_nonneg heps hcTm hcC hAmaxT hAmaxC hKCa hKW
+  have hTe0 : 0 ≤ Te := by
+    have h : 0 ≤ (l : ℝ) * dt := mul_nonneg (Nat.cast_nonneg l) hdt.le
+    linarith
+  have hK1nn : 0 ≤ C1const Rf Cb S D n1 n2 := C1const_nonneg hRf hCb
+  have hK4nn : 0 ≤ C4K eps cTm cC KA KB KD KW ST SC Sa Sw :=
+    C4K_nonneg heps hcTm hcC hKA hKB hKD hKW hST hSC hSa_nn hSw_nn
+  have hK5nn : 0 ≤ C5K CD D2 := C5K_nonneg hCD hD2pos.le
+  have hK6nn : 0 ≤ C6K eps dx cTm cC K1s K2s K3s K4s K5s ST SC SW SB0 SBM Te dt :=
+    C6K_nonneg hdx heps hK1s hK2s hK3s hK4s hK5s hST hSC hSW hSB0 hSBM hTe0 hdt.le
+  have hK7nn : 0 ≤ C7const c7 Te dx dt := C7const_nonneg hc7 hdt.le hTe0
+  have hCsum_nn : 0 ≤ Csum' := by
+    rw [hCSdef]
+    exact hCCsum_nonneg hdt hC1nn hC5nn hCnn hK3nn hCvar
+  have hM2_nn : 0 ≤ M2' := by
+    rw [hM2def]
+    exact hCM2_nonneg hD2pos hTe0 hdt.le hK1nn hK4nn hK5nn hK6nn hK7nn
   have hC' : ∀ m ≤ l,
       dt * (∑ k ∈ Finset.range (m + 1), (C1 k + C2 k + C3 k + C4 k + C5 k))
           + C6 m + C7 m
@@ -240,6 +261,6 @@ theorem theorem1_of_exactFamily_allSlots {M N : ℕ} {p : Params} {dx dt Rf : �
   exact theorem1_of_exactFamily
     hfam hs hlN hTex hCaex hWex hGam hdTGam hHE hGS hCvE hdTEx hepsE
     hdCaEx hrhosEx hdWEx hR1 hR2 hR3 hJ4 hJ6 hJ7 hrad hdx hdt hM hc0 hc01
-    heps heps6 heps32 hTe hCvar hD2 hM2' hCsum' hK hM0pos hsmall hH0 hHnn
+    heps heps6 heps32 hTe hCvar hD2 hM2_nn hCsum_nn hK hM0pos hsmall hH0 hHnn
     hEnn hT1nn hY0 hTseq hJ2 hvar hT2le h1 h2 h3 h4 h5 h6 h7 hC' hH2
 end FVMNew

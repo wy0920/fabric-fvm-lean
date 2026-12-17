@@ -123,3 +123,7 @@
 `#print axioms FVMNew.hC_of_all_slots` 与
 `#print axioms FVMNew.theorem1_of_exactFamily_allSlots` 均只依赖
 `[propext, Classical.choice, Quot.sound]`（无自定义 axiom）。
+
+Wrapper 强化（round 120）：`theorem1_of_exactFamily_allSlots` 已把
+`hM2' : 0 ≤ M2'` 与 `hCsum' : 0 ≤ Csum'` 两个非负假设删除，改为在证明中用
+`hM2def`/`hCSdef` 与 `hCM2_nonneg`/`hCCsum_nonneg` 自动推出。
