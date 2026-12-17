@@ -977,4 +977,71 @@ theorem C3_le_Hglob_absorption {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hL, hcoeff]
   nlinarith [hT1, hC1, hD1, hW1]
 
+/-- `h4` 的 `C₄` 是**纯常数型**余项（精确解的斜率/中心差分），给定四个常数界即整体由
+常数控制；因此可交给 `hC_of_constant_bounds` 的 `M2'·D2` 吸收。 -/
+theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps KA KB KD KW cTm cC ST SC Sa Sw : ℝ}
+    (heps : 0 < eps)
+    (hKA : 0 ≤ KA) (hKB : 0 ≤ KB) (hKD : 0 ≤ KD) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hST : slopeSq M dx (Tex (k + 1)) ≤ ST)
+    (hSC : slopeSq M dx (Caex (k + 1)) ≤ SC)
+    (hSa : dx * (∑ j ∈ Finset.Ico 1 M,
+        (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2) ≤ Sa)
+    (hSw : dx * (∑ j ∈ Finset.Ico 1 M,
+        (DeltaX dx (Wex (k + 1)) j) ^ 2) ≤ Sw) :
+    KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+      + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+      + dx * (KD / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+          + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (Wex (k + 1)) j) ^ 2))
+    ≤ (KA * ST + KB * SC + KD * Sa + KW * Sw)
+        / (4 * epsScale eps cTm cC) := by
+  have hDpos : 0 < 2 * cTm ^ 2 + 2 * cC ^ 2 + 2 := by
+    nlinarith [sq_nonneg cTm, sq_nonneg cC]
+  have hEpos : 0 < epsScale eps cTm cC := by
+    unfold epsScale
+    exact div_pos heps hDpos
+  have h4Epos : 0 < 4 * epsScale eps cTm cC := by positivity
+  have h1 := mul_le_mul_of_nonneg_left hST
+    (div_nonneg hKA (le_of_lt h4Epos))
+  have h2 := mul_le_mul_of_nonneg_left hSC
+    (div_nonneg hKB (le_of_lt h4Epos))
+  have h3 := mul_le_mul_of_nonneg_left hSa
+    (div_nonneg hKD (le_of_lt h4Epos))
+  have h4 := mul_le_mul_of_nonneg_left hSw
+    (div_nonneg hKW (le_of_lt h4Epos))
+  have hL : KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+      + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+      + dx * (KD / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+          + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (Wex (k + 1)) j) ^ 2))
+      = KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+        + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+        + KD / (4 * epsScale eps cTm cC) * (dx * (∑ j ∈ Finset.Ico 1 M,
+            (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2))
+        + KW / (4 * epsScale eps cTm cC) * (dx * (∑ j ∈ Finset.Ico 1 M,
+            (DeltaX dx (Wex (k + 1)) j) ^ 2)) := by ring
+  have hR : (KA * ST + KB * SC + KD * Sa + KW * Sw)
+      / (4 * epsScale eps cTm cC)
+      = KA * ST / (4 * epsScale eps cTm cC)
+        + KB * SC / (4 * epsScale eps cTm cC)
+        + KD * Sa / (4 * epsScale eps cTm cC)
+        + KW * Sw / (4 * epsScale eps cTm cC) := by
+    field_simp [ne_of_gt h4Epos]
+  have e1 : KA / (4 * epsScale eps cTm cC) * ST
+      = KA * ST / (4 * epsScale eps cTm cC) := by ring
+  have e2 : KB / (4 * epsScale eps cTm cC) * SC
+      = KB * SC / (4 * epsScale eps cTm cC) := by ring
+  have e3 : KD / (4 * epsScale eps cTm cC) * Sa
+      = KD * Sa / (4 * epsScale eps cTm cC) := by ring
+  have e4 : KW / (4 * epsScale eps cTm cC) * Sw
+      = KW * Sw / (4 * epsScale eps cTm cC) := by ring
+  rw [hL, hR, ← e1, ← e2, ← e3, ← e4]
+  nlinarith [h1, h2, h3, h4]
+
 end FVMNew
