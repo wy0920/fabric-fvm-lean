@@ -223,6 +223,11 @@ These points are also stated in `README.md`, Section 4.
 | Interior Ca error equation with explicit `RT_C` | `ExactInteriorData.error_Ca_int` | `ExactInterior` | proved |
 | Interior W error equation with explicit `RT_W` | `ExactInteriorData.error_W_int` | `ExactInterior` | proved |
 | Difference-operator linearity helpers for exact RT bookkeeping | `fluxDiv_sub_left`, `divX_sub`, `diffDiv_sub_left`, `DeltaX_sub` | `ExactInterior` | proved |
+| Exact boundary relations in `ExactInteriorData`: `hTb0/hTbM/hCab0/hCabM/hWb0/hWbM` with exact boundary coefficient `DnodeE` | `ExactInteriorData` | `ExactInterior` | structure fields |
+| Boundary T error equations with explicit `RT0_T`, `RTM_T` | `ExactInteriorData.error_T_b0`, `ExactInteriorData.error_T_bM` | `ExactInterior` | proved |
+| Boundary Ca error equations with explicit `RT0_C`, `RTM_C` | `ExactInteriorData.error_Ca_b0`, `ExactInteriorData.error_Ca_bM` | `ExactInterior` | proved |
+| Boundary W error equations with explicit `RT0_W`, `RTM_W` | `ExactInteriorData.error_W_b0`, `ExactInteriorData.error_W_bM` | `ExactInterior` | proved |
+| `dxDiff` subtraction linearity helper | `dxDiff_sub` | `ExactInterior` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -258,7 +263,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 539 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 546 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
