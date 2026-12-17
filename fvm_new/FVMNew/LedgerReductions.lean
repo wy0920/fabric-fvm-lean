@@ -171,4 +171,179 @@ theorem h7_of_J7_time_sum_bound {M N m : ℕ} {p : Params} {dx dt Rf : ℝ}
     mul_nonneg heps hT2nn
   linarith [hsum, habs, h1, h2]
 
+/-- `J6` 的 `eps` 缩放：`eps / (8/Δx²·(cTm²+cC²+1) + 4/Δx)`。 -/
+def epsScale6 (eps dx cTm cC : ℝ) : ℝ :=
+  eps / (8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx)
+
+/-- 逐层 `J6_le_ledger` ⇒ theorem1 中 `h6` 形状（右端 `C6 = ΔtΣE6`）。 -/
+theorem h6_of_J6_le_ledger {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    (dKe dD dDw dDn dDwn : ℕ → ℕ → ℝ)
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hM : 1 ≤ M) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ k j, |muC co nc k j| ≤ cC)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hdKe : ∀ k, ∀ j ∈ Finset.range M, (dKe k j) ^ 2 ≤ K1)
+    (hdD : ∀ k, ∀ j ∈ Finset.range M, (dD k j) ^ 2 ≤ K2)
+    (hdDw : ∀ k, ∀ j ∈ Finset.range M, (dDw k j) ^ 2 ≤ K3)
+    (hdD0 : ∀ k, (dDn k 0 - dD k 0) ^ 2 ≤ K4)
+    (hdDM : ∀ k, (dDn k M - dD k (M - 1)) ^ 2 ≤ K5)
+    {T2 : ℕ → ℝ} (hT2nn : ∀ m ≤ l, 0 ≤ dt * (∑ k ∈ Finset.range (m + 1), T2 k))
+    (hHnn : ∀ m ≤ l, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k)
+              (dDn k) (dDwn k))
+        ≤ eps * (dt * ((∑ k ∈ Finset.range (m + 1),
+              Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+                (fun i => dtDiff dt (sub2 Caex Ca) i)
+                (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+            + (∑ k ∈ Finset.range (m + 1), T2 k)))
+          + eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          + dt * (∑ k ∈ Finset.range (m + 1),
+              (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+                + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+                + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+                + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                    * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+                + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                    * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))) := by
+  intro m hm
+  have hden : 0 < 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx := by
+    have hx2 : 0 < dx ^ 2 := by positivity
+    have hc : 0 ≤ cTm ^ 2 + cC ^ 2 + 1 := by nlinarith [sq_nonneg cTm, sq_nonneg cC]
+    have h1 : 0 ≤ 8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) :=
+      mul_nonneg (div_nonneg (by norm_num) (le_of_lt hx2)) hc
+    have h2 : 0 < 4 / dx := by positivity
+    linarith
+  have he : 0 < epsScale6 eps dx cTm cC := by
+    unfold epsScale6
+    exact div_pos heps hden
+  have hcoef : epsScale6 eps dx cTm cC *
+      (8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx) = eps := by
+    unfold epsScale6
+    field_simp
+  have hlayer : ∀ k ≤ m,
+      |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+          (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k) (dDn k) (dDwn k)|
+        ≤ eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+          + (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+            + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+            + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+            + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+            + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)) := by
+    intro k hk
+    have h := J6_le_ledger (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+      (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W)
+      (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+      (dKe := dKe k) (dD := dD k) (dDw := dDw k) (dDn := dDn k) (dDwn := dDwn k)
+      (eps := epsScale6 eps dx cTm cC) (K1 := K1) (K2 := K2) (K3 := K3)
+      (K4 := K4) (K5 := K5) (cTm := cTm) (cC := cC)
+      dtEtaSq hdx hM he hK1 hK2 hK3 hK4 hK5 hcTm hcC
+      (hmuT k) (hmu k) (hEta k) (hdKe k) (hdD k) (hdDw k) (hdD0 k) (hdDM k)
+    have hEq : epsScale6 eps dx cTm cC *
+          ((8 / dx ^ 2 * (cTm ^ 2 + cC ^ 2 + 1) + 4 / dx) *
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        = eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k := by
+      rw [← mul_assoc, hcoef]
+    rw [hEq] at h
+    exact h
+  have hsum_abs : (∑ k ∈ Finset.range (m + 1),
+        |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+            (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k) (dDn k) (dDwn k)|)
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+                (fun i => dtDiff dt (sub2 Caex Ca) i)
+                (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+            + (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+              + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+              + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+              + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+              + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))) := by
+    apply Finset.sum_le_sum
+    intro k hk
+    exact hlayer k (by have := Finset.mem_range.mp hk; omega)
+  have hsum_le : dt * (∑ k ∈ Finset.range (m + 1),
+        J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+            (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k) (dDn k) (dDwn k))
+      ≤ dt * (∑ k ∈ Finset.range (m + 1),
+          (eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+                (fun i => dtDiff dt (sub2 Caex Ca) i)
+                (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+            + (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+              + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+              + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+              + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+              + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)))) := by
+    have hsum_J_le_abs : (∑ k ∈ Finset.range (m + 1),
+        J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+            (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k) (dDn k) (dDwn k))
+        ≤ ∑ k ∈ Finset.range (m + 1),
+          |J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k) (dDn k) (dDwn k)| := by
+      apply Finset.sum_le_sum
+      intro k _
+      exact le_abs_self _
+    exact mul_le_mul_of_nonneg_left (le_trans hsum_J_le_abs hsum_abs) hdt
+  have hnonneg1 : 0 ≤ eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1) :=
+    mul_nonneg (le_of_lt heps) (hHnn m hm)
+  have hnonneg2 : 0 ≤ eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k)) :=
+    mul_nonneg (le_of_lt heps) (hT2nn m hm)
+  have hsplit : dt * (∑ k ∈ Finset.range (m + 1),
+        (eps * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+          + (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+            + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+            + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+            + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+            + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))))
+      = eps * (dt * (∑ k ∈ Finset.range (m + 1),
+            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k))
+        + dt * (∑ k ∈ Finset.range (m + 1),
+            (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+              + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+              + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+              + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+              + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+                  * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))) := by
+    rw [Finset.sum_add_distrib, mul_add, ← Finset.mul_sum]
+    ring
+  rw [hsplit] at hsum_le
+  have hgoal : eps * (dt * ((∑ k ∈ Finset.range (m + 1),
+        Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      + (∑ k ∈ Finset.range (m + 1), T2 k)))
+      = eps * (dt * (∑ k ∈ Finset.range (m + 1),
+          Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k))
+        + eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k)) := by ring
+  rw [hgoal]
+  linarith [hsum_le, hnonneg1, hnonneg2]
+
 end FVMNew
