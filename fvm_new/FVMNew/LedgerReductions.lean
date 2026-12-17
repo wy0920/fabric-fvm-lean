@@ -1083,4 +1083,23 @@ theorem C5_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hK5, hE0k, hE0k1, hHk, hHk1]
 
+/-- 逐层常数界求和：若每层 `C k ≤ K` 且 `(m+1)Δt ≤ Te`，则 `Δt·Σ_{k≤m} C k ≤ Te·K`
+（`h₆` 的 `C₆` 常数型余项吸收）。 -/
+theorem weighted_sum_le_const {C : ℕ → ℝ} {dt Te K : ℝ} {m : ℕ}
+    (hdt : 0 ≤ dt) (hTe : ((m : ℝ) + 1) * dt ≤ Te)
+    (hC : ∀ k, k ≤ m → C k ≤ K) (hK : 0 ≤ K) :
+    dt * (∑ k ∈ Finset.range (m + 1), C k) ≤ Te * K := by
+  have hsum : (∑ k ∈ Finset.range (m + 1), C k) ≤ ((m : ℝ) + 1) * K := by
+    calc (∑ k ∈ Finset.range (m + 1), C k)
+        ≤ ∑ _k ∈ Finset.range (m + 1), K := by
+          apply Finset.sum_le_sum
+          intro k hk
+          exact hC k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+      _ = ((m : ℝ) + 1) * K := by simp
+  have hm := mul_le_mul_of_nonneg_left hsum hdt
+  have hTeK := mul_le_mul_of_nonneg_right hTe hK
+  have hring : dt * (((m : ℝ) + 1) * K) = ((m : ℝ) + 1) * dt * K := by ring
+  rw [hring] at hm
+  exact le_trans hm hTeK
+
 end FVMNew

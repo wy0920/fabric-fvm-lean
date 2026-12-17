@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 61 / 629 theorems）
+# Theorem 1 形式化进度盘点（round 62 / 630 theorems）
 
 ## 已闭合的主链
 
@@ -50,4 +50,4 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **629** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **630** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
