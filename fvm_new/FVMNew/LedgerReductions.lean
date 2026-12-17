@@ -1,5 +1,7 @@
 import FVMNew.JInst
 import FVMNew.EnergyTelescope
+import FVMNew.J2Bound
+import FVMNew.PremiseReductions
 
 /-!
 # `h3` / `h4` 的账本归约
@@ -486,5 +488,70 @@ theorem h1_of_J1_le_pieces {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
           (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + eps * T2 := by ring
   rw [hrhs]
   linarith
+
+/-- 由 `J2_le_j2form` 得到 `h2` 对 `J2RHSOf` 的界（显式 `C2` 含 `Hgrad` 和与 `Bnd` 差）。 -/
+theorem h2_of_J2_le_j2form {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hAT : 0 ≤ ∑ j ∈ Finset.range M, co.Ke k j
+        * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+    (hAC : 0 ≤ ∑ j ∈ Finset.range M, co.D_half k j
+        * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+        * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+    (hAW : 0 ≤ ∑ j ∈ Finset.range M,
+        co.Dw k j * (dxDiff dx (dtDiff dt (sub2 Wex W) k) j) ^ 2 * dx)
+    {eps C T2 : ℝ} (dtEtaSq : ℕ → ℝ)
+    (hcap : |∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+          * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+          * dxDiff dx (muT co nc k) j * dx|
+        + |∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+          * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+          * dxDiff dx (muC co nc k) j * dx|
+        + |(muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0|
+        + |(muT co nc k M / RtM p) * sub2 Tex T (k + 1) M * dtDiff dt (sub2 Tex T) k M|
+        + |(muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0 * dtDiff dt (sub2 Caex Ca) k 0|
+        + |(muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M * dtDiff dt (sub2 Caex Ca) k M|
+        + |(co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0|
+        + |(co.D_node k M - co.D_half k (M - 1)) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M|
+        ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+            + C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+                + Hgrad dx co nc Tex T Caex Ca Wex W k k)) :
+    J2RHSOf (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+        + (C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+              + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+          + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+                (T := T) (Ca := Ca) k (k + 1)
+              - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+                (T := T) (Ca := Ca) k k)) := by
+  have h := J2_le_j2form (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k) hdx hdt hM hAT hAC hAW
+    (T1 := Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (T2 := T2) (eps := eps) (C := C) hcap
+  have hb1 := Hbdy_eq (M := M) (N := N) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+    (k := k) (m := k + 1)
+  have hb0 := Hbdy_eq (M := M) (N := N) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+    (k := k) (m := k)
+  unfold J2RHSOf
+  rw [hb1, hb0]
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  field_simp [hdtne]
+  have hm := mul_le_mul_of_nonneg_left h (le_of_lt hdt)
+  field_simp [hdtne] at hm
+  linarith [hm]
 
 end FVMNew
