@@ -194,3 +194,21 @@ The manifest pins the full dependency set, so a single
 ## 6. License
 
 MIT — see `LICENSE`.
+
+### Theorem-1 exact-relation interface (Stage 4)
+
+The end-to-end conditional Theorem 1 is 	heorem1_of_exactFamily
+(FVMNew/Theorem1FromExactFamily.lean). Its hE and hbudget premises are no longer
+free: they are produced from an exact data family ∀ k, ExactInteriorData ... k and
+CoupledSchemeNew by
+
+* masterErrorEqsFull_of_exactInterior / masterErrorEqsFull_all_of_exactFamily
+  (nine exact cell relations + scheme rows ⇒ MasterErrorEqsFull with explicit RTs);
+* udget_eq_of_exactInterior, hbudget_of_exactInterior, hbudget_all_of_exactFamily
+  (T/Ca/W tested RT sums = J4 + J5rest + J6 + J7, under adLHS ≤ tq+tR).
+
+The remaining paper estimates now have reduction interfaces in
+FVMNew/PremiseReductions.lean and FVMNew/LedgerReductions.lean
+(hTseq, hvar, hH2, hT2le, h1–h7, h2/hJ2). A precise list of what is
+proved and what is still a hypothesis is maintained in
+[vm_new/STATUS_NEW.md](fvm_new/STATUS_NEW.md).
