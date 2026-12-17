@@ -345,4 +345,314 @@ theorem storageMac_eq_of_rows {M N : ℕ} {p : Params} {dx dt : ℝ}
     (Wex := Wex) (k := k) hM
   linarith [hsplit, hT, hCa, hW]
 
+/-! ### `W` 行右端的结构化分量 -/
+
+def WgradComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N)
+    {W Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (((∑ j ∈ Finset.range M, co.Dw k j
+            * (dxDiff dx (sub2 Wex W (k + 1)) j) ^ 2 * dx)
+        - (∑ j ∈ Finset.range M, co.Dw k j
+            * (dxDiff dx (sub2 Wex W k) j) ^ 2 * dx)) / (2 * dt)
+      + dt / 2 * (∑ j ∈ Finset.range M,
+          co.Dw k j * (dxDiff dx (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) j) ^ 2 * dx))
+
+def WconvComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N)
+    {W Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+      * (divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j)
+      * dtDiff dt (sub2 Wex W) k j)
+
+def WgamCEComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamCEerr co k j Tex T Caex Ca
+      * dtDiff dt (sub2 Wex W) k j)
+    + wMac M dx 0 * gamCEerr co k 0 Tex T Caex Ca * dtDiff dt (sub2 Wex W) k 0
+    + wMac M dx M * gamCEerr co k M Tex T Caex Ca * dtDiff dt (sub2 Wex W) k M
+
+def WrtComp {M : ℕ} (dx dt : ℝ) (RT : ℕ → ℝ) (RT0 RTM : ℝ)
+    {W Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j * dtDiff dt (sub2 Wex W) k j)
+    + wMac M dx 0 * RT0 * dtDiff dt (sub2 Wex W) k 0
+    + wMac M dx M * RTM * dtDiff dt (sub2 Wex W) k M
+
+/-- **`W` 行右端分解**：梯度时间项 + 非保守扩散项 + `Γ_ce` 项 + `RT` 项。 -/
+theorem master_W_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {RT : ℕ → ℝ} {RT0 RTM : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hInt : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
+        = diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+          - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+          + gamCEerr co k j Tex T Caex Ca + RT j)
+    (hB0 : p.rho * (1 - co.eps k 0) * dtDiff dt (sub2 Wex W) k 0
+        = (2 / dx) * co.Dw k 0 * dxDiff dx (sub2 Wex W (k + 1)) 0
+          + gamCEerr co k 0 Tex T Caex Ca + RT0)
+    (hBM : p.rho * (1 - co.eps k M) * dtDiff dt (sub2 Wex W) k M
+        = -(2 / dx) * co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1)
+          + gamCEerr co k M Tex T Caex Ca + RTM) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j)
+        * dtDiff dt (sub2 Wex W) k j)
+      + wMac M dx 0 * (p.rho * (1 - co.eps k 0) * dtDiff dt (sub2 Wex W) k 0)
+          * dtDiff dt (sub2 Wex W) k 0
+      + wMac M dx M * (p.rho * (1 - co.eps k M) * dtDiff dt (sub2 Wex W) k M)
+          * dtDiff dt (sub2 Wex W) k M
+      = WgradComp (dx := dx) (dt := dt) (co := co) (W := W) (Wex := Wex) k
+        + WconvComp (dx := dx) (dt := dt) (co := co) (W := W) (Wex := Wex) k
+        + WgamCEComp (dx := dx) (dt := dt) (co := co) (T := T) (Ca := Ca)
+            (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+        + WrtComp (M := M) (dx := dx) (dt := dt) (RT := RT) RT0 RTM
+            (W := W) (Wex := Wex) k := by
+  rw [master_W_row (p := p) (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k)
+    (RT := RT) (RT0 := RT0) (RTM := RTM) hdx hdt hM hInt hB0 hBM]
+  unfold WgradComp WconvComp WgamCEComp WrtComp
+  ring
+
+/-! ### `T` 行右端的结构化分量 -/
+
+def TgradComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Tex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (((∑ j ∈ Finset.range M, co.Ke k j
+            * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2 * dx)
+        - (∑ j ∈ Finset.range M, co.Ke k j
+            * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Tex T k) j) ^ 2 * dx)) / (2 * dt)
+      + dt / 2 * (∑ j ∈ Finset.range M, co.Ke k j
+          * ((muT co nc k j + muT co nc k (j + 1)) / 2)
+          * (dxDiff dx (dtDiff dt (sub2 Tex T) k) j) ^ 2 * dx)
+      + (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+          * ((dtDiff dt (sub2 Tex T) k j + dtDiff dt (sub2 Tex T) k (j + 1)) / 2)
+          * dxDiff dx (muT co nc k) j * dx))
+
+def TconvComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {T Tex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+      * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+        + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j)
+      * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+    + wMac M dx 0
+        * ((-(co.epsH k 0 * co.u k 0 * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) 0)
+        * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+    + wMac M dx M
+        * ((-(co.epsH k (M - 1) * co.u k (M - 1) * p.Cva))
+            * dxDiff dx (sub2 Tex T (k + 1)) (M - 1))
+        * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+
+def TgamCEComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+      * (co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+          + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j)))
+      * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+    + wMac M dx 0 * (co.lam k 0 * gamCEerr co k 0 Tex T Caex Ca)
+        * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+    + wMac M dx M * (co.lam k M * gamCEerr co k M Tex T Caex Ca)
+        * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+
+def TgamSComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {T Ca Tex Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+      * (co.lam k j * gamSerr p nc co k j Tex T Caex Ca)
+      * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+    + wMac M dx 0 * (co.lam k 0 * gamSerr p nc co k 0 Tex T Caex Ca)
+        * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+    + wMac M dx M * (co.lam k M * gamSerr p nc co k M Tex T Caex Ca)
+        * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+
+def TrobComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {T Tex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (1 / p.Rt0) * sub2 Tex T (k + 1) 0
+      * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+    - (1 / RtM p) * sub2 Tex T (k + 1) M
+      * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+
+def TrtComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (RT : ℕ → ℝ) (RT0 RTM : ℝ) {T Tex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j
+      * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+    + wMac M dx 0 * RT0 * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+    + wMac M dx M * RTM * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+
+/-- **`T` 行右端分解**：梯度时间项 + 对流项 + `Γ_ce` 项 + `Γ_s` 项 + Robin 项 + `RT` 项。 -/
+theorem master_T_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ}
+    {RT : ℕ → ℝ} {RT0 RTM : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hInt : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      co.Cv k j * dtDiff dt (sub2 Tex T) k j
+        = fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+          + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+          + diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+          + co.lam k j * (co.dTGam k j * (sub2 Tex T (k + 1) j - sub2 Tex T k j)
+              + co.H k j * (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j))
+          + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+              - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+              + (1 - co.eps k j) * nc.kappa k j
+                  * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j))
+          + RT j)
+    (hB0 : co.Cv k 0 * dtDiff dt (sub2 Tex T) k 0
+        = (-(co.epsH k 0 * co.u k 0 * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) 0
+          + (2 / dx) * (co.Ke k 0 * dxDiff dx (sub2 Tex T (k + 1)) 0
+              - sub2 Tex T (k + 1) 0 / p.Rt0)
+          + co.lam k 0 * gamCEerr co k 0 Tex T Caex Ca
+          + co.lam k 0 * gamSerr p nc co k 0 Tex T Caex Ca
+          + RT0)
+    (hBM : co.Cv k M * dtDiff dt (sub2 Tex T) k M
+        = (-(co.epsH k (M - 1) * co.u k (M - 1) * p.Cva))
+            * dxDiff dx (sub2 Tex T (k + 1)) (M - 1)
+          + (2 / dx) * ((-sub2 Tex T (k + 1) M) / RtM p
+              - co.Ke k (M - 1) * dxDiff dx (sub2 Tex T (k + 1)) (M - 1))
+          + co.lam k M * gamCEerr co k M Tex T Caex Ca
+          + co.lam k M * gamSerr p nc co k M Tex T Caex Ca
+          + RTM) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (co.Cv k j * dtDiff dt (sub2 Tex T) k j)
+        * (muT co nc k j * dtDiff dt (sub2 Tex T) k j))
+      + wMac M dx 0 * (co.Cv k 0 * dtDiff dt (sub2 Tex T) k 0)
+          * (muT co nc k 0 * dtDiff dt (sub2 Tex T) k 0)
+      + wMac M dx M * (co.Cv k M * dtDiff dt (sub2 Tex T) k M)
+          * (muT co nc k M * dtDiff dt (sub2 Tex T) k M)
+      = TgradComp (dx := dx) (dt := dt) (co := co) (nc := nc) (T := T) (Tex := Tex) k
+        + TconvComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Tex := Tex) k
+        + TgamCEComp (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        + TgamSComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        + TrobComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Tex := Tex) k
+        + TrtComp (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (RT := RT) RT0 RTM (T := T) (Tex := Tex) k := by
+  rw [master_T_row (p := p) (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k)
+    (RT := RT) (RT0 := RT0) (RTM := RTM) hdx hdt hM hInt hB0 hBM]
+  unfold TgradComp TconvComp TgamCEComp TgamSComp TrobComp TrtComp gamSerr
+  simp only [mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+/-! ### `Ca` 行右端的结构化分量 -/
+
+def CagradComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {Ca Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (((∑ j ∈ Finset.range M, co.D_half k j
+            * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Caex Ca (k + 1)) j) ^ 2 * dx)
+        - (∑ j ∈ Finset.range M, co.D_half k j
+            * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+            * (dxDiff dx (sub2 Caex Ca k) j) ^ 2 * dx)) / (2 * dt)
+      + dt / 2 * (∑ j ∈ Finset.range M, co.D_half k j
+          * ((muC co nc k j + muC co nc k (j + 1)) / 2)
+          * (dxDiff dx (dtDiff dt (sub2 Caex Ca) k) j) ^ 2 * dx)
+      + (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+          * ((dtDiff dt (sub2 Caex Ca) k j + dtDiff dt (sub2 Caex Ca) k (j + 1)) / 2)
+          * dxDiff dx (muC co nc k) j * dx))
+
+def CaconvComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {Ca Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+      * (fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+        + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j)
+      * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    - (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j)
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    + wMac M dx 0 * ((-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0)
+        * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    + wMac M dx M
+        * ((-(co.epsH k (M - 1) * co.u k (M - 1)))
+            * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+        * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+
+def CagamCEComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamCEerr co k j Tex T Caex Ca
+      * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    - wMac M dx 0 * gamCEerr co k 0 Tex T Caex Ca
+        * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    - wMac M dx M * gamCEerr co k M Tex T Caex Ca
+        * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+
+def CagamSComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {T Ca Tex Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (∑ j ∈ Finset.Ico 1 M, wMac M dx j * gamSerr p nc co k j Tex T Caex Ca
+      * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    - wMac M dx 0 * gamSerr p nc co k 0 Tex T Caex Ca
+        * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    - wMac M dx M * gamSerr p nc co k M Tex T Caex Ca
+        * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+
+def CarobComp {M N : ℕ} (p : Params) (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {Ca Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  - (1 / p.Rd0) * sub2 Caex Ca (k + 1) 0
+      * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    - (1 / RdM p) * sub2 Caex Ca (k + 1) M
+      * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+
+def CartComp {M N : ℕ} (dx dt : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (RT : ℕ → ℝ) (RT0 RTM : ℝ) {Ca Caex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  (∑ j ∈ Finset.Ico 1 M, wMac M dx j * RT j
+      * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+    + wMac M dx 0 * RT0 * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+    + wMac M dx M * RTM * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+
+/-- **`Ca` 行右端分解**：梯度时间项 + 对流/非保守扩散项 + `Γ_ce` 项 + `Γ_s` 项 + Robin 项 + `RT` 项。 -/
+theorem master_Ca_row_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ}
+    {RT : ℕ → ℝ} {RT0 RTM : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hInt : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      co.eps k j * dtDiff dt (sub2 Caex Ca) k j
+        = fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+          + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+          + diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+          - divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+          - gamCEerr co k j Tex T Caex Ca
+          - gamSerr p nc co k j Tex T Caex Ca
+          + RT j)
+    (hB0 : co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0
+        = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+          - gamCEerr co k 0 Tex T Caex Ca
+          - gamSerr p nc co k 0 Tex T Caex Ca
+          + (2 / dx) * (co.D_half k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+              - sub2 Caex Ca (k + 1) 0 / p.Rd0)
+          + RT0)
+    (hBM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
+        = (-(co.epsH k (M - 1) * co.u k (M - 1)))
+            * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+          - gamCEerr co k M Tex T Caex Ca
+          - gamSerr p nc co k M Tex T Caex Ca
+          + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
+              - co.D_half k (M - 1) * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+          + RTM) :
+    (∑ j ∈ Finset.Ico 1 M, wMac M dx j
+        * (co.eps k j * dtDiff dt (sub2 Caex Ca) k j)
+        * (muC co nc k j * dtDiff dt (sub2 Caex Ca) k j))
+      + wMac M dx 0 * (co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+          * (muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0)
+      + wMac M dx M * (co.eps k M * dtDiff dt (sub2 Caex Ca) k M)
+          * (muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)
+      = CagradComp (dx := dx) (dt := dt) (co := co) (nc := nc) (Ca := Ca) (Caex := Caex) k
+        + CaconvComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (Ca := Ca) (Caex := Caex) k
+        + CagamCEComp (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        + CagamSComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        + CarobComp (M := M) (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (Ca := Ca) (Caex := Caex) k
+        + CartComp (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (RT := RT) RT0 RTM (Ca := Ca) (Caex := Caex) k := by
+  rw [master_Ca_row (p := p) (M := M) (dx := dx) (dt := dt) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k)
+    (RT := RT) (RT0 := RT0) (RTM := RTM) hdx hdt hM hInt hB0 hBM]
+  unfold CagradComp CaconvComp CagamCEComp CagamSComp CarobComp CartComp
+  simp only [mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
 end FVMNew

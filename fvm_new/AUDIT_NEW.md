@@ -191,8 +191,9 @@ These points are also stated in `README.md`, Section 4.
 | J_4 constant term absorbed into `C_D D²` | `J4_le_ledger_D` | `JInst` | proved (exact-solution gradient bound explicit) |
 | Master tested inequality: per-row storage identities (`T`, `Ca`, `W`) from interior δ_t tests + boundary steps | `master_T_row`, `master_Ca_row`, `master_W_row` | `MasterRows` | proved |
 | Combine the three row storage identities into `storageMac` | `storageMac_eq_of_rows` | `MasterRows` | proved |
+| Decompose each row RHS into gradient / convection / Γ_ce / Γ_s / Robin / RT components | `master_T_row_decomp`, `master_Ca_row_decomp`, `master_W_row_decomp` | `MasterRows` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 431 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 434 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
