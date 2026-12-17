@@ -1355,4 +1355,5 @@ theorem C6_weighted_const_absorption {M N m : ℕ} {p : Params} {dx dt Rf : ℝ}
     nlinarith [h1, h2, h3, h4, h5]
   exact weighted_sum_le_const hdt hTe hlayer hKconst
 
+
 end FVMNew

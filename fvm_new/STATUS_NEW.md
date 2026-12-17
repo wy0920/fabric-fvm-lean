@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 67 / 637 theorems）
+# Theorem 1 形式化进度盘点（round 69 / 638 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **637** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **638** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 
 ## `hC` 组件槽位映射（汇入 `hC_of_component_bounds`）
 
@@ -66,3 +66,4 @@
 
 将各行代入 `hC_of_component_bounds`，取 `E=E0`，即可得到
 `CE'`、`Csum'`、`M2'` 显式的 `hC`（`hC_of_component_bounds` 的输出形式）。
+该代入已固化为 `HLedgerReduction.hC_of_named_component_bounds`。

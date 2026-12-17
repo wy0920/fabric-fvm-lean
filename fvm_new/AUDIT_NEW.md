@@ -279,6 +279,7 @@ These points are also stated in `README.md`, Section 4.
 | `Hgrad k(k+1)≤Hglob(k+1)`（`Bnd≥0`）与 `Bnd k(k+1)≤Hglob(k+1)`（`Hgrad≥0`）；`h7` 的常数余项 `C7const=Te·c·(dx²+Δt)` 及其非负性 | `Hgrad_le_Hglob_succ`, `Bnd_le_Hglob_succ`, `C7const`, `C7const_nonneg` | `LedgerReductions` | proved |
 | `Hglob` 型界转混合型：`C≤K·H^{k+1}`（`K≥0`）⇒ `C≤(K/Δt)Δt(H^{k+1}+H^k+E0^k)` | `Hglob_bound_to_mixed` | `LedgerReductions` | proved |
 | `h6` 的 `C₆` 逐层常数吸收 + 时间求和：精确解五个常数界 `ST,SC,SW,SB0,SBM` ⇒ `Δt·Σ_{k≤m} C₆^k ≤ Te·(K1ST+K2SC+K3SW+K4SB0+K5SBM)/(4ε₆)` | `C6_weighted_const_absorption` | `LedgerReductions` | proved |
+| 名称化组件界 ⇒ 一般 `hC` 组装：七条 `C_i` 槽位界（`C1/C5` 混合型、`C2` 边界混合型、`C3` 的 `Hglob` 型、`C4/C6/C7` 常数型）⇒ `hC`，显式 `CE'=(C1coef+C5coef)Δt`、`Csum'`、`M2'` | `hC_of_named_component_bounds` | `HLedgerReduction` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -314,7 +315,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 637 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 638 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
