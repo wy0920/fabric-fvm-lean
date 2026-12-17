@@ -266,4 +266,171 @@ theorem theorem1_of_energy_inequality {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     hT2le h1 h2 h3 h4 h5 h6 h7 hC (by simpa using hH2)
   simpa using h
 
+/-- **由求和 master 不等式与 `J₂` 账本界直接得到 Theorem 1**：把
+`energy_inequality_of_master_and_J2` 与 `theorem1_of_energy_inequality` 串接。 -/
+theorem theorem1_of_master_and_J2 {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {l : ℕ}
+    {radLHS dtEtaSq E T2 J1 J2 J2RHS J3 J4 J5 J6 J7
+      C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {c0 Cvar eps Te K CE' Csum' M2' D2 : ℝ}
+    (hc0 : 0 < c0) (hc01 : c0 ≤ 1) (heps : 0 < eps) (heps6 : eps ≤ 1 / 6)
+    (heps32 : eps ≤ c0 / 32) (hdt : 0 < dt)
+    (hTe : (l : ℝ) * dt ≤ Te)
+    (hCvar : 0 ≤ Cvar) (hD2 : 0 ≤ D2) (hM2' : 0 ≤ M2')
+    (hCsum' : 0 ≤ Csum') (hK : 0 ≤ K)
+    (hM0pos : 0 < ((max Cvar 0) + Csum') + K)
+    (hsmall : (((max Cvar 0) + Csum') + K) * dt ≤ 1 / 4)
+    (hH0 : Hglob p dx co nc Tex T Caex Ca Wex W 0 = 0)
+    (hHnn : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hEnn : ∀ k, 0 ≤ E k)
+    (hT1nn : ∀ k, 0 ≤ Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hY0 : Hglob p dx co nc Tex T Caex Ca Wex W 0 + E 0 = 0)
+    (hsum : ∀ m ≤ l,
+      (∑ k ∈ Finset.range (m + 1),
+          (storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+              (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+            + radLHS k))
+        ≤ ∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+    (hTseq : ∀ k ≤ l,
+      c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k)
+    (hJ2 : ∀ k ≤ l,
+      J2 k + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W k k) ≤ J2RHS k)
+    (hvar : ∀ j < l,
+      |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+        ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1))
+    (hT2le : ∀ m, m ≤ l →
+      dt * (∑ k ∈ Finset.range (m + 1), T2 k)
+        ≤ dt * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+            (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k))
+    (h1 : ∀ k ≤ l, J1 k ≤ eps * (Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2 k) + C1 k)
+    (h2 : ∀ k ≤ l, J2RHS k ≤ eps * (Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2 k) + C2 k)
+    (h3 : ∀ k ≤ l, J3 k ≤ eps * Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + C3 k)
+    (h4 : ∀ k ≤ l, J4 k ≤ eps * Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + C4 k)
+    (h5 : ∀ k ≤ l, J5 k ≤ 2 * eps * Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + C5 k)
+    (h6 : ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), J6 k)
+        ≤ eps * (dt * ((∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+              (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+            + (∑ k ∈ Finset.range (m + 1), T2 k)))
+          + eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1) + C6 m)
+    (h7 : ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), J7 k)
+        ≤ 2 * eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          + eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k)) + C7 m)
+    (hC : ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), (C1 k + C2 k + C3 k + C4 k + C5 k))
+          + C6 m + C7 m
+        ≤ CE' * (E (m + 1) + E m)
+          + Csum' * dt * (∑ k ∈ Finset.range (m + 1),
+              (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                + Hglob p dx co nc Tex T Caex Ca Wex W k + E k))
+          + M2' * D2)
+    (hH2 : H2Absorb E (fun k => Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k) c0 CE' K dt l) :
+    Hglob p dx co nc Tex T Caex Ca Wex W (l + 1) + E (l + 1)
+        + c0 * dt * (∑ k ∈ Finset.range (l + 1), Tseq M dx Rf
+            (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ 4 * M2' * Real.exp (8 * (((max Cvar 0) + Csum') + K) * Te) * D2 := by
+  have hEn : ∀ m ≤ l,
+      Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+        + c0 * dt * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+            (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ dt * (∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2RHS k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + dt * Cvar * (∑ j ∈ Finset.range m,
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+    intro m hm
+    have hE := energy_inequality_of_master_and_J2 (M := M) (p := p) (dx := dx) (dt := dt)
+      (Rf := Rf) (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+      (Wex := Wex) (W := W) (m := m) (radLHS := radLHS) (tq := fun _ => 0)
+      (tR := fun _ => 0) (J1 := J1) (J2 := J2) (J3 := J3) (J4 := J4) (J5 := J5)
+      (J6 := J6) (J7 := J7) (J2RHS := J2RHS) (c0 := c0) (Cvar := Cvar)
+      (dtEtaSq := dtEtaSq) hdt (hsum m hm)
+      (fun k hk => hTseq k (le_trans hk hm))
+      (fun k hk => hJ2 k (le_trans hk hm))
+      (fun j hj => hvar j (lt_of_lt_of_le hj hm))
+    have hmul := mul_le_mul_of_nonneg_left hE (le_of_lt hdt)
+    have hsplit : (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+        + (∑ k ∈ Finset.range (m + 1), J2RHS k)
+        = ∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2RHS k + J3 k + J4 k + J5 k + J6 k + J7 k) := by
+      rw [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro k _
+      ring
+    have hleft : dt * (c0 * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+            (fun i => dtDiff dt (sub2 Tex T) i)
+            (fun i => dtDiff dt (sub2 Caex Ca) i)
+            (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+          + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+              - Hglob p dx co nc Tex T Caex Ca Wex W 0))
+        = Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          + c0 * dt * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+              (fun i => dtDiff dt (sub2 Tex T) i)
+              (fun i => dtDiff dt (sub2 Caex Ca) i)
+              (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k) := by
+      rw [hH0]
+      field_simp
+      ring
+    have hright : dt * ((∑ k ∈ Finset.range (m + 1),
+            (J1 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+          + (∑ k ∈ Finset.range (m + 1), J2RHS k)
+          + Cvar * (∑ j ∈ Finset.range m,
+              Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)))
+        = dt * (∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2RHS k + J3 k + J4 k + J5 k + J6 k + J7 k))
+          + dt * Cvar * (∑ j ∈ Finset.range m,
+              Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+      rw [hsplit]
+      ring
+    linarith [hmul, hleft, hright]
+  exact theorem1_of_energy_inequality (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (l := l) (dtEtaSq := dtEtaSq) (E := E) (T2 := T2)
+    (J1 := J1) (J2RHS := J2RHS) (J3 := J3) (J4 := J4) (J5 := J5)
+    (J6 := J6) (J7 := J7) (C1 := C1) (C2 := C2) (C3 := C3) (C4 := C4)
+    (C5 := C5) (C6 := C6) (C7 := C7) (c0 := c0) (Cvar := Cvar)
+    (eps := eps) (Te := Te) (K := K) (CE' := CE') (Csum' := Csum')
+    (M2' := M2') (D2 := D2)
+    hc0 hc01 heps heps6 heps32 (le_of_lt hdt) hdt hTe hCvar hD2 hM2' hCsum' hK
+    hM0pos hsmall hHnn hEnn hT1nn hY0 hEn hT2le h1 h2 h3 h4 h5 h6 h7 hC hH2
+
 end FVMNew
