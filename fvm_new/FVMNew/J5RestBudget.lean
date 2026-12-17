@@ -94,6 +94,60 @@ theorem master_tested_of_budget_J5rest {p : Params} {M N : ℕ} {dx dt : ℝ}
     (J6 := J6) (J7 := J7) hdx hdt hM hE hbudget'
   simpa [J5full] using h
 
+/-- 把不含 `ip` 的 `J5rest` 预算转回 `master_tested_of_budget` 所需的含 `ip` 预算
+（`J₅` 取切线项 `+ J5rest`）。 -/
+theorem hbudget_with_ip_of_J5rest {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {l : ℕ}
+    {RT_T RT_C RT_W : ℕ → ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℕ → ℝ}
+    {radLHS tq tR J4 J6 J7 : ℕ → ℝ}
+    (CvEx dTEx epsEx dCaEx rhosEx dWEx R1 R2 R3 : ℕ → ℕ → ℝ)
+    (hbudget : ∀ k ≤ l,
+      TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T k) (RT0_T k) (RTM_T k)
+          (T := T) (Tex := Tex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C k) (RT0_C k) (RTM_C k)
+          (Ca := Ca) (Caex := Caex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := RT_W k) (RT0_W k) (RTM_W k)
+          (W := W) (Wex := Wex) k
+        + radLHS k
+        ≤ (tq k + tR k) + J4 k
+          + J5rest p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (fun j => CvEx k j)
+              (fun j => dTEx k j) (fun j => epsEx k j) (fun j => dCaEx k j)
+              (fun j => rhosEx k j) (fun j => dWEx k j)
+              (fun j => R1 k j) (fun j => R2 k j) (fun j => R3 k j)
+          + J6 k + J7 k) :
+    ∀ k ≤ l,
+      TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T k) (RT0_T k) (RTM_T k)
+          (T := T) (Tex := Tex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C k) (RT0_C k) (RTM_C k)
+          (Ca := Ca) (Caex := Caex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := RT_W k) (RT0_W k) (RTM_W k)
+          (W := W) (Wex := Wex) k
+        + ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j)
+        + radLHS k
+        ≤ (tq k + tR k) + J4 k
+          + J5 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (fun j => gamCEerr co k j Tex T Caex Ca)
+              (fun j => CvEx k j) (fun j => dTEx k j) (fun j => epsEx k j)
+              (fun j => dCaEx k j) (fun j => rhosEx k j) (fun j => dWEx k j)
+              (fun j => R1 k j) (fun j => R2 k j) (fun j => R3 k j)
+          + J6 k + J7 k := by
+  intro k hk
+  have hJ5 := J5_eq_tangent_add_rest (p := p) (M := M) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k)
+    (fun j => gamCEerr co k j Tex T Caex Ca) (fun j => CvEx k j)
+    (fun j => dTEx k j) (fun j => epsEx k j) (fun j => dCaEx k j)
+    (fun j => rhosEx k j) (fun j => dWEx k j) (fun j => R1 k j)
+    (fun j => R2 k j) (fun j => R3 k j)
+  rw [hJ5]
+  linarith [hbudget k hk]
+
 /-- **消去 `Γ_ce` 切线项的求和 master 预算**。 -/
 theorem master_tested_summed_of_budget_J5rest {p : Params} {M N : ℕ} {dx dt : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
