@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             476 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             478 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**476 theorems, 0 `sorry`, 0 `axiom`**.
+**478 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -160,8 +160,9 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
   * Remaining analysis inputs: (i) the RT decomposition into `J₄`, `J₅rest`, `J₆`, `J₇`
     and the radial-term budget; (ii) the `D_node − D_half` boundary convention (kept as an
     explicit `Dcorr` correction in `MasterRows`); (iii) the layer-change terms
-    `Hbdy j(j+1) − Hbdy (j+1)(j+1)` isolated by `sum_Hbdy_diff_eq`, which need
-    coefficient time-variation assumptions to bound; (iv) `J₁`'s radial constants
+    `Hbdy j(j+1) − Hbdy (j+1)(j+1)` isolated by `sum_Hbdy_diff_eq` /
+    `sum_J2_telescope_globalH`, which need coefficient time-variation assumptions to
+    bound; (iv) `J₁`'s radial constants
     `tq,tR` and `n₁,n₂`.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows appear both in

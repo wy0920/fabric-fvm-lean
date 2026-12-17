@@ -207,10 +207,11 @@ These points are also stated in `README.md`, Section 4.
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
 | Theorem 1 closure from `RawMaster` + `J₁–J₇` estimates + `H2Absorb` | `theorem1_of_rawMaster` | `Theorem1Closure` | proved |
 | Global gradient energy `Hglob` and exact telescope decomposition `Σ(Hbdy k(k+1)−Hbdy k k)` into `Hglob(m+1)−Hglob(0)` + layer-change terms | `sum_range_succ_sub_of_zero`, `Hglob`, `sum_Hbdy_diff_eq` | `EnergyTelescope` | proved |
+| Abstract telescope bound and `J₂` global-`H` telescope: `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + (1/Δt)Σ|layer-change|` | `sum_telescope_le_add_abs`, `sum_J2_telescope_globalH` | `EnergyTelescope` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 476 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 478 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
