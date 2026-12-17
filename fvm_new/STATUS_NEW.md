@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 111 / 676 theorems）
+# Theorem 1 形式化进度盘点（round 114 / 677 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **676** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **677** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -110,3 +110,10 @@
 以及 `CE' := hCCE ...`、`Csum' := hCCsum ...`、`M2' := hCM2 ...`。
 其余 `hH2/hTseq/hvar/hT2le` 等参数保持不变。尚未写出把 `hC_of_all_slots`
 注入 `theorem1_of_exactFamily` 的最终包装定理。
+
+### Theorem 1 全槽位包装定理（已证，round 114）
+
+`FVMNew/Theorem1AllSlots.lean` 的 `theorem1_of_exactFamily_allSlots`
+已把上述方案落地：在 `theorem1_of_exactFamily` 的输入（外加 `hEdef`、
+`hC1def..hC7def`、`hCEdef`、`hCSdef`、`hM2def` 与槽位原始假设）下，
+由 `hC_of_all_slots` 直接得到 Theorem 1 的完整结论。

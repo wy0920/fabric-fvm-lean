@@ -80,6 +80,9 @@ The slot-by-slot map and the final assembly recipe are in
   `hC_of_all_slots` instantiates all seven slots of
   `hC_of_named_component_bounds_hvar_C2expr_named` and yields the `hC`
   estimate with constants `hCCE`, `hCCsum`, `hCM2`.
+* Wrapper `FVMNew/Theorem1AllSlots.lean`: `theorem1_of_exactFamily_allSlots`
+  feeds `hC_of_all_slots` into the `hC` argument of
+  `theorem1_of_exactFamily` and recovers the full Theorem-1 conclusion.
 
 ## Remaining work
 
