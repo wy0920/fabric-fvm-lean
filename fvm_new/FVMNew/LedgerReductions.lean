@@ -1859,6 +1859,37 @@ theorem C6const_nonneg {eps dx cTm cC K1 K2 K3 K4 K5 ST SC SW SB0 SBM : ℝ}
   apply div_nonneg
   · nlinarith [hK1, hK2, hK3, hK4, hK5, hST, hSC, hSW, hSB0, hSBM]
   · positivity
+/-- `h₆` 槽位的 `C₆` 加权序列 `dt·Σ_{k≤m} C6layer(k)`。 -/
+noncomputable def C6seq {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ} (m : ℕ) : ℝ :=
+  dt * (∑ k ∈ Finset.range (m + 1),
+    (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+      + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+      + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+      + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+          * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+      + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+          * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2)))
+
+/-- `C6seq` 展开等式。 -/
+theorem C6seq_eq {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ} (m : ℕ) :
+    C6seq (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (Tex := Tex) (Caex := Caex) (Wex := Wex)
+        (eps := eps) (K1 := K1) (K2 := K2) (K3 := K3) (K4 := K4) (K5 := K5)
+        (cTm := cTm) (cC := cC) m
+      = dt * (∑ k ∈ Finset.range (m + 1),
+        (K1 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Tex (k + 1))
+          + K2 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Caex (k + 1))
+          + K3 / (4 * epsScale6 eps dx cTm cC) * slopeSq M dx (Wex (k + 1))
+          + K4 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k 0) ^ 2
+              * (dxDiff dx (Caex (k + 1)) 0) ^ 2)
+          + K5 / (4 * epsScale6 eps dx cTm cC) * ((muC co nc k M) ^ 2
+              * (dxDiff dx (Caex (k + 1)) (M - 1)) ^ 2))) := rfl
 /-- `h6` 的逐层 `C₆` 常数余项整体吸收：以精确解的五个常数界
 `ST,SC,SW,SB0,SBM` 表示 `C₆^k ≤ C6const`，并由 `(m+1)Δt≤Te` 得
 `Δt·Σ_{k≤m} C₆^k ≤ Te·C6const`。 -/
