@@ -263,6 +263,7 @@ These points are also stated in `README.md`, Section 4.
 | 径向参数具体选择 `radialN Rf tq tR = max 1 (max (|tq|Rf) (tR Rf²/2))` 及其条件验证；自动选参的 `h1`（不再需要 `q,Rb,n1,n2,Cb,S,D` 假设） | `radialN`, `J1_radial_params_spec`, `h1_of_J1_le_pieces_auto` | `PremiseReductions`/`LedgerReductions` | proved |
 | `hT2le` 特例：`T2=Tseq`，或 `T2=0` 且 `Tseq≥0` | `hT2le_of_eq`, `hT2le_of_zero` | `PremiseReductions` | proved |
 | `Tseq` 非负及分量界：`l2sq(dte)≤Tseq`, `l2sq(dtxi)≤Tseq`, `l2sq(dtze)≤Tseq` | `Tseq_nonneg`, `l2sq_dte_le_Tseq`, `l2sq_dtxi_le_Tseq`, `l2sq_dtze_le_Tseq` | `PremiseReductions` | proved |
+| 测试权时间差商界：`‖μ_T δ_t e‖² ≤ cTm²·Tseq`，`‖μ_C δ_t ξ‖² ≤ cC²·Tseq`（含 `Tseq` 分量界） | `l2sq_muT_dte_le_Tseq`, `l2sq_muC_dtxi_le_Tseq` | `PremiseReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -298,7 +299,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 613 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 615 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
