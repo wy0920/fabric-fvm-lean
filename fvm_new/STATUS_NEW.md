@@ -53,6 +53,9 @@
 `lake build` 成功；`FVMNew` 共 **661** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
+`#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
+`hC_of_named_component_bounds_hvar_C2expr_named` 仅依赖标准公理
+`[propext, Classical.choice, Quot.sound]`（无自定义 axiom）。
 
 ## `hC` 组件槽位映射（汇入 `hC_of_component_bounds`）
 
