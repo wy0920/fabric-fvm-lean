@@ -305,6 +305,7 @@ These points are also stated in `README.md`, Section 4.
 | `h₄`/`h₅` 槽位 `C₄`/`C₅` 序列表达式定义及展开等式 | `C4expr`, `C4expr_eq`, `C5expr`, `C5expr_eq` | `LedgerReductions` | proved |
 | `h₆` 的逐层常数界 `C6const` 定义及非负性 | `C6const`, `C6const_nonneg` | `LedgerReductions` | proved |
 | `h₆` 槽位 `C₆` 加权序列定义 `C6seq` 及展开等式 | `C6seq`, `C6seq_eq` | `LedgerReductions` | proved |
+| `h₆` 序列级槽位界：`C6seq m ≤ Te·C6const`（`(m+1)Δt≤Te`） | `C6_slot_bound` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -340,7 +341,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | generic `hC` assembly is proved (`hC_of_component_bounds`, `hC_of_named_component_bounds`, `hC_of_named_component_bounds_hvar`; `C₁/C₃/C₄/C₅` slot bounds proved); still to do: instantiate the remaining slot hypotheses from `h1–h7` and discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 668 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 669 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
