@@ -128,6 +128,34 @@ theorem hT2le_of_pointwise_le {M l : ℕ} {dx dt Rf : ℝ}
   exact mul_le_mul_of_nonneg_left
     (Finset.sum_le_sum (fun k _ => hT2 k)) hdt
 
+/-- `T2 = Tseq` 的特例：`hT2le` 自动成立。 -/
+theorem hT2le_of_eq {M l : ℕ} {dx dt Rf : ℝ}
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq T2 : ℕ → ℝ)
+    (hdt : 0 ≤ dt)
+    (hT2 : ∀ k, T2 k = Tseq M dx Rf dte dtxi dtze dtEtaSq k) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), T2 k)
+        ≤ dt * (∑ k ∈ Finset.range (m + 1),
+            Tseq M dx Rf dte dtxi dtze dtEtaSq k) := by
+  apply hT2le_of_pointwise_le dte dtxi dtze dtEtaSq T2 hdt
+  intro k
+  exact le_of_eq (hT2 k)
+
+/-- `T2 = 0` 的特例：若 `Tseq ≥ 0` 且 `dt ≥ 0`，则 `hT2le` 成立。 -/
+theorem hT2le_of_zero {M l : ℕ} {dx dt Rf : ℝ}
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq T2 : ℕ → ℝ)
+    (hdt : 0 ≤ dt)
+    (hT2 : ∀ k, T2 k = 0)
+    (hTseqnn : ∀ k, 0 ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), T2 k)
+        ≤ dt * (∑ k ∈ Finset.range (m + 1),
+            Tseq M dx Rf dte dtxi dtze dtEtaSq k) := by
+  apply hT2le_of_pointwise_le dte dtxi dtze dtEtaSq T2 hdt
+  intro k
+  rw [hT2 k]
+  exact hTseqnn k
+
 /-- `hTseq` 的默认径向项版本：直接取 `radLHS k = (2/R_f²)·dtEtaSq k`。 -/
 theorem hTseq_of_coeff_bounds {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
