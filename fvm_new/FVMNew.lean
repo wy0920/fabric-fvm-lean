@@ -100,6 +100,7 @@ import FVMNew.DissipationLink
 import FVMNew.Theorem1Closure
 import FVMNew.EnergyTelescope
 import FVMNew.RawMasterAssembly
+import FVMNew.Theorem1FromBudget
 import FVMNew.TimeSumLedger
 import FVMNew.AvgBound
 import FVMNew.J2Main
