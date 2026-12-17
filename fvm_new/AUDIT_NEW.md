@@ -199,8 +199,9 @@ These points are also stated in `README.md`, Section 4.
 | Convection components of `T`+`Ca`+`W` rows = `J₃` | `conv_factor`, `sum_Ico_conv_identity`, `conv_comp_eq`, `TconvComp_eq`, `CaconvComp_eq`, `WconvComp_eq`, `conv_components_eq_J3` | `MasterRows` | proved |
 | Nine `δ_t` error equations bundled as `MasterErrorEqs` | `MasterErrorEqs` | `MasterRows` | structure |
 | Master macro identity: `storageMac = (J₂−Dcorr)+J₃+ip(Γ_ce err)+J₁_grid+RT parts` | `master_macro_identity` | `MasterRows` | proved (from `MasterErrorEqs`) |
+| Master tested inequality conditional on RT/Γ_ce/radial budget: `storageMac + radLHS ≤ J₁+⋯+J₇` | `master_tested_of_budget` | `MasterRows` | proved (budget hypothesis explicit) |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 461 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 462 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).

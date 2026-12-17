@@ -1263,4 +1263,57 @@ theorem master_macro_identity {p : Params} {M N : ℕ} {dx dt : ℝ}
         (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) (k := k) hM]
   ring
 
+/-- **Master tested inequality（带预算假设的总装）**：
+若 `RT` 与 `Γ_ce` 项及径向 LHS 满足论文的 `J₄`–`J₇` 预算，则
+`storageMac + radLHS ≤ J₁+⋯+J₇`。 -/
+theorem master_tested_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {RT_T RT_C RT_W : ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hE : MasterErrorEqs p M N dx dt co nc T Ca W Tex Caex Wex k
+      RT_T RT_C RT_W RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W)
+    {radLHS tq tR J4 J5 J6 J7 : ℝ}
+    (hbudget : TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T) RT0_T RTM_T
+          (T := T) (Tex := Tex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C) RT0_C RTM_C
+          (Ca := Ca) (Caex := Caex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := RT_W) RT0_W RTM_W
+          (W := W) (Wex := Wex) k
+        + ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j)
+        + radLHS
+        ≤ (tq + tR) + J4 + J5 + J6 + J7
+          + ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+                * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+            - (co.D_node k M - co.D_half k (M - 1))
+                * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+                * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)) :
+    storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+      + radLHS
+      ≤ J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR
+            (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+        + J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k
+        + J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k
+        + J4 + J5 + J6 + J7 := by
+  have hid := master_macro_identity (p := p) (M := M) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) (RT_T := RT_T) (RT_C := RT_C) (RT_W := RT_W)
+    (RT0_T := RT0_T) (RTM_T := RTM_T) (RT0_C := RT0_C) (RTM_C := RTM_C)
+    (RT0_W := RT0_W) (RTM_W := RTM_W) hdx hdt hM hE
+  have hJ1 : J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR
+        (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+      = (tq + tR)
+        + J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k 0 0
+            (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0) := by
+    unfold J1
+    ring
+  linarith [hid, hbudget, hJ1]
+
 end FVMNew
