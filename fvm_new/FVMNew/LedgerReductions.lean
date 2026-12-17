@@ -640,4 +640,44 @@ theorem h1_of_J1_le_est {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     mul_nonneg (le_of_lt heps) (add_nonneg hTseqnn hT2nn)
   linarith
 
+/-- 温度权下界 `1 ≤ K_e μ̄_T` + 边界项非负 ⇒ `slopeSq T ≤ 2·Hglob`（对应 `C₃/C₄`
+中的 `slopeSq` 项可被 `Hglob` 吸收）。 -/
+theorem slopeSq_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : 0 < dx)
+    (hw : ∀ j ∈ Finset.range M,
+      1 ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+    (hgradC : 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hgradW : 0 ≤ gradW dx co Wex W k (k + 1))
+    (hbnd : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)) :
+    slopeSq M dx (sub2 Tex T (k + 1))
+      ≤ 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  have hgrad := gradT_ge (M := M) (N := N) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (k := k) (m := k + 1) (cγ := 1) hdx.le hw
+  have hslope : dx * (∑ j ∈ Finset.range M,
+        (dxDiff dx (sub2 Tex T (k + 1)) j) ^ 2)
+      = slopeSq M dx (sub2 Tex T (k + 1)) := by
+    unfold slopeSq dxDiff
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    field_simp [ne_of_gt hdx]
+  have hgrad' : slopeSq M dx (sub2 Tex T (k + 1))
+      ≤ gradT dx co nc Tex T k (k + 1) := by
+    simpa [hslope] using hgrad
+  calc
+    slopeSq M dx (sub2 Tex T (k + 1))
+        ≤ gradT dx co nc Tex T k (k + 1) := hgrad'
+    _ ≤ gradT dx co nc Tex T k (k + 1) + gradC dx co nc Caex Ca k (k + 1)
+          + gradW dx co Wex W k (k + 1)
+          + 2 * Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k (k + 1) := by
+        linarith [hgradC, hgradW, hbnd]
+    _ = 2 * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+        rw [Hglob_succ k, Hbdy_eq]
+        unfold Hgrad
+        ring
+
 end FVMNew
