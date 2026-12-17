@@ -826,4 +826,127 @@ theorem gamCE_components_eq_ip {M N : ℕ} {dx dt : ℝ}
     (h := fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j)]
   ring
 
+/-! ### 梯度时间项与 `J₂` 的对应 -/
+
+/-- 单个节点的离散时间差 + 乘积差商恒等式，求和后给出 `J₂` 的梯度项。 -/
+theorem grad_comp_eq {M : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt ≠ 0)
+    (w mu u v d : Grid) (hd : ∀ j, d j = (u j - v j) / dt) :
+    - (((∑ j ∈ Finset.range M, w j * ((mu j + mu (j + 1)) / 2) * (dxDiff dx u j) ^ 2 * dx)
+          - (∑ j ∈ Finset.range M, w j * ((mu j + mu (j + 1)) / 2) * (dxDiff dx v j) ^ 2 * dx)) / (2 * dt)
+        + dt / 2 * (∑ j ∈ Finset.range M,
+            w j * ((mu j + mu (j + 1)) / 2) * (dxDiff dx d j) ^ 2 * dx)
+        + (∑ j ∈ Finset.range M,
+            w j * dxDiff dx u j * ((d j + d (j + 1)) / 2) * dxDiff dx mu j * dx))
+      = - (∑ j ∈ Finset.range M,
+          w j * dxDiff dx u j * dxDiff dx (fun i => mu i * d i) j * dx) := by
+  have hdxD : ∀ j, dxDiff dx d j = (dxDiff dx u j - dxDiff dx v j) / dt := by
+    intro j
+    unfold dxDiff
+    rw [hd (j + 1), hd j]
+    field_simp
+    ring
+  have hprod : ∀ j, dxDiff dx (fun i => mu i * d i) j
+      = ((mu j + mu (j + 1)) / 2) * dxDiff dx d j
+        + ((d j + d (j + 1)) / 2) * dxDiff dx mu j := by
+    intro j
+    unfold dxDiff
+    field_simp
+    ring
+  rw [← Finset.sum_sub_distrib, Finset.sum_div, Finset.mul_sum,
+    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [hprod j, hdxD j]
+  field_simp
+  ring
+
+/-- `T` 行梯度时间分量 = `J₂` 的 `T` 梯度项。 -/
+theorem TgradComp_eq {M N : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt ≠ 0)
+    (co : DiscCoeffs M N) (nc : NewCoeffs M N) {T Tex : ℕ → ℕ → ℝ} {k : ℕ} :
+    TgradComp dx dt co nc (T := T) (Tex := Tex) k
+      = - (∑ j ∈ Finset.range M, co.Ke k j * dxDiff dx (sub2 Tex T (k + 1)) j
+            * dxDiff dx (fun i => muT co nc k i * dtDiff dt (sub2 Tex T) k i) j * dx) := by
+  unfold TgradComp
+  have hd : ∀ j, dtDiff dt (sub2 Tex T) k j
+      = (sub2 Tex T (k + 1) j - sub2 Tex T k j) / dt := by
+    intro j
+    unfold dtDiff sub2
+    ring
+  exact grad_comp_eq (M := M) hdx hdt (fun j => co.Ke k j) (fun j => muT co nc k j)
+    (sub2 Tex T (k + 1)) (sub2 Tex T k) (dtDiff dt (sub2 Tex T) k) hd
+
+/-- `Ca` 行梯度时间分量 = `J₂` 的 `Ca` 梯度项。 -/
+theorem CagradComp_eq {M N : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt ≠ 0)
+    (co : DiscCoeffs M N) (nc : NewCoeffs M N) {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} :
+    CagradComp dx dt co nc (Ca := Ca) (Caex := Caex) k
+      = - (∑ j ∈ Finset.range M, co.D_half k j * dxDiff dx (sub2 Caex Ca (k + 1)) j
+            * dxDiff dx (fun i => muC co nc k i * dtDiff dt (sub2 Caex Ca) k i) j * dx) := by
+  unfold CagradComp
+  have hd : ∀ j, dtDiff dt (sub2 Caex Ca) k j
+      = (sub2 Caex Ca (k + 1) j - sub2 Caex Ca k j) / dt := by
+    intro j
+    unfold dtDiff sub2
+    ring
+  exact grad_comp_eq (M := M) hdx hdt (fun j => co.D_half k j) (fun j => muC co nc k j)
+    (sub2 Caex Ca (k + 1)) (sub2 Caex Ca k) (dtDiff dt (sub2 Caex Ca) k) hd
+
+/-- `W` 行梯度时间分量 = `J₂` 的 `W` 梯度项。 -/
+theorem WgradComp_eq {M N : ℕ} {dx dt : ℝ} (hdx : dx ≠ 0) (hdt : dt ≠ 0)
+    (co : DiscCoeffs M N) {W Wex : ℕ → ℕ → ℝ} {k : ℕ} :
+    WgradComp dx dt co (W := W) (Wex := Wex) k
+      = - (∑ j ∈ Finset.range M, co.Dw k j * dxDiff dx (sub2 Wex W (k + 1)) j
+            * dxDiff dx (dtDiff dt (sub2 Wex W) k) j * dx) := by
+  unfold WgradComp
+  have h := grad_comp_eq (M := M) hdx hdt (fun j => co.Dw k j) (fun _ => (1 : ℝ))
+    (sub2 Wex W (k + 1)) (sub2 Wex W k)
+    (fun i => (sub2 Wex W (k + 1) i - sub2 Wex W k i) / dt) (fun _ => rfl)
+  simpa [dxDiff, dtDiff] using h
+
+/-- `T` 行 Robin 项 = `J₂` 的 `T` Robin 项。 -/
+theorem TrobComp_eq {M N : ℕ} {p : Params} (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {T Tex : ℕ → ℕ → ℝ} {k : ℕ} :
+    TrobComp p dx dt co nc (T := T) (Tex := Tex) k
+      = - (muT co nc k 0 / p.Rt0) * sub2 Tex T (k + 1) 0 * dtDiff dt (sub2 Tex T) k 0
+        - (muT co nc k M / RtM p) * sub2 Tex T (k + 1) M
+            * dtDiff dt (sub2 Tex T) k M := by
+  unfold TrobComp
+  field_simp
+
+/-- `Ca` 行 Robin 项 = `J₂` 的 `Ca` Robin 项。 -/
+theorem CarobComp_eq {M N : ℕ} {p : Params} (dx dt : ℝ) (co : DiscCoeffs M N)
+    (nc : NewCoeffs M N) {Ca Caex : ℕ → ℕ → ℝ} {k : ℕ} :
+    CarobComp p dx dt co nc (Ca := Ca) (Caex := Caex) k
+      = - (muC co nc k 0 / p.Rd0) * sub2 Caex Ca (k + 1) 0
+            * dtDiff dt (sub2 Caex Ca) k 0
+        - (muC co nc k M / RdM p) * sub2 Caex Ca (k + 1) M
+            * dtDiff dt (sub2 Caex Ca) k M := by
+  unfold CarobComp
+  field_simp
+
+/-- **梯度时间分量 + Robin 分量 = `J₂` 减去 `D_node − D_half` 修正项**。 -/
+theorem grad_robin_components_eq_J2 {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (hdx : dx ≠ 0) (hdt : dt ≠ 0) (hM : 1 ≤ M) :
+    TgradComp dx dt co nc (T := T) (Tex := Tex) k
+      + CagradComp dx dt co nc (Ca := Ca) (Caex := Caex) k
+      + WgradComp dx dt co (W := W) (Wex := Wex) k
+      + TrobComp p dx dt co nc (T := T) (Tex := Tex) k
+      + CarobComp p dx dt co nc (Ca := Ca) (Caex := Caex) k
+      = J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k
+        - (co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+        + (co.D_node k M - co.D_half k (M - 1))
+            * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M := by
+  rw [TgradComp_eq (M := M) hdx hdt, CagradComp_eq (M := M) hdx hdt,
+    WgradComp_eq (M := M) hdx hdt,
+    TrobComp_eq (M := M) (p := p) dx dt co nc (T := T) (Tex := Tex) (k := k),
+    CarobComp_eq (M := M) (p := p) dx dt co nc (Ca := Ca) (Caex := Caex) (k := k)]
+  rw [J2_eq (M := M) (dx := dx) (dt := dt) (p := p) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) (k := k) hdx hM]
+  ring
+
 end FVMNew
