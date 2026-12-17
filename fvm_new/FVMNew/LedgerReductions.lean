@@ -1246,6 +1246,81 @@ theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     mul_nonneg (mul_nonneg hC (le_of_lt hdt)) hE0k
   linarith [hmulti, hr, hnonneg, hCdtE0]
 
+/-- `C₂` 的广义混合吸收：把同层项界放松为
+`Hgrad k k ≤ (1+q)Hglob k`（`q≥0`，例如 `q=Δt·Cvar`），得到系数
+`(C+1/Δt+C·q)Δt(...)`。 -/
+theorem C2_mixed_absorption_gen {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    {C E0k q : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt) (hC : 0 ≤ C) (hq : 0 ≤ q) (hE0k : 0 ≤ E0k)
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hHg1 : Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hHg0 : Hgrad dx co nc Tex T Caex Ca Wex W k k
+      ≤ (1 + q) * Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hB1 : Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hB0 : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k k) :
+    dt * (C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k))
+      ≤ (C + 1 / dt + C * q) * dt
+          * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+            + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k) := by
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  have hsum : Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      + Hgrad dx co nc Tex T Caex Ca Wex W k k
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + (1 + q) * Hglob p dx co nc Tex T Caex Ca Wex W k := by
+    linarith
+  have hstep1 := mul_le_mul_of_nonneg_left hsum hC
+  have hstep2 : (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+        (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+      - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+        (T := T) (Ca := Ca) k k)
+      ≤ (1 / dt) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    linarith
+  have hstep := add_le_add hstep1 hstep2
+  have hmul := mul_le_mul_of_nonneg_left hstep (le_of_lt hdt)
+  have hEqL : dt * (C * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + (1 + q) * Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + (1 / dt) * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+      = C * dt * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + C * q * dt * Hglob p dx co nc Tex T Caex Ca Wex W k
+        + Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+    field_simp [hdtne]
+    ring
+  rw [hEqL] at hmul
+  have hgoal : (C + 1 / dt + C * q) * dt
+      * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k)
+      = C * dt * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+          + Hglob p dx co nc Tex T Caex Ca Wex W k)
+        + C * q * dt * Hglob p dx co nc Tex T Caex Ca Wex W k
+        + Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + C * q * dt * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k
+        + (C * dt + 1 + C * q * dt) * E0k := by
+    field_simp [hdtne]
+    ring
+  rw [hgoal]
+  have hx1 : 0 ≤ C * q * dt * Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) :=
+    mul_nonneg (mul_nonneg (mul_nonneg hC hq) (le_of_lt hdt)) hHk1
+  have hCdt : 0 ≤ C * dt := mul_nonneg hC (le_of_lt hdt)
+  have hCqdt : 0 ≤ C * q * dt := mul_nonneg (mul_nonneg hC hq) (le_of_lt hdt)
+  have hx3 : 0 ≤ (C * dt + 1 + C * q * dt) * E0k :=
+    mul_nonneg (by linarith) hE0k
+  linarith [hmul, hx1, hx3, hHk]
+
 /-- 系数时间变化界（`hvar`）⇒ 同层系数/同层误差的 `Hgrad` 可由相邻 `Hglob` 控制：
 `Hgrad (j+1) (j+1) ≤ (1+dt·Cvar)·Hglob (j+1)`。 -/
 theorem Hgrad_succ_self_le_of_hvar {M N : ℕ} {p : Params} {dx dt Cvar : ℝ}

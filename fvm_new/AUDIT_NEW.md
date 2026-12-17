@@ -282,6 +282,7 @@ These points are also stated in `README.md`, Section 4.
 | 名称化组件界 ⇒ 一般 `hC` 组装：七条 `C_i` 槽位界（`C1/C5` 混合型、`C2` 边界混合型、`C3` 的 `Hglob` 型、`C4/C6/C7` 常数型）⇒ `hC`，显式 `CE'=(C1coef+C5coef)Δt`、`Csum'`、`M2'` | `hC_of_named_component_bounds` | `HLedgerReduction` | proved |
 | `C1coef ≥ 0`、`C5coef ≥ 0` 的基本充分条件（用于自动满足组装的系数非负前提） | `C1coef_nonneg`, `C5coef_nonneg` | `LedgerReductions` | proved |
 | 用 `hvar` 系数时间变化界推出跨层梯度界：`Hgrad (j+1)(j+1) ≤ (1+Δt·Cvar)·Hglob (j+1)` | `Hgrad_succ_self_le_of_hvar` | `LedgerReductions` | proved |
+| `C₂` 广义混合吸收：把同层项界放松为 `Hgrad k k ≤ (1+q)Hglob k`（`q≥0`），给出 `dt·C₂ ≤ (C+1/Δt+Cq)Δt(Hglob^{k+1}+Hglob^k+E0^k)` | `C2_mixed_absorption_gen` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -317,7 +318,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 641 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 642 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
