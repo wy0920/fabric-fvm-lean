@@ -71,3 +71,17 @@
 该代入已固化为 `HLedgerReduction.hC_of_named_component_bounds`。
 把 `C₂` 行换成 `hvar` 驱动的系数后，另有
 `HLedgerReduction.hC_of_named_component_bounds_hvar`（其中 `Csum'` 增 `C·Δt·Cvar` 项）。
+
+### 最后组装配方（待执行的实例化）
+
+1. 取 `C2 := fun k => C2expr ... k C`，`hC2eq := C2expr_hC2eq`；
+2. 取 `C1 := fun k => C1const + C1coef·(E0^k+E0^{k+1})`，`hC1 := C1_slot_bound`；
+3. 取 `C3` 为 `C3_le_Hglob_absorption` 左端表达式，`hC3 := C3_slot_bound`；
+4. 取 `C4` 为 `C4_le_const_absorption` 左端表达式，`hC4 := C4_slot_bound`；
+5. 取 `C5 := fun k => C5coef·(E0^k+E0^{k+1})+CD·D2`，`hC5 := C5_slot_bound`；
+6. 取 `C6 m := dt·Σ_{k≤m} C6layer(k)`，`hC6` 由 `C6_weighted_const_absorption` 给出
+   （`K6 = Te·C6const`）；
+7. 取 `C7 := fun _ => C7const c Te dx dt`，`hC7` 为 `le_rfl`（`K7=C7const`）。
+
+把上述七项连同 `hHg1nn/hBnd1nn/hBnd0nn/hvar` 传进
+`hC_of_named_component_bounds_hvar`，即可得 `hC`。
