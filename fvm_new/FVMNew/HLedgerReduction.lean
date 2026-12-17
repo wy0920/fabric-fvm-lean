@@ -29,6 +29,50 @@ noncomputable def hCCsum (eps CG cTm cC dt Ec cT K3 C Cvar : ℝ) : ℝ :=
 noncomputable def hCM2 (D2 dt Te K1 K4 K5 K6 K7 : ℝ) : ℝ :=
   ((Te + dt) * (K1 + K4 + K5) + (K6 + K7)) / D2
 
+/-- `hCCE ≥ 0`。 -/
+theorem hCCE_nonneg {eps CG cTm cC dt Ec cT : ℝ}
+    (hdt : 0 ≤ dt) (hC1 : 0 ≤ C1coef eps CG cTm cC dt)
+    (hC5 : 0 ≤ C5coef eps Ec cT cTm cC dt) :
+    0 ≤ hCCE eps CG cTm cC dt Ec cT := by
+  unfold hCCE
+  exact mul_nonneg (add_nonneg hC1 hC5) hdt
+
+/-- `hCCsum ≥ 0`。 -/
+theorem hCCsum_nonneg {eps CG cTm cC dt Ec cT K3 C Cvar : ℝ}
+    (hdt : 0 < dt) (hC1 : 0 ≤ C1coef eps CG cTm cC dt)
+    (hC5 : 0 ≤ C5coef eps Ec cT cTm cC dt)
+    (hC : 0 ≤ C) (hK3 : 0 ≤ K3) (hCvar : 0 ≤ Cvar) :
+    0 ≤ hCCsum eps CG cTm cC dt Ec cT K3 C Cvar := by
+  have h1 : 0 ≤ 2 * C1coef eps CG cTm cC dt / dt :=
+    div_nonneg (by linarith) (le_of_lt hdt)
+  have h5 : 0 ≤ 2 * C5coef eps Ec cT cTm cC dt / dt :=
+    div_nonneg (by linarith) (le_of_lt hdt)
+  have h3 : 0 ≤ K3 / dt := div_nonneg hK3 (le_of_lt hdt)
+  have h2 : 0 ≤ (C + 1 / dt + C * (dt * Cvar)) / dt := by
+    apply div_nonneg
+    · have h1' : 0 ≤ 1 / dt := div_nonneg (by norm_num) (le_of_lt hdt)
+      have h2' : 0 ≤ C * (dt * Cvar) :=
+        mul_nonneg hC (mul_nonneg (le_of_lt hdt) hCvar)
+      linarith
+    · linarith
+  unfold hCCsum
+  exact mul_nonneg (by linarith) (le_of_lt hdt)
+
+/-- `hCM2 ≥ 0`。 -/
+theorem hCM2_nonneg {D2 dt Te K1 K4 K5 K6 K7 : ℝ}
+    (hD2 : 0 < D2) (hTe : 0 ≤ Te) (hdt : 0 ≤ dt)
+    (hK1 : 0 ≤ K1) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hK6 : 0 ≤ K6) (hK7 : 0 ≤ K7) :
+    0 ≤ hCM2 D2 dt Te K1 K4 K5 K6 K7 := by
+  unfold hCM2
+  apply div_nonneg
+  · have hsum : 0 ≤ K1 + K4 + K5 := by linarith
+    have hprod : 0 ≤ (Te + dt) * (K1 + K4 + K5) :=
+      mul_nonneg (by linarith) hsum
+    have hsum2 : 0 ≤ K6 + K7 := by linarith
+    linarith
+  · linarith
+
 theorem hC_of_telescoping_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
     {D2 dt a b c a6 b6 c6 : ℝ} {l : ℕ}
     (hdt : 0 ≤ dt) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
