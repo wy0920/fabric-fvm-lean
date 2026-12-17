@@ -236,4 +236,146 @@ theorem master_tested_summed_of_budget_J5restDelta {p : Params} {M N : ℕ} {dx 
     (R2 := fun j => R2 k j) (R3 := fun j => R3 k j)
     hdx hdt hM (hE k hk') (hbudget k hk')
 
+/-- 用论文完整 `ΔΓ_ce` 的九条误差方程包（与 `MasterErrorEqs` 的差别仅在相变误差项）。 -/
+structure MasterErrorEqsDGam (p : Params) (M N : ℕ) (dx dt : ℝ)
+    (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (T Ca W Tex Caex Wex : ℕ → ℕ → ℝ) (k : ℕ)
+    (GamEx dTGamEx HEx : ℕ → ℝ)
+    (RT_T RT_C RT_W : ℕ → ℝ)
+    (RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℝ) : Prop where
+  T_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    co.Cv k j * dtDiff dt (sub2 Tex T) k j
+      = fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (sub2 Tex T (k + 1)) j
+        + sub2 Tex T (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+        + diffDiv dx (fun i => co.Ke k i) (sub2 Tex T (k + 1)) j
+        + co.lam k j * dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca j
+        + co.lam k j * (sC (co.eps k j) (nc.kappa k j) (nc.aCa k j) * sub2 Caex Ca (k + 1) j
+            - sT (co.eps k j) (nc.kappa k j) (nc.aT k j) * sub2 Tex T (k + 1) j
+            + (1 - co.eps k j) * nc.kappa k j
+                * (-(nc.aCa k j) * sub2 Caex Ca k j + nc.aT k j * sub2 Tex T k j))
+        + RT_T j
+  T_b0 : co.Cv k 0 * dtDiff dt (sub2 Tex T) k 0
+      = (-(co.epsH k 0 * co.u k 0 * p.Cva)) * dxDiff dx (sub2 Tex T (k + 1)) 0
+        + (2 / dx) * (co.Ke k 0 * dxDiff dx (sub2 Tex T (k + 1)) 0
+            - sub2 Tex T (k + 1) 0 / p.Rt0)
+        + co.lam k 0 * dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca 0
+        + co.lam k 0 * gamSerr p nc co k 0 Tex T Caex Ca
+        + RT0_T
+  T_bM : co.Cv k M * dtDiff dt (sub2 Tex T) k M
+      = (-(co.epsH k (M - 1) * co.u k (M - 1) * p.Cva))
+          * dxDiff dx (sub2 Tex T (k + 1)) (M - 1)
+        + (2 / dx) * ((-sub2 Tex T (k + 1) M) / RtM p
+            - co.Ke k (M - 1) * dxDiff dx (sub2 Tex T (k + 1)) (M - 1))
+        + co.lam k M * dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca M
+        + co.lam k M * gamSerr p nc co k M Tex T Caex Ca
+        + RTM_T
+  Ca_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    co.eps k j * dtDiff dt (sub2 Caex Ca) k j
+      = fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (sub2 Caex Ca (k + 1)) j
+        + sub2 Caex Ca (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+        + diffDiv dx (fun i => co.D_half k i) (sub2 Caex Ca (k + 1)) j
+        - divX dx (fun i => co.D_half k i) j * DeltaX dx (sub2 Caex Ca (k + 1)) j
+        - dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca j
+        - gamSerr p nc co k j Tex T Caex Ca
+        + RT_C j
+  Ca_b0 : co.eps k 0 * dtDiff dt (sub2 Caex Ca) k 0
+      = (-(co.epsH k 0 * co.u k 0)) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+        - dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca 0
+        - gamSerr p nc co k 0 Tex T Caex Ca
+        + (2 / dx) * (co.D_node k 0 * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+            - sub2 Caex Ca (k + 1) 0 / p.Rd0)
+        + RT0_C
+  Ca_bM : co.eps k M * dtDiff dt (sub2 Caex Ca) k M
+      = (-(co.epsH k (M - 1) * co.u k (M - 1)))
+          * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+        - dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca M
+        - gamSerr p nc co k M Tex T Caex Ca
+        + (2 / dx) * ((-sub2 Caex Ca (k + 1) M) / RdM p
+            - co.D_node k M * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1))
+        + RTM_C
+  W_int : ∀ j, 1 ≤ j → j ≤ M - 1 →
+    p.rho * (1 - co.eps k j) * dtDiff dt (sub2 Wex W) k j
+      = diffDiv dx (fun i => co.Dw k i) (sub2 Wex W (k + 1)) j
+        - divX dx (fun i => co.Dw k i) j * DeltaX dx (sub2 Wex W (k + 1)) j
+        + dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca j + RT_W j
+  W_b0 : p.rho * (1 - co.eps k 0) * dtDiff dt (sub2 Wex W) k 0
+      = (2 / dx) * co.Dw k 0 * dxDiff dx (sub2 Wex W (k + 1)) 0
+        + dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca 0 + RT0_W
+  W_bM : p.rho * (1 - co.eps k M) * dtDiff dt (sub2 Wex W) k M
+      = -(2 / dx) * co.Dw k (M - 1) * dxDiff dx (sub2 Wex W (k + 1)) (M - 1)
+        + dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca M + RTM_W
+
+/-- `MasterErrorEqsDGam` 转成 `MasterErrorEqs`：把 lag 项并入 RT（T/W 加，Ca 减）。 -/
+theorem MasterErrorEqsDGam.toMasterErrorEqs {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {GamEx dTGamEx HEx : ℕ → ℝ}
+    {RT_T RT_C RT_W : ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℝ}
+    (h : MasterErrorEqsDGam p M N dx dt co nc T Ca W Tex Caex Wex k
+      GamEx dTGamEx HEx RT_T RT_C RT_W RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W) :
+    MasterErrorEqs p M N dx dt co nc T Ca W Tex Caex Wex k
+      (fun j => RT_T j + co.lam k j * gamCElag co k GamEx dTGamEx HEx Tex Caex j)
+      (fun j => RT_C j - gamCElag co k GamEx dTGamEx HEx Tex Caex j)
+      (fun j => RT_W j + gamCElag co k GamEx dTGamEx HEx Tex Caex j)
+      (RT0_T + co.lam k 0 * gamCElag co k GamEx dTGamEx HEx Tex Caex 0)
+      (RTM_T + co.lam k M * gamCElag co k GamEx dTGamEx HEx Tex Caex M)
+      (RT0_C - gamCElag co k GamEx dTGamEx HEx Tex Caex 0)
+      (RTM_C - gamCElag co k GamEx dTGamEx HEx Tex Caex M)
+      (RT0_W + gamCElag co k GamEx dTGamEx HEx Tex Caex 0)
+      (RTM_W + gamCElag co k GamEx dTGamEx HEx Tex Caex M) := by
+  have hd : ∀ j, dGamCE co k GamEx dTGamEx HEx Tex T Caex Ca j
+      = gamCEerr co k j Tex T Caex Ca
+        + gamCElag co k GamEx dTGamEx HEx Tex Caex j :=
+    fun j => congrFun dGamCE_eq_gamCEerr_add_lag j
+  refine
+    { T_int := ?_
+      T_b0 := ?_
+      T_bM := ?_
+      Ca_int := ?_
+      Ca_b0 := ?_
+      Ca_bM := ?_
+      W_int := ?_
+      W_b0 := ?_
+      W_bM := ?_ }
+  · intro j hj0 hjM
+    rw [h.T_int j hj0 hjM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.T_b0]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.T_bM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · intro j hj0 hjM
+    rw [h.Ca_int j hj0 hjM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.Ca_b0]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.Ca_bM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · intro j hj0 hjM
+    rw [h.W_int j hj0 hjM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.W_b0]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+  · rw [h.W_bM]
+    simp only [hd]
+    unfold gamCEerr gamCElag sub2
+    ring
+
 end FVMNew
