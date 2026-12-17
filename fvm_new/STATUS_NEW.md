@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 110 / 675 theorems）
+# Theorem 1 形式化进度盘点（round 111 / 676 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **675** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **676** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -91,3 +91,12 @@
 
 把上述七项连同 `hHg1nn/hBnd1nn/hBnd0nn/hvar` 传进
 `hC_of_named_component_bounds_hvar`，即可得 `hC`。
+
+### 全槽位汇聚定理（已证）
+
+`FVMNew/HCFullSlots.lean` 的 `hC_of_all_slots` 已把上述配方全部落地：
+取 `C1expr..C5expr`、`C6seq`、`C7seq`，用 `C1_slot_bound`、`C3_slot_bound`、
+`C4_slot_bound`、`C5_slot_bound`、`C6_slot_bound_l`、`C7_slot_bound` 以及
+`C2_variable_absorption`（经 `C2expr_eq` 与 `hvar`），得到 `hCCE/hCCsum/hCM2`
+形式的 `hC` 结论，常数分别为
+`C1const`、`C3K`、`C4K`、`C5K`、`C6K`、`C7const`。

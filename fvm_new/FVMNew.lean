@@ -119,6 +119,7 @@ import FVMNew.Theorem1FromExactFamily
 import FVMNew.PremiseReductions
 import FVMNew.LedgerReductions
 import FVMNew.HLedgerReduction
+import FVMNew.HCFullSlots
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger
 import FVMNew.AvgBound
