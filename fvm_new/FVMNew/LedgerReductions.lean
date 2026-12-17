@@ -1221,4 +1221,36 @@ theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     mul_nonneg (mul_nonneg hC (le_of_lt hdt)) hE0k
   linarith [hmulti, hr, hnonneg, hCdtE0]
 
+/-- `Hgrad k(k+1) ≤ Hglob(k+1)`（只需 `Bnd k(k+1) ≥ 0`）。 -/
+theorem Hgrad_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hB : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)) :
+    Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  rw [Hglob_succ k, Hbdy_eq]
+  linarith
+
+/-- `Bnd k(k+1) ≤ Hglob(k+1)`（只需 `Hgrad k(k+1) ≥ 0`）。 -/
+theorem Bnd_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k : ℕ}
+    (hH : 0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)) :
+    Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1) := by
+  rw [Hglob_succ k, Hbdy_eq]
+  linarith
+
+/-- `h7` 的常数余项 `Te·c·(dx²+Δt)`。 -/
+noncomputable def C7const (c Te dx dt : ℝ) : ℝ := Te * (c * (dx ^ 2 + dt))
+
+/-- `h7` 常数余项非负（`c,Δt,Te ≥ 0`）。 -/
+theorem C7const_nonneg {c Te dx dt : ℝ} (hc : 0 ≤ c) (hdt : 0 ≤ dt)
+    (hTe : 0 ≤ Te) : 0 ≤ C7const c Te dx dt := by
+  unfold C7const
+  have hsq : 0 ≤ dx ^ 2 := sq_nonneg dx
+  exact mul_nonneg hTe (mul_nonneg hc (by linarith))
+
 end FVMNew
