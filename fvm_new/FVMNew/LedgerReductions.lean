@@ -1107,6 +1107,25 @@ theorem C4expr_eq {M N : ℕ} {dx : ℝ}
               (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
             + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
               (DeltaX dx (Wex (k + 1)) j) ^ 2)) := rfl
+/-- `C₄` 槽位的常数界 `K4 = (KA·ST+KB·SC+KD·Sa+KW·Sw)/(4 ε_s)`。 -/
+noncomputable def C4K (eps cTm cC KA KB KD KW ST SC Sa Sw : ℝ) : ℝ :=
+  (KA * ST + KB * SC + KD * Sa + KW * Sw) / (4 * epsScale eps cTm cC)
+
+/-- `C4K ≥ 0`（`eps>0`，各项非负）。 -/
+theorem C4K_nonneg {eps cTm cC KA KB KD KW ST SC Sa Sw : ℝ}
+    (heps : 0 < eps) (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hKA : 0 ≤ KA) (hKB : 0 ≤ KB) (hKD : 0 ≤ KD) (hKW : 0 ≤ KW)
+    (hST : 0 ≤ ST) (hSC : 0 ≤ SC) (hSa : 0 ≤ Sa) (hSw : 0 ≤ Sw) :
+    0 ≤ C4K eps cTm cC KA KB KD KW ST SC Sa Sw := by
+  unfold C4K
+  have hDpos : 0 < 2 * cTm ^ 2 + 2 * cC ^ 2 + 2 := by
+    nlinarith [sq_nonneg cTm, sq_nonneg cC]
+  have hEpos : 0 < epsScale eps cTm cC := by
+    unfold epsScale
+    exact div_pos heps hDpos
+  apply div_nonneg
+  · nlinarith [hKA, hKB, hKD, hKW, hST, hSC, hSa, hSw]
+  · positivity
 /-- `h4` 的 `C₄` 是**纯常数型**余项（精确解的斜率/中心差分），给定四个常数界即整体由
 常数控制；因此可交给 `hC_of_constant_bounds` 的 `M2'·D2` 吸收。 -/
 theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
