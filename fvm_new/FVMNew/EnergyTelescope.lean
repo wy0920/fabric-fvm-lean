@@ -660,6 +660,84 @@ theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hsumT, hsumC, hsumW, hbnd0T, hbndMT, hbnd0C, hbndMC]
   ring
 
+/-- 系数非负时梯度能非负。 -/
+theorem Hgrad_nonneg {M N : ℕ} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k m : ℕ}
+    (hdx : 0 < dx)
+    (hT : ∀ i ∈ Finset.range M, 0 ≤ coeffT co nc k i)
+    (hC : ∀ i ∈ Finset.range M, 0 ≤ coeffC co nc k i)
+    (hW : ∀ i ∈ Finset.range M, 0 ≤ coeffW co k i) :
+    0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W k m := by
+  have hgT : 0 ≤ gradT dx co nc Tex T k m := by
+    rw [gradT_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (mul_nonneg (hT i hi) (sq_nonneg _)) (le_of_lt hdx)
+  have hgC : 0 ≤ gradC dx co nc Caex Ca k m := by
+    rw [gradC_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (mul_nonneg (hC i hi) (sq_nonneg _)) (le_of_lt hdx)
+  have hgW : 0 ≤ gradW dx co Wex W k m := by
+    rw [gradW_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (mul_nonneg (hW i hi) (sq_nonneg _)) (le_of_lt hdx)
+  unfold Hgrad
+  linarith
+
+/-- 系数与边界系数非负时 `Hbdy` 非负。 -/
+theorem Hbdy_nonneg {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k m : ℕ}
+    (hdx : 0 < dx)
+    (hT : ∀ i ∈ Finset.range M, 0 ≤ coeffT co nc k i)
+    (hC : ∀ i ∈ Finset.range M, 0 ≤ coeffC co nc k i)
+    (hW : ∀ i ∈ Finset.range M, 0 ≤ coeffW co k i)
+    (hbT0 : 0 ≤ bcT0 p co nc k) (hbTM : 0 ≤ bcTM p co nc k)
+    (hbC0 : 0 ≤ bcC0 p co nc k) (hbCM : 0 ≤ bcCM p co nc k) :
+    0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W k m := by
+  have hhg := Hgrad_nonneg (M := M) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+    (k := k) (m := m) hdx hT hC hW
+  have ht0 : 0 ≤ bcT0 p co nc k * (sub2 Tex T m 0) ^ 2 := mul_nonneg hbT0 (sq_nonneg _)
+  have htM : 0 ≤ bcTM p co nc k * (sub2 Tex T m M) ^ 2 := mul_nonneg hbTM (sq_nonneg _)
+  have hc0 : 0 ≤ bcC0 p co nc k * (sub2 Caex Ca m 0) ^ 2 := mul_nonneg hbC0 (sq_nonneg _)
+  have hcM : 0 ≤ bcCM p co nc k * (sub2 Caex Ca m M) ^ 2 := mul_nonneg hbCM (sq_nonneg _)
+  have hHbdy_eq : Hbdy p dx co nc Tex T Caex Ca Wex W k m
+      = Hgrad dx co nc Tex T Caex Ca Wex W k m
+        + bcT0 p co nc k * (sub2 Tex T m 0) ^ 2
+        + bcTM p co nc k * (sub2 Tex T m M) ^ 2
+        + bcC0 p co nc k * (sub2 Caex Ca m 0) ^ 2
+        + bcCM p co nc k * (sub2 Caex Ca m M) ^ 2 := by
+    unfold Hbdy bcT0 bcTM bcC0 bcCM
+    ring
+  rw [hHbdy_eq]
+  linarith [hhg, ht0, htM, hc0, hcM]
+
+/-- 若所有层的系数和边界系数非负，则 `Hglob` 处处非负。 -/
+theorem Hglob_nonneg_of_layer_bounds {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    (hdx : 0 < dx)
+    (hT : ∀ k i, i ∈ Finset.range M → 0 ≤ coeffT co nc k i)
+    (hC : ∀ k i, i ∈ Finset.range M → 0 ≤ coeffC co nc k i)
+    (hW : ∀ k i, i ∈ Finset.range M → 0 ≤ coeffW co k i)
+    (hbT0 : ∀ k, 0 ≤ bcT0 p co nc k) (hbTM : ∀ k, 0 ≤ bcTM p co nc k)
+    (hbC0 : ∀ k, 0 ≤ bcC0 p co nc k) (hbCM : ∀ k, 0 ≤ bcCM p co nc k) :
+    ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k := by
+  intro k
+  cases k with
+  | zero =>
+      rw [Hglob_zero]
+      exact Hbdy_nonneg (k := 0) (m := 0) hdx (hT 0) (hC 0) (hW 0)
+        (hbT0 0) (hbTM 0) (hbC0 0) (hbCM 0)
+  | succ m =>
+      rw [Hglob_succ]
+      exact Hbdy_nonneg (k := m) (m := m + 1) hdx (hT m) (hC m) (hW m)
+        (hbT0 m) (hbTM m) (hbC0 m) (hbCM m)
+
 /-- **能量不等式的总装**：把求和 master 不等式、`storageMac` 耗散下界与 `J₂` 的全局 `H`
 望远镜合成为含 `Hglob(m+1) + c₀Σ𝓣` 的能量不等式。 -/
 theorem energy_inequality_of_master_and_J2 {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
