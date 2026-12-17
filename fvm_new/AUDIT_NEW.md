@@ -205,6 +205,9 @@ These points are also stated in `README.md`, Section 4.
 | Master tested inequality with the `Γ_ce` tangent term canceled: budget `RTsum + radLHS ≤ (tq+tR)+J4+J5rest+J6+J7` | `master_tested_of_budget_J5rest` | `J5RestBudget` | proved |
 | Summed version of the `J5rest` budget | `master_tested_summed_of_budget_J5rest` | `J5RestBudget` | proved |
 | Convert the `J5rest` budget back to the `ip`-included budget used by `master_tested_of_budget` / `theorem1_of_budget_and_J2` | `hbudget_with_ip_of_J5rest` | `J5RestBudget` | proved |
+| Full paper `ΔΓ_ce` = tangent `gamCEerr` + lag `gamCElag`; `dGamCE_eq_gamCEerr_add_lag` | `gamCElag`, `dGamCE`, `dGamCE_eq_gamCEerr_add_lag` | `J5Lag` | proved |
+| `J₅` with full `ΔΓ_ce` split as `ip gamCEerr + J5restDelta` (rest includes lag weighted term) | `J5restDelta`, `J5_eq_tangent_add_rest_delta` | `J5Lag` | proved |
+| Master budget with full-`ΔΓ_ce` lag term included in `J5restDelta`, single-layer and summed | `master_tested_of_budget_J5restDelta`, `master_tested_summed_of_budget_J5restDelta` | `J5Lag` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -239,7 +242,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 513 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 518 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
@@ -261,4 +264,6 @@ master 预算、系数界与 `J₁–J₇` 账本估计、`hC`、`H2Absorb`。�
 目前唯一尚未从实际模型推出的核心分析输入仍是 `hbudget`（`RT` 到
 `J₄/J₅rest/J₆/J₇` 的分解与径向项）。`master_tested_of_budget_J5rest` 及其求和版
 已把 `Γ_ce` 切线项与宏观恒等式中的 `ip(Γ_ce err, …)` 相消，使预算写成不含 `ip`
-的形式 `RTsum + radLHS ≤ (tq+tR)+J4+J5rest+J6+J7`；`J₁` 径向常数与各系数模型仍需实例化。
+的形式 `RTsum + radLHS ≤ (tq+tR)+J4+J5rest+J6+J7`；按论文 (494)–(500) 的完整
+`ΔΓ_ce` 建模后，其滞后项通过 `gamCElag` 并入 `J5restDelta`，对应
+`master_tested_of_budget_J5restDelta` 及求和版（`J5Lag`）。`J₁` 径向常数与各系数模型仍需实例化。

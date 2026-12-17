@@ -137,7 +137,8 @@ def J4 (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
  + Δx Σ_{j∈Ico 1 M}(R̂_{1,j} μ_{T,j} δ_t e_j + R̂_{2,j} μ_{C,j} δ_t ξ_j + R̂_{3,j} δ_t ζ_j)`。
 
 Lean 未定义的对象（`ΔΓ_ce`、`C_v(t_k)`、`ε(t_k)`、`ρ_s(t_k)`、精确解的时间差商、`R̂_{1,2,3}`）
-全部作为参数传入。`ρ_s^k := p.rho * (1 − co.eps k j)`。 -/
+全部作为参数传入；`J5Lag.lean` 另用 `GamEx dTGamEx HEx` 显式定义完整
+`dGamCE = gamCEerr + gamCElag`。`ρ_s^k := p.rho * (1 − co.eps k j)`。 -/
 def J5 (p : Params) (dx dt : ℝ) (M : ℕ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
     {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ)
     (dGam : ℕ → ℝ)
