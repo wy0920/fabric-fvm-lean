@@ -220,6 +220,7 @@ These points are also stated in `README.md`, Section 4.
 | Direct conditional Theorem 1 from the energy inequality + `J₁–J₇` estimates + `hC` + `H2Absorb` | `theorem1_of_energy_inequality` | `RawMasterAssembly` | proved |
 | Direct conditional Theorem 1 from the summed master inequality and `J₂` ledger bound (via energy-inequality assembly) | `theorem1_of_master_and_J2` | `RawMasterAssembly` | proved |
 | Direct conditional Theorem 1 from `MasterErrorEqs` + master budget + `J₂` ledger bound (eliminating `hsum` via `master_tested_summed_of_budget`) | `theorem1_of_budget_and_J2` | `Theorem1FromBudget` | proved |
+| Direct conditional Theorem 1 using the paper's `J5rest` budget (no `ip` term; `J₅` tangent restored via `J5_eq_tangent_add_rest`) | `theorem1_of_budget_J5rest` | `Theorem1FromBudgetJ5Rest` | proved |
 | `J₂` ledger bound from coefficient bounds (deriving the nonnegativity/gradient hypotheses internally) | `J2_le_ledger_of_bounds` | `J2LedgerBounds` | proved |
 | Global `hJ2` from uniform coefficient bounds (`∀ k≤l`), with explicit `J2LedgerRHS` | `J2LedgerRHS`, `J2_ledger_of_global_bounds` | `J2LedgerBounds` | proved |
 | Nonnegativity of `Hgrad`, `Hbdy`, and `Hglob` from nonnegative coefficients/boundary coefficients | `Hgrad_nonneg`, `Hbdy_nonneg`, `Hglob_nonneg_of_layer_bounds` | `EnergyTelescope` | proved |
@@ -235,13 +236,14 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 507 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 508 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
 
-顶层条件定理为 `theorem1_of_budget_and_J2`，输入为 `MasterErrorEqs`、master 预算
-`hbudget`、系数界与 `J₁–J₇` 账本估计、`hC`、`H2Absorb`。其中可继续下降的接口：
+顶层条件定理为 `theorem1_of_budget_and_J2`（预算含 `ip`）与
+`theorem1_of_budget_J5rest`（论文无 `ip` 的 `J5rest` 预算），输入为 `MasterErrorEqs`、
+master 预算、系数界与 `J₁–J₇` 账本估计、`hC`、`H2Absorb`。其中可继续下降的接口：
 
 * `hsum`：由 `master_tested_summed_of_budget` 在定理内部消去；
 * `hTseq`：`hTseq_of_layer_bounds`（全局系数下界）；
