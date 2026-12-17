@@ -58,4 +58,69 @@ theorem Tseq_le_storage_add_rad {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [Tseq_eq]
   linarith [hle, hrad]
 
+/-- **耗散项时间求和**：逐层 `c₀𝓣 ≤ storageMac + radLHS` 与求和 master 不等式
+给出 `c₀ Δt Σ𝓣 ≤ Δt Σ(J₁+⋯+J₇)`。 -/
+theorem summed_dissipation_le_Jsum {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {m : ℕ} {c0 : ℝ}
+    (dtEtaSq : ℕ → ℝ) (radLHS J1 J2 J3 J4 J5 J6 J7 : ℕ → ℝ)
+    (hTseq : ∀ k ≤ m, c0 * Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k
+        ≤ storageMac (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
+          + radLHS k)
+    (hsum : (∑ k ∈ Finset.range (m + 1), (storageMac (p := p) (dx := dx) (dt := dt)
+            (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+            (Caex := Caex) (Wex := Wex) k + radLHS k))
+        ≤ ∑ k ∈ Finset.range (m + 1),
+            (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k))
+    (hdt : 0 ≤ dt) :
+    c0 * dt * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ dt * (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k)) := by
+  have hsum' : (∑ k ∈ Finset.range (m + 1), c0 * Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k) := by
+    calc (∑ k ∈ Finset.range (m + 1), c0 * Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+        ≤ ∑ k ∈ Finset.range (m + 1), (storageMac (p := p) (dx := dx) (dt := dt)
+              (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k + radLHS k) := by
+          apply Finset.sum_le_sum
+          intro k hk
+          have hk' : k ≤ m := by
+            have := Finset.mem_range.mp hk
+            omega
+          exact hTseq k hk'
+      _ ≤ ∑ k ∈ Finset.range (m + 1),
+          (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k) := hsum
+  have hsum'' : c0 * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+        (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k) := by
+    rw [Finset.mul_sum]
+    exact hsum'
+  have hdtmul := mul_le_mul_of_nonneg_left hsum'' hdt
+  calc c0 * dt * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+      = dt * (c0 * (∑ k ∈ Finset.range (m + 1), Tseq M dx Rf
+          (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)) := by ring
+    _ ≤ dt * (∑ k ∈ Finset.range (m + 1),
+          (J1 k + J2 k + J3 k + J4 k + J5 k + J6 k + J7 k)) := hdtmul
+
 end FVMNew
