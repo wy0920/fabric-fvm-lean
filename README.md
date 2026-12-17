@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             469 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             470 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**469 theorems, 0 `sorry`, 0 `axiom`**.
+**470 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -143,18 +143,25 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
   inequality* as a `Prop` (`PerStep`), and proves
   `theorem1_of_perStep`:
   `PerStep → 𝓨^{l+1} + c₀Δt Σ_{k≤l}𝓣 ≤ 4M₂ e^{8M₀T_e} D²`  (via `gronwall_final`).
-* What is **not** formalized is the derivation of `PerStep` from the scheme itself.  The
-  chain has been decomposed and reduced step by step:
-  `PerStep` ← `SumStep` (D1, `perStep_of_sumStep`) ← `PreAbsorb` + `H2Absorb`
-  (`sumStep_of_preAbsorb`), and `H2Absorb` is derived from the per-level H2
-  (`h2Absorb_of_h2` ← `h2_E0` ← `h2_l2sq`, grid-level weighted zero-initial L2 absorption).
-  The error equations of all macro rows and of the radial equation are proved
-  (`FVMNew/ErrorEq*.lean`), and the **energy step** (tested error equation × test function
-  with `a(a−b) ≥ ½(a²−b²)` and the diffusion SBP) is proved for the three interior rows and
-  the six boundary rows (`FVMNew/EnergyStep*.lean`).  The remaining piece is the naming and
-  grid-level instantiation of `J_1`–`J_7` on the right-hand sides of these energy steps,
-  and the `ε`-ledger bookkeeping that yields `PreAbsorb` (`est_J1` … `est_J7` are so far
-  proved for abstract scalar data).
+* What is **not** formalized is the derivation of the raw master inequality `RawMaster`
+  from the scheme itself; the closure `RawMaster → PerStep → Theorem 1` is machine-checked
+  by `theorem1_of_rawMaster`.  The decomposition towards `RawMaster` is:
+  * per-row tested energy steps (`tested_*_int_dt_step2`, `*_b0_step`, `*_bM_step`) are
+    assembled into row storage identities (`master_T/Ca/W_row`) and decomposed into
+    gradient/convection/`Γ_ce`/`Γ_s`/Robin/RT components (`master_*_row_decomp`);
+  * the components are identified with `J₂`, `J₃`, the `J₁` grid part and the `J₅` tangent
+    `ip` (`grad_robin_components_eq_J2`, `conv_components_eq_J3`,
+    `TgamS_add_CagamS_eq_J1`, `gamCE_components_eq_ip`);
+  * this yields `master_macro_identity`, and under an explicit RT/`Γ_ce`/radial budget
+    hypothesis the master tested inequality (`master_tested_of_budget`, time-summed
+    `master_tested_summed_of_budget`; `summed_dissipation_le_Jsum`);
+  * `J₃`/`J₄`/`J₆` constants are absorbed into `Henergy`/`C_D D²`, and `J₁`/`J₂`/`J₅` have
+    ledger forms; `ledger_sum7_summed` + `masterSummed_of_raw` produce `MasterSummed`.
+  * Remaining analysis inputs: (i) the RT decomposition into `J₄`, `J₅rest`, `J₆`, `J₇`
+    and the radial-term budget; (ii) the `D_node − D_half` boundary convention (kept as an
+    explicit `Dcorr` correction in `MasterRows`); (iii) the global `H`/`Hbdy` time-layer
+    telescope needed to obtain `RawMaster` from the summed master tested inequality;
+    (iv) `J₁`'s radial constants `tq,tR` and `n₁,n₂`.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows appear both in
   the manuscript form (`Ca_b0_assembly_v2`, `Ca_bM_assembly_v2`) and in the earlier
