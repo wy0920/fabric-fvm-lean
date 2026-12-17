@@ -114,4 +114,17 @@ theorem hH2_of_perLayer {E T : ℕ → ℝ} {c0 CE dt Kmax K : ℝ} {l : ℕ}
   rw [hK]
   exact h2Absorb_of_h2 hc0 hCend hdt hKmax hTnn hEnn h2
 
+/-- 若 `T2` 逐层不超过 `Tseq`，则定理 1 中的 `hT2le` 成立。 -/
+theorem hT2le_of_pointwise_le {M l : ℕ} {dx dt Rf : ℝ}
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq T2 : ℕ → ℝ)
+    (hdt : 0 ≤ dt)
+    (hT2 : ∀ k, T2 k ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1), T2 k)
+        ≤ dt * (∑ k ∈ Finset.range (m + 1),
+            Tseq M dx Rf dte dtxi dtze dtEtaSq k) := by
+  intro m _
+  exact mul_le_mul_of_nonneg_left
+    (Finset.sum_le_sum (fun k _ => hT2 k)) hdt
+
 end FVMNew
