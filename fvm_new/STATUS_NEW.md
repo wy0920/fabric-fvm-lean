@@ -73,6 +73,7 @@
 `HLedgerReduction.hC_of_named_component_bounds_hvar`（其中 `Csum'` 增 `C·Δt·Cvar` 项）。
 取 `C2 := C2expr` 的特化版为
 `HLedgerReduction.hC_of_named_component_bounds_hvar_C2expr`（无需再传 `C2` 与 `hC2eq`）。
+最终吸收常数 `CE'`、`Csum'`、`M2'` 已分别命名为 `hCCE`、`hCCsum`、`hCM2`。
 
 ### 最后组装配方（待执行的实例化）
 

@@ -15,6 +15,20 @@ open FVM
 
 namespace FVMNew
 
+/-- `hC` 最终吸收常数 `CE'`（对应 `hC_of_named_component_bounds*` 的组装结果）。 -/
+noncomputable def hCCE (eps CG cTm cC dt Ec cT : ℝ) : ℝ :=
+  (C1coef eps CG cTm cC dt + C5coef eps Ec cT cTm cC dt) * dt
+
+/-- `hC` 最终吸收常数 `Csum'`（`hvar` 驱动的 `C₂` 系数口径）。 -/
+noncomputable def hCCsum (eps CG cTm cC dt Ec cT K3 C Cvar : ℝ) : ℝ :=
+  (2 * C1coef eps CG cTm cC dt / dt
+    + (C + 1 / dt + C * (dt * Cvar)) / dt + K3 / dt
+    + 2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+
+/-- `hC` 最终吸收常数 `M2'`。 -/
+noncomputable def hCM2 (D2 dt Te K1 K4 K5 K6 K7 : ℝ) : ℝ :=
+  ((Te + dt) * (K1 + K4 + K5) + (K6 + K7)) / D2
+
 theorem hC_of_telescoping_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
     {D2 dt a b c a6 b6 c6 : ℝ} {l : ℕ}
     (hdt : 0 ≤ dt) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)

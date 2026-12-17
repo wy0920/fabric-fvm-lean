@@ -296,6 +296,7 @@ These points are also stated in `README.md`, Section 4.
 | `h₂` 的逐层 `C₂` 余项表达式定义 `C2expr` 及展开等式 `C2expr_eq`（`hC2eq` 的自然候选） | `C2expr`, `C2expr_eq` | `LedgerReductions` | proved |
 | 取 `C2 := C2expr` 时 `hC2eq` 自动成立的桥接引理 | `C2expr_hC2eq` | `LedgerReductions` | proved |
 | `hvar` 驱动组装定理在 `C2 := C2expr` 下的特化（`hC2eq` 自动由 `C2expr_eq` 给出） | `hC_of_named_component_bounds_hvar_C2expr` | `HLedgerReduction` | proved |
+| 最终吸收常数 `CE'`、`Csum'`、`M2'` 的命名定义（供与 `theorem1_of_exactFamily` 的 `hC` 参数逐项对齐） | `hCCE`, `hCCsum`, `hCM2` | `HLedgerReduction` | — |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
