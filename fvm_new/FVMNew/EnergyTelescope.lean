@@ -807,6 +807,36 @@ theorem Yseq_le_Hglob_add_E0 {M N : ℕ} {p : Params} {dx : ℝ}
           (sub2 Wex W (m + 1)) (etaSq (m + 1))
   linarith
 
+/-- 零误差时 `Henergy = 0`。 -/
+theorem Henergy_zero_eq_zero {M : ℕ} {dx : ℝ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ} :
+    Henergy M dx (fun _ => 0) (fun _ => 0) (fun _ => 0) aT aC aW bT0 bTM bC0 bCM = 0 := by
+  unfold Henergy slopeSq
+  simp
+
+/-- 零误差与零径向能时 `E0 = 0`。 -/
+theorem E0_zero_eq_zero {M : ℕ} {dx : ℝ} {etaSq : ℝ} (heta : etaSq = 0) :
+    E0 M dx (fun _ => 0) (fun _ => 0) (fun _ => 0) etaSq = 0 := by
+  unfold E0 l2sq
+  simp [heta]
+
+/-- 零初值误差（且 `etaSq 0 = 0`）时网格层总能量 `Yseq 0 = 0`。 -/
+theorem Yseq_zero_eq_zero {M : ℕ} {dx : ℝ}
+    {Tex Caex Wex : ℕ → Grid} {T Ca W : ℕ → ℕ → ℝ} {etaSq : ℕ → ℝ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ}
+    (hT0 : ∀ j, sub2 Tex T 0 j = 0)
+    (hC0 : ∀ j, sub2 Caex Ca 0 j = 0)
+    (hW0 : ∀ j, sub2 Wex W 0 j = 0)
+    (heta0 : etaSq 0 = 0) :
+    Yseq M dx Tex Caex Wex T Ca W etaSq aT aC aW bT0 bTM bC0 bCM 0 = 0 := by
+  have hT : errTseq Tex T 0 = fun _ => 0 := funext hT0
+  have hC : errCaseq Caex Ca 0 = fun _ => 0 := funext hC0
+  have hW : errWseq Wex W 0 = fun _ => 0 := funext hW0
+  unfold Yseq Yenergy
+  rw [hT, hC, hW]
+  unfold Henergy E0 slopeSq l2sq
+  simp [heta0]
+
 /-- 零初值误差使 `Hglob 0 = 0`。 -/
 theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}

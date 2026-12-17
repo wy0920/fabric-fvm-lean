@@ -216,6 +216,7 @@ These points are also stated in `README.md`, Section 4.
 | `Hglob (m+1) ≤ Henergy` under layer-`m` coefficient upper bounds | `Hglob_succ_le_Henergy` | `EnergyTelescope` | proved |
 | `Henergy ≤ Hglob (m+1)` under layer-`m` coefficient lower bounds | `Henergy_le_Hglob_succ` | `EnergyTelescope` | proved |
 | Grid-level `Yseq` bridge: `Yseq (m+1) = Henergy + E0 ≤ Hglob (m+1) + E0` under coefficient lower bounds | `Yseq_le_Hglob_add_E0` | `EnergyTelescope` | proved |
+| Zero-initial energy lemmas: `Henergy = 0`, `E0 = 0` (with `etaSq = 0`), and `Yseq 0 = 0` | `Henergy_zero_eq_zero`, `E0_zero_eq_zero`, `Yseq_zero_eq_zero` | `EnergyTelescope` | proved |
 | Zero initial error implies `Hglob 0 = 0` | `Hglob_zero_eq_zero` | `EnergyTelescope` | proved |
 | Energy inequality assembly: master sum + storage dissipation lower bound + `J₂` global-`H` telescope ⇒ `c₀Σ𝓣 + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ Σ(J₁+J₃+⋯+J₇) + ΣJ₂RHS + C·ΣHbdy` | `energy_inequality_of_master_and_J2` | `EnergyTelescope` | proved |
 | `RawMaster` from the energy inequality: `H:=Hglob`, `J₆/J₇` time-summed, layer-change absorbed into `Csum ΔtΣ(H+E)` | `rawMaster_of_energy` | `RawMasterAssembly` | proved |
@@ -238,7 +239,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 510 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 513 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
