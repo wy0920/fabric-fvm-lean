@@ -464,4 +464,42 @@ theorem l2sq_lam_muT_dte_le_Tseq {M N : ℕ} {p : Params} {dx Rf dt : ℝ}
     (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k hEta
   exact le_trans hmul (mul_le_mul_of_nonneg_left hle (sq_nonneg cT))
 
+/-- `E0` 非负（`dx>0` 且 `etaSq≥0`）。 -/
+theorem E0_nonneg {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    (e xi ze : Grid) {etaSq : ℝ} (heta : 0 ≤ etaSq) :
+    0 ≤ E0 M dx e xi ze etaSq := by
+  unfold E0
+  have h1 := l2sq_nonneg (M := M) hdx e
+  have h2 := l2sq_nonneg (M := M) hdx xi
+  have h3 := l2sq_nonneg (M := M) hdx ze
+  linarith
+
+/-- `E0` 的三个 `l2sq` 分量界。 -/
+theorem l2sq_sub2T_le_E0 {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {etaSq : ℝ} (heta : 0 ≤ etaSq) :
+    l2sq M dx (sub2 Tex T k) ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k)
+      (sub2 Wex W k) etaSq := by
+  unfold E0
+  have h2 := l2sq_nonneg (M := M) hdx (sub2 Caex Ca k)
+  have h3 := l2sq_nonneg (M := M) hdx (sub2 Wex W k)
+  linarith
+
+theorem l2sq_sub2Ca_le_E0 {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {etaSq : ℝ} (heta : 0 ≤ etaSq) :
+    l2sq M dx (sub2 Caex Ca k) ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k)
+      (sub2 Wex W k) etaSq := by
+  unfold E0
+  have h1 := l2sq_nonneg (M := M) hdx (sub2 Tex T k)
+  have h3 := l2sq_nonneg (M := M) hdx (sub2 Wex W k)
+  linarith
+
+theorem l2sq_sub2W_le_E0 {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ} {etaSq : ℝ} (heta : 0 ≤ etaSq) :
+    l2sq M dx (sub2 Wex W k) ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k)
+      (sub2 Wex W k) etaSq := by
+  unfold E0
+  have h1 := l2sq_nonneg (M := M) hdx (sub2 Tex T k)
+  have h2 := l2sq_nonneg (M := M) hdx (sub2 Caex Ca k)
+  linarith
+
 end FVMNew
