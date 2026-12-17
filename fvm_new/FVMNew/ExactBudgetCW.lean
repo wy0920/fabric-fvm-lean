@@ -288,4 +288,202 @@ theorem WrtComp_WR_bdry_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
         + dx / 2 * h.R3 M * dtDiff dt (sub2 h.Wex W) k M := by
   rw [wMac_zero M dx, wMac_last M dx]
 
+/-- 逐点：`exactRT_W = 扩散 + 非保守扩散 + 储存 + R₃`。 -/
+theorem exactRT_W_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) (j : ℕ) :
+    exactRT_W h j = rtWdiff h j + rtWnc h j + rtWstor h j + rtWR h j := by
+  have hdiff : diffDiv dx (dDwW h) (h.Wex (k + 1)) j
+      = diffDiv dx h.DwE (h.Wex (k + 1)) j
+        - diffDiv dx (fun i => co.Dw k i) (h.Wex (k + 1)) j := by
+    unfold dDwW
+    exact diffDiv_sub_left dx h.DwE (fun i => co.Dw k i) (h.Wex (k + 1)) j
+  have hdiv : divX dx (dDwW h) j
+      = divX dx h.DwE j - divX dx (fun i => co.Dw k i) j := by
+    unfold dDwW
+    exact divX_sub dx h.DwE (fun i => co.Dw k i) j
+  unfold exactRT_W rtWdiff rtWnc rtWstor rtWR
+  rw [hdiff, hdiv]
+  ring
+
+theorem exactRT0_W_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRT0_W h = rt0Wdiff h + 0 + rt0Wstor h + rt0WR h := by
+  unfold exactRT0_W rt0Wdiff rt0Wstor rt0WR dDwW
+  ring
+
+theorem exactRTM_W_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRTM_W h = rtMWdiff h + 0 + rtMWstor h + rtMWR h := by
+  unfold exactRTM_W rtMWdiff rtMWstor rtMWR dDwW
+  ring
+
+/-- `exactRT_W` 的 tested 值 = 四个分量 tested 值之和。 -/
+theorem WrtComp_exactRT_W_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) :
+    WrtComp (M := M) (dx := dx) dt (RT := exactRT_W h)
+        (exactRT0_W h) (exactRTM_W h) (W := W) (Wex := h.Wex) k
+      = WrtComp (M := M) (dx := dx) dt (RT := rtWdiff h)
+            (rt0Wdiff h) (rtMWdiff h) (W := W) (Wex := h.Wex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := rtWnc h) 0 0
+            (W := W) (Wex := h.Wex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := rtWstor h)
+            (rt0Wstor h) (rtMWstor h) (W := W) (Wex := h.Wex) k
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * h.R3 j
+            * dtDiff dt (sub2 h.Wex W) k j)
+        + wMac M dx 0 * h.R3 0 * dtDiff dt (sub2 h.Wex W) k 0
+        + wMac M dx M * h.R3 M * dtDiff dt (sub2 h.Wex W) k M := by
+  unfold WrtComp
+  rw [exactRT0_W_pointwise h, exactRTM_W_pointwise h]
+  have hsum : (∑ j ∈ Finset.Ico 1 M, wMac M dx j * exactRT_W h j
+        * dtDiff dt (sub2 h.Wex W) k j)
+      = ∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (rtWdiff h j + rtWnc h j + rtWstor h j + rtWR h j)
+          * dtDiff dt (sub2 h.Wex W) k j := by
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [exactRT_W_pointwise h j]
+  rw [hsum]
+  simp only [rtWR, rt0WR, rtMWR, mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+/-- W 行完整 budget 恒等式。 -/
+theorem WrtComp_exactRT_W_eq_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hM : 1 ≤ M) :
+    WrtComp (M := M) (dx := dx) dt (RT := exactRT_W h)
+        (exactRT0_W h) (exactRTM_W h) (W := W) (Wex := h.Wex) k
+      = ip M dx (Lx M dx (dDwW h) (h.Wex (k + 1)))
+            (fun j => dtDiff dt (sub2 h.Wex W) k j)
+        - dx * (∑ j ∈ Finset.Ico 1 M,
+            divX dx (dDwW h) j * DeltaX dx (h.Wex (k + 1)) j
+              * dtDiff dt (sub2 h.Wex W) k j)
+        + ip M dx (fun j => p.rho * (h.epsE j - co.eps k j) * dtDiff dt h.Wex k j)
+            (fun j => dtDiff dt (sub2 h.Wex W) k j)
+        + dx * (∑ j ∈ Finset.Ico 1 M, h.R3 j * dtDiff dt (sub2 h.Wex W) k j)
+        + dx / 2 * h.R3 0 * dtDiff dt (sub2 h.Wex W) k 0
+        + dx / 2 * h.R3 M * dtDiff dt (sub2 h.Wex W) k M := by
+  rw [WrtComp_exactRT_W_decomp h, WrtComp_Wdiff_eq h hM,
+    WrtComp_Wnc_eq h hM, WrtComp_Wstor_eq h hM]
+  have hi := WrtComp_WR_int_eq (W := W) h
+  have hb := WrtComp_WR_bdry_eq (W := W) h
+  linarith [hi, hb]
+
+/-- 逐点：`exactRT_C = 对流 + 非保守扩散 + 保守扩散 + 储存 + R₂`。 -/
+theorem exactRT_C_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) (j : ℕ) :
+    exactRT_C h j = rtCconv h j + rtCnc h j + rtCdiff h j + rtCstor h j + rtCR h j := by
+  have hflux : fluxDiv dx (dBCa h) (h.Caex (k + 1)) j
+      = fluxDiv dx (exactB h.epsHE h.uE) (h.Caex (k + 1)) j
+        - fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (h.Caex (k + 1)) j := by
+    unfold dBCa
+    exact fluxDiv_sub_left dx (exactB h.epsHE h.uE)
+      (fun i => -(co.epsH k i * co.u k i)) (h.Caex (k + 1)) j
+  have hdiv : h.Caex (k + 1) j * divX dx (fun i => -dBCa h i) j
+      = h.Caex (k + 1) j * divX dx (fun i => h.epsHE i * h.uE i) j
+        - h.Caex (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j := by
+    have h1 : (fun i => -dBCa h i)
+        = fun i => h.epsHE i * h.uE i - co.epsH k i * co.u k i := by
+      funext i
+      unfold dBCa exactB
+      ring
+    rw [h1, divX_sub]
+    ring
+  have hdiff : diffDiv dx (dDCa h) (h.Caex (k + 1)) j
+      = diffDiv dx h.DHalfE (h.Caex (k + 1)) j
+        - diffDiv dx (fun i => co.D_half k i) (h.Caex (k + 1)) j := by
+    unfold dDCa
+    exact diffDiv_sub_left dx h.DHalfE (fun i => co.D_half k i) (h.Caex (k + 1)) j
+  have hdivD : - divX dx h.DHalfE j * DeltaX dx (h.Caex (k + 1)) j
+        + divX dx (fun i => co.D_half k i) j * DeltaX dx (h.Caex (k + 1)) j
+      = - divX dx (dDCa h) j * DeltaX dx (h.Caex (k + 1)) j := by
+    have h1 : divX dx (dDCa h) j
+        = divX dx h.DHalfE j - divX dx (fun i => co.D_half k i) j := by
+      unfold dDCa
+      exact divX_sub dx h.DHalfE (fun i => co.D_half k i) j
+    rw [h1]
+    ring
+  unfold exactRT_C rtCconv rtCnc rtCdiff rtCstor rtCR
+  linear_combination -hflux - hdiv - hdiff + hdivD
+
+theorem exactRT0_C_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRT0_C h = rt0Cconv h + 0 + rt0Cdiff h + rt0Cstor h + rt0CR h := by
+  unfold exactRT0_C rt0Cconv rt0Cdiff rt0Cstor rt0CR dBCa dDnodeCa
+  ring
+
+theorem exactRTM_C_pointwise {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {k : ℕ} (h : ExactInteriorData p M N dx dt co k) :
+    exactRTM_C h = rtMCconv h + 0 + rtMCdiff h + rtMCstor h + rtMCR h := by
+  unfold exactRTM_C rtMCconv rtMCdiff rtMCstor rtMCR dBCa dDnodeCa
+  ring
+
+/-- `exactRT_C` 的 tested 值 = 五个分量 tested 值之和。 -/
+theorem CartComp_exactRT_C_decomp {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) :
+    CartComp (M := M) (dx := dx) dt co nc (RT := exactRT_C h)
+        (exactRT0_C h) (exactRTM_C h) (Ca := Ca) (Caex := h.Caex) k
+      = CartComp (M := M) (dx := dx) dt co nc (RT := rtCconv h)
+            (rt0Cconv h) (rtMCconv h) (Ca := Ca) (Caex := h.Caex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := rtCnc h) 0 0
+            (Ca := Ca) (Caex := h.Caex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := rtCdiff h)
+            (rt0Cdiff h) (rtMCdiff h) (Ca := Ca) (Caex := h.Caex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := rtCstor h)
+            (rt0Cstor h) (rtMCstor h) (Ca := Ca) (Caex := h.Caex) k
+        + (∑ j ∈ Finset.Ico 1 M, wMac M dx j * h.R2 j
+            * (muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j))
+        + wMac M dx 0 * h.R2 0
+            * (muC co nc k 0 * dtDiff dt (sub2 h.Caex Ca) k 0)
+        + wMac M dx M * h.R2 M
+            * (muC co nc k M * dtDiff dt (sub2 h.Caex Ca) k M) := by
+  unfold CartComp
+  rw [exactRT0_C_pointwise h, exactRTM_C_pointwise h]
+  have hsum : (∑ j ∈ Finset.Ico 1 M, wMac M dx j * exactRT_C h j
+        * (muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j))
+      = ∑ j ∈ Finset.Ico 1 M, wMac M dx j
+          * (rtCconv h j + rtCnc h j + rtCdiff h j + rtCstor h j + rtCR h j)
+          * (muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [exactRT_C_pointwise h j]
+  rw [hsum]
+  simp only [rtCR, rt0CR, rtMCR, mul_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+/-- Ca 行完整 budget 恒等式。 -/
+theorem CartComp_exactRT_C_eq_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Ca : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) (hdx : dx ≠ 0) (hM : 1 ≤ M) :
+    CartComp (M := M) (dx := dx) dt co nc (RT := exactRT_C h)
+        (exactRT0_C h) (exactRTM_C h) (Ca := Ca) (Caex := h.Caex) k
+      = dx * (∑ j ∈ Finset.range M,
+            dBCa h j * dxDiff dx (h.Caex (k + 1)) j
+              * avg (fun i => muC co nc k i * dtDiff dt (sub2 h.Caex Ca) k i) j)
+        - dx * (∑ j ∈ Finset.Ico 1 M,
+            divX dx (dDCa h) j * DeltaX dx (h.Caex (k + 1)) j
+              * muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j)
+        + ip M dx (Lx M dx (dDCa h) (h.Caex (k + 1)))
+            (fun j => muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j)
+        + (dDnodeCa h 0 - dDCa h 0) * dxDiff dx (h.Caex (k + 1)) 0
+            * muC co nc k 0 * dtDiff dt (sub2 h.Caex Ca) k 0
+        - (dDnodeCa h M - dDCa h (M - 1)) * dxDiff dx (h.Caex (k + 1)) (M - 1)
+            * muC co nc k M * dtDiff dt (sub2 h.Caex Ca) k M
+        + ip M dx (fun j => (co.eps k j - h.epsE j) * dtDiff dt h.Caex k j)
+            (fun j => muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j)
+        + dx * (∑ j ∈ Finset.Ico 1 M, h.R2 j
+            * (muC co nc k j * dtDiff dt (sub2 h.Caex Ca) k j))
+        + muC co nc k 0 * (dx / 2 * h.R2 0)
+            * dtDiff dt (sub2 h.Caex Ca) k 0
+        + muC co nc k M * (dx / 2 * h.R2 M)
+            * dtDiff dt (sub2 h.Caex Ca) k M := by
+  rw [CartComp_exactRT_C_decomp h, CartComp_Cconv_eq h hdx hM,
+    CartComp_Cnc_eq h hM, CartComp_Cdiff_eq h hdx hM, CartComp_Cstor_eq h hM]
+  have hi := CartComp_CR_int_eq (Ca := Ca) (nc := nc) h
+  have hb := CartComp_CR_bdry_eq (Ca := Ca) (nc := nc) h
+  linarith [hi, hb]
+
 end FVMNew

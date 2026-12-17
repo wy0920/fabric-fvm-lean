@@ -235,6 +235,8 @@ These points are also stated in `README.md`, Section 4.
 | T-row complete budget identity `TrtComp(exactRT_T) = J₄_T + J₆_T + J₅rest_T + J₇_T` | `TrtComp_exactRT_T_eq_budget` | `ExactBudget` | proved |
 | Ca-row RT budget components: `ΔB` convection (`J₄`), `ΔD` nonconservative (`J₄`), conservative diffusion + boundary splitting (`J₆`, with `dDnodeCa`), `ε` storage (`J₅rest`), `R₂` interior/boundary (`J₅rest`/`J₇`) | `CartComp_Cconv_eq`, `CartComp_Cnc_eq`, `CartComp_Cdiff_eq`, `CartComp_Cstor_eq`, `CartComp_CR_int_eq`, `CartComp_CR_bdry_eq` | `ExactBudgetCW` | proved |
 | W-row RT budget components: `ΔD_w` conservative (`J₆`), nonconservative (`J₄`), `ρ_s` storage (`J₅rest`), `R₃` interior/boundary (`J₅rest`/`J₇`) | `WrtComp_Wdiff_eq`, `WrtComp_Wnc_eq`, `WrtComp_Wstor_eq`, `WrtComp_WR_int_eq`, `WrtComp_WR_bdry_eq` | `ExactBudgetCW` | proved |
+| W-row pointwise/decomposition and complete budget identity | `exactRT_W_pointwise`, `exactRT0_W_pointwise`, `exactRTM_W_pointwise`, `WrtComp_exactRT_W_decomp`, `WrtComp_exactRT_W_eq_budget` | `ExactBudgetCW` | proved |
+| Ca-row pointwise/decomposition and complete budget identity | `exactRT_C_pointwise`, `exactRT0_C_pointwise`, `exactRTM_C_pointwise`, `CartComp_exactRT_C_decomp`, `CartComp_exactRT_C_eq_budget` | `ExactBudgetCW` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -270,7 +272,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 569 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 579 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
