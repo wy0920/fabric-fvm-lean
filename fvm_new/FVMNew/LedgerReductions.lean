@@ -640,6 +640,7 @@ theorem h1_of_J1_le_est {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     mul_nonneg (le_of_lt heps) (add_nonneg hTseqnn hT2nn)
   linarith
 
+
 /-- 温度权下界 `1 ≤ K_e μ̄_T` + 边界项非负 ⇒ `slopeSq T ≤ 2·Hglob`（对应 `C₃/C₄`
 中的 `slopeSq` 项可被 `Hglob` 吸收）。 -/
 theorem slopeSq_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
@@ -1281,6 +1282,45 @@ theorem C1_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   rw [hcoef]
   nlinarith [hC1, hE0k, hE0k1, hHk, hHk1]
 
+/-- `h1_of_J1_le_est` 的自动径向参数版：取 `radialN` 消去
+`q,Rb,n1,n2,Cb,S,D` 与四个径向条件假设，`C₁` 常数用 `C1const`/`C1coef` 表示。 -/
+theorem h1_of_J1_le_est_auto {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (dGam : ℕ → ℝ) {eps cTm cC CG : ℝ}
+    (etaSq dtEtaSq : ℕ → ℝ) (T2 : ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (heps : 0 < eps) (hRf : 0 < Rf)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC) (hCG : 0 ≤ CG)
+    (hmuT : ∀ j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ j, |muC co nc k j| ≤ cC)
+    (hGerr : l2sq M dx (fun j => co.lam k j * dGam j) + l2sq M dx dGam
+      ≤ CG * (l2sq M dx (sub2 Tex T (k + 1))
+          + l2sq M dx (sub2 Caex Ca (k + 1))
+          + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)))
+    (hetaK : 0 ≤ etaSq k) (hetaK1 : 0 ≤ etaSq (k + 1))
+    (hTseqnn : 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hT2nn : 0 ≤ T2) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        tq tR dGam (fun _ => 0)
+      ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+        + (C1const Rf 1 1 0 (radialN Rf tq tR) (radialN Rf tq tR)
+          + C1coef eps CG cTm cC dt
+              * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+                + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                    (sub2 Wex W (k + 1)) (etaSq (k + 1)))) := by
+  have hspec := J1_radial_params_spec (Rf := Rf) (tq := tq) (tR := tR) hRf
+  have h := h1_of_J1_le_est (M := M) (N := N) (p := p) (dx := dx) (dt := dt)
+    (Rf := Rf) (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k) tq tR dGam
+    (q := tq) (Rb := 1) (n1 := radialN Rf tq tR) (n2 := radialN Rf tq tR)
+    (Cb := 1) (S := 1) (D := 0) (eps := eps) (cTm := cTm) (cC := cC) (CG := CG)
+    etaSq dtEtaSq T2 hdx hdt heps hRf (by norm_num) hcTm hcC hCG hmuT hmu
+    hspec.1 hspec.2.1 hspec.2.2.1 hspec.2.2.2 hGerr hetaK hetaK1 hTseqnn hT2nn
+  simpa [C1const, C1coef] using h
 /-- `C₁_mixed_absorption` 的常数项具体化为 `C1const` 的版本。 -/
 theorem C1_mixed_absorption_const {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
