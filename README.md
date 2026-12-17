@@ -161,14 +161,19 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
     rectangle + integration-by-parts simplification): `Ca_b0/Ca_bM` use `D_node k 0` /
     `D_node k M`; `master_macro_identity` and the RT budgets contain no `Dcorr`, while the
     `(D_node − D_half)` boundary splitting remains part of the paper's `J₂`.
-  * Remaining analysis inputs: (i) the RT decomposition into `J₄`, `J₅rest`, `J₆`, `J₇`
-    and the radial-term budget; (ii) the layer-change terms
-    `Hbdy j(j+1) − Hbdy (j+1)(j+1)` isolated by `sum_Hbdy_diff_eq` /
-    `sum_J2_telescope_globalH`: the bound `abs_Hbdy_layer_change_le` and its absorption
-    `sum_J2_telescope_globalH_of_var` are proved under explicit coefficient-variation and
-    coefficient-lower-bound hypotheses, which still need to be discharged from the
-    scheme/model; (iii) `J₁`'s radial constants
-    `tq,tR` and `n₁,n₂`.
+   * The RT decomposition into `J₄`, `J₅rest`, `J₆`, `J₇` and the radial budget are now
+     proved from the exact cell relations (`ExactBudget`, `ExactBudgetCW`,
+     `ExactBudgetFull`, `ExactFamily`, `Theorem1FromExactFamily`).
+   * The layer-change terms `Hbdy j(j+1) − Hbdy (j+1)(j+1)` are handled by the `hvar`
+     bound (`Hgrad_succ_self_le_of_hvar`, `C2_variable_absorption`); the coefficient
+     variation/lower-bound inputs themselves are still hypotheses.
+   * `J₁`'s radial parameters (`tq,tR,q,Rb,n₁,n₂,Cb,S,D`) are discharged by
+     `exists_J1_radial_params` / `J1_radial_params_spec` (`h1_of_J1_le_pieces_auto`).
+   * The generic `hC` ledger is assembled componentwise
+     (`hC_of_component_bounds`, `hC_of_named_component_bounds`,
+     `hC_of_named_component_bounds_hvar`, `hC_of_named_component_bounds_hvar_C2expr`);
+     the remaining step is to instantiate the seven slot hypotheses from the `h1–h7`
+     wrappers and discharge the model coefficient/regularity inputs.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows use the paper's
   `D_node` boundary coefficient. The legacy `Assembly.lean` still contains the earlier
