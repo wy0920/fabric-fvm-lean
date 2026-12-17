@@ -98,6 +98,7 @@ import FVMNew.MasterRows
 import FVMNew.JInst
 import FVMNew.DissipationLink
 import FVMNew.Theorem1Closure
+import FVMNew.EnergyTelescope
 import FVMNew.AvgBound
 import FVMNew.J2Main
 import FVMNew.J2Bound
