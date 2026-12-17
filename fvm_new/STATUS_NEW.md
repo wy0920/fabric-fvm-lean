@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 45 / 602 theorems）
+# Theorem 1 形式化进度盘点（round 46 / 603 theorems）
 
 ## 已闭合的主链
 
@@ -35,7 +35,7 @@
 * **`hC`**：`C1..C7` 的 E_c 吸收到 `CE',Csum',M2'` 的账本不等式；已有
   `hC_of_telescoping_bounds`（逐层能量差 + H/E 预算 + D² 界 ⇒ `hC`）、
   `hC_of_constant_bounds`（常数界吸收到 `M2'·D2`）与零账本特例
-  `hC_of_zeroC`，尚需把显式 `C_i` 的界整理成该逐层/常数形式。
+  `hC_of_zeroC`，以及混合型 `hC_of_mixed_bounds`；尚需把显式 `C_i` 的界整理成该逐层/常数形式。
 * **系数界 / 系数时间变化界**（供 `hTseq/hvar/hH2` 使用）与具体模型参数（如
   `cmac, cmin, eps0, Kmax, ...`）的实例化；
 * `h1` 的径向参数 `tq=q·Rb`, `tR≤2/Rf²·n2n1`, `q²≤4/Rf²(n1²+n2²)`,
@@ -47,4 +47,4 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **602** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **603** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
