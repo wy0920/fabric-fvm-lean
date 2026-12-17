@@ -212,3 +212,19 @@ FVMNew/PremiseReductions.lean and FVMNew/LedgerReductions.lean
 (hTseq, hvar, hH2, hT2le, h1–h7, h2/hJ2). A precise list of what is
 proved and what is still a hypothesis is maintained in
 [vm_new/STATUS_NEW.md](fvm_new/STATUS_NEW.md).
+
+### hC ledger reductions (Stage 4, rounds 42-79)
+
+The `hC` absorption ledger is now assembled componentwise:
+
+* generic templates: `hC_of_telescoping_bounds`, `hC_of_constant_bounds`,
+  `hC_of_mixed_bounds`, `hC_of_component_bounds` (FVMNew/HLedgerReduction.lean);
+* per-component bounds: `C1_mixed_absorption_const`, `C2_variable_absorption`
+  (driven by the `hvar` coefficient-variation bound), `C3_le_Hglob_absorption`,
+  `C4_le_const_absorption`, `C5_mixed_absorption`,
+  `C6_weighted_const_absorption`, `C7const` (FVMNew/LedgerReductions.lean);
+* named assembly: `hC_of_named_component_bounds` and its `hvar`-driven version
+  `hC_of_named_component_bounds_hvar` (FVMNew/HLedgerReduction.lean).
+
+A slot-by-slot map to the seven `C_i` bounds and the still-open analytic inputs
+is kept in [fvm_new/STATUS_NEW.md](fvm_new/STATUS_NEW.md).
