@@ -1246,6 +1246,31 @@ theorem C2_mixed_absorption {M N : ℕ} {p : Params} {dx dt : ℝ}
     mul_nonneg (mul_nonneg hC (le_of_lt hdt)) hE0k
   linarith [hmulti, hr, hnonneg, hCdtE0]
 
+/-- 系数时间变化界（`hvar`）⇒ 同层系数/同层误差的 `Hgrad` 可由相邻 `Hglob` 控制：
+`Hgrad (j+1) (j+1) ≤ (1+dt·Cvar)·Hglob (j+1)`。 -/
+theorem Hgrad_succ_self_le_of_hvar {M N : ℕ} {p : Params} {dx dt Cvar : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {j : ℕ}
+    (hdt : 0 ≤ dt) (hCvar : 0 ≤ Cvar)
+    (hvar : |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+      ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1))
+    (hH : 0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1))
+    (hBnd : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) (j + 1) (j + 1)) :
+    Hgrad dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)
+      ≤ (1 + dt * Cvar) * Hglob p dx co nc Tex T Caex Ca Wex W (j + 1) := by
+  have hle : Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)
+      ≤ (1 + dt * Cvar) * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+    have h1 := (abs_le.mp hvar).1
+    nlinarith [h1, hH, hdt, hCvar]
+  have hB := Hbdy_eq (M := M) (N := N) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+    (k := j + 1) (m := j + 1)
+  rw [hB] at hle
+  rw [Hglob_succ j]
+  linarith
+
 /-- `Hgrad k(k+1) ≤ Hglob(k+1)`（只需 `Bnd k(k+1) ≥ 0`）。 -/
 theorem Hgrad_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
