@@ -759,4 +759,63 @@ theorem slopeSq_W_le_two_Hglob {M N : ℕ} {p : Params} {dx : ℝ}
         unfold Hgrad
         ring
 
+/-- `J₃/J₄` 中 `Δ_x` 平方和 absorbed：`Δx Σ_{Ico} (Δ_x v)^2 ≤ slopeSq v`。 -/
+theorem deltaX_sq_sum_le_slopeSq {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (hM : 1 ≤ M)
+    (v : Grid) :
+    dx * (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2) ≤ slopeSq M dx v := by
+  have hdxne : dx ≠ 0 := ne_of_gt hdx
+  have hpoint : ∀ j ∈ Finset.Ico 1 M,
+      (DeltaX dx v j) ^ 2
+        ≤ ((dxDiff dx v j) ^ 2 + (dxDiff dx v (j - 1)) ^ 2) / 2 := by
+    intro j hj
+    have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
+    have hEq : DeltaX dx v j = (dxDiff dx v j + dxDiff dx v (j - 1)) / 2 := by
+      unfold DeltaX dxDiff
+      have hp : j - 1 + 1 = j := by omega
+      rw [hp]
+      field_simp
+      ring
+    rw [hEq]
+    nlinarith [sq_nonneg (dxDiff dx v j - dxDiff dx v (j - 1))]
+  have hsum_le : (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+      ≤ (∑ j ∈ Finset.Ico 1 M, (dxDiff dx v j) ^ 2
+          + ∑ j ∈ Finset.Ico 1 M, (dxDiff dx v (j - 1)) ^ 2) / 2 := by
+    calc (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+        ≤ ∑ j ∈ Finset.Ico 1 M,
+            (((dxDiff dx v j) ^ 2 + (dxDiff dx v (j - 1)) ^ 2) / 2) :=
+          Finset.sum_le_sum hpoint
+      _ = _ := by
+          rw [← Finset.sum_div, Finset.sum_add_distrib]
+  have hSub1 : (∑ j ∈ Finset.Ico 1 M, (dxDiff dx v j) ^ 2)
+      ≤ ∑ j ∈ Finset.range M, (dxDiff dx v j) ^ 2 := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro x hx
+      exact Finset.mem_range.mpr (Finset.mem_Ico.mp hx).2
+    · intro x _ _
+      exact sq_nonneg _
+  have hSub2 : (∑ j ∈ Finset.Ico 1 M, (dxDiff dx v (j - 1)) ^ 2)
+      ≤ ∑ j ∈ Finset.range M, (dxDiff dx v j) ^ 2 := by
+    rw [sum_Ico_eq_range_succ hM (fun j => (dxDiff dx v (j - 1)) ^ 2)]
+    have hsimp : (∑ j ∈ Finset.range (M - 1),
+        (dxDiff dx v (j + 1 - 1)) ^ 2)
+        = ∑ j ∈ Finset.range (M - 1), (dxDiff dx v j) ^ 2 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [Nat.add_sub_cancel]
+    rw [hsimp]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro x hx
+      simp only [Finset.mem_range] at hx ⊢
+      omega
+    · intro x _ _
+      exact sq_nonneg _
+  have hcomb : (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+      ≤ ∑ j ∈ Finset.range M, (dxDiff dx v j) ^ 2 := by
+    nlinarith [hsum_le, hSub1, hSub2]
+  have htot := dx_sum_dxDiff_sq (M := M) hdxne v
+  calc dx * (∑ j ∈ Finset.Ico 1 M, (DeltaX dx v j) ^ 2)
+      ≤ dx * (∑ j ∈ Finset.range M, (dxDiff dx v j) ^ 2) :=
+        mul_le_mul_of_nonneg_left hcomb (le_of_lt hdx)
+    _ = slopeSq M dx v := htot
+
 end FVMNew
