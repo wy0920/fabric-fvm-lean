@@ -530,4 +530,143 @@ theorem ExactInteriorData.error_W_bM {p : Params} {M N : ℕ} {dx dt : ℝ}
   simp only [dGamCE, gamCE, exactGamCE, sub2] at hEx hS' ⊢
   linear_combination hEx - hS'
 
+/-- 由精确关系导出的 T 内点 `RT_T` 序列。 -/
+def exactRT_T {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => fluxDiv dx (exactA p h.epsHE h.uE) (h.Tex (k + 1)) j
+    - fluxDiv dx (fun i => -(co.epsH k i * co.u k i * p.Cva)) (h.Tex (k + 1)) j
+    + h.Tex (k + 1) j * divX dx (fun i => h.epsHE i * h.uE i * p.Cva) j
+    - h.Tex (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i * p.Cva) j
+    + diffDiv dx h.KeE (h.Tex (k + 1)) j
+    - diffDiv dx (fun i => co.Ke k i) (h.Tex (k + 1)) j
+    + (co.Cv k j - h.CvE j) * dtDiff dt h.Tex k j
+    + h.R1 j
+
+/-- 由精确关系导出的 Ca 内点 `RT_C` 序列。 -/
+def exactRT_C {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => fluxDiv dx (exactB h.epsHE h.uE) (h.Caex (k + 1)) j
+    - fluxDiv dx (fun i => -(co.epsH k i * co.u k i)) (h.Caex (k + 1)) j
+    + h.Caex (k + 1) j * divX dx (fun i => h.epsHE i * h.uE i) j
+    - h.Caex (k + 1) j * divX dx (fun i => co.epsH k i * co.u k i) j
+    + diffDiv dx h.DHalfE (h.Caex (k + 1)) j
+    - diffDiv dx (fun i => co.D_half k i) (h.Caex (k + 1)) j
+    - divX dx h.DHalfE j * DeltaX dx (h.Caex (k + 1)) j
+    + divX dx (fun i => co.D_half k i) j * DeltaX dx (h.Caex (k + 1)) j
+    + (co.eps k j - h.epsE j) * dtDiff dt h.Caex k j
+    + h.R2 j
+
+/-- 由精确关系导出的 W 内点 `RT_W` 序列。 -/
+def exactRT_W {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℕ → ℝ :=
+  fun j => diffDiv dx h.DwE (h.Wex (k + 1)) j
+    - diffDiv dx (fun i => co.Dw k i) (h.Wex (k + 1)) j
+    - divX dx h.DwE j * DeltaX dx (h.Wex (k + 1)) j
+    + divX dx (fun i => co.Dw k i) j * DeltaX dx (h.Wex (k + 1)) j
+    + p.rho * (h.epsE j - co.eps k j) * dtDiff dt h.Wex k j
+    + h.R3 j
+
+def exactRT0_T {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (exactA p h.epsHE h.uE 0 - (-(co.epsH k 0 * co.u k 0 * p.Cva)))
+      * dxDiff dx (h.Tex (k + 1)) 0
+    + (2 / dx) * (h.KeE 0 - co.Ke k 0) * dxDiff dx (h.Tex (k + 1)) 0
+    + (co.Cv k 0 - h.CvE 0) * dtDiff dt h.Tex k 0
+    + h.R1 0
+
+def exactRTM_T {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (exactA p h.epsHE h.uE (M - 1)
+      - (-(co.epsH k (M - 1) * co.u k (M - 1) * p.Cva)))
+      * dxDiff dx (h.Tex (k + 1)) (M - 1)
+    - (2 / dx) * (h.KeE (M - 1) - co.Ke k (M - 1))
+        * dxDiff dx (h.Tex (k + 1)) (M - 1)
+    + (co.Cv k M - h.CvE M) * dtDiff dt h.Tex k M
+    + h.R1 M
+
+def exactRT0_C {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (exactB h.epsHE h.uE 0 - (-(co.epsH k 0 * co.u k 0)))
+      * dxDiff dx (h.Caex (k + 1)) 0
+    + (2 / dx) * (h.DnodeE 0 - co.D_node k 0) * dxDiff dx (h.Caex (k + 1)) 0
+    + (co.eps k 0 - h.epsE 0) * dtDiff dt h.Caex k 0
+    + h.R2 0
+
+def exactRTM_C {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (exactB h.epsHE h.uE (M - 1) - (-(co.epsH k (M - 1) * co.u k (M - 1))))
+      * dxDiff dx (h.Caex (k + 1)) (M - 1)
+    - (2 / dx) * (h.DnodeE M - co.D_node k M)
+        * dxDiff dx (h.Caex (k + 1)) (M - 1)
+    + (co.eps k M - h.epsE M) * dtDiff dt h.Caex k M
+    + h.R2 M
+
+def exactRT0_W {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  (2 / dx) * (h.DwE 0 - co.Dw k 0) * dxDiff dx (h.Wex (k + 1)) 0
+    + p.rho * (h.epsE 0 - co.eps k 0) * dtDiff dt h.Wex k 0
+    + h.R3 0
+
+def exactRTM_W {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k) : ℝ :=
+  -(2 / dx) * (h.DwE (M - 1) - co.Dw k (M - 1))
+      * dxDiff dx (h.Wex (k + 1)) (M - 1)
+    + p.rho * (h.epsE M - co.eps k M) * dtDiff dt h.Wex k M
+    + h.R3 M
+
+/-- 九条精确误差方程组装成论文原样 `MasterErrorEqsFull`（RT 显式给出）。 -/
+theorem masterErrorEqsFull_of_exactInterior {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W : ℕ → ℕ → ℝ} {k : ℕ}
+    (h : ExactInteriorData p M N dx dt co k)
+    (hs : CoupledSchemeNew p M N dx dt co nc T Ca W)
+    (hk : k < N) :
+    MasterErrorEqsFull p M N dx dt co nc T Ca W h.Tex h.Caex h.Wex k
+      h.GamE h.dTGamE h.HE h.GamSExact
+      (exactRT_T h) (exactRT_C h) (exactRT_W h)
+      (exactRT0_T h) (exactRTM_T h) (exactRT0_C h) (exactRTM_C h)
+      (exactRT0_W h) (exactRTM_W h) := by
+  refine
+    { T_int := ?_
+      T_b0 := ?_
+      T_bM := ?_
+      Ca_int := ?_
+      Ca_b0 := ?_
+      Ca_bM := ?_
+      W_int := ?_
+      W_b0 := ?_
+      W_bM := ?_ }
+  · intro j hj0 hjM
+    have hf : (fun i => -(co.epsH k i * co.u k i * p.Cva))
+        = fun i => -(p.Cva * co.epsH k i * co.u k i) := by
+      funext i
+      ring
+    have hd : (fun i => co.epsH k i * co.u k i * p.Cva)
+        = fun i => p.Cva * co.epsH k i * co.u k i := by
+      funext i
+      ring
+    simpa only [exactRT_T, hf, hd] using
+      h.error_T_int (nc := nc) (T := T) (Ca := Ca) (W := W) hj0 hjM
+        (hs.T_int k j hk hj0 hjM)
+  · simpa only [exactRT0_T] using
+      h.error_T_b0 (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.T_b0 k hk)
+  · simpa only [exactRTM_T] using
+      h.error_T_bM (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.T_bM k hk)
+  · intro j hj0 hjM
+    simpa only [exactRT_C] using
+      h.error_Ca_int (nc := nc) (T := T) (Ca := Ca) (W := W) hj0 hjM
+        (hs.Ca_int k j hk hj0 hjM)
+  · simpa only [exactRT0_C] using
+      h.error_Ca_b0 (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.Ca_b0 k hk)
+  · simpa only [exactRTM_C] using
+      h.error_Ca_bM (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.Ca_bM k hk)
+  · intro j hj0 hjM
+    simpa only [exactRT_W] using
+      h.error_W_int (nc := nc) (T := T) (Ca := Ca) (W := W) hj0 hjM
+        (hs.W_int k j hk hj0 hjM)
+  · simpa only [exactRT0_W] using
+      h.error_W_b0 (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.W_b0 k hk)
+  · simpa only [exactRTM_W] using
+      h.error_W_bM (nc := nc) (T := T) (Ca := Ca) (W := W) (hs.W_bM k hk)
+
 end FVMNew
