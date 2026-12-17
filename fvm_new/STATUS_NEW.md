@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 87 / 656 theorems）
+# Theorem 1 形式化进度盘点（round 90 / 657 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **656** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **657** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 
@@ -71,6 +71,8 @@
 该代入已固化为 `HLedgerReduction.hC_of_named_component_bounds`。
 把 `C₂` 行换成 `hvar` 驱动的系数后，另有
 `HLedgerReduction.hC_of_named_component_bounds_hvar`（其中 `Csum'` 增 `C·Δt·Cvar` 项）。
+取 `C2 := C2expr` 的特化版为
+`HLedgerReduction.hC_of_named_component_bounds_hvar_C2expr`（无需再传 `C2` 与 `hC2eq`）。
 
 ### 最后组装配方（待执行的实例化）
 

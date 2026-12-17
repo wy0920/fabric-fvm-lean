@@ -510,4 +510,67 @@ theorem hC_of_named_component_bounds_hvar {M N : ℕ} {p : Params} {dx : ℝ}
   · intro m hm
     simpa using hC7 m hm
 
+/-- `hC_of_named_component_bounds_hvar` 在 `C2 := C2expr ...` 下的版本：
+`hC2eq` 由 `C2expr_eq` 自动给出，其余槽位同 hvar 版。 -/
+theorem hC_of_named_component_bounds_hvar_C2expr {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {E C1 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {D2 dt Te eps CG cTm cC C Ec cT K1 K3 K4 K5 K6 K7 Cvar : ℝ} {l : ℕ}
+    (hdt : 0 < dt) (hD2pos : 0 < D2) (hTe : (l : ℝ) * dt ≤ Te)
+    (hC1nn : 0 ≤ C1coef eps CG cTm cC dt)
+    (hC5nn : 0 ≤ C5coef eps Ec cT cTm cC dt)
+    (hC : 0 ≤ C) (hCvar : 0 ≤ Cvar)
+    (hK1 : 0 ≤ K1) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4)
+    (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6) (hK7 : 0 ≤ K7)
+    (hE0 : 0 ≤ E 0) (hEnn : ∀ k, 0 ≤ E k)
+    (hHnn : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hC1 : ∀ k ≤ l,
+      C1 k ≤ C1coef eps CG cTm cC dt * (E (k + 1) - E k)
+        + (2 * C1coef eps CG cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)
+        + K1)
+    (hC3 : ∀ k ≤ l,
+      C3 k ≤ K3 * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k + E k))
+    (hC4 : ∀ k ≤ l, C4 k ≤ K4)
+    (hC5 : ∀ k ≤ l,
+      C5 k ≤ C5coef eps Ec cT cTm cC dt * (E (k + 1) - E k)
+        + (2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k + E k)
+        + K5)
+    (hC6 : ∀ m ≤ l, C6 m ≤ K6)
+    (hC7 : ∀ m ≤ l, C7 m ≤ K7)
+    (hHg1nn : ∀ k ≤ l, 0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1))
+    (hBnd1nn : ∀ k ≤ l, 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+      (Caex := Caex) (T := T) (Ca := Ca) k (k + 1))
+    (hBnd0nn : ∀ k ≤ l, 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+      (Caex := Caex) (T := T) (Ca := Ca) k k)
+    (hvar : ∀ j < l, |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+      ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          (C1 k + C2expr (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+                (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+                (Wex := Wex) (W := W) k C
+            + C3 k + C4 k + C5 k)) + C6 m + C7 m
+        ≤ ((C1coef eps CG cTm cC dt + C5coef eps Ec cT cTm cC dt) * dt)
+            * (E (m + 1) + E m)
+          + ((2 * C1coef eps CG cTm cC dt / dt
+              + (C + 1 / dt + C * (dt * Cvar)) / dt + K3 / dt
+              + 2 * C5coef eps Ec cT cTm cC dt / dt) * dt) * dt
+              * (∑ k ∈ Finset.range (m + 1),
+                (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+                  + Hglob p dx co nc Tex T Caex Ca Wex W k + E k))
+          + (((Te + dt) * (K1 + K4 + K5) + (K6 + K7)) / D2) * D2 := by
+  exact hC_of_named_component_bounds_hvar
+    (E := E) (C1 := C1) (C3 := C3) (C4 := C4) (C5 := C5) (C6 := C6) (C7 := C7)
+    (C2 := fun k => C2expr (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W) k C)
+    (hC2eq := by intro k hk; exact C2expr_eq k C)
+    hdt hD2pos hTe hC1nn hC5nn hC hCvar hK1 hK3 hK4 hK5 hK6 hK7 hE0 hEnn hHnn
+    hC1 hC3 hC4 hC5 hC6 hC7 hHg1nn hBnd1nn hBnd0nn hvar
 end FVMNew
