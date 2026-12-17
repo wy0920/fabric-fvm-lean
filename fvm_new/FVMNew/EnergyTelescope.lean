@@ -832,6 +832,37 @@ theorem Hglob_nonneg_of_layer_bounds {M N : ℕ} {p : Params} {dx : ℝ}
       exact Hbdy_nonneg (k := m) (m := m + 1) hdx (hT m) (hC m) (hW m)
         (hbT0 m) (hbTM m) (hbC0 m) (hbCM m)
 
+/-- 由系数正下界与边界非负性推出 `Hglob` 处处非负（`hHnn` 的系数界版）。 -/
+theorem Hglob_nonneg_of_bounds {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {cT cC cW : ℝ}
+    (hdx : 0 < dx) (hcT : 0 < cT) (hcC : 0 < cC) (hcW : 0 < cW)
+    (hT : ∀ k i, i ∈ Finset.range M → cT ≤ coeffT co nc k i)
+    (hC : ∀ k i, i ∈ Finset.range M → cC ≤ coeffC co nc k i)
+    (hW : ∀ k i, i ∈ Finset.range M → cW ≤ coeffW co k i)
+    (hbT0 : ∀ k, 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hbTM : ∀ k, 0 ≤ muT co nc k M / (2 * RtM p))
+    (hbC0 : ∀ k, 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hbCM : ∀ k, 0 ≤ muC co nc k M / (2 * RdM p)) :
+    ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k := by
+  refine Hglob_nonneg_of_layer_bounds (M := M) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) hdx ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · intro k i hi
+    exact le_trans (le_of_lt hcT) (hT k i hi)
+  · intro k i hi
+    exact le_trans (le_of_lt hcC) (hC k i hi)
+  · intro k i hi
+    exact le_trans (le_of_lt hcW) (hW k i hi)
+  · intro k
+    simpa [bcT0] using hbT0 k
+  · intro k
+    simpa [bcTM] using hbTM k
+  · intro k
+    simpa [bcC0] using hbC0 k
+  · intro k
+    simpa [bcCM] using hbCM k
+
 /-- **能量不等式的总装**：把求和 master 不等式、`storageMac` 耗散下界与 `J₂` 的全局 `H`
 望远镜合成为含 `Hglob(m+1) + c₀Σ𝓣` 的能量不等式。 -/
 theorem energy_inequality_of_master_and_J2 {M N : ℕ} {p : Params} {dx dt Rf : ℝ}

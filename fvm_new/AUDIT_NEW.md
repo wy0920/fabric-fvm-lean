@@ -222,10 +222,26 @@ These points are also stated in `README.md`, Section 4.
 | `Δt`-order layer-change bound: coefficient variation `Δt·vᵢ` and lower bounds ⇒ `|Hbdy j m − Hbdy (j+1) m| ≤ Δt·(Σ vᵢ/cᵢ)·Hbdy j m` | `abs_Hbdy_layer_change_le_of_dt` | `EnergyTelescope` | proved |
 | `hvar` from global coefficient-variation/lower bounds | `hvar_of_layer_bounds` | `EnergyTelescope` | proved |
 | `hTseq` from global coefficient lower bounds: `c₀𝓣 ≤ storageMac + (2/R_f²)ΔtEtaSq` for every layer | `hTseq_of_layer_bounds` | `DissipationLink` | proved |
+| `hHnn` from coefficient positive lower bounds and boundary nonnegativity | `Hglob_nonneg_of_bounds` | `EnergyTelescope` | proved |
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound and `D_node` modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 500 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 501 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
+
+## 当前主链（Theorem 1）
+
+顶层条件定理为 `theorem1_of_budget_and_J2`，输入为 `MasterErrorEqs`、master 预算
+`hbudget`、系数界与 `J₁–J₇` 账本估计、`hC`、`H2Absorb`。其中可继续下降的接口：
+
+* `hsum`：由 `master_tested_summed_of_budget` 在定理内部消去；
+* `hTseq`：`hTseq_of_layer_bounds`（全局系数下界）；
+* `hvar`：`hvar_of_layer_bounds`（`Δt` 阶系数变化界与系数下界）；
+* `hHnn`：`Hglob_nonneg_of_bounds`（系数正下界、边界非负）；
+* `hJ2`：`J2_le_ledger_of_bounds`（系数上下界、`D_node` 边界差界、`J₂` 斜率界等）。
+
+目前唯一尚未从实际模型推出的核心分析输入是 `hbudget`（`RT` 到
+`J₄/J₅rest/J₆/J₇` 的分解与径向项）；`D_node` 边界模型（`Dcorr` 是否消去）与
+`J₁` 径向常数仍待确认。
