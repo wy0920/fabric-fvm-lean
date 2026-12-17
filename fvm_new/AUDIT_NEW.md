@@ -230,6 +230,7 @@ These points are also stated in `README.md`, Section 4.
 | `dxDiff` subtraction linearity helper | `dxDiff_sub` | `ExactInterior` | proved |
 | Explicit RT sequences/elements from exact relations: `exactRT_T/C/W`, `exactRT0_T`, `exactRTM_T`, `exactRT0_C`, `exactRTM_C`, `exactRT0_W`, `exactRTM_W` | defs | `ExactInterior` | definitions |
 | Assembly: exact interior data (all 9 exact cell relations) + `CoupledSchemeNew` ⇒ `MasterErrorEqsFull` with the explicit RTs | `masterErrorEqsFull_of_exactInterior` | `ExactInterior` | proved |
+| T-row RT budget components: coefficient-error convection = `J₄` T part (`conv_comp_eq`); diffusion = `J₆` `Lx` term; storage = `J₅rest` C_v term; interior/boundary `R₁` = `J₅rest`/`J₇` | `TrtComp_Tconv_eq`, `TrtComp_Tdiff_eq`, `TrtComp_Tstor_eq`, `TrtComp_TR_int_eq`, `TrtComp_TR_bdry_eq`, `ip_Lx_eq` | `ExactBudget` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -265,7 +266,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 547 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 553 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
