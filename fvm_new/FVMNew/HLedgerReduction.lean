@@ -109,4 +109,44 @@ theorem hC_of_telescoping_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
     mul_le_mul_of_nonneg_left hle3 hdt
   nlinarith [hmul, h67, hle1, hle2, hcle]
 
+/-- 常数型 `C` 界的吸收：若 `C₁+…+C₅ ≤ K15` 逐层、`C₆+C₇ ≤ K67` 端点，
+且 `lΔt ≤ Te`、`D2>0`，则把全部常数项吸收到 `M2'·D2`（`CE'=Csum'=0`）。 -/
+theorem hC_of_constant_bounds {E H C1 C2 C3 C4 C5 C6 C7 : ℕ → ℝ}
+    {D2 dt Te K15 K67 : ℝ} {l : ℕ}
+    (hdt : 0 ≤ dt) (hD2pos : 0 < D2) (hTe : (l : ℝ) * dt ≤ Te)
+    (hK15 : 0 ≤ K15)
+    (hC15 : ∀ k ≤ l,
+      C1 k + C2 k + C3 k + C4 k + C5 k ≤ K15)
+    (hC67 : ∀ m ≤ l, C6 m + C7 m ≤ K67) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          (C1 k + C2 k + C3 k + C4 k + C5 k)) + C6 m + C7 m
+        ≤ 0 * (E (m + 1) + E m)
+          + 0 * dt * (∑ k ∈ Finset.range (m + 1), (H (k + 1) + H k + E k))
+          + (((Te + dt) * K15 + K67) / D2) * D2 := by
+  intro m hm
+  have hsum := Finset.sum_le_sum (s := Finset.range (m + 1))
+    (fun k hk => hC15 k (by
+      have := Finset.mem_range.mp hk
+      omega))
+  have hsum' : (∑ k ∈ Finset.range (m + 1),
+      (C1 k + C2 k + C3 k + C4 k + C5 k)) ≤ ((m : ℝ) + 1) * K15 := by
+    calc (∑ k ∈ Finset.range (m + 1),
+          (C1 k + C2 k + C3 k + C4 k + C5 k))
+        ≤ ∑ _k ∈ Finset.range (m + 1), K15 := hsum
+      _ = ((m : ℝ) + 1) * K15 := by simp
+  have hmul := mul_le_mul_of_nonneg_left hsum' hdt
+  have hmle : ((m : ℝ) + 1) * dt ≤ Te + dt := by
+    have hml : (m : ℝ) ≤ l := by exact_mod_cast hm
+    nlinarith [hTe]
+  have hconst : dt * (((m : ℝ) + 1) * K15) ≤ (Te + dt) * K15 := by
+    have := mul_le_mul_of_nonneg_right hmle hK15
+    nlinarith [this]
+  have h67 := hC67 m hm
+  have hD2ne : D2 ≠ 0 := ne_of_gt hD2pos
+  have hdiv : (((Te + dt) * K15 + K67) / D2) * D2 = (Te + dt) * K15 + K67 := by
+    field_simp [hD2ne]
+  rw [hdiv]
+  nlinarith [hmul, hconst, h67]
+
 end FVMNew
