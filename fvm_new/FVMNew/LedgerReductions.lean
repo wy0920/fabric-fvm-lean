@@ -554,4 +554,41 @@ theorem h2_of_J2_le_j2form {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
   field_simp [hdtne] at hm
   linarith [hm]
 
+
+/-- `h1` 的径向参数已自动选择（`radialN`）的版本：不再需要 `q,Rb,n1,n2,Cb,S,D`
+与四个径向条件作为假设。 -/
+theorem h1_of_J1_le_pieces_auto {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    (tq tR : ℝ) (dGam : ℕ → ℝ) {eps : ℝ}
+    (dtEtaSq : ℕ → ℝ) (T2 : ℝ)
+    (hdx : 0 ≤ dx) (heps : 0 < eps) (hRf : 0 < Rf)
+    (hTseqnn : 0 ≤ Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i)
+        (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    (hT2nn : 0 ≤ T2) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k
+        tq tR dGam (fun _ => 0)
+      ≤ eps * (Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+          (fun i => dtDiff dt (sub2 Caex Ca) i)
+          (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + T2)
+        + ((1 / (4 * Rf ^ 2)
+              * (radialN Rf tq tR ^ 2 + radialN Rf tq tR ^ 2)
+            + 4 * 1 * (1 ^ 2 + 0 ^ 2))
+          + (radialN Rf tq tR ^ 2 + radialN Rf tq tR ^ 2 / Rf ^ 4)
+          + (eps / 2) * (l2sq M dx (fun j => co.lam k j * dGam j)
+              + l2sq M dx dGam)
+          + (1 / (2 * eps)) * (l2sq M dx (fun j => muT co nc k j
+                  * dtDiff dt (sub2 Tex T) k j)
+              + l2sq M dx (fun j => muC co nc k j
+                  * dtDiff dt (sub2 Caex Ca) k j))) := by
+  have hspec := J1_radial_params_spec (Rf := Rf) (tq := tq) (tR := tR) hRf
+  exact h1_of_J1_le_pieces (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k)
+    tq tR dGam (q := tq) (Rb := 1) (n1 := radialN Rf tq tR)
+    (n2 := radialN Rf tq tR) (Cb := 1) (S := 1) (D := 0) (eps := eps)
+    dtEtaSq T2 hdx heps hRf (by norm_num) hspec.1 hspec.2.1 hspec.2.2.1
+    hspec.2.2.2 hTseqnn hT2nn
+
 end FVMNew

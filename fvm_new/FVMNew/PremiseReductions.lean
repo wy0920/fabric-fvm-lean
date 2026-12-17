@@ -289,4 +289,49 @@ theorem exists_J1_radial_params {Rf tq tR : ℝ} (hRf : 0 < Rf) :
       _ = 4 / Rf ^ 2 * (N ^ 2 + N ^ 2) := by ring
   · norm_num
 
+/-- `h1` 径向参数的具体选择 `N = max 1 (max (|tq| Rf) (tR Rf²/2))`。 -/
+def radialN (Rf tq tR : ℝ) : ℝ :=
+  max 1 (max (|tq| * Rf) (tR * Rf ^ 2 / 2))
+
+/-- 具体选择 `q=tq, Rb=1, n1=n2=N, Cb=1, S=1, D=0` 满足全部径向条件。 -/
+theorem J1_radial_params_spec {Rf tq tR : ℝ} (hRf : 0 < Rf) :
+    tq = tq * 1
+      ∧ tR ≤ 2 / Rf ^ 2 * (radialN Rf tq tR * radialN Rf tq tR)
+      ∧ tq ^ 2 ≤ 4 / Rf ^ 2 * (radialN Rf tq tR ^ 2 + radialN Rf tq tR ^ 2)
+      ∧ (1 : ℝ) ^ 2 ≤ 1 * (1 ^ 2 + 0 ^ 2) := by
+  set N : ℝ := radialN Rf tq tR with hNdef
+  have hN1 : 1 ≤ N := le_max_left _ _
+  have hNtq : |tq| * Rf ≤ N := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hNtR : tR * Rf ^ 2 / 2 ≤ N := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hNpos : 0 < N := lt_of_lt_of_le zero_lt_one hN1
+  have hNnn : 0 ≤ N := le_of_lt hNpos
+  have hRf2 : 0 < Rf ^ 2 := by positivity
+  have hN2 : N ≤ N ^ 2 := by nlinarith
+  refine ⟨by ring, ?_, ?_, by norm_num⟩
+  · have hcase : tR ≤ 2 / Rf ^ 2 * (N * N) := by
+      by_cases htr : 0 ≤ tR
+      · have h1 : tR * Rf ^ 2 / 2 ≤ N := hNtR
+        have h2 : tR * Rf ^ 2 / 2 ≤ N ^ 2 := le_trans h1 hN2
+        have h3 : tR * Rf ^ 2 ≤ 2 * N ^ 2 := by linarith
+        have h4 : tR ≤ (2 * N ^ 2) / Rf ^ 2 := by
+          rw [le_div_iff₀ hRf2]
+          linarith
+        have h5 : (2 * N ^ 2) / Rf ^ 2 = 2 / Rf ^ 2 * (N * N) := by ring
+        linarith
+      · have htr' : tR ≤ 0 := le_of_not_ge htr
+        have hRHSnn : 0 ≤ 2 / Rf ^ 2 * (N * N) := by positivity
+        linarith
+    linarith
+  · have hsq : (|tq| * Rf) ^ 2 ≤ N ^ 2 := by
+      have hab : 0 ≤ |tq| * Rf := mul_nonneg (abs_nonneg tq) (le_of_lt hRf)
+      simpa [sq] using mul_self_le_mul_self hab hNtq
+    have hsq2 : (|tq| * Rf) ^ 2 = tq ^ 2 * Rf ^ 2 := by
+      rw [mul_pow, sq_abs]
+    have hq2 : tq ^ 2 * Rf ^ 2 ≤ N ^ 2 := by linarith
+    have h4 : tq ^ 2 ≤ 8 * N ^ 2 / Rf ^ 2 := by
+      rw [le_div_iff₀ hRf2]
+      nlinarith
+    calc tq ^ 2 ≤ 8 * N ^ 2 / Rf ^ 2 := h4
+      _ = 4 / Rf ^ 2 * (N ^ 2 + N ^ 2) := by ring
+
 end FVMNew
