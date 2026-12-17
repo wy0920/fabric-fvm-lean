@@ -315,6 +315,7 @@ These points are also stated in `README.md`, Section 4.
 | **全槽位 `hC` 汇聚定理**：取 `C1expr..C5expr`、`C6seq`、`C7seq` 与 `C1const/C3K/C4K/C5K/C6K/C7const`，由七条槽位界与 `hvar` 直接得到 `hCCE/hCCsum/hCM2` 形式的 `hC` | `hC_of_all_slots` | `HCFullSlots` | proved |
 | **Theorem 1 全槽位包装**：在 `theorem1_of_exactFamily` 的输入（用等式固定 `E/C1..C7/CE'/Csum'/M2'` 为槽位表达）下，用 `hC_of_all_slots` 填补 `hC`，得到 Theorem 1 结论 | `theorem1_of_exactFamily_allSlots` | `Theorem1AllSlots` | proved |
 | `h7` 的全局常数 `C7seq` 版：由 `l·Δt≤Te` 与 `|J7|≤c(Δx²+Δt)` 对所有 `m≤l` 得到 `h7`（`C7 = C7seq c (Te+Δt) dx dt`） | `h7_of_J7_le_const_l` | `LedgerReductions` | proved |
+| `h6_of_J6_le_ledger` 的 `C6seq` 形式（第三项直接写成 `C6seq`） | `h6_of_J6_le_ledger_C6seq` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -350,7 +351,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 678 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 679 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

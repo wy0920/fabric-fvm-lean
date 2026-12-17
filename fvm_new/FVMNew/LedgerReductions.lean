@@ -2143,4 +2143,42 @@ theorem h7_of_J7_le_const_l {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
     (fun k hk => hJ7 k (le_trans hk hm)) (hHnn m hm) (hT2nn m hm)
   simpa [C7seq, C7const] using h
 
+/-- `h6` 的 `C6seq` 常数项形式：与 `h6_of_J6_le_ledger` 相同的逐层输入，
+第三项直接写成 `C6seq`。 -/
+theorem h6_of_J6_le_ledger_C6seq {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    (dKe dD dDw dDn dDwn : ℕ → ℕ → ℝ) (dtEtaSq : ℕ → ℝ)
+    {eps K1 K2 K3 K4 K5 cTm cC : ℝ} {T2 : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hM : 1 ≤ M) (heps : 0 < eps)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2) (hK3 : 0 ≤ K3) (hK4 : 0 ≤ K4) (hK5 : 0 ≤ K5)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ k j, |muC co nc k j| ≤ cC)
+    (hEta : ∀ k, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k)
+    (hdKe : ∀ k, ∀ j ∈ Finset.range M, (dKe k j) ^ 2 ≤ K1)
+    (hdD : ∀ k, ∀ j ∈ Finset.range M, (dD k j) ^ 2 ≤ K2)
+    (hdDw : ∀ k, ∀ j ∈ Finset.range M, (dDw k j) ^ 2 ≤ K3)
+    (hdD0 : ∀ k, (dDn k 0 - dD k 0) ^ 2 ≤ K4)
+    (hdDM : ∀ k, (dDn k M - dD k (M - 1)) ^ 2 ≤ K5)
+    (hT2nn : ∀ m ≤ l, 0 ≤ dt * (∑ k ∈ Finset.range (m + 1), T2 k))
+    (hHnn : ∀ m ≤ l, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)) :
+    ∀ m ≤ l,
+      dt * (∑ k ∈ Finset.range (m + 1),
+          J6 p dx dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+              (Caex := Caex) (Wex := Wex) k (dKe k) (dD k) (dDw k)
+              (dDn k) (dDwn k))
+        ≤ eps * (dt * ((∑ k ∈ Finset.range (m + 1),
+              Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+                (fun i => dtDiff dt (sub2 Caex Ca) i)
+                (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+            + (∑ k ∈ Finset.range (m + 1), T2 k)))
+          + eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          + C6seq (dx := dx) (dt := dt) (co := co) (nc := nc)
+              (Tex := Tex) (Caex := Caex) (Wex := Wex)
+              (eps := eps) (K1 := K1) (K2 := K2) (K3 := K3) (K4 := K4)
+              (K5 := K5) (cTm := cTm) (cC := cC) m := by
+  simpa [C6seq] using h6_of_J6_le_ledger dKe dD dDw dDn dDwn dtEtaSq
+    hdx hdt hM heps hK1 hK2 hK3 hK4 hK5 hcTm hcC hmuT hmu hEta
+    hdKe hdD hdDw hdD0 hdDM hT2nn hHnn
 end FVMNew
