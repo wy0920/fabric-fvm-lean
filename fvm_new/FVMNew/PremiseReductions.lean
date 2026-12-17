@@ -1,6 +1,7 @@
 import FVMNew.DissipationLink
 import FVMNew.EnergyTelescope
 import FVMNew.H2Absorb
+import FVMNew.JInst
 
 /-!
 # 论文估计前提的归约接口
@@ -176,5 +177,29 @@ theorem hH2_of_perLayer_Tseq {M l : ℕ} {dx Rf : ℝ}
     (hK : K = Kmax * 16 * (1 / 2 + CE) ^ 2 / c0) :
     H2Absorb E (fun k => Tseq M dx Rf dte dtxi dtze dtEtaSq k) c0 CE K dt l := by
   exact hH2_of_perLayer hc0 hCend hdt hKmax hTnn hEnn h2 hK
+
+/-- `hJ2` 的自然选择：`J2RHS k = J2 k + (1/dt)(Hbdy(k+1) − Hbdy k)`。 -/
+def J2RHSOf {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (k : ℕ) : ℝ :=
+  J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+      (Wex := Wex) k
+    + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+        - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+
+/-- 取 `J2RHS = J2RHSOf` 时，theorem1 的 `hJ2` 自动成立（反射）。 -/
+theorem hJ2_of_J2RHSOf {M N l : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} :
+    ∀ k ≤ l,
+      J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k
+        + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+        ≤ J2RHSOf (p := p) (dx := dx) (dt := dt) (co := co) (nc := nc)
+            (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+            (Wex := Wex) k := by
+  intro k _
+  exact le_refl _
 
 end FVMNew
