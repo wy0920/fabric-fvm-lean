@@ -851,6 +851,33 @@ theorem deltaX_muC_sq_le_slopeSq {M N : ℕ} {p : Params} {dx : ℝ}
           ring
   exact le_trans h2 h1
 
+/-- `h₃` 槽位 `C₃` 序列表达式（四条 `slopeSq`/`Δ_x` 状态项）。 -/
+noncomputable def C3expr {M N : ℕ} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {eps AmaxT AmaxC KCa KW cTm cC : ℝ}
+    (k : ℕ) : ℝ :=
+  AmaxT ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Tex T (k + 1))
+    + AmaxC ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Caex Ca (k + 1))
+    + dx * (KCa / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+        + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+
+/-- `C3expr` 展开等式。 -/
+theorem C3expr_eq {M N : ℕ} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {eps AmaxT AmaxC KCa KW cTm cC : ℝ}
+    (k : ℕ) :
+    C3expr (dx := dx) (co := co) (nc := nc) (Tex := Tex) (T := T)
+        (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+        (eps := eps) (AmaxT := AmaxT) (AmaxC := AmaxC) (KCa := KCa) (KW := KW)
+        (cTm := cTm) (cC := cC) k
+      = AmaxT ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Tex T (k + 1))
+        + AmaxC ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Caex Ca (k + 1))
+        + dx * (KCa / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+            + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)) := rfl
 /-- `h3` 中的 `C₃` 全体状态项吸收到 `Hglob`：四条 `slopeSq`/`Δ_x` 项在权下界、
 梯度非负与边界项非负条件下被 `((AmaxT²+AmaxC²+KCa cC²+KW)/(2 ε_s))·Hglob` 控制。 -/
 theorem C3_le_Hglob_absorption {M N : ℕ} {p : Params} {dx : ℝ}
