@@ -362,4 +362,43 @@ theorem J1_radial_params_spec {Rf tq tR : ℝ} (hRf : 0 < Rf) :
     calc tq ^ 2 ≤ 8 * N ^ 2 / Rf ^ 2 := h4
       _ = 4 / Rf ^ 2 * (N ^ 2 + N ^ 2) := by ring
 
+/-- `Tseq ≥ 0`（`dx>0` 且径向项非负）。 -/
+theorem Tseq_nonneg {M : ℕ} {dx Rf : ℝ} (hdx : 0 < dx)
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) (k : ℕ)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    0 ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k := by
+  rw [Tseq_eq]
+  have h1 := l2sq_nonneg (M := M) hdx (dte k)
+  have h2 := l2sq_nonneg (M := M) hdx (dtxi k)
+  have h3 := l2sq_nonneg (M := M) hdx (dtze k)
+  linarith
+
+/-- `Tseq` 的各分量界：时间差商的 `l2sq` 不超过 `Tseq`。 -/
+theorem l2sq_dte_le_Tseq {M : ℕ} {dx Rf : ℝ} (hdx : 0 < dx)
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) (k : ℕ)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    l2sq M dx (dte k) ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k := by
+  rw [Tseq_eq]
+  have h2 := l2sq_nonneg (M := M) hdx (dtxi k)
+  have h3 := l2sq_nonneg (M := M) hdx (dtze k)
+  linarith
+
+theorem l2sq_dtxi_le_Tseq {M : ℕ} {dx Rf : ℝ} (hdx : 0 < dx)
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) (k : ℕ)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    l2sq M dx (dtxi k) ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k := by
+  rw [Tseq_eq]
+  have h1 := l2sq_nonneg (M := M) hdx (dte k)
+  have h3 := l2sq_nonneg (M := M) hdx (dtze k)
+  linarith
+
+theorem l2sq_dtze_le_Tseq {M : ℕ} {dx Rf : ℝ} (hdx : 0 < dx)
+    (dte dtxi dtze : ℕ → Grid) (dtEtaSq : ℕ → ℝ) (k : ℕ)
+    (hEta : 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    l2sq M dx (dtze k) ≤ Tseq M dx Rf dte dtxi dtze dtEtaSq k := by
+  rw [Tseq_eq]
+  have h1 := l2sq_nonneg (M := M) hdx (dte k)
+  have h2 := l2sq_nonneg (M := M) hdx (dtxi k)
+  linarith
+
 end FVMNew
