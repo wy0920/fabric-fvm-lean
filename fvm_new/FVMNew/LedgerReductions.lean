@@ -1346,6 +1346,57 @@ theorem Hgrad_succ_self_le_of_hvar {M N : ℕ} {p : Params} {dx dt Cvar : ℝ}
   rw [Hglob_succ j]
   linarith
 
+/-- `C₂` 的 `hvar` 驱动吸收：`k=0` 时由 `Hglob 0=Hbdy 0 0` 得同层界，
+`k≥1` 时用 `Hgrad_succ_self_le_of_hvar` 得 `Hgrad k k≤(1+Δt·Cvar)Hglob k`。 -/
+theorem C2_variable_absorption {M N : ℕ} {p : Params} {dx dt Cvar : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {k l : ℕ}
+    {C E0k : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt) (hC : 0 ≤ C) (hCvar : 0 ≤ Cvar) (hE0k : 0 ≤ E0k)
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hHg1 : Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hB1 : Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1))
+    (hB0 : 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k k)
+    (hk : k ≤ l)
+    (hvar : ∀ j < l, |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+      ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) :
+    dt * (C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hgrad dx co nc Tex T Caex Ca Wex W k k)
+        + (1 / dt) * (Bnd (p := p) (co := co) (nc := nc) (Tex := Tex)
+              (Caex := Caex) (T := T) (Ca := Ca) k (k + 1)
+            - Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+              (T := T) (Ca := Ca) k k))
+      ≤ (C + 1 / dt + C * (dt * Cvar)) * dt
+          * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+            + Hglob p dx co nc Tex T Caex Ca Wex W k + E0k) := by
+  have hHg0 : Hgrad dx co nc Tex T Caex Ca Wex W k k
+      ≤ (1 + dt * Cvar) * Hglob p dx co nc Tex T Caex Ca Wex W k := by
+    by_cases hk0 : k = 0
+    · subst k
+      have hHk' := hHk
+      rw [Hglob_zero, Hbdy_eq] at hHk'
+      rw [Hglob_zero, Hbdy_eq]
+      have hr : 0 ≤ dt * Cvar := mul_nonneg (le_of_lt hdt) hCvar
+      have hprod : 0 ≤ (dt * Cvar)
+          * (Hgrad dx co nc Tex T Caex Ca Wex W 0 0
+            + Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+                (T := T) (Ca := Ca) 0 0) := mul_nonneg hr hHk'
+      nlinarith [hB0, hprod]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
+      have hH : 0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+        rw [← Hglob_succ j]
+        exact hHk
+      have hv := hvar j (by omega)
+      exact Hgrad_succ_self_le_of_hvar (j := j) (le_of_lt hdt) hCvar hv hH hB0
+  exact C2_mixed_absorption_gen (etaSq := etaSq) (q := dt * Cvar) hdt hC
+    (mul_nonneg (le_of_lt hdt) hCvar) hE0k hHk hHk1 hHg1 hHg0 hB1 hB0
+
 /-- `Hgrad k(k+1) ≤ Hglob(k+1)`（只需 `Bnd k(k+1) ≥ 0`）。 -/
 theorem Hgrad_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
