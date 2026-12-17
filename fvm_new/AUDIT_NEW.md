@@ -247,6 +247,7 @@ These points are also stated in `README.md`, Section 4.
 | Default-radial `hTseq` (`radLHS = (2/R_f²)ΔtEtaSq`, no separate `hrad`) | `hTseq_of_coeff_bounds` | `PremiseReductions` | proved |
 | Per-layer H2 ⇒ `H2Absorb` with explicit `T := Tseq` sequence | `hH2_of_perLayer_Tseq` | `PremiseReductions` | proved |
 | `eps` 缩放 `epsScale = eps/(2cTm²+2cC²+2)` 后，`J3_le_ledger`/`J4_le_ledger` 直接给出 `h3`/`h4` 形态（显式 `C3`/`C4`） | `epsScale`, `h3_of_J3_le_ledger`, `h4_of_J4_le_ledger` | `LedgerReductions` | proved |
+| 逐层 `|J7| ≤ c(Δx²+Δt)` ⇒ theorem1 中 `h7`（`C7 = Te·c(Δx²+Δt)`） | `h7_of_J7_time_sum_bound` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -282,7 +283,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 592 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 593 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）

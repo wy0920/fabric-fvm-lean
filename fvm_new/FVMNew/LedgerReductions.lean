@@ -1,4 +1,5 @@
 import FVMNew.JInst
+import FVMNew.EnergyTelescope
 
 /-!
 # `h3` / `h4` 的账本归约
@@ -130,5 +131,44 @@ theorem h4_of_J4_le_ledger {M N l : ℕ} {p : Params} {dx dt Rf : ℝ}
     rw [← mul_assoc, hcoef]
   rw [hEq] at h
   exact h
+
+/-- 逐层 `|J7| ≤ c(Δx²+Δt)` ⇒ theorem1 中 `h7`（`C7 m` 取 `Te·c(Δx²+Δt)`）。 -/
+theorem h7_of_J7_time_sum_bound {M N m : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps c Te : ℝ} (rT0 rTM rC0 rCM rW0 rWM : ℕ → ℝ)
+    (heps : 0 ≤ eps) (hdt : 0 ≤ dt) (hc : 0 ≤ c)
+    (hTe : ((m : ℝ) + 1) * dt ≤ Te)
+    (hJ7 : ∀ k, k ≤ m →
+      |J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)|
+        ≤ c * (dx ^ 2 + dt))
+    (hHnn : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1))
+    {T2 : ℕ → ℝ} (hT2nn : 0 ≤ dt * (∑ k ∈ Finset.range (m + 1), T2 k)) :
+    dt * (∑ k ∈ Finset.range (m + 1),
+        J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k))
+      ≤ 2 * eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+        + eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k))
+        + Te * (c * (dx ^ 2 + dt)) := by
+  have habs := J7_time_sum_bound (M := M) (N := N) (co := co) (nc := nc)
+    (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex)
+    (dt := dt) (dx := dx) (c := c) (Te := Te) (m := m)
+    rT0 rTM rC0 rCM rW0 rWM hdt hc hTe hJ7
+  have hsum : dt * (∑ k ∈ Finset.range (m + 1),
+        J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k))
+      ≤ dt * (∑ k ∈ Finset.range (m + 1),
+        |J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k (rT0 k) (rTM k) (rC0 k) (rCM k) (rW0 k) (rWM k)|) := by
+    apply mul_le_mul_of_nonneg_left _ hdt
+    apply Finset.sum_le_sum
+    intro k _
+    exact le_abs_self _
+  have h1 : 0 ≤ 2 * eps * Hglob p dx co nc Tex T Caex Ca Wex W (m + 1) := by
+    exact mul_nonneg (mul_nonneg (by norm_num) heps) hHnn
+  have h2 : 0 ≤ eps * (dt * (∑ k ∈ Finset.range (m + 1), T2 k)) :=
+    mul_nonneg heps hT2nn
+  linarith [hsum, habs, h1, h2]
 
 end FVMNew
