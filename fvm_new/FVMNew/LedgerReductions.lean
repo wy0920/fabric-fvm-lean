@@ -1485,6 +1485,14 @@ theorem Hglob_bound_to_mixed {C K dt H1 H0 E0k : ℝ}
   rw [hR]
   nlinarith [hC, hK, hH0, hE0]
 
+/-- `Hglob` 型界的直接槽位化：`C≤K·H^{k+1}`（`K≥0`）⇒
+`C≤K·(H^{k+1}+H^k+E0^k)`（用于 `hC_of_named_component_bounds_hvar` 的槽位）。 -/
+theorem Hglob_bound_to_slot {C K H1 H0 E0k : ℝ}
+    (hK : 0 ≤ K) (hH0 : 0 ≤ H0) (hE0 : 0 ≤ E0k)
+    (hC : C ≤ K * H1) :
+    C ≤ K * (H1 + H0 + E0k) := by
+  nlinarith [hC, hK, hH0, hE0]
+
 /-- `h6` 的逐层 `C₆` 常数余项整体吸收：以精确解的五个常数界
 `ST,SC,SW,SB0,SBM` 表示 `C₆^k ≤ C6const`，并由 `(m+1)Δt≤Te` 得
 `Δt·Σ_{k≤m} C₆^k ≤ Te·C6const`。 -/
