@@ -129,4 +129,452 @@ theorem sum_J2_telescope_globalH {M N : ℕ} {p : Params} {dx dt : ℝ}
     (fun k hk => by simpa [Hglob_succ k] using hJ2 k hk)
   simpa [Hglob_succ] using h
 
+/-! ### 层间系数差的显式估计 -/
+
+/-- `T` 行半节点能量系数 `K_e · μ̄_T`。 -/
+def coeffT {M N : ℕ} (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k i : ℕ) : ℝ :=
+  co.Ke k i * ((muT co nc k i + muT co nc k (i + 1)) / 2)
+
+/-- `Ca` 行半节点能量系数 `D · μ̄_C`。 -/
+def coeffC {M N : ℕ} (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k i : ℕ) : ℝ :=
+  co.D_half k i * ((muC co nc k i + muC co nc k (i + 1)) / 2)
+
+/-- `W` 行半节点能量系数 `D_w`。 -/
+def coeffW {M N : ℕ} (co : DiscCoeffs M N) (k i : ℕ) : ℝ :=
+  co.Dw k i
+
+def bcT0 {M N : ℕ} (p : Params) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k : ℕ) : ℝ :=
+  muT co nc k 0 / (2 * p.Rt0)
+
+def bcTM {M N : ℕ} (p : Params) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k : ℕ) : ℝ :=
+  muT co nc k M / (2 * RtM p)
+
+def bcC0 {M N : ℕ} (p : Params) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k : ℕ) : ℝ :=
+  muC co nc k 0 / (2 * p.Rd0)
+
+def bcCM {M N : ℕ} (p : Params) (co : DiscCoeffs M N) (nc : NewCoeffs M N) (k : ℕ) : ℝ :=
+  muC co nc k M / (2 * RdM p)
+
+theorem gradT_eq_sum {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Tex T : ℕ → ℕ → ℝ) (k m : ℕ) :
+    gradT dx co nc Tex T k m
+      = ∑ i ∈ Finset.range M, coeffT co nc k i * (dxDiff dx (sub2 Tex T m) i) ^ 2 * dx := by
+  rfl
+
+theorem gradC_eq_sum {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    (Caex Ca : ℕ → ℕ → ℝ) (k m : ℕ) :
+    gradC dx co nc Caex Ca k m
+      = ∑ i ∈ Finset.range M, coeffC co nc k i * (dxDiff dx (sub2 Caex Ca m) i) ^ 2 * dx := by
+  rfl
+
+theorem gradW_eq_sum {M N : ℕ} (dx : ℝ) (co : DiscCoeffs M N)
+    (Wex W : ℕ → ℕ → ℝ) (k m : ℕ) :
+    gradW dx co Wex W k m
+      = ∑ i ∈ Finset.range M, coeffW co k i * (dxDiff dx (sub2 Wex W m) i) ^ 2 * dx := by
+  rfl
+
+/-- 加权梯度和的系数差界：`|Σ a_i w_i − Σ b_i w_i| ≤ δ Σ w_i`。 -/
+theorem abs_weighted_grad_diff_le {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {a b : ℕ → ℝ} {f : Grid} {δ : ℝ}
+    (hδ : ∀ i ∈ Finset.range M, |a i - b i| ≤ δ) :
+    |(∑ i ∈ Finset.range M, a i * (dxDiff dx f i) ^ 2 * dx)
+      - (∑ i ∈ Finset.range M, b i * (dxDiff dx f i) ^ 2 * dx)|
+      ≤ δ * (∑ i ∈ Finset.range M, (dxDiff dx f i) ^ 2 * dx) := by
+  have hdiff : (∑ i ∈ Finset.range M, a i * (dxDiff dx f i) ^ 2 * dx)
+        - (∑ i ∈ Finset.range M, b i * (dxDiff dx f i) ^ 2 * dx)
+      = ∑ i ∈ Finset.range M, (a i - b i) * ((dxDiff dx f i) ^ 2 * dx) := by
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  rw [hdiff]
+  calc |∑ i ∈ Finset.range M, (a i - b i) * ((dxDiff dx f i) ^ 2 * dx)|
+      ≤ ∑ i ∈ Finset.range M, |(a i - b i) * ((dxDiff dx f i) ^ 2 * dx)| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i ∈ Finset.range M, δ * ((dxDiff dx f i) ^ 2 * dx) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hw : 0 ≤ (dxDiff dx f i) ^ 2 * dx := by positivity
+        rw [abs_mul, abs_of_nonneg hw]
+        exact mul_le_mul_of_nonneg_right (hδ i hi) hw
+    _ = δ * (∑ i ∈ Finset.range M, (dxDiff dx f i) ^ 2 * dx) := by
+        rw [Finset.mul_sum]
+
+/-- 梯度项系数差的吸收：`c X ≤ grad`、`grad ≤ 2H` ⟹ `(1/2)δX ≤ (δ/c)H`。 -/
+theorem grad_weighted_change_le {c δ X grad H : ℝ} (hc : 0 < c) (hδ : 0 ≤ δ)
+    (hXc : c * X ≤ grad) (hgradH : grad ≤ 2 * H) :
+    (1 / 2) * (δ * X) ≤ (δ / c) * H := by
+  have hX : X ≤ grad / c := by
+    rw [le_div_iff₀ hc]
+    simpa [mul_comm] using hXc
+  have h1 : δ * X ≤ δ * (grad / c) := mul_le_mul_of_nonneg_left hX hδ
+  have h2 : δ * (grad / c) = (δ / c) * grad := by ring
+  have h3 : (δ / c) * grad ≤ (δ / c) * (2 * H) := by
+    have hc' : 0 ≤ δ / c := by positivity
+    exact mul_le_mul_of_nonneg_left hgradH hc'
+  have h4 : (δ / c) * (2 * H) = 2 * ((δ / c) * H) := by ring
+  linarith [h1, h2, h3, h4]
+
+/-- 边界项系数差的吸收：`cB ≤ b`、`b e² ≤ H` ⟹ `δ e² ≤ (δ/cB) H`。 -/
+theorem boundary_change_le {b cB δ e H : ℝ} (hcB : 0 < cB) (hδ : 0 ≤ δ)
+    (hb : cB ≤ b) (hH : b * e ^ 2 ≤ H) :
+    δ * e ^ 2 ≤ (δ / cB) * H := by
+  have hratio : 1 ≤ b / cB := by
+    rw [one_le_div hcB]
+    exact hb
+  have he : 0 ≤ e ^ 2 := sq_nonneg e
+  have h1 : δ * (1 * e ^ 2) ≤ δ * ((b / cB) * e ^ 2) := by
+    apply mul_le_mul_of_nonneg_left _ hδ
+    exact mul_le_mul_of_nonneg_right hratio he
+  have h2 : δ * ((b / cB) * e ^ 2) = (δ / cB) * (b * e ^ 2) := by ring
+  have h3 : (δ / cB) * (b * e ^ 2) ≤ (δ / cB) * H := by
+    have hc : 0 ≤ δ / cB := by positivity
+    exact mul_le_mul_of_nonneg_left hH hc
+  linarith [h1, h2, h3]
+
+/-- **`Hbdy` 的层间差估计**：在系数下界与时间变化界下，
+`|Hbdy j m − Hbdy (j+1) m| ≤ (Σ δ_i/c_i) · Hbdy j m`。 -/
+theorem abs_Hbdy_layer_change_le {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {j m : ℕ}
+    {δT δC δW δbT0 δbTM δbC0 δbCM cT cC cW cB_T0 cB_TM cB_C0 cB_CM : ℝ}
+    (hdx : 0 < dx)
+    (hδT : ∀ i ∈ Finset.range M, |coeffT co nc j i - coeffT co nc (j + 1) i| ≤ δT)
+    (hδC : ∀ i ∈ Finset.range M, |coeffC co nc j i - coeffC co nc (j + 1) i| ≤ δC)
+    (hδW : ∀ i ∈ Finset.range M, |coeffW co j i - coeffW co (j + 1) i| ≤ δW)
+    (hδbT0 : |bcT0 p co nc j - bcT0 p co nc (j + 1)| ≤ δbT0)
+    (hδbTM : |bcTM p co nc j - bcTM p co nc (j + 1)| ≤ δbTM)
+    (hδbC0 : |bcC0 p co nc j - bcC0 p co nc (j + 1)| ≤ δbC0)
+    (hδbCM : |bcCM p co nc j - bcCM p co nc (j + 1)| ≤ δbCM)
+    (hδTnn : 0 ≤ δT) (hδCnn : 0 ≤ δC) (hδWnn : 0 ≤ δW)
+    (hδbT0nn : 0 ≤ δbT0) (hδbTMnn : 0 ≤ δbTM)
+    (hδbC0nn : 0 ≤ δbC0) (hδbCMnn : 0 ≤ δbCM)
+    (hcT : 0 < cT) (hcC : 0 < cC) (hcW : 0 < cW)
+    (hcB_T0 : 0 < cB_T0) (hcB_TM : 0 < cB_TM)
+    (hcB_C0 : 0 < cB_C0) (hcB_CM : 0 < cB_CM)
+    (hlT : ∀ i ∈ Finset.range M, cT ≤ coeffT co nc j i)
+    (hlC : ∀ i ∈ Finset.range M, cC ≤ coeffC co nc j i)
+    (hlW : ∀ i ∈ Finset.range M, cW ≤ coeffW co j i)
+    (hlbT0 : cB_T0 ≤ bcT0 p co nc j) (hlbTM : cB_TM ≤ bcTM p co nc j)
+    (hlbC0 : cB_C0 ≤ bcC0 p co nc j) (hlbCM : cB_CM ≤ bcCM p co nc j) :
+    |Hbdy p dx co nc Tex T Caex Ca Wex W j m
+      - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m|
+      ≤ (δT / cT + δC / cC + δW / cW
+          + δbT0 / cB_T0 + δbTM / cB_TM + δbC0 / cB_C0 + δbCM / cB_CM)
+        * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+  set XT : ℝ := ∑ i ∈ Finset.range M, (dxDiff dx (sub2 Tex T m) i) ^ 2 * dx with hXT
+  set XC : ℝ := ∑ i ∈ Finset.range M, (dxDiff dx (sub2 Caex Ca m) i) ^ 2 * dx with hXC
+  set XW : ℝ := ∑ i ∈ Finset.range M, (dxDiff dx (sub2 Wex W m) i) ^ 2 * dx with hXW
+  set B : ℝ := (1 / 2) * (δT * XT + δC * XC + δW * XW)
+      + δbT0 * (sub2 Tex T m 0) ^ 2 + δbTM * (sub2 Tex T m M) ^ 2
+      + δbC0 * (sub2 Caex Ca m 0) ^ 2 + δbCM * (sub2 Caex Ca m M) ^ 2 with hB
+  have hT : |gradT dx co nc Tex T j m - gradT dx co nc Tex T (j + 1) m| ≤ δT * XT := by
+    rw [gradT_eq_sum, gradT_eq_sum, hXT]
+    exact abs_weighted_grad_diff_le (M := M) (dx := dx) hdx
+      (a := fun i => coeffT co nc j i) (b := fun i => coeffT co nc (j + 1) i)
+      (f := sub2 Tex T m) (δ := δT) hδT
+  have hC : |gradC dx co nc Caex Ca j m - gradC dx co nc Caex Ca (j + 1) m| ≤ δC * XC := by
+    rw [gradC_eq_sum, gradC_eq_sum, hXC]
+    exact abs_weighted_grad_diff_le (M := M) (dx := dx) hdx
+      (a := fun i => coeffC co nc j i) (b := fun i => coeffC co nc (j + 1) i)
+      (f := sub2 Caex Ca m) (δ := δC) hδC
+  have hW : |gradW dx co Wex W j m - gradW dx co Wex W (j + 1) m| ≤ δW * XW := by
+    rw [gradW_eq_sum, gradW_eq_sum, hXW]
+    exact abs_weighted_grad_diff_le (M := M) (dx := dx) hdx
+      (a := fun i => coeffW co j i) (b := fun i => coeffW co (j + 1) i)
+      (f := sub2 Wex W m) (δ := δW) hδW
+  have hbT0 : |bcT0 p co nc j * (sub2 Tex T m 0) ^ 2
+        - bcT0 p co nc (j + 1) * (sub2 Tex T m 0) ^ 2|
+      ≤ δbT0 * (sub2 Tex T m 0) ^ 2 := by
+    rw [← sub_mul, abs_mul, abs_of_nonneg (sq_nonneg (sub2 Tex T m 0))]
+    exact mul_le_mul_of_nonneg_right hδbT0 (sq_nonneg _)
+  have hbTM : |bcTM p co nc j * (sub2 Tex T m M) ^ 2
+        - bcTM p co nc (j + 1) * (sub2 Tex T m M) ^ 2|
+      ≤ δbTM * (sub2 Tex T m M) ^ 2 := by
+    rw [← sub_mul, abs_mul, abs_of_nonneg (sq_nonneg (sub2 Tex T m M))]
+    exact mul_le_mul_of_nonneg_right hδbTM (sq_nonneg _)
+  have hbC0 : |bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2
+        - bcC0 p co nc (j + 1) * (sub2 Caex Ca m 0) ^ 2|
+      ≤ δbC0 * (sub2 Caex Ca m 0) ^ 2 := by
+    rw [← sub_mul, abs_mul, abs_of_nonneg (sq_nonneg (sub2 Caex Ca m 0))]
+    exact mul_le_mul_of_nonneg_right hδbC0 (sq_nonneg _)
+  have hbCM : |bcCM p co nc j * (sub2 Caex Ca m M) ^ 2
+        - bcCM p co nc (j + 1) * (sub2 Caex Ca m M) ^ 2|
+      ≤ δbCM * (sub2 Caex Ca m M) ^ 2 := by
+    rw [← sub_mul, abs_mul, abs_of_nonneg (sq_nonneg (sub2 Caex Ca m M))]
+    exact mul_le_mul_of_nonneg_right hδbCM (sq_nonneg _)
+  have hdiff_eq : Hbdy p dx co nc Tex T Caex Ca Wex W j m
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m
+      = (1 / 2) * (gradT dx co nc Tex T j m - gradT dx co nc Tex T (j + 1) m)
+        + (1 / 2) * (gradC dx co nc Caex Ca j m - gradC dx co nc Caex Ca (j + 1) m)
+        + (1 / 2) * (gradW dx co Wex W j m - gradW dx co Wex W (j + 1) m)
+        + (bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2
+        + (bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2
+        + (bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2
+        + (bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2 := by
+    unfold Hbdy Hgrad bcT0 bcTM bcC0 bcCM
+    ring
+  have hTle : gradT dx co nc Tex T j m - gradT dx co nc Tex T (j + 1) m ≤ δT * XT :=
+    (le_abs_self _).trans hT
+  have hTge : -(gradT dx co nc Tex T j m - gradT dx co nc Tex T (j + 1) m) ≤ δT * XT :=
+    (neg_le_abs _).trans hT
+  have hCle : gradC dx co nc Caex Ca j m - gradC dx co nc Caex Ca (j + 1) m ≤ δC * XC :=
+    (le_abs_self _).trans hC
+  have hCge : -(gradC dx co nc Caex Ca j m - gradC dx co nc Caex Ca (j + 1) m) ≤ δC * XC :=
+    (neg_le_abs _).trans hC
+  have hWle : gradW dx co Wex W j m - gradW dx co Wex W (j + 1) m ≤ δW * XW :=
+    (le_abs_self _).trans hW
+  have hWge : -(gradW dx co Wex W j m - gradW dx co Wex W (j + 1) m) ≤ δW * XW :=
+    (neg_le_abs _).trans hW
+  have hbT0le : (bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2
+      ≤ δbT0 * (sub2 Tex T m 0) ^ 2 := by
+    have heq : (bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2
+        = bcT0 p co nc j * (sub2 Tex T m 0) ^ 2
+          - bcT0 p co nc (j + 1) * (sub2 Tex T m 0) ^ 2 := by ring
+    rw [heq]
+    exact (le_abs_self _).trans hbT0
+  have hbT0ge : -((bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2)
+      ≤ δbT0 * (sub2 Tex T m 0) ^ 2 := by
+    have heq : (bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2
+        = bcT0 p co nc j * (sub2 Tex T m 0) ^ 2
+          - bcT0 p co nc (j + 1) * (sub2 Tex T m 0) ^ 2 := by ring
+    rw [heq]
+    exact (neg_le_abs _).trans hbT0
+  have hbTMle : (bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2
+      ≤ δbTM * (sub2 Tex T m M) ^ 2 := by
+    have heq : (bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2
+        = bcTM p co nc j * (sub2 Tex T m M) ^ 2
+          - bcTM p co nc (j + 1) * (sub2 Tex T m M) ^ 2 := by ring
+    rw [heq]
+    exact (le_abs_self _).trans hbTM
+  have hbTMge : -((bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2)
+      ≤ δbTM * (sub2 Tex T m M) ^ 2 := by
+    have heq : (bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2
+        = bcTM p co nc j * (sub2 Tex T m M) ^ 2
+          - bcTM p co nc (j + 1) * (sub2 Tex T m M) ^ 2 := by ring
+    rw [heq]
+    exact (neg_le_abs _).trans hbTM
+  have hbC0le : (bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2
+      ≤ δbC0 * (sub2 Caex Ca m 0) ^ 2 := by
+    have heq : (bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2
+        = bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2
+          - bcC0 p co nc (j + 1) * (sub2 Caex Ca m 0) ^ 2 := by ring
+    rw [heq]
+    exact (le_abs_self _).trans hbC0
+  have hbC0ge : -((bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2)
+      ≤ δbC0 * (sub2 Caex Ca m 0) ^ 2 := by
+    have heq : (bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2
+        = bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2
+          - bcC0 p co nc (j + 1) * (sub2 Caex Ca m 0) ^ 2 := by ring
+    rw [heq]
+    exact (neg_le_abs _).trans hbC0
+  have hbCMle : (bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2
+      ≤ δbCM * (sub2 Caex Ca m M) ^ 2 := by
+    have heq : (bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2
+        = bcCM p co nc j * (sub2 Caex Ca m M) ^ 2
+          - bcCM p co nc (j + 1) * (sub2 Caex Ca m M) ^ 2 := by ring
+    rw [heq]
+    exact (le_abs_self _).trans hbCM
+  have hbCMge : -((bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2)
+      ≤ δbCM * (sub2 Caex Ca m M) ^ 2 := by
+    have heq : (bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2
+        = bcCM p co nc j * (sub2 Caex Ca m M) ^ 2
+          - bcCM p co nc (j + 1) * (sub2 Caex Ca m M) ^ 2 := by ring
+    rw [heq]
+    exact (neg_le_abs _).trans hbCM
+  have hup : Hbdy p dx co nc Tex T Caex Ca Wex W j m
+      - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m ≤ B := by
+    rw [hdiff_eq, hB]
+    linarith [hTle, hCle, hWle, hbT0le, hbTMle, hbC0le, hbCMle]
+  have hlow : -(Hbdy p dx co nc Tex T Caex Ca Wex W j m
+      - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m) ≤ B := by
+    have hneg : -(Hbdy p dx co nc Tex T Caex Ca Wex W j m
+        - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m)
+        = -((1 / 2) * (gradT dx co nc Tex T j m - gradT dx co nc Tex T (j + 1) m)
+          + (1 / 2) * (gradC dx co nc Caex Ca j m - gradC dx co nc Caex Ca (j + 1) m)
+          + (1 / 2) * (gradW dx co Wex W j m - gradW dx co Wex W (j + 1) m)
+          + (bcT0 p co nc j - bcT0 p co nc (j + 1)) * (sub2 Tex T m 0) ^ 2
+          + (bcTM p co nc j - bcTM p co nc (j + 1)) * (sub2 Tex T m M) ^ 2
+          + (bcC0 p co nc j - bcC0 p co nc (j + 1)) * (sub2 Caex Ca m 0) ^ 2
+          + (bcCM p co nc j - bcCM p co nc (j + 1)) * (sub2 Caex Ca m M) ^ 2) := by
+      rw [hdiff_eq]
+    rw [hneg, hB]
+    linarith [hTge, hCge, hWge, hbT0ge, hbTMge, hbC0ge, hbCMge]
+  have hBbound : |Hbdy p dx co nc Tex T Caex Ca Wex W j m
+      - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) m| ≤ B :=
+    abs_le.mpr ⟨by linarith [hlow], hup⟩
+  have hgradT_nonneg : 0 ≤ gradT dx co nc Tex T j m := by
+    rw [gradT_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    have hc : 0 ≤ coeffT co nc j i := le_trans (le_of_lt hcT) (hlT i hi)
+    exact mul_nonneg (mul_nonneg hc (sq_nonneg _)) (le_of_lt hdx)
+  have hgradC_nonneg : 0 ≤ gradC dx co nc Caex Ca j m := by
+    rw [gradC_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    have hc : 0 ≤ coeffC co nc j i := le_trans (le_of_lt hcC) (hlC i hi)
+    exact mul_nonneg (mul_nonneg hc (sq_nonneg _)) (le_of_lt hdx)
+  have hgradW_nonneg : 0 ≤ gradW dx co Wex W j m := by
+    rw [gradW_eq_sum]
+    apply Finset.sum_nonneg
+    intro i hi
+    have hc : 0 ≤ coeffW co j i := le_trans (le_of_lt hcW) (hlW i hi)
+    exact mul_nonneg (mul_nonneg hc (sq_nonneg _)) (le_of_lt hdx)
+  have hHgrad_nonneg : 0 ≤ Hgrad dx co nc Tex T Caex Ca Wex W j m := by
+    unfold Hgrad
+    linarith [hgradT_nonneg, hgradC_nonneg, hgradW_nonneg]
+  have hbT0_nn : 0 ≤ bcT0 p co nc j := le_trans (le_of_lt hcB_T0) hlbT0
+  have hbTM_nn : 0 ≤ bcTM p co nc j := le_trans (le_of_lt hcB_TM) hlbTM
+  have hbC0_nn : 0 ≤ bcC0 p co nc j := le_trans (le_of_lt hcB_C0) hlbC0
+  have hbCM_nn : 0 ≤ bcCM p co nc j := le_trans (le_of_lt hcB_CM) hlbCM
+  have ht0_nn : 0 ≤ bcT0 p co nc j * (sub2 Tex T m 0) ^ 2 := mul_nonneg hbT0_nn (sq_nonneg _)
+  have htM_nn : 0 ≤ bcTM p co nc j * (sub2 Tex T m M) ^ 2 := mul_nonneg hbTM_nn (sq_nonneg _)
+  have hc0_nn : 0 ≤ bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2 := mul_nonneg hbC0_nn (sq_nonneg _)
+  have hcM_nn : 0 ≤ bcCM p co nc j * (sub2 Caex Ca m M) ^ 2 := mul_nonneg hbCM_nn (sq_nonneg _)
+  have hHbdy_eq : Hbdy p dx co nc Tex T Caex Ca Wex W j m
+      = Hgrad dx co nc Tex T Caex Ca Wex W j m
+        + bcT0 p co nc j * (sub2 Tex T m 0) ^ 2
+        + bcTM p co nc j * (sub2 Tex T m M) ^ 2
+        + bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2
+        + bcCM p co nc j * (sub2 Caex Ca m M) ^ 2 := by
+    unfold Hbdy bcT0 bcTM bcC0 bcCM
+    ring
+  have hHbdy_nonneg : 0 ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]
+    linarith [hHgrad_nonneg, ht0_nn, htM_nn, hc0_nn, hcM_nn]
+  have hgradT_le : gradT dx co nc Tex T j m ≤ 2 * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]
+    unfold Hgrad
+    linarith [hgradC_nonneg, hgradW_nonneg, ht0_nn, htM_nn, hc0_nn, hcM_nn]
+  have hgradC_le : gradC dx co nc Caex Ca j m ≤ 2 * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]
+    unfold Hgrad
+    linarith [hgradT_nonneg, hgradW_nonneg, ht0_nn, htM_nn, hc0_nn, hcM_nn]
+  have hgradW_le : gradW dx co Wex W j m ≤ 2 * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]
+    unfold Hgrad
+    linarith [hgradT_nonneg, hgradC_nonneg, ht0_nn, htM_nn, hc0_nn, hcM_nn]
+  have hXTc : cT * XT ≤ gradT dx co nc Tex T j m := by
+    rw [hXT, gradT_eq_sum, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i hi
+    have hw : 0 ≤ (dxDiff dx (sub2 Tex T m) i) ^ 2 * dx :=
+      mul_nonneg (sq_nonneg _) (le_of_lt hdx)
+    simpa [mul_assoc] using mul_le_mul_of_nonneg_right (hlT i hi) hw
+  have hXCc : cC * XC ≤ gradC dx co nc Caex Ca j m := by
+    rw [hXC, gradC_eq_sum, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i hi
+    have hw : 0 ≤ (dxDiff dx (sub2 Caex Ca m) i) ^ 2 * dx :=
+      mul_nonneg (sq_nonneg _) (le_of_lt hdx)
+    simpa [mul_assoc] using mul_le_mul_of_nonneg_right (hlC i hi) hw
+  have hXWc : cW * XW ≤ gradW dx co Wex W j m := by
+    rw [hXW, gradW_eq_sum, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i hi
+    have hw : 0 ≤ (dxDiff dx (sub2 Wex W m) i) ^ 2 * dx :=
+      mul_nonneg (sq_nonneg _) (le_of_lt hdx)
+    simpa [mul_assoc] using mul_le_mul_of_nonneg_right (hlW i hi) hw
+  have hTterm : (1 / 2) * (δT * XT)
+      ≤ (δT / cT) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    grad_weighted_change_le hcT hδTnn hXTc hgradT_le
+  have hCterm : (1 / 2) * (δC * XC)
+      ≤ (δC / cC) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    grad_weighted_change_le hcC hδCnn hXCc hgradC_le
+  have hWterm : (1 / 2) * (δW * XW)
+      ≤ (δW / cW) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    grad_weighted_change_le hcW hδWnn hXWc hgradW_le
+  have hbT0H : bcT0 p co nc j * (sub2 Tex T m 0) ^ 2
+      ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]; linarith [hHgrad_nonneg, htM_nn, hc0_nn, hcM_nn]
+  have hbTMH : bcTM p co nc j * (sub2 Tex T m M) ^ 2
+      ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]; linarith [hHgrad_nonneg, ht0_nn, hc0_nn, hcM_nn]
+  have hbC0H : bcC0 p co nc j * (sub2 Caex Ca m 0) ^ 2
+      ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]; linarith [hHgrad_nonneg, ht0_nn, htM_nn, hcM_nn]
+  have hbCMH : bcCM p co nc j * (sub2 Caex Ca m M) ^ 2
+      ≤ Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hHbdy_eq]; linarith [hHgrad_nonneg, ht0_nn, htM_nn, hc0_nn]
+  have hbT0term : δbT0 * (sub2 Tex T m 0) ^ 2
+      ≤ (δbT0 / cB_T0) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    boundary_change_le hcB_T0 hδbT0nn hlbT0 hbT0H
+  have hbTMterm : δbTM * (sub2 Tex T m M) ^ 2
+      ≤ (δbTM / cB_TM) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    boundary_change_le hcB_TM hδbTMnn hlbTM hbTMH
+  have hbC0term : δbC0 * (sub2 Caex Ca m 0) ^ 2
+      ≤ (δbC0 / cB_C0) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    boundary_change_le hcB_C0 hδbC0nn hlbC0 hbC0H
+  have hbCMterm : δbCM * (sub2 Caex Ca m M) ^ 2
+      ≤ (δbCM / cB_CM) * Hbdy p dx co nc Tex T Caex Ca Wex W j m :=
+    boundary_change_le hcB_CM hδbCMnn hlbCM hbCMH
+  have hB_le : B ≤ (δT / cT + δC / cC + δW / cW
+      + δbT0 / cB_T0 + δbTM / cB_TM + δbC0 / cB_C0 + δbCM / cB_CM)
+        * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by
+    rw [hB]
+    have hcomb : (δT / cT + δC / cC + δW / cW
+        + δbT0 / cB_T0 + δbTM / cB_TM + δbC0 / cB_C0 + δbCM / cB_CM)
+          * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+        = (δT / cT) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δC / cC) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δW / cW) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δbT0 / cB_T0) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δbTM / cB_TM) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δbC0 / cB_C0) * Hbdy p dx co nc Tex T Caex Ca Wex W j m
+          + (δbCM / cB_CM) * Hbdy p dx co nc Tex T Caex Ca Wex W j m := by ring
+    rw [hcomb]
+    linarith [hTterm, hCterm, hWterm, hbT0term, hbTMterm, hbC0term, hbCMterm]
+  exact le_trans hBbound hB_le
+
+/-- **层间差吸收后的 `J₂` 全局 `H` 望远镜**：若层间差 `|Hbdy j(j+1)−Hbdy (j+1)(j+1)| ≤ Δt·C·Hbdy j(j+1)`，
+则 `ΣJ₂ + (1/Δt)(Hglob(m+1)−Hglob 0) ≤ ΣRHS + C·ΣHbdy j(j+1)`。 -/
+theorem sum_J2_telescope_globalH_of_var {M N : ℕ} {p : Params} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {m : ℕ}
+    {J2 RHS : ℕ → ℝ} {Cvar : ℝ} (hdt : 0 < dt)
+    (hJ2 : ∀ k ≤ m,
+      J2 k + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W k k) ≤ RHS k)
+    (hvar : ∀ j < m,
+      |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|
+        ≤ dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) :
+    (∑ k ∈ Finset.range (m + 1), J2 k)
+      + (1 / dt) * (Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+          - Hglob p dx co nc Tex T Caex Ca Wex W 0)
+      ≤ (∑ k ∈ Finset.range (m + 1), RHS k)
+        + Cvar * (∑ j ∈ Finset.range m,
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+  have h := sum_J2_telescope_globalH (M := M) (p := p) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (m := m) (J2 := J2) (RHS := RHS) hdt hJ2
+  have hvar_sum : (1 / dt) * (∑ j ∈ Finset.range m,
+        |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+          - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|)
+      ≤ Cvar * (∑ j ∈ Finset.range m,
+          Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+    calc (1 / dt) * (∑ j ∈ Finset.range m,
+          |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+            - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)|)
+        = ∑ j ∈ Finset.range m, (1 / dt) *
+            |Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)
+              - Hbdy p dx co nc Tex T Caex Ca Wex W (j + 1) (j + 1)| := by
+          rw [Finset.mul_sum]
+      _ ≤ ∑ j ∈ Finset.range m, Cvar *
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+          apply Finset.sum_le_sum
+          intro j hj
+          have hjm : j < m := Finset.mem_range.mp hj
+          have hdtinv : 0 ≤ 1 / dt := le_of_lt (one_div_pos.mpr hdt)
+          have h1 := mul_le_mul_of_nonneg_left (hvar j hjm) hdtinv
+          have heq : (1 / dt) * (dt * Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1))
+              = Cvar * Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1) := by
+            field_simp
+          linarith [h1, heq.le, heq.ge]
+      _ = Cvar * (∑ j ∈ Finset.range m,
+            Hbdy p dx co nc Tex T Caex Ca Wex W j (j + 1)) := by
+          rw [Finset.mul_sum]
+  linarith [h, hvar_sum]
+
 end FVMNew
