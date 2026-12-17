@@ -167,4 +167,31 @@ theorem MasterErrorEqsFull.toMasterErrorEqsDGam {p : Params} {M N : ℕ} {dx dt 
     unfold gamSlag gamSerr
     ring_nf
 
+/-- `J₁` 取完整 `dGamS` 与取 `gamSerr` 的差，恰为 `Γ_s` lag 的加权 `ip`。 -/
+theorem J1_dGamS_sub_gamSerr {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca Tex Caex : ℕ → ℕ → ℝ} {k : ℕ}
+    {GamSExact : ℕ → ℝ} (tq tR : ℝ) :
+    J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR
+        (fun j => dGamS p co nc k GamSExact Tex T Caex Ca j) (fun _ => 0)
+      - J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k tq tR
+        (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+      = ip M dx (fun j => co.lam k j * gamSlag p co nc k GamSExact Tex Caex j)
+          (fun j => muT co nc k j * dtDiff dt (sub2 Tex T) k j)
+        - ip M dx (gamSlag p co nc k GamSExact Tex Caex)
+          (fun j => muC co nc k j * dtDiff dt (sub2 Caex Ca) k j) := by
+  unfold J1
+  rw [dGamS_eq_gamSerr_add_lag]
+  dsimp only
+  simp only [sub_zero]
+  have hT : (fun j => co.lam k j
+        * (gamSerr p nc co k j Tex T Caex Ca
+          + gamSlag p co nc k GamSExact Tex Caex j))
+      = fun j => co.lam k j * gamSerr p nc co k j Tex T Caex Ca
+          + co.lam k j * gamSlag p co nc k GamSExact Tex Caex j := by
+    funext j
+    ring
+  rw [hT, ip_add_left, ip_add_left]
+  ring
+
 end FVMNew
