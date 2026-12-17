@@ -316,9 +316,13 @@ as hypotheses.
 节点 `D_node k 0` / `D_node k M`，`master_macro_identity` 与预算中不再有 `Dcorr`。
 `J₂` 定义中的 `(D_node−D_half)` 边界分裂仍保留（这是论文 `J₂` 本身的分裂项）。
 
-目前唯一尚未从实际模型推出的核心分析输入仍是 `hbudget`（`RT` 到
-`J₄/J₅rest/J₆/J₇` 的分解与径向项）。`master_tested_of_budget_J5rest` 及其求和版
-已把 `Γ_ce` 切线项与宏观恒等式中的 `ip(Γ_ce err, …)` 相消，使预算写成不含 `ip`
-的形式 `RTsum + radLHS ≤ (tq+tR)+J4+J5rest+J6+J7`；按论文 (494)–(500) 的完整
-`ΔΓ_ce` 建模后，其滞后项通过 `gamCElag` 并入 `J5restDelta`，对应
-`master_tested_of_budget_J5restDelta` 及求和版（`J5Lag`）。`J₁` 径向常数与各系数模型仍需实例化。
+`hbudget` 已从精确关系推出：`ExactBudget`/`ExactBudgetCW` 给出 T/Ca/W 三行的
+显式 RT budget 分量，`ExactBudgetFull.budget_eq_of_exactInterior` 与
+`hbudget_of_exactInterior` 给出三行合并后的 `hbudget`；`ExactInterior.masterErrorEqsFull_of_exactInterior`
+同时从 `ExactInteriorData` + `CoupledSchemeNew` 得到 `MasterErrorEqsFull`。
+跨层版本 `masterErrorEqsFull_all_of_exactFamily` / `hbudget_all_of_exactFamily`
+（`ExactFamily`）已装箱进 `Theorem1FromExactFamily.theorem1_of_exactFamily`。
+
+当前尚未从实际模型推出的输入主要是：一般 `hC` 吸收账本（已有模板
+`HLedgerReduction.hC_of_telescoping_bounds`）、系数界/系数时间变化界等模型常数实例化、
+以及 `h1–h7` 归约中的各小参数/斜率/径向参数条件。`J₁` 径向常数与各系数模型仍需实例化。
