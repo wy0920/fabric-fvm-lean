@@ -1044,4 +1044,43 @@ theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hL, hR, ← e1, ← e2, ← e3, ← e4]
   nlinarith [h1, h2, h3, h4]
 
+/-- `h5` 的 `E0` 状态项系数。 -/
+noncomputable def C5coef (eps Ec cT cTm cC dt : ℝ) : ℝ :=
+  3 * epsScale5 eps * Ec ^ 2
+    + (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3) / (epsScale5 eps * dt ^ 2)
+
+/-- `h5` 的 `C₅` 状态项与 `E0`/`Hglob` 混合吸收形式：
+`K(E0^k+E0^{k+1})+CD·D2 ≤ K(E0^{k+1}−E0^k)+ (2K/Δt)Δt(H^{k+1}+H^k+E0^k)+CD·D2`。 -/
+theorem C5_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {k : ℕ}
+    {eps Ec cT cTm cC CD D2 : ℝ} {etaSq : ℕ → ℝ}
+    (hdt : 0 < dt)
+    (hK5 : 0 ≤ C5coef eps Ec cT cTm cC dt)
+    (hE0k : 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hE0k1 : 0 ≤ E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+      (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+    (hHk : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k)
+    (hHk1 : 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)) :
+    C5coef eps Ec cT cTm cC dt
+        * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+          + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+        + CD * D2
+      ≤ C5coef eps Ec cT cTm cC dt
+          * (E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+              (sub2 Wex W (k + 1)) (etaSq (k + 1))
+            - E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + (2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k
+              + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+        + CD * D2 := by
+  have hdtne : dt ≠ 0 := ne_of_gt hdt
+  have hcoef : (2 * C5coef eps Ec cT cTm cC dt / dt) * dt
+      = 2 * C5coef eps Ec cT cTm cC dt := by
+    field_simp [hdtne]
+  rw [hcoef]
+  nlinarith [hK5, hE0k, hE0k1, hHk, hHk1]
+
 end FVMNew
