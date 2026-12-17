@@ -878,6 +878,25 @@ theorem C3expr_eq {M N : ℕ} {dx : ℝ}
               (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
             + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
               (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2)) := rfl
+/-- `C₃` 槽位的 `Hglob` 系数 `K3 = (AmaxT²+AmaxC²+KCa cC²+KW)/(2 ε_s)`。 -/
+noncomputable def C3K (eps cTm cC AmaxT AmaxC KCa KW : ℝ) : ℝ :=
+  (AmaxT ^ 2 + AmaxC ^ 2 + KCa * cC ^ 2 + KW) / (2 * epsScale eps cTm cC)
+
+/-- `C3K ≥ 0`（`eps>0`，各项非负）。 -/
+theorem C3K_nonneg {eps cTm cC AmaxT AmaxC KCa KW : ℝ}
+    (heps : 0 < eps) (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hKCa : 0 ≤ KCa) (hKW : 0 ≤ KW) :
+    0 ≤ C3K eps cTm cC AmaxT AmaxC KCa KW := by
+  unfold C3K
+  have hDpos : 0 < 2 * cTm ^ 2 + 2 * cC ^ 2 + 2 := by
+    nlinarith [sq_nonneg cTm, sq_nonneg cC]
+  have hEpos : 0 < epsScale eps cTm cC := by
+    unfold epsScale
+    exact div_pos heps hDpos
+  apply div_nonneg
+  · nlinarith [sq_nonneg AmaxT, sq_nonneg AmaxC, sq_nonneg cC, hKCa, hKW]
+  · linarith
 /-- `h3` 中的 `C₃` 全体状态项吸收到 `Hglob`：四条 `slopeSq`/`Δ_x` 项在权下界、
 梯度非负与边界项非负条件下被 `((AmaxT²+AmaxC²+KCa cC²+KW)/(2 ε_s))·Hglob` 控制。 -/
 theorem C3_le_Hglob_absorption {M N : ℕ} {p : Params} {dx : ℝ}
