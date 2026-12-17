@@ -289,10 +289,14 @@ These points are also stated in `README.md`, Section 4.
 | Time-summed `|J|` ledger wrappers for the ledger's `J₆`/`J₇` shapes | `abs_time_sum_le_ledger`, `J7_time_sum_le_ledger` | `TimeSumLedger` | proved |
 | `J_6` constant term absorbed into `C_D D²` | `J6_le_ledger_D` | `JInst` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
-| **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
+| **Remaining** | derive the generic `hC` ledger (explicit `C₁..C₇` absorption; template `hC_of_telescoping_bounds` proved), discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
 **Total**: 601 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
-Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
+Theorem-1 pipeline above). The exact-family route
+(`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
+`budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
+`theorem1_of_exactFamily`) does take `CoupledSchemeNew` + an `ExactInteriorData` family
+as hypotheses.
 
 ## 当前主链（Theorem 1）
 
