@@ -777,6 +777,36 @@ theorem Henergy_le_Hglob_succ {M N : ℕ} {p : Params} {dx : ℝ}
   unfold bcCM at hcM
   linarith [hTsum, hCsum, hWsum, hb0, hbM, hc0, hcM]
 
+/-- 网格层总能量 `Yseq = Henergy + E0` 的上界：在系数下界下
+`Yseq (m+1) ≤ Hglob (m+1) + E0 (m+1)`。 -/
+theorem Yseq_le_Hglob_add_E0 {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → Grid} {m : ℕ}
+    {aT aC aW bT0 bTM bC0 bCM : ℝ} {etaSq : ℕ → ℝ}
+    (hdx : 0 < dx)
+    (hT : ∀ j ∈ Finset.range M, 2 * aT ≤ coeffT co nc m j)
+    (hC : ∀ j ∈ Finset.range M, 2 * aC ≤ coeffC co nc m j)
+    (hW : ∀ j ∈ Finset.range M, 2 * aW ≤ coeffW co m j)
+    (hbT0 : bT0 ≤ bcT0 p co nc m) (hbTM : bTM ≤ bcTM p co nc m)
+    (hbC0 : bC0 ≤ bcC0 p co nc m) (hbCM : bCM ≤ bcCM p co nc m) :
+    Yseq M dx Tex Caex Wex T Ca W etaSq aT aC aW bT0 bTM bC0 bCM (m + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+        + E0 M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1))
+            (sub2 Wex W (m + 1)) (etaSq (m + 1)) := by
+  have h := Henergy_le_Hglob_succ (M := M) (p := p) (dx := dx) (co := co) (nc := nc)
+    (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+    (m := m) (aT := aT) (aC := aC) (aW := aW) (bT0 := bT0) (bTM := bTM)
+    (bC0 := bC0) (bCM := bCM) hdx hT hC hW hbT0 hbTM hbC0 hbCM
+  unfold Yseq Yenergy errTseq errCaseq errWseq
+  change Henergy M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1))
+        (sub2 Wex W (m + 1)) aT aC aW bT0 bTM bC0 bCM
+      + E0 M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1))
+          (sub2 Wex W (m + 1)) (etaSq (m + 1))
+    ≤ Hglob p dx co nc Tex T Caex Ca Wex W (m + 1)
+      + E0 M dx (sub2 Tex T (m + 1)) (sub2 Caex Ca (m + 1))
+          (sub2 Wex W (m + 1)) (etaSq (m + 1))
+  linarith
+
 /-- 零初值误差使 `Hglob 0 = 0`。 -/
 theorem Hglob_zero_eq_zero {M N : ℕ} {p : Params} {dx : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
