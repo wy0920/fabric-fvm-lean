@@ -977,6 +977,63 @@ theorem C3_le_Hglob_absorption {M N : ℕ} {p : Params} {dx : ℝ}
   rw [hL, hcoeff]
   nlinarith [hT1, hC1, hD1, hW1]
 
+/-- 序列级 `C₃` 槽位界：`C3_le_Hglob_absorption` + `Hglob_bound_to_slot`，
+输出可直接作为 `hC_of_named_component_bounds_hvar` 的 `hC3` 假设。 -/
+theorem C3_slot_bound {M N : ℕ} {p : Params} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ} {l : ℕ} {etaSq : ℕ → ℝ}
+    {eps AmaxT AmaxC KCa KW cTm cC : ℝ}
+    (hdx : 0 < dx) (heps : 0 < eps) (hM : 1 ≤ M)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hKCa : 0 ≤ KCa) (hKW : 0 ≤ KW)
+    (hcTm : 0 ≤ cTm) (hcC : 0 ≤ cC)
+    (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
+    (hmu : ∀ k j, |muC co nc k j| ≤ cC)
+    (hwT : ∀ k, ∀ j ∈ Finset.range M,
+      1 ≤ co.Ke k j * ((muT co nc k j + muT co nc k (j + 1)) / 2))
+    (hwC : ∀ k, ∀ j ∈ Finset.range M,
+      1 ≤ co.D_half k j * ((muC co nc k j + muC co nc k (j + 1)) / 2))
+    (hwW : ∀ k, ∀ j ∈ Finset.range M, 1 ≤ co.Dw k j)
+    (hgradT : ∀ k, 0 ≤ gradT dx co nc Tex T k (k + 1))
+    (hgradC : ∀ k, 0 ≤ gradC dx co nc Caex Ca k (k + 1))
+    (hgradW : ∀ k, 0 ≤ gradW dx co Wex W k (k + 1))
+    (hbnd : ∀ k, 0 ≤ Bnd (p := p) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+      (T := T) (Ca := Ca) k (k + 1))
+    (hE0 : ∀ k, 0 ≤ E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k))
+    (hH : ∀ k, 0 ≤ Hglob p dx co nc Tex T Caex Ca Wex W k) :
+    ∀ k ≤ l,
+      AmaxT ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Tex T (k + 1))
+        + AmaxC ^ 2 / (4 * epsScale eps cTm cC) * slopeSq M dx (sub2 Caex Ca (k + 1))
+        + dx * (KCa / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (sub2 Caex Ca (k + 1)) j) ^ 2)
+            + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (sub2 Wex W (k + 1)) j) ^ 2))
+        ≤ ((AmaxT ^ 2 + AmaxC ^ 2 + KCa * cC ^ 2 + KW)
+            / (2 * epsScale eps cTm cC))
+            * (Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+              + Hglob p dx co nc Tex T Caex Ca Wex W k
+              + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)) := by
+  intro k hk
+  have hC3 := C3_le_Hglob_absorption (M := M) (N := N) (p := p) (dx := dx)
+    (co := co) (nc := nc) (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca)
+    (Wex := Wex) (W := W) (k := k) hdx heps hM hAmaxT hAmaxC hKCa hKW hcTm hcC
+    (hmuT k) (hmu k) (hwT k) (hwC k) (hwW k) (hgradT k) (hgradC k) (hgradW k) (hbnd k)
+  have hden : 0 < 2 * cTm ^ 2 + 2 * cC ^ 2 + 2 := by
+    nlinarith [sq_nonneg cTm, sq_nonneg cC]
+  have hEsc : 0 < epsScale eps cTm cC := by
+    unfold epsScale
+    exact div_pos heps hden
+  have hK3nn : 0 ≤ (AmaxT ^ 2 + AmaxC ^ 2 + KCa * cC ^ 2 + KW)
+      / (2 * epsScale eps cTm cC) := by
+    apply div_nonneg
+    · nlinarith [sq_nonneg AmaxT, sq_nonneg AmaxC, sq_nonneg cC, hKCa, hKW]
+    · linarith
+  have hS : Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+      ≤ Hglob p dx co nc Tex T Caex Ca Wex W (k + 1)
+        + Hglob p dx co nc Tex T Caex Ca Wex W k
+        + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k) := by
+    linarith [hH k, hE0 k]
+  exact le_trans hC3 (mul_le_mul_of_nonneg_left hS hK3nn)
 /-- `h4` 的 `C₄` 是**纯常数型**余项（精确解的斜率/中心差分），给定四个常数界即整体由
 常数控制；因此可交给 `hC_of_constant_bounds` 的 `M2'·D2` 吸收。 -/
 theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
