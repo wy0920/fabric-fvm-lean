@@ -302,6 +302,7 @@ These points are also stated in `README.md`, Section 4.
 | `h1_of_J1_le_est` 的自动径向参数版：用 `radialN` 消去 `q,Rb,n1,n2,Cb,S,D` 与四个径向条件，`C₁` 用 `C1const`/`C1coef` 表示 | `h1_of_J1_le_est_auto` | `LedgerReductions` | proved |
 | `h₁` 槽位 `C₁` 序列表达式定义 `C1expr` 及展开等式 `C1expr_eq` | `C1expr`, `C1expr_eq` | `LedgerReductions` | proved |
 | `h₃` 槽位 `C₃` 序列表达式定义 `C3expr` 及展开等式 `C3expr_eq` | `C3expr`, `C3expr_eq` | `LedgerReductions` | proved |
+| `h₄`/`h₅` 槽位 `C₄`/`C₅` 序列表达式定义及展开等式 | `C4expr`, `C4expr_eq`, `C5expr`, `C5expr_eq` | `LedgerReductions` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -337,7 +338,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | generic `hC` assembly is proved (`hC_of_component_bounds`, `hC_of_named_component_bounds`, `hC_of_named_component_bounds_hvar`; `C₁/C₃/C₄/C₅` slot bounds proved); still to do: instantiate the remaining slot hypotheses from `h1–h7` and discharge coefficient-variation/lower-bound modeling inputs and the reduced J-estimate side conditions, then assemble the all-reduced wrapper | — | partial |
 
-**Total**: 664 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 666 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

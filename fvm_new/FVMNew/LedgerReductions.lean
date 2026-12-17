@@ -1062,6 +1062,32 @@ theorem C3_slot_bound {M N : ℕ} {p : Params} {dx : ℝ}
         + E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k) := by
     linarith [hH k, hE0 k]
   exact le_trans hC3 (mul_le_mul_of_nonneg_left hS hK3nn)
+/-- `h₄` 槽位 `C₄` 序列表达式（精确解 `slopeSq`/`Δ_x` 状态项）。 -/
+noncomputable def C4expr {M N : ℕ} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps KA KB KD KW cTm cC : ℝ} (k : ℕ) : ℝ :=
+  KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+    + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+    + dx * (KD / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+          (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+        + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+          (DeltaX dx (Wex (k + 1)) j) ^ 2))
+
+/-- `C4expr` 展开等式。 -/
+theorem C4expr_eq {M N : ℕ} {dx : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    {eps KA KB KD KW cTm cC : ℝ} (k : ℕ) :
+    C4expr (dx := dx) (co := co) (nc := nc) (Tex := Tex) (Caex := Caex)
+        (Wex := Wex) (eps := eps) (KA := KA) (KB := KB) (KD := KD) (KW := KW)
+        (cTm := cTm) (cC := cC) k
+      = KA / (4 * epsScale eps cTm cC) * slopeSq M dx (Tex (k + 1))
+        + KB / (4 * epsScale eps cTm cC) * slopeSq M dx (Caex (k + 1))
+        + dx * (KD / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (muC co nc k j) ^ 2 * (DeltaX dx (Caex (k + 1)) j) ^ 2)
+            + KW / (4 * epsScale eps cTm cC) * (∑ j ∈ Finset.Ico 1 M,
+              (DeltaX dx (Wex (k + 1)) j) ^ 2)) := rfl
 /-- `h4` 的 `C₄` 是**纯常数型**余项（精确解的斜率/中心差分），给定四个常数界即整体由
 常数控制；因此可交给 `hC_of_constant_bounds` 的 `M2'·D2` 吸收。 -/
 theorem C4_le_const_absorption {M N : ℕ} {p : Params} {dx : ℝ}
@@ -1165,6 +1191,31 @@ noncomputable def C5coef (eps Ec cT cTm cC dt : ℝ) : ℝ :=
   3 * epsScale5 eps * Ec ^ 2
     + (4 * cT ^ 2 + cTm ^ 2 + 5 * cC ^ 2 + 3) / (epsScale5 eps * dt ^ 2)
 
+/-- `h₅` 槽位 `C₅` 序列表达式（`E0` 状态项 + `CD·D2` 常数项）。 -/
+noncomputable def C5expr {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps Ec cT cTm cC CD D2 : ℝ} (etaSq : ℕ → ℝ) (k : ℕ) : ℝ :=
+  C5coef eps Ec cT cTm cC dt
+      * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+        + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+            (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+    + CD * D2
+
+/-- `C5expr` 展开等式。 -/
+theorem C5expr_eq {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {Tex T Caex Ca Wex W : ℕ → ℕ → ℝ}
+    {eps Ec cT cTm cC CD D2 : ℝ} (etaSq : ℕ → ℝ) (k : ℕ) :
+    C5expr (M := M) (N := N) (dx := dx) (dt := dt) (co := co) (nc := nc)
+        (Tex := Tex) (T := T) (Caex := Caex) (Ca := Ca) (Wex := Wex) (W := W)
+        (eps := eps) (Ec := Ec) (cT := cT) (cTm := cTm) (cC := cC)
+        (CD := CD) (D2 := D2) etaSq k
+      = C5coef eps Ec cT cTm cC dt
+          * (E0 M dx (sub2 Tex T k) (sub2 Caex Ca k) (sub2 Wex W k) (etaSq k)
+            + E0 M dx (sub2 Tex T (k + 1)) (sub2 Caex Ca (k + 1))
+                (sub2 Wex W (k + 1)) (etaSq (k + 1)))
+        + CD * D2 := rfl
 /-- `h5` 的 `C₅` 状态项与 `E0`/`Hglob` 混合吸收形式：
 `K(E0^k+E0^{k+1})+CD·D2 ≤ K(E0^{k+1}−E0^k)+ (2K/Δt)Δt(H^{k+1}+H^k+E0^k)+CD·D2`。 -/
 theorem C5_mixed_absorption {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
