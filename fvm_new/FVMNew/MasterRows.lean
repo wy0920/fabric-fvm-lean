@@ -1393,4 +1393,58 @@ theorem J5_tangent_eq {p : Params} {M N : ℕ} {dx dt : ℝ}
   unfold J5
   simp [ip]
 
+/-- **Master tested inequality 的时间求和**：若逐层误差方程与预算对 `k ≤ m`
+成立，则逐层 master 不等式对 `k = 0,…,m` 求和。 -/
+theorem master_tested_summed_of_budget {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {m : ℕ}
+    {RT_T RT_C RT_W : ℕ → ℕ → ℝ}
+    {RT0_T RTM_T RT0_C RTM_C RT0_W RTM_W : ℕ → ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hE : ∀ k ≤ m, MasterErrorEqs p M N dx dt co nc T Ca W Tex Caex Wex k
+      (RT_T k) (RT_C k) (RT_W k) (RT0_T k) (RTM_T k) (RT0_C k) (RTM_C k)
+      (RT0_W k) (RTM_W k))
+    {radLHS tq tR J4 J5 J6 J7 : ℕ → ℝ}
+    (hbudget : ∀ k ≤ m,
+      TrtComp (M := M) (dx := dx) dt co nc (RT := RT_T k) (RT0_T k) (RTM_T k)
+          (T := T) (Tex := Tex) k
+        + CartComp (M := M) (dx := dx) dt co nc (RT := RT_C k) (RT0_C k) (RTM_C k)
+          (Ca := Ca) (Caex := Caex) k
+        + WrtComp (M := M) (dx := dx) dt (RT := RT_W k) (RT0_W k) (RTM_W k)
+          (W := W) (Wex := Wex) k
+        + ip M dx (fun j => gamCEerr co k j Tex T Caex Ca)
+            (fun j => co.lam k j * muT co nc k j * dtDiff dt (sub2 Tex T) k j
+              - muC co nc k j * dtDiff dt (sub2 Caex Ca) k j
+              + dtDiff dt (sub2 Wex W) k j)
+        + radLHS k
+        ≤ (tq k + tR k) + J4 k + J5 k + J6 k + J7 k
+          + ((co.D_node k 0 - co.D_half k 0) * dxDiff dx (sub2 Caex Ca (k + 1)) 0
+                * muC co nc k 0 * dtDiff dt (sub2 Caex Ca) k 0
+            - (co.D_node k M - co.D_half k (M - 1))
+                * dxDiff dx (sub2 Caex Ca (k + 1)) (M - 1)
+                * muC co nc k M * dtDiff dt (sub2 Caex Ca) k M)) :
+    (∑ k ∈ Finset.range (m + 1), (storageMac (p := p) (dx := dx) (dt := dt)
+          (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k + radLHS k))
+      ≤ ∑ k ∈ Finset.range (m + 1),
+          (J1 p dx dt M co nc (T := T) (Ca := Ca) (Tex := Tex) (Caex := Caex) k (tq k) (tR k)
+              (fun j => gamSerr p nc co k j Tex T Caex Ca) (fun _ => 0)
+            + J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+                (Wex := Wex) k
+            + J3 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+                (Wex := Wex) k
+            + J4 k + J5 k + J6 k + J7 k) := by
+  apply Finset.sum_le_sum
+  intro k hk
+  have hk' : k ≤ m := by
+    have := Finset.mem_range.mp hk
+    omega
+  exact master_tested_of_budget (p := p) (M := M) (dx := dx) (dt := dt)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+    (Wex := Wex) (k := k) (RT_T := RT_T k) (RT_C := RT_C k) (RT_W := RT_W k)
+    (RT0_T := RT0_T k) (RTM_T := RTM_T k) (RT0_C := RT0_C k) (RTM_C := RTM_C k)
+    (RT0_W := RT0_W k) (RTM_W := RTM_W k)
+    hdx hdt hM (hE k hk') (radLHS := radLHS k) (tq := tq k) (tR := tR k)
+    (J4 := J4 k) (J5 := J5 k) (J6 := J6 k) (J7 := J7 k) (hbudget k hk')
+
 end FVMNew

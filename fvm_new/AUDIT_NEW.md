@@ -202,8 +202,9 @@ These points are also stated in `README.md`, Section 4.
 | Master tested inequality conditional on RT/Γ_ce/radial budget: `storageMac + radLHS ≤ J₁+⋯+J₇` | `master_tested_of_budget` | `MasterRows` | proved (budget hypothesis explicit) |
 | `D_node−D_half` correction `Dcorr`; exact `J₂` equality when `D_node=D_half` | `Dcorr`, `grad_robin_components_eq_J2_of_dnode` | `MasterRows` | proved |
 | `J₅` split into tangent `ip dGam v` and remainder `J5rest`; tangent instantiation `dGam=Γ_ce err` | `J5rest`, `J5_eq_tangent_add_rest`, `J5_tangent_eq` | `MasterRows` | proved |
+| Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | assemble the J_i bounds into `PreAbsorb` (the `j2_telescope`/`j6_combine`/`est_J1`/`est_J5` glue) and close the `ε`-ledger bookkeeping | — | not yet |
 
-**Total**: 465 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 466 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
