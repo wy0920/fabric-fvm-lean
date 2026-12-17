@@ -15,6 +15,21 @@ open FVM
 
 namespace FVMNew
 
+/-- `J₂` 账本界的显式右端。 -/
+def J2LedgerRHS {M N : ℕ} (p : Params) (dx dt Rf : ℝ)
+    (co : DiscCoeffs M N) (nc : NewCoeffs M N)
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} (dtEtaSq : ℕ → ℝ)
+    (eps cT cC AmaxT AmaxC K1 K2 : ℝ) (k : ℕ) : ℝ :=
+  eps * ((2 + 4 / dx) *
+      Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
+        (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
+    + (2 * (AmaxT ^ 2 * 1 ^ 2 / (4 * eps * cT))
+        + 2 * (AmaxC ^ 2 * 1 ^ 2 / (4 * eps * cC))
+        + 2 * ((K1 * (muC co nc k 0) ^ 2 + K2 * (muC co nc k M) ^ 2)
+            / (4 * eps * cC * dx)))
+      * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+          + Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+
 /-- **`J₂` 账本界（系数界版）**。 -/
 theorem J2_le_ledger_of_bounds {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     {co : DiscCoeffs M N} {nc : NewCoeffs M N}
@@ -40,15 +55,9 @@ theorem J2_le_ledger_of_bounds {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex) (Wex := Wex) k
         + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
             - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
-      ≤ eps * ((2 + 4 / dx) *
-            Tseq M dx Rf (fun i => dtDiff dt (sub2 Tex T) i)
-              (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
-        + (2 * (AmaxT ^ 2 * 1 ^ 2 / (4 * eps * cT))
-            + 2 * (AmaxC ^ 2 * 1 ^ 2 / (4 * eps * cC))
-            + 2 * ((K1 * (muC co nc k 0) ^ 2 + K2 * (muC co nc k M) ^ 2)
-                / (4 * eps * cC * dx)))
-          * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
-              + Hbdy p dx co nc Tex T Caex Ca Wex W k k) := by
+      ≤ J2LedgerRHS p dx dt Rf co nc (T := T) (Ca := Ca) (W := W)
+          (Tex := Tex) (Caex := Caex) (Wex := Wex) dtEtaSq
+          eps cT cC AmaxT AmaxC K1 K2 k := by
   have hcoeffT_nn : ∀ j ∈ Finset.range M, 0 ≤ coeffT co nc k j := by
     intro j hj
     exact le_trans (le_of_lt hcT) (hwT j hj)
@@ -105,5 +114,47 @@ theorem J2_le_ledger_of_bounds {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
     (eps := eps) (cT := cT) (cC := cC) (AmaxT := AmaxT) (AmaxC := AmaxC)
     (K1 := K1) (K2 := K2) dtEtaSq hdx hdt hM hAT hAC hAW hbT0 hbTM hbC0 hbCM
     heps hcT hcC hAmaxT hAmaxC hK1 hK2 hA hB hD1 hD2 hwT hwC hgT hgC hgW hHk hEta
+
+/-- **全局系数界下的 `hJ2`**：对 `k ≤ l` 一致成立。 -/
+theorem J2_ledger_of_global_bounds {M N : ℕ} {p : Params} {dx dt Rf : ℝ}
+    {co : DiscCoeffs M N} {nc : NewCoeffs M N}
+    {T Ca W Tex Caex Wex : ℕ → ℕ → ℝ} {l : ℕ}
+    {eps cT cC cW AmaxT AmaxC K1 K2 : ℝ}
+    (dtEtaSq : ℕ → ℝ)
+    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (heps : 0 < eps) (hcT : 0 < cT) (hcC : 0 < cC) (hcW : 0 < cW)
+    (hAmaxT : 0 ≤ AmaxT) (hAmaxC : 0 ≤ AmaxC)
+    (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)
+    (hA : ∀ k ≤ l, ∀ j ∈ Finset.range M,
+      |co.Ke k j * dxDiff dx (muT co nc k) j| ≤ AmaxT)
+    (hB : ∀ k ≤ l, ∀ j ∈ Finset.range M,
+      |co.D_half k j * dxDiff dx (muC co nc k) j| ≤ AmaxC)
+    (hD1 : ∀ k ≤ l, (co.D_node k 0 - co.D_half k 0) ^ 2 ≤ K1)
+    (hD2 : ∀ k ≤ l, (co.D_node k M - co.D_half k (M - 1)) ^ 2 ≤ K2)
+    (hwT : ∀ k ≤ l, ∀ j ∈ Finset.range M, cT ≤ coeffT co nc k j)
+    (hwC : ∀ k ≤ l, ∀ j ∈ Finset.range M, cC ≤ coeffC co nc k j)
+    (hwW : ∀ k ≤ l, ∀ j ∈ Finset.range M, cW ≤ coeffW co k j)
+    (hbT0 : ∀ k ≤ l, 0 ≤ muT co nc k 0 / (2 * p.Rt0))
+    (hbTM : ∀ k ≤ l, 0 ≤ muT co nc k M / (2 * RtM p))
+    (hbC0 : ∀ k ≤ l, 0 ≤ muC co nc k 0 / (2 * p.Rd0))
+    (hbCM : ∀ k ≤ l, 0 ≤ muC co nc k M / (2 * RdM p))
+    (hEta : ∀ k ≤ l, 0 ≤ 2 / Rf ^ 2 * dtEtaSq k) :
+    ∀ k ≤ l,
+      J2 p dx dt co nc (T := T) (Ca := Ca) (W := W) (Tex := Tex) (Caex := Caex)
+          (Wex := Wex) k
+        + (1 / dt) * (Hbdy p dx co nc Tex T Caex Ca Wex W k (k + 1)
+            - Hbdy p dx co nc Tex T Caex Ca Wex W k k)
+      ≤ J2LedgerRHS p dx dt Rf co nc (T := T) (Ca := Ca) (W := W)
+          (Tex := Tex) (Caex := Caex) (Wex := Wex) dtEtaSq
+          eps cT cC AmaxT AmaxC K1 K2 k := by
+  intro k hk
+  exact J2_le_ledger_of_bounds (M := M) (p := p) (dx := dx) (dt := dt) (Rf := Rf)
+    (co := co) (nc := nc) (T := T) (Ca := Ca) (W := W) (Tex := Tex)
+    (Caex := Caex) (Wex := Wex) (k := k) (eps := eps) (cT := cT) (cC := cC)
+    (cW := cW) (AmaxT := AmaxT) (AmaxC := AmaxC) (K1 := K1) (K2 := K2)
+    dtEtaSq hdx hdt hM heps hcT hcC hcW hAmaxT hAmaxC hK1 hK2
+    (hA k hk) (hB k hk) (hD1 k hk) (hD2 k hk)
+    (hwT k hk) (hwC k hk) (hwW k hk)
+    (hbT0 k hk) (hbTM k hk) (hbC0 k hk) (hbCM k hk) (hEta k hk)
 
 end FVMNew

@@ -218,6 +218,7 @@ These points are also stated in `README.md`, Section 4.
 | Direct conditional Theorem 1 from the summed master inequality and `J₂` ledger bound (via energy-inequality assembly) | `theorem1_of_master_and_J2` | `RawMasterAssembly` | proved |
 | Direct conditional Theorem 1 from `MasterErrorEqs` + master budget + `J₂` ledger bound (eliminating `hsum` via `master_tested_summed_of_budget`) | `theorem1_of_budget_and_J2` | `Theorem1FromBudget` | proved |
 | `J₂` ledger bound from coefficient bounds (deriving the nonnegativity/gradient hypotheses internally) | `J2_le_ledger_of_bounds` | `J2LedgerBounds` | proved |
+| Global `hJ2` from uniform coefficient bounds (`∀ k≤l`), with explicit `J2LedgerRHS` | `J2LedgerRHS`, `J2_ledger_of_global_bounds` | `J2LedgerBounds` | proved |
 | Nonnegativity of `Hgrad`, `Hbdy`, and `Hglob` from nonnegative coefficients/boundary coefficients | `Hgrad_nonneg`, `Hbdy_nonneg`, `Hglob_nonneg_of_layer_bounds` | `EnergyTelescope` | proved |
 | `Δt`-order layer-change bound: coefficient variation `Δt·vᵢ` and lower bounds ⇒ `|Hbdy j m − Hbdy (j+1) m| ≤ Δt·(Σ vᵢ/cᵢ)·Hbdy j m` | `abs_Hbdy_layer_change_le_of_dt` | `EnergyTelescope` | proved |
 | `hvar` from global coefficient-variation/lower bounds | `hvar_of_layer_bounds` | `EnergyTelescope` | proved |
@@ -231,7 +232,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | prove the RT budget (`J₄/J₅rest/J₆/J₇` decomposition) and radial terms, discharge the coefficient-variation/lower-bound modeling inputs, then close `RawMaster → MasterSummed → PreAbsorb` with the `J₁–J₇` estimates | — | not yet |
 
-**Total**: 503 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 504 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 
 ## 当前主链（Theorem 1）
@@ -243,7 +244,7 @@ Theorem-1 pipeline above; no theorem takes `CoupledSchemeNew` as a hypothesis).
 * `hTseq`：`hTseq_of_layer_bounds`（全局系数下界）；
 * `hvar`：`hvar_of_layer_bounds`（`Δt` 阶系数变化界与系数下界）；
 * `hHnn`：`Hglob_nonneg_of_bounds`（系数正下界、边界非负）；
-* `hJ2`：`J2_le_ledger_of_bounds`（系数上下界、`D_node` 边界差界、`J₂` 斜率界等）。
+* `hJ2`：`J2_ledger_of_global_bounds` / `J2_le_ledger_of_bounds`（系数上下界、`D_node` 边界差界、`J₂` 斜率界等；右端为 `J2LedgerRHS`）。
 
 边界模型现已按论文的左/右矩形 + 分部积分合并后的形式对齐：`Ca_b0/Ca_bM` 使用边界
 节点 `D_node k 0` / `D_node k M`，`master_macro_identity` 与预算中不再有 `Dcorr`。
