@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 169 / 724 theorems）
+# Theorem 1 形式化进度盘点（round 170 / 725 theorems）
 
 ## 已闭合的主链
 
@@ -345,6 +345,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red33` 中 `0 ≤ |…| ≤ c1`（及 `c2,c3`）⇒ `0≤c1,c2,c3`；
 三个 binder 删除改为局部 `have`；本文件能量缩写重命名为 `Eseq33`；
 显式 binders 降到 **92**。
+
+用正部 `max A 0, max B 0` 推出 `hA0,hB0`（round 170，新 goal round 26）：
+`..._var_red34` 中在 `h5` 调用处把 `A,B` 截断为 `max A 0,max B 0`；
+由原 `hG5` 得截断后的 `hG'`，由原 `hAC,hBC` 与 `hCG0` 得截断后的
+`hAC',hBC'`；因结论不依赖 `A,B`，最终定理不受影响；
+两个 binder 删除；本文件能量缩写重命名为 `Eseq34`；显式 binders 降到 **90**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
