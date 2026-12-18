@@ -1,0 +1,74 @@
+# `theorem1_endpoint`: remaining hypothesis inventory
+
+At goal round 144 the most reduced Theorem-1 endpoint is
+
+```lean
+FVMNew.theorem1_endpoint
+```
+
+defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
+
+```lean
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7
+```
+
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed7.lean`.
+
+The theorem statement has **159 explicit hypothesis binders** (counted by the
+`(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
+hypotheses have been eliminated from this endpoint:
+
+* `hC` — supplied by `hC_of_all_slots`, which instantiates all seven `Cᵢ` slots
+  (`C1expr..C5expr`, `C6seq`, `C7seq`) and their slot bounds.
+* `h1–h7` — derived from `h1_of_J1_le_est`, `h2_of_J2_le_j2form`,
+  `h3_of_J3_le_ledger`, `h4_of_J4_le_ledger`, `h5_of_J5_le_est_assembled`,
+  `h6_of_J6_le_ledger_C6seq`, `h7_of_J7_le_const_l_te`.
+* `hJ2` — derived from `hJ2eq : J2RHS = J2RHSOf` and `h2` above.
+* `hH2` — derived from `hH2_of_perLayer`.
+* `hTseq` — derived from `hTseq_of_coeff_bounds_rad`.
+* `hvar` — derived from `hvar_of_coeff_time_bounds`.
+* `hT2le` — derived from the pointwise `hT2pw` via `hT2le_of_pointwise_le`.
+* also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
+  `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
+  nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
+  `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
+
+## What remains (159 binders)
+
+The remaining binders are *inputs* rather than theorem-level estimates.  In
+broad groups they are:
+
+1. **Exact data family / scheme / compatibility**:
+   `hfam` (`∀k, ExactInteriorData …`), `hs` (`CoupledSchemeNew …`), `hlN`,
+   the compatibility equalities `hTex,hCaex,hWex,hGam,hdTGam,hHE,hGS,hCvE,`
+   `hdTEx,hepsE,hdCaEx,hrhosEx,hdWEx,hR1,hR2,hR3,hJ4,hJ6,hJ7`, and the J7 bound
+   `hJ7b`.
+2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc0,hc01,heps,`
+   `heps6,heps32,hTe_succ,hM0pos,hsmall,hHnn,hEnn,hY0,hRf,hD2pos,hCnn,hCb,hEc`.
+3. **h3/h4/h6/h1/h5 coefficient inputs**:
+   `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
+   `hdDw6,hdD06,hdDM6`;
+   `hA0,hB0,hAC,hBC,hCG1,hCGt,heps1,hc1,hc2,hc3,hEtaSqN,hG5,hlam5,hCv5,`
+   `heps2b,hrho5,hR1b,hR2b,hR3b,hD2b`;
+   `hT2pw,hT2k_nn`; `hqeq1,htR1,hq21,hRb21,hGerr1`;
+   `hAT2,hAC2,hAW2,hcap2`.
+4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,hrhoT,`
+   `heps0T,hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT,hradT`.
+5. **hvar coefficient-variation bounds**: `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,`
+   `hvbCM,hcTv0,hcCv0,hcWv0,hcBT0,hcBTM,hcBC0,hcBCM,hlT1,hlC1,hlW1,hlbT01,`
+   `hlbTM1,hlbC01,hlbCM1,hCvareq`.
+6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,hgradT,hgradC,`
+   `hgradW,hbnd,hbnd0,hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
+7. **Slot-definition equalities**: `hEdef,hC1def..hC7def,hCEdef,hCSdef,`
+   `hM2def,hKmax0,hKeq,h2layer`.
+
+(The list above is a grouping of the exact signature, not a replacement for
+reading the theorem statement; the binder count was extracted at round 144.)
+
+## Status
+
+No `sorry`, no custom `axiom`, `lake build` succeeds (18604 jobs at round 143;
+698 `theorem`s).  `#print axioms` for the main wrapper chain depends only on
+`[propext, Classical.choice, Quot.sound]`.
+
+No Lean proof failure or disagreement with the paper has been encountered.

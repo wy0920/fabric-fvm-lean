@@ -180,6 +180,8 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
      through `theorem1_of_exactFamily` and discharges `h1–h7`, `hJ2`, `hH2`,
      `hTseq`, `hvar`, `hT2le`; the remaining inputs are the exact-data family,
      the scheme and the model coefficient/regularity hypotheses.
+     The short endpoint name is `FVMNew.theorem1_endpoint`; the explicit
+     remaining-hypothesis inventory is in `THEOREM1_ENDPOINT_ASSUMPTIONS.md`.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows use the paper's
   `D_node` boundary coefficient. The legacy `Assembly.lean` still contains the earlier
