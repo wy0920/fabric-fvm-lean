@@ -179,6 +179,7 @@ import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36
 import FVMNew.Theorem1TwoLe
 import FVMNew.Theorem1TwoLeD2ne
 import FVMNew.Theorem1OneLe
+import FVMNew.Theorem1OneLeD2ne
 import FVMNew.Theorem1Red36D2ne
 import FVMNew.BridgeSampling
 import FVMNew.BridgeDischarge

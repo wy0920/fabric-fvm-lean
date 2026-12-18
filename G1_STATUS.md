@@ -1,4 +1,4 @@
-# G1 status (after goal round 10 / repository round 316)
+# G1 status (after goal round 11 / repository round 317)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -273,3 +273,6 @@ special case, not general `CoupledSchemeNew` G1.
 Round 316 makes no change to G1.  It adds the conditional `M=1` branch
 of the main Theorem-1 endpoint (`theorem1_endpoint_of_eq_one`, 89
 binders); see `STATUS_NEW.md` and `Theorem1OneLe.lean`.
+
+Round 317 also makes no change to G1.  It adds the `M=1, D2≠0` variant
+`theorem1_endpoint_of_eq_one_D2_ne_zero` (89 binders).

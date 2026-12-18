@@ -247,6 +247,12 @@ They fall into three groups:
    `KCa=KW=KD=0`, and calls `red36` without `hKCa,hKW,hKD`.  The audit
    now covers ten endpoints; FVMNew theorem count 867→868, all-Lean
    1089→1090, build 18720 jobs.
+   Round 317 (goal round 11) adds `Theorem1OneLeD2ne.lean` and alias
+   `theorem1_endpoint_of_eq_one_D2_ne_zero` (89 binders), replacing
+   `hD2pos` by `D2≠0` in the `M=1` branch via
+   `theorem1_of_exactFamily_red36_D2_ne_zero`.  The audit now covers
+   eleven endpoints; FVMNew theorem count 868→869, all-Lean 1090→1091,
+   build 18722 jobs.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

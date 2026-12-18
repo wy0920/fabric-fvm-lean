@@ -857,6 +857,13 @@ passes with standard axioms only.  FVMNew theorem count 867→868,
 all-Lean 1089→1090; build 18720 jobs.  This closes only the `M=1`
 endpoint branch, not the main H1–H3 or G4/G1-new gaps.
 
+Round 317 (goal round 11) adds `M=1, D2≠0` variant
+`Theorem1OneLeD2ne.lean` / `theorem1_endpoint_of_eq_one_D2_ne_zero`
+(89 binders): `hD2pos` is replaced by `D2≠0` while retaining the four
+vacuous-bound eliminations and `KCa=KW=KD=0`.  Eleven endpoints pass the
+audit with standard axioms.  FVMNew theorem count 868→869, all-Lean
+1090→1091; build 18722 jobs.  The `D2=0` case remains open.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

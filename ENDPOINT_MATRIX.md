@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (updated at goal round 10 / repository round 316)
+# Theorem 1 endpoint matrix (updated at goal round 11 / repository round 317)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
@@ -9,6 +9,7 @@ checked by `scripts/verify_endpoints.ps1`.
 | `theorem1_endpoint_of_two_le` | `Theorem1TwoLe.lean` | 93 | conditional `2 ≤ M` |
 | `theorem1_endpoint_of_two_le_D2_ne_zero` | `Theorem1TwoLeD2ne.lean` | 93 | conditional `2 ≤ M`, `D2 ≠ 0` |
 | `theorem1_endpoint_of_eq_one` | `Theorem1OneLe.lean` | 89 | conditional `M = 1`; `KCa=KW=KD=0`, four vacuous `Ico 1 M` bounds removed |
+| `theorem1_endpoint_of_eq_one_D2_ne_zero` | `Theorem1OneLeD2ne.lean` | 89 | conditional `M = 1`, replaces `hD2pos` by `D2 ≠ 0` |
 | `theorem1_endpoint_D2_ne_zero` | `Theorem1Red36D2ne.lean` | 96 | main replaced `hD2pos` by `D2 ≠ 0` |
 | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2.lean` | 85 | conditional on `SampledG2` (22 fields) |
 | `theorem1_endpoint_of_sampledG2Family` | `Theorem1SampledG2Family.lean` | 75 | conditional on `SampledG2Family` (11 own fields) + `2 ≤ M` |

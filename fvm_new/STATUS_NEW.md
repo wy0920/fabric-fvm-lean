@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 316 / 868 FVMNew theorems / 全 Lean 1090 定理）
+# Theorem 1 形式化进度盘点（round 317 / 869 FVMNew theorems / 全 Lean 1091 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1249,6 +1249,15 @@ AT3/AC3/WW` 构造 `CoupledUniformBounds`；两个新 theorem
 新增该分支并检查其 axioms。FVMNew 定理 867→868，全 Lean 1089→1090；
 完整构建 18720 jobs；十端点审计 `OK`。这关闭的是主端点的 `M=1` 分支，
 不是一般 H1–H3 无条件和 G4/G1New 缺口。
+
+`M=1, D2≠0` 端点分支（round 317，新 goal round 11）：
+新增 `FVMNew/Theorem1OneLeD2ne.lean`，将 `hD2pos : 0<D2` 换为
+`hD2ne : D2≠0`，并调用 `theorem1_of_exactFamily_red36_D2_ne_zero`
+（同样取 `KCa=KW=KD=0`、消去四条空量化假设）。新定理
+`theorem1_of_exactFamily_red36_of_eq_one_D2_ne_zero` 与别名
+`theorem1_endpoint_of_eq_one_D2_ne_zero` 为 **89 binders**。端点审计
+扩为 **11 个端点**，全部 axioms 标准。FVMNew 定理 868→869，全 Lean
+1090→1091；完整构建 18722 jobs；`D2=0` 分支仍开放。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
