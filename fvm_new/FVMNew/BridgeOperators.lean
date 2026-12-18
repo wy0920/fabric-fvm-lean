@@ -291,6 +291,31 @@ theorem abs_avg_le (v : Grid) (j : ℕ) :
   rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   exact div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
 
+/-- The sampled average at `j-1` differs from the node value `φ(j*dx)` by
+half the one-step Taylor remainder bound. -/
+theorem abs_avg_sample_sub_point_le
+    {φ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1) - φ ((j : ℝ) * dx)|
+      ≤ (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2 := by
+  have hshift := abs_sampled_shift_diff_le
+    (φ := φ) (x := ((j - 1 : ℕ) : ℝ) * dx) (dx := dx) (M2 := M2) hdx hφ hM2
+  have hxeq : ((j - 1 : ℕ) : ℝ) * dx + dx = (j : ℝ) * dx := by
+    rw [Nat.cast_sub hj]
+    norm_num
+    ring
+  rw [hxeq] at hshift
+  have hjm : j - 1 + 1 = j := by omega
+  unfold avg
+  simp only [hjm]
+  have heq : (φ (((j - 1 : ℕ) : ℝ) * dx) + φ ((j : ℝ) * dx)) / 2
+        - φ ((j : ℝ) * dx)
+      = -(φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)) / 2 := by ring
+  rw [heq, abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  linarith [hshift]
+
 /-- Pointwise (explicit-sample) form of
 `abs_fluxDiv_variable_sub_const_deriv_le`, replacing the average by its
 triangle bound. -/
