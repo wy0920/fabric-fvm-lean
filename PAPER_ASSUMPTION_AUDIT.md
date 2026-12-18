@@ -910,6 +910,14 @@ then solves `Ca` and `W` old-scheme rows with synthetic `Gam0`/`Gam`
 containing the known `dTGam` term.  Only existence is proved.  FVMNew
 theorem count 878→879, all-Lean 1100→1101; build 18734 jobs; audit `OK`.
 
+Round 324 (goal round 18) adds `FVMNew/G1NewTriangularWitness.lean`:
+`triDiscCoeffs_uniformBounds` and
+`coupledSchemeNew_exists_triangular_witness` provide a concrete
+nonzero-`dTGam` model (`dTGam=lam=1`, `dx=1`, `dt=1/2`, `sigmaMax=1`)
+with a `CoupledSchemeNew` solution for every initial grid.  FVMNew
+theorem count 879→881, all-Lean 1101→1103; build 18736 jobs; audit
+`OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

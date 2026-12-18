@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 17 / 仓库 round 323）
+# Theorem 1 形式化进度报告（截至 goal round 18 / 仓库 round 324）
 
 ## 1. 总体状态
 
@@ -8,9 +8,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18734 jobs） |
-| `FVMNew` 定理数 | 879 |
-| 全 Lean 定理数（FVM+FVMNew） | 1101 |
+| `lake build` | 成功（18736 jobs） |
+| `FVMNew` 定理数 | 881 |
+| 全 Lean 定理数（FVM+FVMNew） | 1103 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -105,7 +105,8 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    `G1Sampled.lean` 在 `SampledG2` 接口上收集剩余上界并推出旧格式条件
    存在唯一性与 `NumericalSolution` 非空；`G1NewTriangular.lean` 进一步
    在 `kappa=0,H=0`、边界匹配下**允许任意 `dTGam`** 并构造出
-   `CoupledSchemeNew` 的一个解（三角存在性，尚未证唯一性）；一般
+   `CoupledSchemeNew` 的一个解（三角存在性，尚未证唯一性），并有
+   `G1NewTriangularWitness.lean` 的非零 `dTGam` 具体见证；一般
    `CoupledSchemeNew` 的 G1
    仍开放。剩余：从 (H1)–(H3)/`Δt_sol`
    推出上述充分条件；
@@ -127,7 +128,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（1101 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1103 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。

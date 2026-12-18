@@ -120,6 +120,7 @@ import FVMNew.G1NewBridge
 import FVMNew.G1Nonvacuous
 import FVMNew.G1Sampled
 import FVMNew.G1NewTriangular
+import FVMNew.G1NewTriangularWitness
 import FVMNew.ExactBudget
 import FVMNew.ExactBudgetCW
 import FVMNew.ExactBudgetFull

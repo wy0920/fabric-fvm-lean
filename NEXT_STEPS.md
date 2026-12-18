@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 17 (repository round 323) / endpoint `red36`:
+State after goal round 18 (repository round 324) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18734 jobs), 879 `FVMNew` `theorem`s and 1101
+- `lake build` succeeds (18736 jobs), 881 `FVMNew` `theorem`s and 1103
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -450,6 +450,11 @@ Round 323 (new goal round 17) adds `FVMNew/G1NewTriangular.lean`:
 `frozenOldCoeffs co nc`.  It is a genuine existence extension of the
 frozen bridge, not uniqueness.  FVMNew theorem count 878→879, all-Lean
 1100→1101; full build 18734 jobs; audit `OK`.
+Round 324 (new goal round 18) adds `FVMNew/G1NewTriangularWitness.lean`:
+`triDiscCoeffs_uniformBounds` and
+`coupledSchemeNew_exists_triangular_witness` give a non-vacuous
+nonzero-`dTGam` witness for the triangular existence theorem.  FVMNew
+theorem count 879→881, all-Lean 1101→1103; full build 18736 jobs.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

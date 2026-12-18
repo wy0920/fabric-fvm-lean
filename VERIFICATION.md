@@ -1,4 +1,4 @@
-# Verification record (goal round 17 / repository round 323)
+# Verification record (goal round 18 / repository round 324)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 323:
+performs all checks below.  On repository round 324:
 
-* `lake build` completed with `Build completed successfully (18734 jobs)`;
+* `lake build` completed with `Build completed successfully (18736 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for fourteen endpoints).
 
-The round-322 snapshot was 18732 jobs and all-Lean count 1100.
+The round-323 snapshot was 18734 jobs and all-Lean count 1101.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18734 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 879 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1101 |
+| `lake build` | `Build completed successfully (18736 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 881 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1103 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -186,3 +186,10 @@ diffusivities, arbitrary `co.dTGam` is allowed for existence of a
 bridge; uniqueness of this triangular case is not yet proved.  Build
 reports 18734 jobs; audit `OK`; counts become FVMNew 879 / all-Lean
 1101.
+
+Round 324 adds `FVMNew/G1NewTriangularWitness.lean`:
+`triDiscCoeffs_uniformBounds` and
+`coupledSchemeNew_exists_triangular_witness` give a concrete nonzero
+`dTGam` model (`dTGam=lam=1`, `dx=1`, `dt=1/2`, `sigmaMax=1`) with a
+`CoupledSchemeNew` solution for every initial grid.  Build reports
+18736 jobs; audit `OK`; counts become FVMNew 881 / all-Lean 1103.

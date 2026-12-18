@@ -1,4 +1,4 @@
-# G1 status (after goal round 17 / repository round 323)
+# G1 status (after goal round 18 / repository round 324)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -311,3 +311,14 @@ endpoint with `D2 ≠ 0` (`79 binders`).
 This is strictly beyond round 311's `dTGam=0` bridge and does not use a
 pre-existing old-scheme solution.  Limit: only existence is proved here;
 uniqueness, `co.H ≠ 0`, and `nc.kappa ≠ 0` remain open.
+
+## Round 324: non-vacuous nonzero-`dTGam` witness
+
+`FVMNew/G1NewTriangularWitness.lean` defines `triDiscCoeffs` with
+`dTGam = lam = 1`, `dx=1`, `dt=1/2`, and proves
+`triDiscCoeffs_uniformBounds` (`sigmaMax=1`).  Then
+`coupledSchemeNew_exists_triangular_witness` applies round 323's
+triangular existence theorem with this nonzero-`dTGam` record and
+`zeroNewCoeffs`, yielding a `CoupledSchemeNew` solution for every
+initial grid.  This shows the extension is non-vacuous (not just the
+old `dTGam=0` case).

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 323 / 879 FVMNew theorems / 全 Lean 1101 定理）
+# Theorem 1 形式化进度盘点（round 324 / 881 FVMNew theorems / 全 Lean 1103 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1320,6 +1320,16 @@ Ca、W 行。这严格超出 round 311 的 `dTGam=0` 冻结桥，且不依赖已
 仅证存在性，未证唯一性，也未覆盖 `H≠0` 或 `kappa≠0`。
 FVMNew 定理 878→879，全 Lean 1100→1101；完整构建 18734 jobs；
 端点审计仍 `OK`（14 端点）；新定理 axioms 仅标准三公理。
+
+非零 `dTGam` 的三角存在性非空见证（round 324，新 goal round 18）：
+新增 `FVMNew/G1NewTriangularWitness.lean`，定义
+`triDiscCoeffs`（`dTGam=lam=1`、`dx=1`、`dt=1/2`、`sigmaMax=1`），
+证明 `triDiscCoeffs_uniformBounds`，并应用上一轮定理得到
+`coupledSchemeNew_exists_triangular_witness`：对所有初值网格存在
+一个 `CoupledSchemeNew` 解。该见证确实使用非零 `dTGam`，说明
+round 323 的推广不是仅覆盖旧的 `dTGam=0` 情形。
+FVMNew 定理 879→881，全 Lean 1101→1103；完整构建 18736 jobs；
+端点审计 `OK`（14 端点）；新定理 axioms 仅标准三公理。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

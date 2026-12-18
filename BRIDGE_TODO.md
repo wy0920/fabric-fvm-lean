@@ -292,6 +292,13 @@ They fall into three groups:
    `tSeq`/`caSeq`/`wSeq`.  This extends the frozen bridge but is only
    existence (no uniqueness yet).  FVMNew theorem count 878→879,
    all-Lean 1100→1101; build 18734 jobs; audit `OK`.
+   Round 324 (goal round 18) adds `FVMNew/G1NewTriangularWitness.lean`:
+   the concrete `triDiscCoeffs` record (`dTGam=lam=1`, `dx=1`,
+   `dt=1/2`, `sigmaMax=1`) satisfies `CoupledUniformBounds` and yields
+   `coupledSchemeNew_exists_triangular_witness` for every initial grid.
+   This shows the triangular extension is non-vacuous and actually uses
+   nonzero `dTGam`.  FVMNew theorem count 879→881, all-Lean 1101→1103;
+   build 18736 jobs; audit `OK`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
