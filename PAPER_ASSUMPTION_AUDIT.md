@@ -253,6 +253,13 @@ Round 47 removes two more binders from that conditional endpoint by deriving
 `h2.epsmin_pos`.  The conditional endpoint now has **90 explicit binders**
 (still the same 16-field `SampledG2` structure).
 
+Round 48 extends `SampledG2` with `hcoEpsH : co.epsH = sampledEps`,
+`hcoU : co.u = sampledU`, and the constant identifications
+`AmaxT = eps0*u_max*Cva`, `AmaxC = eps0*u_max`, and derives
+`hAT3, hAC3` from `H2.sample_eps_ge`, `FVM.eps_antitone`,
+`H2.sample_u_bound` and `p.hCva`.  The sampled-G2 conditional endpoint now has
+**88 explicit binders** (the structure has 20 fields).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

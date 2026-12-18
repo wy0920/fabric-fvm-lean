@@ -42,9 +42,6 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
     (hdB4 : ∀ k, ∀ j ∈ Finset.range M, (dBCa (hfam k) j) ^ 2 ≤ KB)
     (hdD4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDCa (hfam k)) j) ^ 2 ≤ KD)
     (hdDw4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDwW (hfam k)) j) ^ 2 ≤ KW)
-    (hAT3 : ∀ k, ∀ j ∈ Finset.range M,
-      |-(co.epsH k j * co.u k j * p.Cva)| ≤ AmaxT)
-    (hAC3 : ∀ k, ∀ j ∈ Finset.range M, |-(co.epsH k j * co.u k j)| ≤ AmaxC)
     (hDivD3 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
       (divX dx (fun i => co.D_half k i) j) ^ 2 ≤ KCa)
     (hDivW3 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
@@ -154,7 +151,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
                 (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
           + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT))))))
               * (∑ k ∈ Finset.range m, ((Eseq35 M dx Tex T Caex Ca Wex W etaSq) (k + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) k)))
-    (hG2 : SampledG2 p M N dx dt co CminT epsMinT vW)
+    (hG2 : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC)
     :
     Hglob p dx co nc Tex T Caex Ca Wex W (l + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) (l + 1)
         + c0 * dt * (∑ k ∈ Finset.range (l + 1), Tseq M dx p.Rf
@@ -169,6 +166,8 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
   have hWepsT := SampledG2.epsUpperT hG2
   have hδW1 := SampledG2.δW1 hG2 hdt
   have hwW := SampledG2.WW hG2
+  have hAT3 := SampledG2.AT3 hG2 hdt
+  have hAC3 := SampledG2.AC3 hG2 hdt
   exact theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36 hfam hs hlN hTex hCaex hWex hJ7b hEta6 hdKe6 hdD6 hdDw6 hdD06 hdDM6 hrad hdx hdt hM hc01 heps heps32 hTe_succ hsmall hdA4 hdB4 hdD4 hdDw4 hAT3 hAC3 hDivD3 hDivW3 hΔt hAC hBC hCG1 hCGt hEtaSqN hG5 hlam5 hCv5 heps2b hrho5 hR1b hR2b hR3b hD2b hqeq1 htR1 hq21 hRb21 hGerr1 hcap2 hCminT hmuTminT hepsMinT hmuCminT hc0cmacT hCvT hmuTlowT hepslowT hmuClowT hWepsT hcBT0 hcBTM hcBC0 hcBCM hδT1 hδC1 hδW1 hδbT01 hδbTM1 hδbC01 hδbCM1 hlbT01 hlbTM1 hlbC01 hlbCM1 hD2pos hCnn hEc hKCa hKW hKD hmuT hmu hwT hwC hwW hslopeT hslopeC hslopeW hb0 hbM hSa hSw hKmax0 h2layer
 
 end FVMNew

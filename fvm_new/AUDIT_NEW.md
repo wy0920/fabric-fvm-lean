@@ -388,6 +388,7 @@ These points are also stated in `README.md`, Section 4.
 | **结构化 G2 接口**：`SampledG2` 打包 `co.Cv/eps/Dw` 与采样系数的识别、常数对齐及范围/时间/空间 side conditions | `SampledG2`, `SampledG2.CvT/epsLowT/epsUpperT/δW1/WW` | `BridgeG2` | structure + discharges |
 | **条件 sampled-G2 端点**：删去 `hCvT,hepslowT,hWepsT,hδW1,hwW`（5 条），换成一个 `SampledG2` 前提；显式 binders 96→92（`SampledG2` 含 16 字段，属结构化条件端点） | `theorem1_of_exactFamily_red36_sampledG2`, alias `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2` | proved (conditional) |
 | **sampled-G2 端点进一步降至 90 binders**：由 `hG2.hCminT` + `h2.Cmin_pos` 推 `hCminT`，由 `hG2.hepsMinT` + `h2.epsmin_pos` 推 `hepsMinT`，删除这两个 binder | 同上 | `Theorem1SampledG2` | proved (conditional) |
+| **sampled-G2 端点降至 88 binders**：`SampledG2` 扩为 20 字段，加入 `hcoEpsH/hcoU/hAmaxT/hAmaxC`；证 `SampledG2.AT3/AC3` 并删除 `hAT3,hAC3` binder | `SampledG2.AT3`, `SampledG2.AC3`, `theorem1_endpoint_of_sampledG2` | `BridgeG2`, `Theorem1SampledG2` | proved (conditional) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -424,7 +425,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 767 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 769 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
