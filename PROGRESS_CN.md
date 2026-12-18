@@ -1,0 +1,74 @@
+# Theorem 1 形式化进度报告（截至 goal round 72）
+
+## 1. 总体状态
+
+**目标尚未完成**：主端点仍是带 96 个显式假设的条件加权能量定理，距论文的
+H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lean 证明失败，也没有
+发现与论文的数学冲突。
+
+| 项目 | 当前值 |
+|---|---|
+| `lake build` | 成功（18686 jobs） |
+| `FVMNew` 定理数 | 787 |
+| `sorry` / 自定义 `axiom` | 0 / 0 |
+| 主端点 | `theorem1_endpoint`（red36），96 binders |
+| 结构化 sampledG2 端点 | 85 binders |
+| sampledG2Family（M≥2）端点 | 75 binders |
+| sampledG2Family（M≥2, D2≠0）端点 | 74 binders |
+| 7 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
+
+以上数字与检查均由 `scripts/verify_endpoints.ps1` 统一审计，最近一次完整运行
+记录在 `VERIFICATION.md`。
+
+## 2. 已完成的化简（选）
+
+- 定理链从 159 个假设降为 96（实际 Unicode-aware 计数；历史旧口径少计 8 条
+  `hΔt` 与 7 条 `hδ*`）。
+- 通过分支处理消去 `hCb`（`S²+D²=0` 分支）与大量常数非负/定义等式假设。
+- 条件端点：`M≥2` 时消去 `hKCa,hKW,hKD`（93）；
+  `D2≠0` 版本（93 / 96）；
+  `SampledG2` 接口端点（85）；sampledG2Family 端点（75 / 74）。
+  **注意**：85/75/74 是结构化接口下的显式 binder 数；结构自身包含许多字段，
+  不是展开后假设总数的净减少。
+- H1–H3 桥接已搭起采样层：`BridgeSampling.lean`（`sample1/sample2`、H1/H2/H3
+  点态界、Lipschitz、时间差、`H2.sample_*` 等），以及 `BridgeDischarge.lean`、
+  `BridgeG2.lean`、`BridgeG2Family.lean` 中的条件性放电。
+
+## 3. 退化分支进展
+
+### D2 = 0 分支
+
+`D2ZeroBranch.lean` 证明 `D2_zero_necessary_conditions`：在 `2≤M`、`D2=0`、
+`hD2b`（∀k）、`hdKe6,hdD6,hdDw6`、`c1,c2,c3≠0` 下：
+
+1. `dKeT=dDCa=dDwW=0`（精确/离散系数一致）；
+2. `dtDiff dt (hfam k).Tex/Caex/Wex k j = 0` 对全部 `k`、`j≤M`
+   （精确解时间常数）。
+
+另有一批分解小引理（`Ksum_eq_zero...`、`coeff_diff...`、
+`l2sq_dtDiff...`、`dtDiff...`、`eq_zero_of_l2sq_eq_zero`）。
+尚未证明该分支矛盾，也未构造反例。
+
+### M = 1 分支
+
+`M1Branch.lean`：`Ico 1 1=∅`、`range 1={0}`，且 `M=1` 时 `hD2b` 的
+`Ico 1 M` 项消失（`M1_hD2b_reduce`），说明 `hDivD3,hDivW3,hdD4,hdDw4`
+在该分支为空约束；尚未关闭该分支。
+
+## 4. 真正缺口（详见 BRIDGE_TODO.md）
+
+1. 连续模型解与连续 PDE 数据（`FVM` 基座只有 H1/H2/H3 声明，无连续解结构）。
+2. 由连续解构造 `hfam : ∀k, ExactInteriorData ...`（含精确离散方程）。
+3. 完整构造 `co : DiscCoeffs`（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）。
+4. G1（离散解存在唯一性）、G4（Taylor 余项）缺口。
+5. 最终 H1 范数/步长装配。
+6. 主端点的 `M=1`、`D2=0` 分支。
+
+## 5. 结论与建议
+
+当前的条件性核心验证是稳固的（787 定理，0 sorry，0 自定义 axiom，所有
+alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
+的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
+塞字段只改变显式 binder 计数，不改变数学缺口。
+
+最近一次同步：见 repository HEAD（本地与 GitHub `origin/main` 一致）。

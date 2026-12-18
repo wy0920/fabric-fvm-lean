@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 71 / endpoint `red36`:
+State after goal round 72 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -115,6 +115,8 @@ is updated to this snapshot.
 Round 71 packages the `D2 = 0` necessary conditions into
 `D2_zero_necessary_conditions` (coefficient agreement and all-layer
 time-independence together).
+Round 72 adds `PROGRESS_CN.md`, a Chinese consolidated progress report
+(status, endpoints, D2=0/M=1 branch findings, real missing bridge pieces).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

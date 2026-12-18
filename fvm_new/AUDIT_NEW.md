@@ -414,6 +414,7 @@ These points are also stated in `README.md`, Section 4.
 | **全量验证记录**：新增 `VERIFICATION.md`，记录完整 audit 命令、782 theorems、96/93/93/96/85/75/74、7 alias axioms 与审计边界 | — | `VERIFICATION.md` | documentation |
 | **M=1 分支基本事实**：`Ico_one_one_eq_empty`, `sum_Ico_one_one`, `range_one_eq_singleton`, `M1_hD2b_reduce`（M=1 时 `hD2b` 的 Ksum 项消失） | `M1_hD2b_reduce` 等 | `M1Branch` | proved |
 | **D2=0 必要条件汇总**：`D2_zero_necessary_conditions`（系数一致 + 全层时间差为0） | `D2_zero_necessary_conditions` | `D2ZeroBranch` | proved |
+| **中文进度总报告**：`PROGRESS_CN.md` 汇总 787 定理、endpoint 计数、分支进展与真实缺口 | — | `PROGRESS_CN.md` | documentation |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
