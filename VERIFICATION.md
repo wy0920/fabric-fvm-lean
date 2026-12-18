@@ -1,4 +1,4 @@
-# Verification record (goal round 161)
+# Verification record (goal round 163)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,14 +12,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On round 161 it printed `OK` (binder + axiom audit
+performs all checks below.  On round 163 it printed `OK` (binder + axiom audit
 extended to nine endpoints; the preceding full build reported 18706 jobs).
 
 | check | result |
 |---|---|
 | `lake build` | `Build completed successfully (18706 jobs)` |
 | `FVMNew` theorems (`^theorem\s`) | 858 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1055 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1056 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |

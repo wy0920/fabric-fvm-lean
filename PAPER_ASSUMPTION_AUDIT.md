@@ -752,6 +752,9 @@ Round 161 adds the named corollary `WStep_exists_solution`
 Round 162 adds `WStep_existsUnique_solution`: unique solvability
 `∃! x, WStepLin … x = b` (all-Lean 1056).
 
+Round 163 re-runs the nine-endpoint audit after these G1 results
+(FVMNew 858, all-Lean 1056, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

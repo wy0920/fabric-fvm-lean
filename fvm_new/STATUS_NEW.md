@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 303 / 858 FVMNew theorems + 42 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 304 / 858 FVMNew theorems + 42 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1102,6 +1102,10 @@ W 单步唯一可解形式（round 303，新 goal round 162）：
 `WExistence.lean` 新增 `WStep_existsUnique_solution`：
 `∃! x, WStepLin … x = b`（由 `WStep_exists_solution` 与
 `WStepLin_injective` 组合）。全 Lean `^theorem` 计数 1056，FVMNew 仍 858。
+
+审计刷新（round 304，新 goal round 163）：
+重跑 `verify_endpoints.ps1 -SkipBuild` 输出 `OK`（FVMNew 858 定理、9 端点、
+9 alias axioms）；全 Lean 计数 1056；`VERIFICATION.md` 更新到 round 163。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
