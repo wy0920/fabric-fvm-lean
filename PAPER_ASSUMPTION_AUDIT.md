@@ -672,6 +672,9 @@ Round 142 records in `BRIDGE_TODO.md` the explicit diagonal conditions in
 `FVM/Model/Solvability.lean` for G1 (including the T sign condition
 `λ ∂_TΓ_ce ≤ 0`, which is not among (H1)–(H3)).
 
+Round 143 adds in `FVM/Model/Solvability.lean` the G1 diagonal positivity
+lemmas `tDiag_pos` and `caDiag_pos`; FVMNew still has 858 theorems.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

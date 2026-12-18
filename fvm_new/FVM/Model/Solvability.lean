@@ -37,11 +37,21 @@ theorem tDiag_ge {Cv lam dTGam dt : ℝ} (_hdt : 0 < dt) (_hCv : 0 < Cv)
   unfold tDiag
   linarith
 
+/-- Under the sign condition, the T diagonal is strictly positive. -/
+theorem tDiag_pos {Cv lam dTGam dt : ℝ} (hdt : 0 < dt) (hCv : 0 < Cv)
+    (hsign : lam * dTGam ≤ 0) : 0 < tDiag Cv lam dTGam dt :=
+  lt_of_lt_of_le (div_pos hCv hdt) (tDiag_ge hdt hCv hsign)
+
 /-- 若 `H ≥ 0`，Ca 方程的对角被增强。 -/
 theorem caDiag_ge {eps H dt : ℝ} (_hdt : 0 < dt) (_heps : 0 < eps) (hH : 0 ≤ H) :
     eps / dt ≤ caDiag eps H dt := by
   unfold caDiag
   linarith
+
+/-- Under `H ≥ 0`, the Ca diagonal is strictly positive. -/
+theorem caDiag_pos {eps H dt : ℝ} (hdt : 0 < dt) (heps : 0 < eps) (hH : 0 ≤ H) :
+    0 < caDiag eps H dt :=
+  lt_of_lt_of_le (div_pos heps hdt) (caDiag_ge hdt heps hH)
 
 /-- 若 `ρ>0`、`ε<1`，W 方程的时间项对角为正。 -/
 theorem wDiag_pos {rho eps dt : ℝ} (hdt : 0 < dt) (hrho : 0 < rho) (heps : eps < 1) :
