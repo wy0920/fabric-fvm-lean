@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 325 / 883 FVMNew theorems / 全 Lean 1105 定理）
+# Theorem 1 形式化进度盘点（round 326 / 884 FVMNew theorems / 全 Lean 1106 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1340,6 +1340,11 @@ FVMNew 定理 881→883，全 Lean 1103→1105；完整构建 18736 jobs；
 端点审计 `OK`（14 端点）；新定理 axioms 仅标准三公理。
 （本轮曾尝试三角情形的唯一性草稿，但未通过 Lean；草稿已删除，未导入，
 未计入定理数。）
+
+（round 326，新 goal round 20）补一条具体求值
+`triDiscCoeffs_dTGam_zero_zero : (triDiscCoeffs 1 1).dTGam 0 0 = 1`。
+FVMNew 定理 883→884，全 Lean 1105→1106；完整构建 18736 jobs。
+本轮没有新增唯一性结论。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

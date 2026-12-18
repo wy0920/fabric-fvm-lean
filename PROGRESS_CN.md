@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 19 / 仓库 round 325）
+# Theorem 1 形式化进度报告（截至 goal round 20 / 仓库 round 326）
 
 ## 1. 总体状态
 
@@ -9,8 +9,8 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 | 项目 | 当前值 |
 |---|---|
 | `lake build` | 成功（18736 jobs） |
-| `FVMNew` 定理数 | 883 |
-| 全 Lean 定理数（FVM+FVMNew） | 1105 |
+| `FVMNew` 定理数 | 884 |
+| 全 Lean 定理数（FVM+FVMNew） | 1106 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -128,7 +128,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（1105 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1106 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。

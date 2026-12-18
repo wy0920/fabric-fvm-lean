@@ -96,4 +96,9 @@ theorem exists_coupledSchemeNew_with_nonzero_dTGam (p : Params)
   exact ⟨triDiscCoeffs 1 1, zeroNewCoeffs 1 1, T, Ca, W,
     ⟨0, 0, by norm_num [triDiscCoeffs, goodDiscCoeffs]⟩, hS, hI⟩
 
+/-- The witness's `dTGam` is concretely nonzero at the first node. -/
+theorem triDiscCoeffs_dTGam_zero_zero :
+    (triDiscCoeffs 1 1).dTGam 0 0 = 1 := by
+  simp [triDiscCoeffs, goodDiscCoeffs]
+
 end FVMNew

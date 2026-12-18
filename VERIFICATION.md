@@ -1,4 +1,4 @@
-# Verification record (goal round 19 / repository round 325)
+# Verification record (goal round 20 / repository round 326)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -23,8 +23,8 @@ The round-323 snapshot was 18734 jobs and all-Lean count 1101.
 | check | result |
 |---|---|
 | `lake build` | `Build completed successfully (18736 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 883 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1105 |
+| `FVMNew` theorems (`^theorem\s`) | 884 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1106 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -198,3 +198,6 @@ Round 325 adds `exists_uniformBounds_with_nonzero_dTGam` and
 `exists_coupledSchemeNew_with_nonzero_dTGam` in the witness file:
 explicit existentials with `co.dTGam` not identically zero.  Counts
 become FVMNew 883 / all-Lean 1105; build remains 18736 jobs; audit `OK`.
+
+Round 326 adds `triDiscCoeffs_dTGam_zero_zero` (a concrete evaluation
+of the witness's `dTGam`), giving FVMNew 884 / all-Lean 1106.

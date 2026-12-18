@@ -1,4 +1,4 @@
-# G1 status (after goal round 19 / repository round 325)
+# G1 status (after goal round 20 / repository round 326)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -328,3 +328,7 @@ Round 325 adds two explicit corollaries:
 `exists_coupledSchemeNew_with_nonzero_dTGam`.  They state existentially
 that the uniform-bounds record and a `CoupledSchemeNew` solution can be
 chosen with `co.dTGam` not identically zero.
+
+Round 326 adds the concrete evaluation
+`triDiscCoeffs_dTGam_zero_zero : (triDiscCoeffs 1 1).dTGam 0 0 = 1`.
+No uniqueness result for the triangular case is claimed.
