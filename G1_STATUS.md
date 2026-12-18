@@ -1,4 +1,4 @@
-# G1 status (after goal round 152)
+# G1 status (after goal round 154)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -25,6 +25,13 @@ Earlier ingredients in `FVM/Model/Solvability.lean`:
 `radial_step_nonpos`, `radLap_neg`, `radial_step_zero`,
 `radLap_sub`, `radOp0_sub`, `radialScheme_unique_on`,
 `radialScheme_exists_one` (special `Mr=1`).
+For the coupled W equation, round 154 adds the identity
+`diffDiv_sub_divX_mul_DeltaX`:
+`diffDiv dx K v j - divX dx K j * DeltaX dx v j
+ = ((K j + K (j-1))/2) * (v(j+1)-2v j+v(j-1))/dx²` (`j≥1`, `dx≠0`),
+and the local maximum principle `WOp_nonpos_of_local_max` under
+`K j + K (j-1) ≥ 0`.  This is a first step toward the W one-step
+existence/injectivity argument.
 
 ## Proved: reduction of G1 to the coupled scheme
 

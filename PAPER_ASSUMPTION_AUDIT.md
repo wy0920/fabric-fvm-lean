@@ -717,6 +717,11 @@ Round 153 adds `G1_STATUS.md`, a consolidated statement of what is proved
 for radial G1 and the remaining open coupled-scheme and threshold gap
 (documentation only).
 
+Round 154 adds `diffDiv_sub_divX_mul_DeltaX` (the W diffusion operator
+`diffDiv − divX·DeltaX` equals the symmetric mean-coefficient second
+difference) and its local maximum principle `WOp_nonpos_of_local_max`
+(all-Lean count 1041).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

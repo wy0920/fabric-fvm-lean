@@ -297,4 +297,31 @@ theorem radialScheme_exists_one {p : Params} {dr dt : ℝ}
   · intro i hi
     simp [C]
 
+/-- The variable-coefficient W-operator `diffDiv - divX*DeltaX` is the
+symmetric average-coefficient second difference. -/
+theorem diffDiv_sub_divX_mul_DeltaX {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid)
+    {j : ℕ} (hj : 1 ≤ j) :
+    diffDiv dx K v j - divX dx K j * DeltaX dx v j
+      = ((K j + K (j - 1)) / 2)
+          * (v (j + 1) - 2 * v j + v (j - 1)) / dx ^ 2 := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold diffDiv divX dxDiff DeltaX
+  simp only [hjm]
+  field_simp [hdx]
+  ring
+
+/-- Local maximum principle for the W diffusion operator: if
+`v(j±1) ≤ v j` and `K j + K (j-1) ≥ 0`, the operator is nonpositive. -/
+theorem WOp_nonpos_of_local_max {dx : ℝ} (hdx : 0 < dx) {K v : Grid}
+    {j : ℕ} (hj : 1 ≤ j) (hK : 0 ≤ K j + K (j - 1))
+    (hmax : v (j + 1) ≤ v j) (hmaxm : v (j - 1) ≤ v j) :
+    diffDiv dx K v j - divX dx K j * DeltaX dx v j ≤ 0 := by
+  rw [diffDiv_sub_divX_mul_DeltaX (ne_of_gt hdx) K v hj]
+  have hKavg : 0 ≤ (K j + K (j - 1)) / 2 := by linarith
+  have hsecond : v (j + 1) - 2 * v j + v (j - 1) ≤ 0 := by linarith
+  have hmul : (K j + K (j - 1)) / 2
+      * (v (j + 1) - 2 * v j + v (j - 1)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos hKavg hsecond
+  exact div_nonpos_of_nonpos_of_nonneg hmul (pow_pos hdx 2).le
+
 end FVM

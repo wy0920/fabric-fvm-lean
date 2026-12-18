@@ -145,6 +145,10 @@ They fall into three groups:
    (`nonempty_numericalSolution_iff_coupled`): G1 is now reduced exactly to
    the existence of `T,Ca,W` satisfying `CoupledScheme` and
    `CoupledInitial`.
+   Round 154 adds for the W operator
+   `diffDiv_sub_divX_mul_DeltaX` (equal to the symmetric mean-coefficient
+   second difference) and its local maximum principle
+   `WOp_nonpos_of_local_max` when `K j + K (j-1) ≥ 0`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

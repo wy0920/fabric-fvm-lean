@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 294 / 858 FVMNew theorems + 25 G1 radial lemmas）
+# Theorem 1 形式化进度盘点（round 295 / 858 FVMNew theorems + 25 G1 radial lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1043,6 +1043,15 @@ G1 状态文档（round 294，新 goal round 153）：
 `NumericalSolution` 径向分量放电、G1 等价归约到耦合 T/Ca/W 存在性，
 以及仍需补齐的 Δt_sol 阈值与对角符号条件；README 加入链接。
 无 Lean 代码变化。
+
+W 扩散算子的对称形式与局部最大值原理（round 295，新 goal round 154）：
+在 `FVM/Model/Solvability.lean` 新增
+`diffDiv_sub_divX_mul_DeltaX`：对 j≥1、dx≠0，
+`diffDiv dx K v j - divX dx K j * DeltaX dx v j
+  = ((K j + K (j-1))/2) * (v(j+1)-2v j+v(j-1))/dx²`；
+以及 `WOp_nonpos_of_local_max`（局部最大处该算子 ≤0，只需
+`K j + K (j-1) ≥0`）。这是耦合 W 方程 G1 的第一步。
+全 Lean `^theorem` 计数 1041，FVMNew 仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
