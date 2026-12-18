@@ -131,6 +131,7 @@ import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1
 import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2
 import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2Tseq
 import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2
+import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2Var
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger
 import FVMNew.AvgBound
