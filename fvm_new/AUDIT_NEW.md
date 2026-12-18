@@ -326,6 +326,7 @@ These points are also stated in `README.md`, Section 4.
 | **再消去 `h1`**：用 `h1_of_J1_le_est` 从 `q,Rb` 径向参数与 `dGam`/`T2` 等界推出 `h1` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1` | proved |
 | **再消去 `h2` 与 `hJ2`**：令 `J2RHS = J2RHSOf`，用 `h2_of_J2_le_j2form` 从 `hAT2/hAC2/hAW2/hcap2` 推出 `h2` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2` | proved |
 | **再消去 `hTseq`**：用 `hTseq_of_coeff_bounds_rad` 从系数正下界、`c0≤cmac`、`radLHS=(2/Rf²)dtEtaSq` 推出 `hTseq` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2Tseq` | proved |
+| **再消去 `hH2`**：用 `hH2_of_perLayer` 从 `K = Kmax·16(1/2+CE')²/c0` 与 `h2layer` 推出 `hH2` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -361,7 +362,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 689 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 690 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 132 / 689 theorems）
+# Theorem 1 形式化进度盘点（round 133 / 690 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **689** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **690** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -174,3 +174,8 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 的 `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq` 用
 `hTseq_of_coeff_bounds_rad` 从系数正下界、`c0≤cmac`、`radLHS=(2/Rf²)dtEtaSq`
 等输入推出 `hTseq`。
+
+再消去 `hH2`（round 133）：`FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2.lean`
+的 `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2` 新增
+`Kmax` 及 `hKmax0, hKeq, h2layer`，并由 `hCEdef`/`hCCE_nonneg` 推出 `Cend`，
+调用 `hH2_of_perLayer` 得到 `hH2'`。
