@@ -26,6 +26,26 @@ structure SampledG2Core (p : Params) (M N : ℕ) (dx dt : ℝ) (co : DiscCoeffs 
   hc2 : 0 ≤ c2
   hc3 : 0 ≤ c3
 
+/-- Forget the exact-family fields of a `SampledG2Family` to its
+six-field core. -/
+def SampledG2Family.toCore {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    (F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 Tex Caex Wex) :
+    SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 where
+  toG2 := F.toG2
+  hM2 := F.hM2
+  hD2nz := F.hD2nz
+  hc1 := F.hc1
+  hc2 := F.hc2
+  hc3 := F.hc3
+
+theorem SampledG2Family.toCore_toG2 {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    {Tex Caex Wex : ℕ → ℕ → ℝ}
+    (F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 Tex Caex Wex) :
+    F.toCore.toG2 = F.toG2 := rfl
+
 noncomputable def SampledG2Core.family {p : Params} {M N : ℕ} {dx dt : ℝ}
     {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
     (C : SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2)

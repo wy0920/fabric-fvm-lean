@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 224 / 794 theorems）
+# Theorem 1 形式化进度盘点（round 225 / 795 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -658,6 +658,11 @@ NewCoeffs 非空性（round 223，新 goal round 81）：
 审计刷新（round 224，新 goal round 82）：
 `verify_endpoints.ps1 -SkipBuild` 运行通过：9 端点 binder 数、axioms 与
 794 定理 / 0 sorry / 0 axiom 全部 `OK`；`VERIFICATION.md` 更新为 round 82。
+
+Family→Core 投影（round 225，新 goal round 83）：
+`SampledG2Core.lean` 新增 `SampledG2Family.toCore` 与
+`SampledG2Family.toCore_toG2`：任意 `SampledG2Family` 可遗忘精确家族字段
+得到 6 字段 `SampledG2Core`；与 `SampledG2Core.family` 的构造方向相对。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -432,6 +432,10 @@ Round 82 re-runs the extended nine-endpoint audit: 794 theorems, 0 `sorry`,
 0 custom axiom, all endpoint binder counts and all nine alias axiom checks
 pass (`OK`); `VERIFICATION.md` is refreshed.
 
+Round 83 adds the reverse projection `SampledG2Family.toCore` and
+`toCore_toG2`, forgetting a family's exact-family fields to its six-field
+core.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
