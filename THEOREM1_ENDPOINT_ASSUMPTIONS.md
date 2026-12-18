@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 95 binders.
+provenance/priority classification of all 92 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red32
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red33
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed32.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed33.lean`.
 
-The theorem statement has **95 explicit hypothesis binders** (counted by the
+The theorem statement has **92 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -78,13 +78,14 @@ hypotheses have been eliminated from this endpoint:
   (`eps ≤ c0/32 ≤ 1/32 ≤ 1/6`) and removed.  In `red32`, the seven
   nonnegativity hypotheses `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,hvbCM` are
   derived from the corresponding `hδ*1` variation bounds evaluated at
-  `k=0,i=0`.
+  `k=0,i=0`.  In `red33`, `hc1,hc2,hc3` are derived from `hCv5,heps2b,hrho5`
+  at `(0,0)` using `0 ≤ |…|`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (95 binders)
+## What remains (92 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -99,7 +100,7 @@ broad groups they are:
 3. **h3/h4/h6/h1/h5 coefficient inputs**:
    `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
    `hdDw6,hdD06,hdDM6`;
-   `hA0,hB0,hAC,hBC,hCG1,hCGt,hc1,hc2,hc3,hEtaSqN,hG5,hlam5,hCv5,`
+   `hA0,hB0,hAC,hBC,hCG1,hCGt,hEtaSqN,hG5,hlam5,hCv5,`
    `heps2b,hrho5,hR1b,hR2b,hR3b,hD2b`;
    `hqeq1,htR1,hq21,hRb21,hGerr1`;
    `hcap2`.

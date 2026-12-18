@@ -48,7 +48,7 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 95 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 92 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 mention `H1`, `H2`, or `H3`.  One qualification: the older module
 `FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
 `FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
@@ -60,11 +60,11 @@ Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"95 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 95 hypotheses from H1–H3 and the exact/
+"92 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 92 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 95 binders by provenance (case-sensitive count)
+## 3. The 92 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
@@ -72,7 +72,7 @@ discrete solution premises.
 | B. initial/energy compatibility | 0 | — | `hY0` is discharged in red18 (see below) |
 | C. proof-choice constants / smallness conditions | 19 | `hc0, hc01, heps, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 3 | see §4 | inline/rewrite; no analytic content |
-| E. consequences still to derive from H1–H3 and definitions | 66 | see §5 | **main remaining mathematical work** |
+| E. consequences still to derive from H1–H3 and definitions | 63 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
 
@@ -98,7 +98,7 @@ hTex, hCaex, hWex,
 They should be discharged by unfolding/choosing the sequence definitions
 (`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
 
-## 5. Consequences still to derive (66)
+## 5. Consequences still to derive (63)
 
 Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
 `...Red9`), `hgradT,hgradC,hgradW` (from the same weight bounds by unfolding
@@ -140,6 +140,9 @@ from `heps32` and `hc01` and removed it.  Round 24 (red32) derived
 `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,hvbCM` from the corresponding `hδ*1`
 variation bounds at `k=0,i=0` and removed them.
 
+Round 25 (red33) derived `hc1,hc2,hc3` from the absolute-value bounds
+`hCv5,heps2b,hrho5` at `(0,0)` and removed them.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
@@ -160,9 +163,9 @@ Should follow from H1–H3; `hEta6` is the nonnegativity of
 `2/Rf²·dtEtaSq k` (if `dtEtaSq` is a squared error increment, it should be
 immediate from its definition rather than a new hypothesis).
 
-### 5.4 h5/J5 inputs (12)
+### 5.4 h5/J5 inputs (10)
 
-`hc1, hc2, hc3, hEtaSqN, hG5, hlam5, hCv5, heps2b, hrho5, hR1b, hR2b, hR3b, hD2b`
+`hEtaSqN, hG5, hlam5, hCv5, heps2b, hrho5, hR1b, hR2b, hR3b, hD2b`
 
 These are constants and bounds used in the \(J_5\) estimate.  They are not
 paper assumptions; derive from H1–H3 and the definitions of the discrete
@@ -268,7 +271,7 @@ from the energy absorption step (lines 929–948), not assumed.
 - **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
   `Rf,eps0T` are identified with `FVM.Params` fields in red12);
-  66 binders are consequences that still need to be proved from H1–H3;
+  63 binders are consequences that still need to be proved from H1–H3;
   19 are proof-choice constants/smallness conditions; 3 are pure definition
   equality; there are **no** initial-energy compatibility conditions left.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
