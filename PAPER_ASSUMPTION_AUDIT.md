@@ -559,6 +559,9 @@ addition (825 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 Round 113 adds the discrete product rule `divX_mul_eq`: for `j ≥ 1`,
 `divX dx (a*v) j = a_j*divX v j + v_{j-1}*divX a j`.
 
+Round 114 adds `fluxDiv_eq_divX_avg` (`fluxDiv dx K v = divX dx (K * avg v)`
+definitionally) and its product form `fluxDiv_divX_mul_eq` for `j ≥ 1`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

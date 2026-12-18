@@ -27,6 +27,18 @@ theorem divX_mul_eq {dx : ℝ} (hdx : dx ≠ 0) (a v : Grid) {j : ℕ} (hj : 1 �
   field_simp [hdx]
   ring
 
+theorem fluxDiv_eq_divX_avg (dx : ℝ) (K v : Grid) (j : ℕ) :
+    fluxDiv dx K v j = divX dx (fun i : ℕ => K i * avg v i) j := by
+  unfold fluxDiv divX
+  rfl
+
+/-- Product form of the variable-coefficient flux:
+`fluxDiv = K_j * divX(avg v) + avg v_{j-1} * divX K` (for `j ≥ 1`). -/
+theorem fluxDiv_divX_mul_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    fluxDiv dx K v j
+      = K j * divX dx (avg v) j + avg v (j - 1) * divX dx K j := by
+  rw [fluxDiv_eq_divX_avg, divX_mul_eq hdx K (avg v) hj]
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
