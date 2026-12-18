@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 306 / 858 FVMNew theorems + 43 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 307 / 858 FVMNew theorems / 全 Lean 1073 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1124,6 +1124,25 @@ T/Ca/W 解存在性、W 单步线性算子唯一可解已证；T/Ca、阈值与�
 对流-扩散+Robin（`dxDiff (j-1)`）组合，对应 `hTbM`/`hCabM`
 （不含 γ 代数项），上界同为
 `|C0|*(Mtt dt/2)+|a|*(M2 dx/2)+|D0|*M2`。
+
+温度与水汽单步线性算子可解性（round 307，新 goal round 1）：
+新增 `FVM/Model/TCaExistence.lean`，把 W 的有限维单步方案推广到 T 与 Ca。
+`TStepFun`/`TStepLin` 在 `M≥1`、`dx>0`、`d j>0`、
+`|b i|*dx/2 ≤ K i`（所有界面 `i<M`）与 `r0,rM≥0` 下证明
+`T_step_nonpos`、`T_step_zero`，并由有限维对偶得到
+`TStepLin_injective/surjective`、`TStep_exists_solution` 和
+`TStep_affine_existsUnique`。
+`CaStepFun`/`CaStepLin` 使用对称平均系数二阶差分，在 `d j>0`、
+`|c i|*dx ≤ D i` 与 `r0,rM≥0` 下得到同套
+`Ca_step_nonpos/zero`、`CaStepLin_injective/surjective`、
+`CaStep_exists_solution`、`CaStep_affine_existsUnique`。
+这些是显式充分系数条件：`d` 分别对应 `tDiag`/`caDiag`，`b,c` 为对流系数，
+`K,D` 为扩散系数；网格 Peclet 条件及对角正性尚未从 (H1)–(H3) 推出，
+算子也尚未逐行识别为 `CoupledScheme` 中的实际 `co` 系数。未发现 Lean
+证明失败，也未建立与论文的数学矛盾。
+全 Lean `^theorem` 计数由 1057 升至 1073（+16），FVMNew 仍 858；
+完整构建 18708 jobs；`verify_endpoints.ps1 -SkipBuild` 输出 `OK`，
+九端点 axioms 仍只有 `[propext, Classical.choice, Quot.sound]`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

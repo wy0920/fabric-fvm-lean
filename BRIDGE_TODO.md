@@ -161,8 +161,19 @@ They fall into three groups:
    `WStepFun_add/smul` and the linear endomorphism `WStepLin`.
    Round 160 adds `WStepLin_injective` and `WStepLin_surjective`
    (W one-step unique solvability under `M≥1`, `a j>0`, `K j≥0`,
-   `dx>0`, `dt>0`); T/Ca analogues and the coefficient-threshold
-   identification remain open.
+   `dx>0`, `dt>0`); the coefficient-threshold identification remains open.
+   Round 307 (goal round 1) adds `FVM/Model/TCaExistence.lean`:
+   `TStepFun/TStepLin` and `CaStepFun/CaStepLin` are solved under explicit
+   strict diagonal and mesh-Peclet hypotheses. For `T`: `d j = tDiag > 0`,
+   `|b i|*dx/2 ≤ K i` for interfaces `i<M`, and nonnegative Robin diagonal
+   terms. For `Ca`: `d j = caDiag > 0`, `|c i|*dx ≤ D i` for `i<M`, and
+   nonnegative boundary diagonal terms. Both give homogeneous maximum
+   principles, trivial kernels, surjectivity, arbitrary-RHS existence and
+   affine unique solvability (`T_step_zero`, `TStepLin_injective`,
+   `TStep_exists_solution`, `TStep_affine_existsUnique`, and the `Ca`
+   analogues). These extra hypotheses are not yet discharged from
+   (H1)–(H3) or `Δt_sol`, and the generic rows are not yet identified with
+   the actual `co` arrays; coupled time recursion remains open.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

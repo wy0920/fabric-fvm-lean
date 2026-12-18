@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 77）
+# Theorem 1 形式化进度报告（截至 goal round 1 / 仓库 round 307）
 
 ## 1. 总体状态
 
@@ -8,16 +8,16 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18702 jobs） |
+| `lake build` | 成功（18708 jobs） |
 | `FVMNew` 定理数 | 858 |
-| 全 Lean 定理数（FVM+FVMNew） | 1056 |
+| 全 Lean 定理数（FVM+FVMNew） | 1073 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
 | sampledG2Family（M≥2）端点 | 75 binders |
 | sampledG2Family（M≥2, D2≠0）端点 | 74 binders |
 | sampledG2Core（6 字段，hfam 构造）端点 | 75 / 74 binders |
-| 7 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
+| 9 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
 
 以上数字与检查均由 `scripts/verify_endpoints.ps1` 统一审计，最近一次完整运行
 记录在 `VERIFICATION.md`。
@@ -84,7 +84,11 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    耦合 T/Ca/W 解存在性（`nonempty_numericalSolution_iff_coupled`）。
    W 单步有限维线性算子已构造并证明在 `a j>0`、`K j≥0` 下对任意右端
    唯一可解（`WExistence.lean`、`WStep_existsUnique_solution`）。
-   剩余：T/Ca 单步方程、实际系数阈值 `Δt_sol` 对齐、完整耦合递推；
+   T/Ca 单步有限维算子也已在显式严格对角正性与网格 Peclet 条件下证明
+   齐次最大值原理、核为零、满射及仿射单步唯一可解
+   （`TCaExistence.lean`，`TStep_affine_existsUnique`、
+   `CaStep_affine_existsUnique`）。这些额外充分条件尚未从 (H1)–(H3) 推出；
+   剩余：把泛型算子逐行识别为实际 `co` 系数、完整耦合递推与 `Δt_sol` 对齐；
    G4 的 Taylor 一致性机器已在 `FVM.Consistency`（`time_taylor_data` 等），
    缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。
@@ -92,7 +96,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（797 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1073 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。

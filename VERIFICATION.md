@@ -1,4 +1,4 @@
-# Verification record (goal round 176)
+# Verification record (goal round 1 / repository round 307)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,14 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On round 176 it printed `OK` (binder + axiom audit
-extended to nine endpoints; the preceding full build reported 18706 jobs).
+performs all checks below.  On repository round 307:
+
+* `lake build` completed with `Build completed successfully (18708 jobs)`;
+* `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
+  printed `OK` (binder + axiom audit for nine endpoints).
+
+The previous round-176 snapshot was 18706 jobs and all-Lean count 1057.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18706 jobs)` |
+| `lake build` | `Build completed successfully (18708 jobs)` |
 | `FVMNew` theorems (`^theorem\s`) | 858 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1057 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1073 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -54,3 +59,9 @@ constructed via `SampledG2Core.family`).  See `ENDPOINT_MATRIX.md` and
 `BRIDGE_TODO.md`.
 
 No Lean proof failure and no disagreement with the paper has been found.
+
+Round 307 added 16 generic one-step existence theorems for the `T` and
+`Ca` operators in `FVM/Model/TCaExistence.lean`. They are conditional on
+explicit diagonal-positivity and mesh-Peclet coefficient inequalities;
+their discharge from (H1)–(H3) and identification with the `co` rows of
+`CoupledScheme` are still open.

@@ -1,4 +1,4 @@
-# G1 status (after goal round 154)
+# G1 status (after goal round 1 / repository round 307)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -57,6 +57,37 @@ solvable for every right-hand side.  The nonlinear threshold conditions
 that identify `a` and `K` with the actual coefficients, and the T/Ca
 analogues, remain open.
 
+## Proved: generic temperature and vapor one-step operators (round 307)
+
+`fvm_new/FVM/Model/TCaExistence.lean` extends the finite-dimensional
+programme to the homogeneous `T` and `Ca` stencils obtained after moving
+all new-layer unknowns to the left.
+
+* `TStepFun`/`TStepLin`: finite-vector temperature step with Robin
+  diagonal terms `r0,rM`. Under `M ≥ 1`, `dx > 0`, `d j > 0`,
+  `|b i| * dx / 2 ≤ K i` for every interface `i < M`, and `r0,rM ≥ 0`,
+  the homogeneous step has only the zero solution
+  (`T_step_nonpos`, `T_step_zero`). Hence `TStepLin` is injective,
+  surjective, and every right-hand side (and affine step) is uniquely
+  solvable (`TStepLin_injective`, `TStepLin_surjective`,
+  `TStep_exists_solution`, `TStep_affine_existsUnique`).
+* `CaStepFun`/`CaStepLin`: finite-vector vapor step using the symmetric
+  mean-coefficient diffusion stencil. Under `M ≥ 1`, `dx > 0`,
+  `d j > 0`, `|c i| * dx ≤ D i` for every interface `i < M`, and
+  `r0,rM ≥ 0`, the same chain is proved
+  (`Ca_step_nonpos`, `Ca_step_zero`, `CaStepLin_injective`,
+  `CaStepLin_surjective`, `CaStep_exists_solution`,
+  `CaStep_affine_existsUnique`).
+
+The hypotheses are explicit sufficient coefficient inequalities: for `T`,
+`d` is `tDiag` and `b` is the advective coefficient; for `Ca`, `d` is
+`caDiag`, `c` is the advective coefficient and `D` is `D_half`. The
+mesh-Peclet inequalities and strict diagonal positivity are not yet
+derived from (H1)–(H3), and the generic operators have not yet been
+identified row-by-row with the actual `co` arrays of `CoupledScheme`.
+No Lean proof failed and no contradiction with the paper has been
+established; these remain hypotheses/gaps.
+
 ## Proved: reduction of G1 to the coupled scheme
 
 In the same file, under the same radial positivity hypotheses and for
@@ -77,9 +108,16 @@ threshold conditions).
 * Existence of a solution of `CoupledScheme` on
   `0 ≤ k < N`, `0 ≤ j ≤ M` from `CoupledInitial` (this is now the only
   missing existence statement in G1).
+* Identification of the generic `TStepLin`, `CaStepLin`, and `WStepLin`
+  rows with the actual `co` arrays of `CoupledScheme`, followed by the
+  recursive construction across all time layers.
 * The sufficient diagonal sign conditions recorded in
   `FVM/Model/Solvability.lean`:
   `λ ∂_TΓ_ce ≤ 0` (T), `H ≥ 0` (Ca), `ρ(1−ε)/Δt > 0` (W).  The T sign
   condition is not among (H1)–(H3); it was already recorded as an
   additional condition in that file, not as a Lean proof failure.
+  The new round also exposes sufficient mesh-Peclet inequalities
+  `|ε_H u C_va| Δx / 2 ≤ K_e` for `T` and
+  `|ε_H u| Δx ≤ D_half` for `Ca`; their derivation from the paper's
+  assumptions or the step-size threshold is still open.
 * `Δt_sol` threshold estimates and the final H1-norm step-size assembly.

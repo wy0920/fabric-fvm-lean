@@ -761,6 +761,17 @@ G1 status and the all-Lean count 1056 (documentation only).
 Round 173 adds `WStep_affine_existsUnique`: affine W step with old layer
 and forcing has a unique solution (all-Lean 1057).
 
+Round 307 (goal round 1) adds `FVM/Model/TCaExistence.lean`: generic
+finite-dimensional one-step maximum principles and unique solvability
+for the temperature and vapor operators. These results are conditional
+on explicit sufficient diagonal-positivity and mesh-Peclet inequalities
+(`|b i| dx/2 ≤ K i` for T, `|c i| dx ≤ D i` for Ca) and nonnegative
+boundary diagonal terms. They have not been discharged from (H1)–(H3);
+the file does not assert that those hypotheses are necessary, and no
+mathematical contradiction with the paper has been established.
+FVMNew count remains 858; all-Lean count becomes 1073; full build
+18708 jobs; endpoint audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
