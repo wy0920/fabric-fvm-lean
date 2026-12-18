@@ -3,6 +3,12 @@
 Audited against `C:\Users\Administrator\Downloads\JSC261208_NEW.tex`
 (1254 lines; line references below are to that file) at round 145–146.
 
+**Counting correction (round 28):** earlier counts in this document were
+produced by an ASCII-only regex and omitted eight Unicode-named hypotheses
+`hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`.  The current
+actual binder count is **96**; historical round counts in this file are
+ASCII-only figures and should be read with **+8**.
+
 ## 1. What the paper actually assumes
 
 The paper has exactly one block of explicit analytic assumptions:
@@ -48,7 +54,7 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 89 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 96 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 mention `H1`, `H2`, or `H3`.  One qualification: the older module
 `FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
 `FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
@@ -60,19 +66,19 @@ Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"89 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 89 hypotheses from H1–H3 and the exact/
+"96 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 96 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 89 binders by provenance (case-sensitive count)
+## 3. The 96 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
 | A. paper premise / basic discretization setup | 7 | `hfam, hs, hlN, hdx, hdt, hM, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
 | B. initial/energy compatibility | 0 | — | `hY0` is discharged in red18 (see below) |
-| C. proof-choice constants / smallness conditions | 16 | `hc01, heps, heps32, hCG1, hCGt, hAC, hBC, hD2pos, hKmax0, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
+| C. proof-choice constants / smallness conditions | 16 | `hc01, heps, heps32, hΔt, hCG1, hCGt, hAC, hBC, hD2pos, hKmax0, hsmall, hCnn, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 3 | see §4 | inline/rewrite; no analytic content |
-| E. consequences still to derive from H1–H3 and definitions | 63 | see §5 | **main remaining mathematical work** |
+| E. consequences still to derive from H1–H3 and definitions | 70 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
 
@@ -98,7 +104,7 @@ hTex, hCaex, hWex,
 They should be discharged by unfolding/choosing the sequence definitions
 (`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
 
-## 5. Consequences still to derive (63)
+## 5. Consequences still to derive (70)
 
 Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
 `...Red9`), `hgradT,hgradC,hgradW` (from the same weight bounds by unfolding
@@ -149,6 +155,10 @@ hypotheses for the truncated constants; the conclusion does not mention `A,B`.
 
 Round 27 (red35) derived `hc0 : 0 < c0` from `heps` and `heps32`
 (`0 < eps ≤ c0/32`) and removed that binder.
+
+Round 28 (red36) omits `hCb`: when `S²+D² ≠ 0`, `hRb21 0` and
+`(Rb 0)² ≥ 0` give `0 ≤ Cb`; when `S²+D² = 0`, the `C1const` term involving
+`Cb` vanishes and the theorem is instantiated with `Cb := 0`.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -213,9 +223,10 @@ These are lower/upper bounds for coefficients entering the `hTseq` reduction;
 they are expressed through chosen constants (`CminT`, etc) but their
 mathematical content is H2/H3 positivity and boundedness.
 
-### 5.8 hvar coefficient-variation bounds (8)
+### 5.8 hvar coefficient-variation bounds (15)
 
-`hcBT0, hcBTM, hcBC0, hcBCM, hlbT01, hlbTM1, hlbC01, hlbCM1`
+`hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1,
+hcBT0, hcBTM, hcBC0, hcBCM, hlbT01, hlbTM1, hlbC01, hlbCM1`
 
 The coefficient time-variation bounds used by
 `hvar_of_coeff_time_bounds`.  They should follow from the C²/C³ regularity
@@ -278,7 +289,7 @@ from the energy absorption step (lines 929–948), not assumed.
 - **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
   `Rf,eps0T` are identified with `FVM.Params` fields in red12);
-  63 binders are consequences that still need to be proved from H1–H3;
+  70 binders are consequences that still need to be proved from H1–H3;
   16 are proof-choice constants/smallness conditions; 3 are pure definition
   equality; there are **no** initial-energy compatibility conditions left.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,

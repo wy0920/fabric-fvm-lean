@@ -1,4 +1,8 @@
-# Theorem 1 形式化进度盘点（round 171 / 726 theorems）
+# Theorem 1 形式化进度盘点（round 172 / 727 theorems）
+
+> **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
+> 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
+> 此前报告数均少计 8；当前实际 binders 为 **96**。
 
 ## 已闭合的主链
 
@@ -355,6 +359,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 由 `heps : 0<eps` 与 `heps32 : eps ≤ c0/32` 推出 `hc0 : 0<c0`（round 171，新 goal round 27）：
 `..._var_red35` 删除 `hc0` binder，改为局部 `have hc0 := by nlinarith [heps, heps32]`；
 本文件能量缩写重命名为 `Eseq35`；显式 binders 降到 **89**。
+
+在 `S²+D²=0` 分支用 `Cb:=0`、非零分支由 `hRb21 0` 推出 `hCb`（round 172，新 goal round 28）：
+`..._var_red36` 删除 `hCb` binder；由 `hRb21 0` 与平方非负得 `0≤Cb`（当 `S²+D²>0`），
+退化分支中 `C1const` 与 `Cb` 无关，直接以 `Cb:=0` 调用 `red35`；
+本文件复用 `Eseq35`；实际 binders 从 **97** 降到 **96**（修正计数口径）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

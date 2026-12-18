@@ -2,7 +2,12 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 89 binders.
+provenance/priority classification of all 96 binders.
+
+**Counting correction (round 28):** earlier counts in this document used an
+ASCII-only regex and omitted eight Unicode-named hypotheses
+`hΔt,hδT1,hδC1,hδW1,hδbT01,hδbTM1,hδbC01,hδbCM1`; add 8 to all earlier
+binder counts.  The current actual count is 96.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +18,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red35
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed35.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36.lean`.
 
-The theorem statement has **89 explicit hypothesis binders** (counted by the
+The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -83,13 +88,16 @@ hypotheses have been eliminated from this endpoint:
   `h5` call by `max A 0, max B 0`, deriving `hA0,hB0` and weakening
   `hAC,hBC` accordingly; the conclusion is independent of `A,B`.  In
   `red35`, `hc0 : 0 < c0` is derived from `heps` and `heps32`
-  (`0 < eps ≤ c0/32`).
+  (`0 < eps ≤ c0/32`).  In `red36`, `hCb` is eliminated: for `S²+D² ≠ 0`
+  it follows from `hRb21 0` and square nonnegativity; in the complementary
+  branch `C1const` is independent of `Cb` and the theorem is instantiated
+  with `Cb := 0`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (89 binders)
+## What remains (96 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -99,8 +107,8 @@ broad groups they are:
    the compatibility equalities `hTex,hCaex,hWex`, and the J7
    bound
    `hJ7b`.
-2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc01,heps,`
-   `heps32,hTe_succ,hsmall,hD2pos,hCnn,hCb,hEc`.
+2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc01,hΔt,heps,`
+   `heps32,hTe_succ,hsmall,hD2pos,hCnn,hEc`.
 3. **h3/h4/h6/h1/h5 coefficient inputs**:
    `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
    `hdDw6,hdD06,hdDM6`;
@@ -110,7 +118,8 @@ broad groups they are:
    `hcap2`.
 4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,`
    `hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT`.
-5. **hvar coefficient-variation bounds**: `hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
+5. **hvar coefficient-variation bounds**: `hδT1,hδC1,hδW1,hδbT01,hδbTM1,`
+   `hδbC01,hδbCM1,hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
    `hlbTM1,hlbC01,hlbCM1`.
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
    `hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
