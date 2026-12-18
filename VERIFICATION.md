@@ -1,4 +1,4 @@
-# Verification record (goal round 11 / repository round 317)
+# Verification record (goal round 12 / repository round 318)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 317:
+performs all checks below.  On repository round 318:
 
-* `lake build` completed with `Build completed successfully (18722 jobs)`;
+* `lake build` completed with `Build completed successfully (18724 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for eleven endpoints).
 
-The round-316 snapshot was 18720 jobs and all-Lean count 1090.
+The round-317 snapshot was 18722 jobs and all-Lean count 1091.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18722 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 869 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1091 |
+| `lake build` | `Build completed successfully (18724 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 872 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1094 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -143,3 +143,9 @@ Round 317 adds `FVMNew/Theorem1OneLeD2ne.lean` and alias
 `theorem1_of_exactFamily_red36_D2_ne_zero`.  Audit covers eleven
 endpoints; build reports 18722 jobs and `OK`; counts become FVMNew 869 /
 all-Lean 1091.
+
+Round 318 adds `FVMNew/D2ZeroM1.lean` with three theorems for the
+`M=1, D2=0` necessary conditions: `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero_M1`,
+`dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`, and the single-layer pointwise
+corollary `dtDiff_eq_zero_of_hD2b_D2_zero_M1`.  Build reports 18724 jobs;
+audit `OK`; counts become FVMNew 872 / all-Lean 1094.

@@ -864,6 +864,16 @@ vacuous-bound eliminations and `KCa=KW=KD=0`.  Eleven endpoints pass the
 audit with standard axioms.  FVMNew theorem count 868→869, all-Lean
 1090→1091; build 18722 jobs.  The `D2=0` case remains open.
 
+Round 318 (goal round 12) adds `FVMNew/D2ZeroM1.lean`: at `M=1,D2=0`,
+the `Ico 1 M` sum in `hD2b` is empty, so with `c1,c2,c3≠0` the
+nonnegative error-square part must be zero.  The three new theorems
+`l2sq_dtDiff_eq_zero_of_hD2b_D2_zero_M1`,
+`dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`, and
+`dtDiff_eq_zero_of_hD2b_D2_zero_M1` show all exact time differences
+vanish, without `hdKe6/hdD6/hdDw6`.  FVMNew theorem count 869→872,
+all-Lean 1091→1094; build 18724 jobs; audit `OK`.  These are necessary
+conditions for the `D2=0, M=1` branch, not a proof of that endpoint.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

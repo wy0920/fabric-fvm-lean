@@ -253,6 +253,14 @@ They fall into three groups:
    `theorem1_of_exactFamily_red36_D2_ne_zero`.  The audit now covers
    eleven endpoints; FVMNew theorem count 868→869, all-Lean 1090→1091,
    build 18722 jobs.
+   Round 318 (goal round 12) adds `FVMNew/D2ZeroM1.lean`: for `M=1`
+   and `D2=0`, the empty `Ico 1 M` sum leaves only the nonnegative
+   error-square part of `hD2b` bounded by zero.  With `c1,c2,c3≠0`,
+   `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero_M1`,
+   `dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`, and
+   `dtDiff_eq_zero_of_hD2b_D2_zero_M1` show that all three exact time
+   differences vanish (without needing `hdKe6/hdD6/hdDw6`).  FVMNew
+   theorem count 869→872, all-Lean 1091→1094; build 18724 jobs; audit `OK`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

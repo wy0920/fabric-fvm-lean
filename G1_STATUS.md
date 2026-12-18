@@ -1,4 +1,4 @@
-# G1 status (after goal round 11 / repository round 317)
+# G1 status (after goal round 12 / repository round 318)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -276,3 +276,6 @@ binders); see `STATUS_NEW.md` and `Theorem1OneLe.lean`.
 
 Round 317 also makes no change to G1.  It adds the `M=1, D2≠0` variant
 `theorem1_endpoint_of_eq_one_D2_ne_zero` (89 binders).
+
+Round 318 makes no change to G1.  It adds `D2ZeroM1.lean` with the
+`M=1, D2=0` necessary conditions for exact time differences.

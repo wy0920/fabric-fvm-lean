@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 317 / 869 FVMNew theorems / 全 Lean 1091 定理）
+# Theorem 1 形式化进度盘点（round 318 / 872 FVMNew theorems / 全 Lean 1094 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1258,6 +1258,18 @@ AT3/AC3/WW` 构造 `CoupledUniformBounds`；两个新 theorem
 `theorem1_endpoint_of_eq_one_D2_ne_zero` 为 **89 binders**。端点审计
 扩为 **11 个端点**，全部 axioms 标准。FVMNew 定理 868→869，全 Lean
 1090→1091；完整构建 18722 jobs；`D2=0` 分支仍开放。
+
+`M=1, D2=0` 必要条件（round 318，新 goal round 12）：
+新增 `FVMNew/D2ZeroM1.lean`。在 `M=1` 时 `hD2b` 的 `Ico 1 M` 和为空，
+且 `D2=0`，因此仅剩误差平方项 ≤0，结合非负性可得三个时间差 `l2sq`
+均为零。三条新定理：
+`l2sq_dtDiff_eq_zero_of_hD2b_D2_zero_M1`（固定层 `k`）、
+`dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`（所有层、所有 `j≤M`）与
+`dtDiff_eq_zero_of_hD2b_D2_zero_M1`（单层逐点版本）。
+该结果不需要 `2≤M` 的 `Ksum` 分析，也不使用 `hdKe6/hdD6/hdDw6`。
+FVMNew 定理 869→872，全 Lean 1091→1094；完整构建 18724 jobs；
+端点审计仍 `OK`（11 端点）；新定理 axioms 仅标准三公理。`D2=0`
+端点本身仍未闭合。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 11 / 仓库 round 317）
+# Theorem 1 形式化进度报告（截至 goal round 12 / 仓库 round 318）
 
 ## 1. 总体状态
 
@@ -8,9 +8,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18722 jobs） |
-| `FVMNew` 定理数 | 869 |
-| 全 Lean 定理数（FVM+FVMNew） | 1091 |
+| `lake build` | 成功（18724 jobs） |
+| `FVMNew` 定理数 | 872 |
+| 全 Lean 定理数（FVM+FVMNew） | 1094 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -112,11 +112,12 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 6. 主端点的 `M=1` 分支已补：`Theorem1OneLe.lean` /
    `theorem1_endpoint_of_eq_one`（89 binders，`KCa=KW=KD=0`），并有
    `theorem1_endpoint_of_eq_one_D2_ne_zero`（89 binders，`D2≠0`）；
-   `D2=0` 分支仍开放。
+   `D2=0` 分支仍开放。`D2ZeroM1.lean` 已证该分支在 `M=1` 时的必要条件：
+   三个精确时间差的 `l2sq` 均为零，从而逐点时间差为零。
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（1091 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1094 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。
