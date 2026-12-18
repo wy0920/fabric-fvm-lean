@@ -646,6 +646,9 @@ Round 135 adds `abs_boundary_robin_zero_sub_deriv_le` and
 the Robin terms appearing in `hTb0/hTbM` and `hCab0/hCabM`, with the same
 Taylor error bounds.
 
+Round 136 adds `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le` for the
+negative right-boundary diffusion sign of `hWbM`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

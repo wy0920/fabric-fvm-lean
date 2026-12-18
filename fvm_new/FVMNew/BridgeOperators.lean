@@ -354,6 +354,25 @@ theorem abs_boundary_robin_pred_sub_deriv_le
   rw [hEq]
   simpa [abs_neg] using h
 
+/-- Right-boundary W equation has the opposite diffusion sign:
+`-(2/dx)*D0*dxDiff` approximates `-(2/dx)*D0*φ'` with the same error. -/
+theorem abs_boundary_diffusion_flux_pred_neg_sub_deriv_le
+    {φ : ℝ → ℝ} {D0 dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |-((2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1))
+        - (-((2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)))|
+      ≤ |D0| * M2 := by
+  have h := abs_boundary_diffusion_flux_pred_sub_deriv_le
+    (φ := φ) (D0 := D0) (dx := dx) (M2 := M2) hdx hφ hM2 hj
+  have heq : -((2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1))
+        - (-((2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)))
+      = -((2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+          - (2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)) := by ring
+  rw [heq, abs_neg]
+  exact h
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

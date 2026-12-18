@@ -35,6 +35,8 @@ This note indexes the Taylor-consistency results built in
 * `abs_boundary_robin_zero_sub_deriv_le`, `abs_boundary_robin_pred_sub_deriv_le`:
   boundary convection-diffusion including the Robin algebraic terms from
   `hTb0/hTbM` and `hCab0/hCabM`, with the same Taylor error.
+* `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le`: the negative right-
+  boundary diffusion sign in `hWbM`.
 
 ## 3. Second-order central difference
 

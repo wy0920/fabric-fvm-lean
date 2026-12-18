@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 276 / 853 theorems）
+# Theorem 1 形式化进度盘点（round 277 / 854 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -933,6 +933,11 @@ Taylor 桥接索引与审计（round 270，新 goal round 129）：
 `(2/dx)*(D0*dxDiff − (φ0−B)/Rt)`（左）和
 `(2/dx)*((B−φ_M)/Rt − D0*dxDiff)`（右）并入边界对流-扩散原型；
 Taylor 误差仍为 `|a|*(M2 dx/2)+|D0|*M2`。
+
+右边界 W 负号扩散通量（round 277，新 goal round 136）：
+新增 `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le`：对应 `hWbM`
+中的 `-(2/dx)*DwE(M−1)*dxDiff ... (M−1)`，与
+`-(2/dx)*DwE(M−1)*W'((M−1)dx)` 的误差仍为 `|D0|*M2`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
