@@ -918,6 +918,10 @@ with a `CoupledSchemeNew` solution for every initial grid.  FVMNew
 theorem count 879→881, all-Lean 1101→1103; build 18736 jobs; audit
 `OK`.
 
+Round 325 (goal round 19) adds `exists_uniformBounds_with_nonzero_dTGam`
+and `exists_coupledSchemeNew_with_nonzero_dTGam`; FVMNew theorem count
+881→883, all-Lean 1103→1105; build 18736 jobs.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

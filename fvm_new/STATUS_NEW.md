@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 324 / 881 FVMNew theorems / 全 Lean 1103 定理）
+# Theorem 1 形式化进度盘点（round 325 / 883 FVMNew theorems / 全 Lean 1105 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1330,6 +1330,16 @@ FVMNew 定理 878→879，全 Lean 1100→1101；完整构建 18734 jobs；
 round 323 的推广不是仅覆盖旧的 `dTGam=0` 情形。
 FVMNew 定理 879→881，全 Lean 1101→1103；完整构建 18736 jobs；
 端点审计 `OK`（14 端点）；新定理 axioms 仅标准三公理。
+
+显式 `dTGam ≢ 0` 存在性推论（round 325，新 goal round 19）：
+在 `G1NewTriangularWitness.lean` 增补两条定理：
+`exists_uniformBounds_with_nonzero_dTGam` 与
+`exists_coupledSchemeNew_with_nonzero_dTGam`，显式存在一个
+`dTGam` 不恒为零的系数记录同时满足统一上界并有一个新格式解。
+FVMNew 定理 881→883，全 Lean 1103→1105；完整构建 18736 jobs；
+端点审计 `OK`（14 端点）；新定理 axioms 仅标准三公理。
+（本轮曾尝试三角情形的唯一性草稿，但未通过 Lean；草稿已删除，未导入，
+未计入定理数。）
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

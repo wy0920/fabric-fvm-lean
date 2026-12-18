@@ -1,4 +1,4 @@
-# Verification record (goal round 18 / repository round 324)
+# Verification record (goal round 19 / repository round 325)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,7 +12,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 324:
+performs all checks below.  On repository round 325:
 
 * `lake build` completed with `Build completed successfully (18736 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
@@ -23,8 +23,8 @@ The round-323 snapshot was 18734 jobs and all-Lean count 1101.
 | check | result |
 |---|---|
 | `lake build` | `Build completed successfully (18736 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 881 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1103 |
+| `FVMNew` theorems (`^theorem\s`) | 883 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1105 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -193,3 +193,8 @@ Round 324 adds `FVMNew/G1NewTriangularWitness.lean`:
 `dTGam` model (`dTGam=lam=1`, `dx=1`, `dt=1/2`, `sigmaMax=1`) with a
 `CoupledSchemeNew` solution for every initial grid.  Build reports
 18736 jobs; audit `OK`; counts become FVMNew 881 / all-Lean 1103.
+
+Round 325 adds `exists_uniformBounds_with_nonzero_dTGam` and
+`exists_coupledSchemeNew_with_nonzero_dTGam` in the witness file:
+explicit existentials with `co.dTGam` not identically zero.  Counts
+become FVMNew 883 / all-Lean 1105; build remains 18736 jobs; audit `OK`.

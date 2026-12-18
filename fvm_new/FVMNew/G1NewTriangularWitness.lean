@@ -76,4 +76,24 @@ theorem coupledSchemeNew_exists_triangular_witness (p : Params)
     (by intro k; simp [triDiscCoeffs, goodDiscCoeffs])
     (by intro k; simp [triDiscCoeffs, goodDiscCoeffs])
 
+/-- There exists a uniform-bounds record whose `dTGam` is not identically zero. -/
+theorem exists_uniformBounds_with_nonzero_dTGam (p : Params) :
+    ∃ co : DiscCoeffs 1 1,
+      (∃ k j, co.dTGam k j ≠ 0) ∧
+        Nonempty (CoupledUniformBounds p 1 (1 / 2) co) := by
+  refine ⟨triDiscCoeffs 1 1, ⟨0, 0, ?_⟩, triDiscCoeffs_uniformBounds p⟩
+  norm_num [triDiscCoeffs, goodDiscCoeffs]
+
+/-- A `CoupledSchemeNew` solution can be chosen with a coefficient record
+whose `dTGam` is not identically zero. -/
+theorem exists_coupledSchemeNew_with_nonzero_dTGam (p : Params)
+    (T0 Ca0 W0 : Grid) :
+    ∃ co : DiscCoeffs 1 1, ∃ nc : NewCoeffs 1 1, ∃ T Ca W,
+      (∃ k j, co.dTGam k j ≠ 0) ∧
+        CoupledSchemeNew p 1 1 1 (1 / 2) co nc T Ca W ∧
+        CoupledInitial 1 T Ca W T0 Ca0 W0 := by
+  obtain ⟨T, Ca, W, hS, hI⟩ := coupledSchemeNew_exists_triangular_witness p T0 Ca0 W0
+  exact ⟨triDiscCoeffs 1 1, zeroNewCoeffs 1 1, T, Ca, W,
+    ⟨0, 0, by norm_num [triDiscCoeffs, goodDiscCoeffs]⟩, hS, hI⟩
+
 end FVMNew

@@ -299,6 +299,10 @@ They fall into three groups:
    This shows the triangular extension is non-vacuous and actually uses
    nonzero `dTGam`.  FVMNew theorem count 879→881, all-Lean 1101→1103;
    build 18736 jobs; audit `OK`.
+   Round 325 (goal round 19) adds two existential corollaries in the
+   witness file: uniform bounds and a new-scheme solution can be chosen
+   with `co.dTGam` not identically zero.  FVMNew theorem count 881→883,
+   all-Lean 1103→1105; build 18736 jobs.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
