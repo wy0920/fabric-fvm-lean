@@ -334,6 +334,12 @@ Round 62 refreshes `MILESTONE.md` to the current 775-theorem / 18682-job
 snapshot, the 96/85/75/74 endpoint matrix, and the `BRIDGE_TODO.md` gap
 list (replacing stale round-135 remaining-work notes).
 
+Round 63 adds `FVMNew/D2ZeroBranch.lean`:
+`Ksum_eq_zero_of_hD2b_D2_zero` shows that for `2 ≤ M`, `D2 = 0`, and
+nonnegative `K1s,K2s,K3s,A`, the `hD2b` inequality has strictly positive
+`Ico 1 M` contribution and hence forces `K1s = K2s = K3s = 0`.  This is a
+necessary condition for the still-open `D2 = 0` branch, not a proof of it.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

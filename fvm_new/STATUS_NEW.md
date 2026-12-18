@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 204 / 775 theorems）
+# Theorem 1 形式化进度盘点（round 205 / 776 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -541,6 +541,12 @@ MILESTONE 同步现状（round 204，新 goal round 62）：
 更新 `MILESTONE.md` 的顶栏与当前前沿：775 theorems / 18682 jobs，
 96/85/75/74 endpoints、`ENDPOINT_MATRIX.md`、`BRIDGE_TODO.md`、桥接模块清单；
 删除过时的“剩余工作”条目并指向当前缺口清单。
+
+D2=0 分支必要条件（round 205，新 goal round 63）：
+新增 `D2ZeroBranch.lean`，证明
+`Ksum_eq_zero_of_hD2b_D2_zero`：若 `2≤M`, `D2=0`, `hD2b` 且
+`K1s,K2s,K3s,A≥0`，则 `Ico 1 M` 的和严格正并推出
+`K1s=K2s=K3s=0`。给出 D2=0 退化分支的一个必要条件（尚未证明该分支）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

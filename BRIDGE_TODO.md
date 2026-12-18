@@ -83,6 +83,8 @@ They fall into three groups:
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
    `M = 1` branch is open, except under the structured `hM2` interface) and
    `0 < D2` (the `D2 = 0` branch is open; the `D2 ≠ 0` endpoint excludes it).
+   `D2ZeroBranch.lean` (`Ksum_eq_zero_of_hD2b_D2_zero`) records a necessary
+   condition for `D2 = 0`: for `2 ≤ M`, `hD2b` forces `K1s = K2s = K3s = 0`.
 
 ## Practical next work
 
