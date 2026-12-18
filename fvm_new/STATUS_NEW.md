@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 255 / 828 theorems）
+# Theorem 1 形式化进度盘点（round 256 / 829 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -829,6 +829,10 @@ fluxDiv 的 divX-avg 改写与乘积形式（round 255，新 goal round 114）�
 新增 `fluxDiv_eq_divX_avg`（定义等价改写）与
 `fluxDiv_divX_mul_eq`：对 j≥1，
 `fluxDiv dx K v j = K j * divX dx (avg v) j + avg v (j-1) * divX dx K j`。
+
+divX(avg)=DeltaX（round 256，新 goal round 115）：
+新增 `divX_avg_eq_DeltaX`：对 j≥1，`divX dx (avg v) j = DeltaX dx v j`；
+与 `fluxDiv_divX_mul_eq` 结合得到常系数中心通量的另一分解路径。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

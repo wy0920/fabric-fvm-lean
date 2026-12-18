@@ -39,6 +39,15 @@ theorem fluxDiv_divX_mul_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (
       = K j * divX dx (avg v) j + avg v (j - 1) * divX dx K j := by
   rw [fluxDiv_eq_divX_avg, divX_mul_eq hdx K (avg v) hj]
 
+/-- `divX` of the cell average is the centred slope `DeltaX` (for `j ≥ 1`). -/
+theorem divX_avg_eq_DeltaX (dx : ℝ) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    divX dx (avg v) j = DeltaX dx v j := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold divX avg DeltaX
+  simp only [hjm]
+  field_simp
+  ring
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

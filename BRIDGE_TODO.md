@@ -156,6 +156,8 @@ They fall into three groups:
    `BridgeOperators.divX_mul_eq` adds the discrete product rule for `divX`.
    `fluxDiv_eq_divX_avg` and `fluxDiv_divX_mul_eq` give the
    `divX(K * avg v)` rewriting and its product form.
+   `divX_avg_eq_DeltaX` identifies `divX(avg v)` with the centred slope
+   `DeltaX v` for `j ≥ 1`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
