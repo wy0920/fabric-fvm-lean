@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (updated at goal round 12 / repository round 318)
+# Theorem 1 endpoint matrix (updated at goal round 13 / repository round 319)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
@@ -90,3 +90,6 @@ via `Theorem1OneLe.lean` (89 binders); the `D2=0` branch remains open.
 Round 318 adds `D2ZeroM1.lean`: at `M=1,D2=0` and `c1,c2,c3≠0`, all
 exact time differences vanish (`l2sq_dtDiff_eq_zero_of_hD2b_D2_zero_M1`,
 `dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`), a necessary condition only.
+Round 319 adds `D2ZeroTimeIndependent.lean`: vanishing `dtDiff` yields
+time independence of the common `Tex/Caex/Wex` arrays for both `M=1`
+and `2≤M`; still a necessary condition, not the `D2=0` endpoint.

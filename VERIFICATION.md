@@ -1,4 +1,4 @@
-# Verification record (goal round 12 / repository round 318)
+# Verification record (goal round 13 / repository round 319)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 318:
+performs all checks below.  On repository round 319:
 
-* `lake build` completed with `Build completed successfully (18724 jobs)`;
+* `lake build` completed with `Build completed successfully (18726 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for eleven endpoints).
 
-The round-317 snapshot was 18722 jobs and all-Lean count 1091.
+The round-318 snapshot was 18724 jobs and all-Lean count 1094.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18724 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 872 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1094 |
+| `lake build` | `Build completed successfully (18726 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 875 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1097 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -149,3 +149,10 @@ Round 318 adds `FVMNew/D2ZeroM1.lean` with three theorems for the
 `dtDiff_eq_zero_all_of_hD2b_D2_zero_M1`, and the single-layer pointwise
 corollary `dtDiff_eq_zero_of_hD2b_D2_zero_M1`.  Build reports 18724 jobs;
 audit `OK`; counts become FVMNew 872 / all-Lean 1094.
+
+Round 319 adds `FVMNew/D2ZeroTimeIndependent.lean` with three theorems:
+`grid_time_independent_of_dtDiff_eq_zero`,
+`exact_time_independent_of_hD2b_D2_zero_M1`, and
+`exact_time_independent_of_hD2b_D2_zero` (the `M≥2` counterpart).
+Build reports 18726 jobs; audit `OK`; counts become FVMNew 875 /
+all-Lean 1097.

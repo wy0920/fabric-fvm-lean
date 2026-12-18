@@ -1,4 +1,4 @@
-# G1 status (after goal round 12 / repository round 318)
+# G1 status (after goal round 13 / repository round 319)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -279,3 +279,6 @@ Round 317 also makes no change to G1.  It adds the `M=1, D2≠0` variant
 
 Round 318 makes no change to G1.  It adds `D2ZeroM1.lean` with the
 `M=1, D2=0` necessary conditions for exact time differences.
+
+Round 319 also makes no change to G1.  It adds the time-independence
+corollaries `D2ZeroTimeIndependent.lean`.

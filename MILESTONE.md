@@ -1,4 +1,4 @@
-# Milestone (volume snapshot updated at round 318 / goal round 12)
+# Milestone (volume snapshot updated at round 319 / goal round 13)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -7,9 +7,9 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18724 jobs)` |
-| `FVMNew` theorems (`^theorem `) | 872 |
-| all-Lean theorems (`FVM` + `FVMNew`) | 1094 |
+| `lake build` | `Build completed successfully (18726 jobs)` |
+| `FVMNew` theorems (`^theorem `) | 875 |
+| all-Lean theorems (`FVM` + `FVMNew`) | 1097 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | short final endpoint | `FVMNew.theorem1_endpoint` (`Theorem1Endpoint.lean`) |
@@ -21,7 +21,7 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 | end-to-end gap list | `BRIDGE_TODO.md` |
 | last synced commit | see repository HEAD |
 
-## Current frontier (round 318)
+## Current frontier (round 319)
 
 The endpoint reduction reached **96 explicit binders** for the main endpoint.
 The latest conditional reductions are documented in `ENDPOINT_MATRIX.md`:

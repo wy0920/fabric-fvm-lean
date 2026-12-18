@@ -191,6 +191,7 @@ import FVMNew.Theorem1SampledG2FamilyD2ne
 import FVMNew.D2ZeroBranch
 import FVMNew.M1Branch
 import FVMNew.D2ZeroM1
+import FVMNew.D2ZeroTimeIndependent
 import FVMNew.ExactExistence
 import FVMNew.BridgeTaylor
 import FVMNew.BridgeTaylor2

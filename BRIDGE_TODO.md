@@ -261,6 +261,13 @@ They fall into three groups:
    `dtDiff_eq_zero_of_hD2b_D2_zero_M1` show that all three exact time
    differences vanish (without needing `hdKe6/hdD6/hdDw6`).  FVMNew
    theorem count 869→872, all-Lean 1091→1094; build 18724 jobs; audit `OK`.
+   Round 319 (goal round 13) adds `FVMNew/D2ZeroTimeIndependent.lean`:
+   `grid_time_independent_of_dtDiff_eq_zero` upgrades vanishing
+   `dtDiff` to layer-zero equality; with common `Tex/Caex/Wex`,
+   `exact_time_independent_of_hD2b_D2_zero_M1` and the `2≤M` counterpart
+   `exact_time_independent_of_hD2b_D2_zero` show all exact arrays are
+   time-independent.  FVMNew theorem count 872→875, all-Lean 1094→1097;
+   build 18726 jobs; audit `OK`.  These are still necessary conditions.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

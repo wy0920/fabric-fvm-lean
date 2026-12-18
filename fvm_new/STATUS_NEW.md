@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 318 / 872 FVMNew theorems / 全 Lean 1094 定理）
+# Theorem 1 形式化进度盘点（round 319 / 875 FVMNew theorems / 全 Lean 1097 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1270,6 +1270,17 @@ AT3/AC3/WW` 构造 `CoupledUniformBounds`；两个新 theorem
 FVMNew 定理 869→872，全 Lean 1091→1094；完整构建 18724 jobs；
 端点审计仍 `OK`（11 端点）；新定理 axioms 仅标准三公理。`D2=0`
 端点本身仍未闭合。
+
+`D2=0` 的时间独立推论（round 319，新 goal round 13）：
+新增 `FVMNew/D2ZeroTimeIndependent.lean`。若 `dt>0` 且某网格序列在
+`j≤M` 上所有 `dtDiff` 为零，则所有层等于第 0 层
+（`grid_time_independent_of_dtDiff_eq_zero`）。结合上一轮（`M=1`）与
+已有的 `2≤M` 必要条件、EXACT 网格共享 `Tex/Caex/Wex`（假设
+`hTex,hCaex,hWex`），得到三条精确数组都真正时间独立的两条定理：
+`exact_time_independent_of_hD2b_D2_zero_M1` 与
+`exact_time_independent_of_hD2b_D2_zero`。FVMNew 定理 872→875，
+全 Lean 1094→1097；完整构建 18726 jobs；端点审计仍 `OK`（11 端点）；
+新定理 axioms 仅标准三公理。这仍是必要条件，不是 `D2=0` 端点证明。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

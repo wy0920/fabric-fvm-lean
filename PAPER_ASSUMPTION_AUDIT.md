@@ -874,6 +874,15 @@ vanish, without `hdKe6/hdD6/hdDw6`.  FVMNew theorem count 869→872,
 all-Lean 1091→1094; build 18724 jobs; audit `OK`.  These are necessary
 conditions for the `D2=0, M=1` branch, not a proof of that endpoint.
 
+Round 319 (goal round 13) adds `FVMNew/D2ZeroTimeIndependent.lean`:
+`grid_time_independent_of_dtDiff_eq_zero` turns vanishing `dtDiff` into
+layer-zero equality.  With common exact arrays (`hTex,hCaex,hWex`),
+`exact_time_independent_of_hD2b_D2_zero_M1` and
+`exact_time_independent_of_hD2b_D2_zero` show time independence of all
+three exact arrays for `M=1` and `2≤M` respectively.  FVMNew theorem
+count 872→875, all-Lean 1094→1097; build 18726 jobs; audit `OK`.  This
+is still a necessary condition, not a proof of the `D2=0` endpoint.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
