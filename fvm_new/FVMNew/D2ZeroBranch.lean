@@ -223,4 +223,53 @@ theorem l2sq_dtDiff_eq_zero_of_hD2b_D2_zero
     · exact h
   exact ⟨hL1, hL2, hL3⟩
 
+/-- Pointwise zero from `l2sq = 0` (all weights are strictly positive). -/
+theorem eq_zero_of_l2sq_eq_zero {M : ℕ} {dx : ℝ} (hdx : 0 < dx)
+    {v : Grid} (hv : l2sq M dx v = 0) :
+    ∀ j ≤ M, v j = 0 := by
+  intro j hj
+  have hnn : ∀ j ∈ Finset.range (M + 1), 0 ≤ wMac M dx j * v j ^ 2 := by
+    intro j _
+    have hw : 0 ≤ wMac M dx j := by
+      unfold wMac
+      split_ifs <;> linarith
+    exact mul_nonneg hw (sq_nonneg (v j))
+  have hmem : j ∈ Finset.range (M + 1) := Finset.mem_range.mpr (by omega)
+  have hsum : ∑ j ∈ Finset.range (M + 1), wMac M dx j * v j ^ 2 = 0 := by
+    simpa [l2sq] using hv
+  have hterm := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hsum j hmem
+  have hwpos : 0 < wMac M dx j := by
+    unfold wMac
+    split_ifs <;> linarith
+  exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hterm).resolve_left (ne_of_gt hwpos))
+
+/-- Pointwise form of `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero`: the `k = 0`
+time differences of the exact `Tex,Caex,Wex` sequences vanish. -/
+theorem dtDiff_eq_zero_of_hD2b_D2_zero
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    {hfam : ∀ k, ExactInteriorData p M N dx dt co k}
+    {eps c1 c2 c3 CD D2 K1s K2s K3s : ℝ}
+    (hM2 : 2 ≤ M) (heps : 0 < eps) (hdx : 0 < dx) (hD2 : D2 = 0)
+    (hD2b0 :
+      (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Tex k) 0)
+        + c2 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Caex k) 0)
+        + c3 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Wex k) 0))
+      + dx * ((K1s + K2s + K3s) / (4 * epsScale5 eps)
+          * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) ≤ CD * D2)
+    (hdKe6 : ∀ k j, j ∈ Finset.range M → (dKeT (hfam k) j) ^ 2 ≤ K1s)
+    (hdD6 : ∀ k j, j ∈ Finset.range M → (dDCa (hfam k) j) ^ 2 ≤ K2s)
+    (hdDw6 : ∀ k j, j ∈ Finset.range M → (dDwW (hfam k) j) ^ 2 ≤ K3s)
+    (hc1 : c1 ≠ 0) (hc2 : c2 ≠ 0) (hc3 : c3 ≠ 0) :
+    ∀ j ≤ M,
+      dtDiff dt (hfam 0).Tex 0 j = 0 ∧
+      dtDiff dt (hfam 0).Caex 0 j = 0 ∧
+      dtDiff dt (hfam 0).Wex 0 j = 0 := by
+  have hL := l2sq_dtDiff_eq_zero_of_hD2b_D2_zero hM2 heps hdx hD2 hD2b0
+    hdKe6 hdD6 hdDw6 hc1 hc2 hc3
+  intro j hj
+  have h1 := eq_zero_of_l2sq_eq_zero hdx hL.1 j hj
+  have h2 := eq_zero_of_l2sq_eq_zero hdx hL.2.1 j hj
+  have h3 := eq_zero_of_l2sq_eq_zero hdx hL.2.2 j hj
+  simpa only [] using ⟨h1, h2, h3⟩
+
 end FVMNew

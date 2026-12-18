@@ -90,6 +90,8 @@ They fall into three groups:
    agree).
    With `c1,c2,c3 ≠ 0`, `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero` also makes
    the three `k = 0` time-difference `l2sq` terms vanish.
+   `dtDiff_eq_zero_of_hD2b_D2_zero` upgrades this to pointwise
+   `dtDiff dt (hfam 0).Tex/Caex/Wex 0 j = 0` for all `j ≤ M`.
 
 ## Practical next work
 

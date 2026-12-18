@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 65 / endpoint `red36`:
+State after goal round 66 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18684 jobs), 778 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18684 jobs), 780 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -98,6 +98,9 @@ conditions plus `hdKe6,hdD6,hdDw6`, the coefficient differences
 `dKeT,dDCa,dDwW` vanish pointwise on `range M`.
 Round 65 adds `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero`: with `c1,c2,c3 ≠ 0`,
 the three `k = 0` time-difference `l2sq` terms in `hD2b` vanish.
+Round 66 adds the pointwise l2sq-zero lemma `eq_zero_of_l2sq_eq_zero` and
+`dtDiff_eq_zero_of_hD2b_D2_zero`, giving `dtDiff dt (hfam 0).Tex/Caex/Wex 0 j
+= 0` for all `j ≤ M` under the same `D2 = 0` hypotheses.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

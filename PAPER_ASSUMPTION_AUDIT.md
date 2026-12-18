@@ -350,6 +350,12 @@ conditions with `c1,c2,c3 ≠ 0`, the three `k = 0` time-difference `l2sq`
 terms (`Tex,Caex,Wex`) in `hD2b` all vanish.  This is a further necessary
 condition for the open `D2 = 0` branch.
 
+Round 66 adds `eq_zero_of_l2sq_eq_zero` (strictly positive trapezoid weights
+turn `l2sq = 0` into pointwise zero for `j ≤ M`) and
+`dtDiff_eq_zero_of_hD2b_D2_zero`, which gives
+`dtDiff dt (hfam 0).Tex 0 j = 0`, and the analogous `Caex,Wex` statements,
+for every `j ≤ M` under the same `D2 = 0`, `c1,c2,c3 ≠ 0` hypotheses.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
