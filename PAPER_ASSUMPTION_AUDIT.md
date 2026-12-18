@@ -495,6 +495,11 @@ Round 96 adds `abs_fluxDiv_const_sample_sub_deriv_le`: for `C^3` `φ` with
 Round 97 re-runs the nine-endpoint audit after the Taylor and operator
 additions (811 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 98 adds `BridgeOperators.diffDiv_variable_eq`: for `j ≥ 1`,
+`diffDiv dx K v j = K j*(v(j+1)-2v j+v(j-1))/dx²
++ (K j-K(j-1))*(v j-v(j-1))/dx²`, separating the constant-coefficient
+central second difference from the coefficient-variation correction.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 97 / endpoint `red36`:
+State after goal round 98 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18702 jobs), 811 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18702 jobs), 812 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -178,6 +178,9 @@ constant-coefficient `fluxDiv` consistency bound
 `|fluxDiv − a*φ'| ≤ |a|*M3*dx^2/6`.
 Round 97 re-runs the nine-endpoint audit after the Taylor/operator additions
 (811 theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
+Round 98 adds `diffDiv_variable_eq`: variable-coefficient `diffDiv` equals
+the constant-coefficient central second difference plus a coefficient-
+variation correction term.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

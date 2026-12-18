@@ -122,6 +122,9 @@ They fall into three groups:
    `BridgeOperators.abs_fluxDiv_const_sample_sub_deriv_le` combines this
    with `fluxDiv_const` to bound the constant-coefficient `fluxDiv`
    consistency error by `|a|*M3*dx²/6`.
+   `BridgeOperators.diffDiv_variable_eq` splits variable-coefficient
+   `diffDiv` into the constant-coefficient central second difference plus
+   the coefficient-variation correction term.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

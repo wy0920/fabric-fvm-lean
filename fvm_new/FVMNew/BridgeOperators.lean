@@ -53,4 +53,16 @@ theorem abs_fluxDiv_const_sample_sub_deriv_le
   rw [hfac, abs_mul]
   exact mul_le_mul_of_nonneg_left hd (abs_nonneg a)
 
+/-- Variable-coefficient `diffDiv` decomposed into a constant-coefficient
+central second difference plus the coefficient-variation correction term. -/
+theorem diffDiv_variable_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    diffDiv dx K v j
+      = K j * (v (j + 1) - 2 * v j + v (j - 1)) / dx ^ 2
+        + (K j - K (j - 1)) * (v j - v (j - 1)) / dx ^ 2 := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold diffDiv divX dxDiff
+  simp only [hjm]
+  field_simp [hdx]
+  ring
+
 end FVMNew
