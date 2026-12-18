@@ -174,6 +174,8 @@ They fall into three groups:
    `abs_divX_sample_le` and `abs_fluxDiv_variable_sample_sub_const_deriv_le`
    substitute this into the variable flux estimate, giving its
    coefficient-derivative form.
+   `abs_diffDiv_variable_sample_sub_const_second_le` gives the analogous
+   sampled-smooth-coefficient derivative form for the diffusion term.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

@@ -117,6 +117,29 @@ theorem abs_divX_sample_le
     _ ≤ M2 * dx / 2 + |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| := by linarith [h]
     _ = |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2 := by ring
 
+/-- `dxDiff` at `j-1` is `divX` at `j`: derivative Taylor corollary. -/
+theorem abs_dxDiff_sample_pred_sub_deriv_le
+    {φ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        - deriv φ (((j - 1 : ℕ) : ℝ) * dx)|
+      ≤ M2 * dx / 2 := by
+  rw [← divX_eq_dxDiff_pred dx (fun i : ℕ => φ ((i : ℝ) * dx)) hj]
+  exact abs_divX_sample_sub_deriv_le hdx hφ hM2 hj
+
+/-- Absolute bound on `dxDiff` at `j-1` via the derivative and `M2*dx/2`. -/
+theorem abs_dxDiff_sample_pred_le
+    {φ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+      ≤ |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2 := by
+  rw [← divX_eq_dxDiff_pred dx (fun i : ℕ => φ ((i : ℝ) * dx)) hj]
+  exact abs_divX_sample_le hdx hφ hM2 hj
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
@@ -477,6 +500,50 @@ theorem abs_fluxDiv_variable_sample_sub_const_deriv_le
         * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2) :=
     mul_le_mul_of_nonneg_left hK (abs_nonneg _)
   linarith [h, hmul]
+
+/-- Diffusion estimate with a sampled smooth coefficient `δ`: the
+coefficient-variation term is written via `δ'((j-1)dx)` and `φ'((j-1)dx)`
+with their `M2*dx/2` Taylor errors. -/
+theorem abs_diffDiv_variable_sample_sub_const_second_le
+    {φ δ : ℝ → ℝ} {dx M2φ M2δ M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2φ : ∀ y, |iteratedDeriv 2 φ y| ≤ M2φ)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    (hδ : ContDiff ℝ 2 δ)
+    (hM2δ : ∀ y, |iteratedDeriv 2 δ y| ≤ M2δ)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+        (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx)|
+      ≤ |δ ((j : ℝ) * dx)| * (M3 * dx / 3)
+        + (|deriv δ (((j - 1 : ℕ) : ℝ) * dx)| + M2δ * dx / 2)
+          * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2) := by
+  let D : Grid := fun i : ℕ => δ ((i : ℝ) * dx)
+  let v : Grid := fun i : ℕ => φ ((i : ℝ) * dx)
+  have hbase := abs_diffDiv_variable_sub_const_second_le
+    (φ := φ) (K := D) (dx := dx) (M3 := M3) hdx hφ hM3 hj
+  have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
+  have hD := abs_divX_sample_le (κ := δ) (dx := dx) (M2 := M2δ) hdx hδ hM2δ hj
+  have hV := abs_dxDiff_sample_pred_le (φ := φ) (dx := dx) (M2 := M2φ) hdx hφ2 hM2φ hj
+  have hM2δ0 : 0 ≤ M2δ := le_trans (abs_nonneg _) (hM2δ 0)
+  have hM2φ0 : 0 ≤ M2φ := le_trans (abs_nonneg _) (hM2φ 0)
+  have hcorr_eq : |(D j - D (j - 1)) * (v j - v (j - 1))| / dx ^ 2
+      = |divX dx D j| * |dxDiff dx v (j - 1)| := by
+    have hjm : j - 1 + 1 = j := by omega
+    have hv : dxDiff dx v (j - 1) = (v j - v (j - 1)) / dx := by
+      unfold dxDiff
+      simp only [hjm]
+    rw [hv]
+    unfold divX
+    rw [abs_mul, abs_div, abs_of_pos hdx, abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  have hcorr_le : |(D j - D (j - 1)) * (v j - v (j - 1))| / dx ^ 2
+      ≤ (|deriv δ (((j - 1 : ℕ) : ℝ) * dx)| + M2δ * dx / 2)
+        * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2) := by
+    rw [hcorr_eq]
+    exact mul_le_mul hD hV (abs_nonneg _) (by positivity)
+  dsimp [D, v] at hbase ⊢
+  linarith [hbase, hcorr_le]
 
 theorem abs_avg_le (v : Grid) (j : ℕ) :
     |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by

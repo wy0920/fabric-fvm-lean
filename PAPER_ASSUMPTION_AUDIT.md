@@ -593,6 +593,12 @@ Round 122 adds `abs_divX_sample_le`
 `abs_fluxDiv_variable_sample_sub_const_deriv_le`, the sampled-smooth-
 coefficient derivative form of the variable flux estimate.
 
+Round 123 adds the sampled-coefficient diffusion derivative form
+`abs_diffDiv_variable_sample_sub_const_second_le`: for `D i = δ(i*dx)`,
+the error against `δ(j*dx)*φ''(j*dx)` is bounded by
+`|δ(j*dx)|*M3*dx/3 + (|δ'|+M2δ*dx/2)*(|φ'|+M2φ*dx/2)`, with the two
+`dxDiff(j-1)` derivative corollaries.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
