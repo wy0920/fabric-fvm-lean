@@ -524,6 +524,9 @@ Round 103 adds `abs_fluxDiv_variable_sub_const_deriv_le`: under
 `|K_j-K_{j-1}| ≤ LK*dx`, the variable-coefficient `fluxDiv` residual
 against `K_j*φ'` is at most `|K_j|*M3*dx²/6 + LK*|avg v(j-1)|`.
 
+Round 104 re-runs the nine-endpoint audit after the variable-coefficient
+bridge additions (818 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

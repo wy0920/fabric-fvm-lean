@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 103 / endpoint `red36`:
+State after goal round 104 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -191,6 +191,8 @@ Round 102 adds `fluxDiv_variable_eq`: variable-coefficient `fluxDiv` equals
 `K_j * DeltaX + (K_j-K_{j-1}) * avg v_{j-1} / dx`.
 Round 103 adds `abs_fluxDiv_variable_sub_const_deriv_le`: bound against
 `K_j*φ'` by `|K_j|*M3*dx²/6 + LK*|avg v_{j-1}|`.
+Round 104 re-runs the nine-endpoint audit after the variable-coefficient
+bridges (818 theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
