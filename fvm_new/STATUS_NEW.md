@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 124 / 681 theorems）
+# Theorem 1 形式化进度盘点（round 125 / 682 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **681** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **682** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -135,3 +135,8 @@ Wrapper 去 `h7`（round 124）：`FVMNew/Theorem1AllSlotsNoH7.lean` 的
 `theorem1_of_exactFamily_allSlots_no_h7` 用 `h7_of_J7_le_const_l_te` 替换了 `h7` 假设；
 新增 `hJ7b : ∀k≤l, |J7 k| ≤ c7(Δx²+Δt)`、`hT2nn : ∀m≤l, 0≤ΔtΣ T2 k`、
 `hTe_succ : (l+1)Δt≤Te`，证明中用 `hJ7` 等式把 `J7` 序列改写为 `FVMNew.J7` 函数。
+
+Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
+`theorem1_of_exactFamily_allSlots_no_h7_h6` 进一步用 `h6_of_J6_le_ledger_C6seq`
+替换 `h6` 假设；新增 `hEta6 : ∀k, 0≤2/Rf²·dtEtaSq k` 与
+`dKeT/dDCa/dDwW/dDnCa` 的逐层平方界（`hdKe6, hdD6, hdDw6, hdD06, hdDM6`）。
