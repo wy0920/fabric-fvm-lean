@@ -48,6 +48,51 @@ theorem divX_avg_eq_DeltaX (dx : ℝ) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
   field_simp
   ring
 
+/-- `divX` at `j` is the forward difference `dxDiff` at `j-1` (for `j ≥ 1`). -/
+theorem divX_eq_dxDiff_pred (dx : ℝ) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    divX dx v j = dxDiff dx v (j - 1) := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold divX dxDiff
+  simp only [hjm]
+
+/-- A sampled coefficient's `divX` approximates its derivative with the
+one-sided Taylor error `M2*dx/2`. -/
+theorem abs_divX_sample_sub_deriv_le
+    {κ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hκ : ContDiff ℝ 2 κ)
+    (hM2 : ∀ y, |iteratedDeriv 2 κ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j
+        - deriv κ (((j - 1 : ℕ) : ℝ) * dx)|
+      ≤ M2 * dx / 2 := by
+  let x : ℝ := ((j - 1 : ℕ) : ℝ) * dx
+  have hxeq : (j : ℝ) * dx = x + dx := by
+    dsimp [x]
+    rw [Nat.cast_sub hj]
+    norm_num
+    ring
+  have hsmooth : ∀ y, ContDiffAt ℝ 1 κ y := by
+    intro y
+    exact (hκ.contDiffAt (x := y)).of_le (by norm_num)
+  have h := taylor1_bound (f := κ) (x₀ := x) (x := x + dx) (M := M2)
+    (by linarith [hdx]) hsmooth hκ.contDiffOn (fun y _ => hM2 y)
+  rw [show x + dx - x = dx by ring, abs_of_pos hdx] at h
+  rw [divX_eq_dxDiff_pred dx (fun i : ℕ => κ ((i : ℝ) * dx)) hj]
+  unfold dxDiff
+  have hjm : j - 1 + 1 = j := by omega
+  simp only [hjm]
+  rw [hxeq]
+  have hdiv : (κ (x + dx) - κ x) / dx - deriv κ x
+      = (κ (x + dx) - (κ x + dx * deriv κ x)) / dx := by
+    field_simp [ne_of_gt hdx]
+    ring
+  rw [hdiv, abs_div, abs_of_pos hdx]
+  calc
+    |κ (x + dx) - (κ x + dx * deriv κ x)| / dx
+        ≤ (M2 * dx ^ 2 / 2) / dx := div_le_div_of_nonneg_right h hdx.le
+    _ = M2 * dx / 2 := by
+      field_simp [ne_of_gt hdx]
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

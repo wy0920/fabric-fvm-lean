@@ -168,6 +168,9 @@ They fall into three groups:
    advection and diffusion Taylor bounds into one spatial residual.
    `abs_time_plus_spatial_const_residual_le` adds the time Taylor bound to
    this constant-coefficient spatial residual.
+   `divX_eq_dxDiff_pred` and `abs_divX_sample_sub_deriv_le` identify
+   `divX` with `dxDiff` at `j-1` and bound the sampled coefficient
+   derivative error by `M2*dx/2`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
