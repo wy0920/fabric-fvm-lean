@@ -212,6 +212,12 @@ They fall into three groups:
    boundary `D_half=D_node≠0`): `coupledSchemeNew_iff_coupledScheme_of_kappa_zero`,
    `coupledSchemeNew_exists_and_unique_of_kappa_zero`.
    General `CoupledSchemeNew` existence/uniqueness remains an open G1 gap.
+   Round 312 (goal round 6) adds `FVMNew/G1Nonvacuous.lean`: a concrete
+   `M=N=1`, `dx=dt=1` coefficient record proves
+   `goodDiscCoeffs_uniformBounds` and, via the bridge,
+   `coupled_schemeNew_exists_trivial` for every initial grid.  This shows
+   the conditional G1 assumptions are consistent and non-vacuous; it does
+   not prove the general new scheme's existence/uniqueness.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

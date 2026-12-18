@@ -811,6 +811,15 @@ degenerate conditions `nc.kappa=0`, `dTGam=H=0`, `Gam=Gam0`,
 858→860, all-Lean 1080→1082, full build 18714 jobs, endpoint audit `OK`.
 General `CoupledSchemeNew` G1 remains an open gap, not a proof failure.
 
+Round 312 (goal round 6) adds `FVMNew/G1Nonvacuous.lean`: concrete
+`M=N=1, dx=dt=1` coefficients with `Cv=1`, `eps=1/2`, `Ke=D_half=1`,
+`D_node=1`, zero advection/coupling coefficients satisfy
+`CoupledUniformBounds`, witnessed by `goodDiscCoeffs_uniformBounds`.
+`coupled_schemeNew_exists_trivial` gives a new-scheme solution for every
+initial grid via the frozen-linearization bridge.  This is a
+consistency/non-vacuity witness, not a general G1 result.  FVMNew
+theorems 860→862, all-Lean 1082→1084, full build 18716 jobs, audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

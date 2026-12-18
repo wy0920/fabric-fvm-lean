@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 311 / 860 FVMNew theorems / 全 Lean 1082 定理）
+# Theorem 1 形式化进度盘点（round 312 / 862 FVMNew theorems / 全 Lean 1084 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1197,6 +1197,16 @@ FVMNew 仍 858；完整构建 18712 jobs；端点审计 `OK`；三条新定理 a
 完整构建 18714 jobs；端点审计 `OK`；两条新定理 axioms 仅
 `[propext, Classical.choice, Quot.sound]`。这只是特例桥接，不是一般
 `CoupledSchemeNew` G1。
+
+G1 条件非空见证（round 312，新 goal round 6）：
+新增 `FVMNew/G1Nonvacuous.lean`，在 `M=N=1,dx=dt=1` 构造
+`goodDiscCoeffs`、`zeroNewCoeffs`，并证明对任意 `p : Params` 有
+`goodDiscCoeffs_uniformBounds : Nonempty (CoupledUniformBounds p 1 1 (goodDiscCoeffs 1 1))`；
+继而 `coupled_schemeNew_exists_trivial` 给出一个显式模型，使
+`CoupledSchemeNew` 对任意初值网格有解。该见证说明条件 G1 假设一致且
+非空，但不是一般 `CoupledSchemeNew` 的存在唯一性证明。
+FVMNew 定理 860→862，全 Lean 1082→1084；完整构建 18716 jobs；
+端点审计 `OK`；新定理 axioms 仅 `[propext, Classical.choice, Quot.sound]`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

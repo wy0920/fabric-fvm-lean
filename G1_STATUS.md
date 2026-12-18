@@ -1,4 +1,4 @@
-# G1 status (after goal round 5 / repository round 311)
+# G1 status (after goal round 6 / repository round 312)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -211,5 +211,17 @@ coefficient conditions.
 * General existence/uniqueness for `CoupledSchemeNew`: the triangle
   coupling through `gamCE` and `gamS`, and the different boundary flux
   factor (`D_node` vs `D_half`) must be handled beyond the degenerate
-  bridge of round 311.  No Lean proof failure or paper contradiction is
+bridge of round 311.  No Lean proof failure or paper contradiction is
   asserted here.
+
+## Proved: non-vacuity witness (round 312)
+
+`FVMNew/G1Nonvacuous.lean` defines `goodDiscCoeffs` and
+`zeroNewCoeffs` on `M = N = 1`, `dx = dt = 1`, and proves
+`goodDiscCoeffs_uniformBounds : Nonempty (CoupledUniformBounds p 1 1 (goodDiscCoeffs 1 1))`
+for every `p : Params`.  Consequently
+`coupled_schemeNew_exists_trivial` gives an explicit model in which
+`CoupledSchemeNew` has a solution for every initial grid `T0,Ca0,W0`
+(through the frozen-linearization bridge).  This shows the conditional
+G1 assumptions are consistent/non-vacuous; it is a witness result, not
+the general `CoupledSchemeNew` G1 proof.

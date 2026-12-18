@@ -1,4 +1,4 @@
-# Verification record (goal round 5 / repository round 311)
+# Verification record (goal round 6 / repository round 312)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 311:
+performs all checks below.  On repository round 312:
 
-* `lake build` completed with `Build completed successfully (18714 jobs)`;
+* `lake build` completed with `Build completed successfully (18716 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The round-310 snapshot was 18712 jobs and all-Lean count 1080.
+The round-311 snapshot was 18714 jobs and all-Lean count 1082.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18714 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 860 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1082 |
+| `lake build` | `Build completed successfully (18716 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 862 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1084 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -100,3 +100,9 @@ frozen-linearization bridge from `CoupledSchemeNew` to the earlier
 `CoupledScheme`; the general new-scheme G1 remains open.  `#print axioms`
 on both reports only
 `[propext, Classical.choice, Quot.sound]`.
+
+Round 312 adds `FVMNew/G1Nonvacuous.lean` (2 theorems):
+`goodDiscCoeffs_uniformBounds` and `coupled_schemeNew_exists_trivial`.
+It gives a concrete consistent instance of the conditional G1 bounds and
+an explicit new-scheme solution witness for every initial grid; #print
+axioms reports only `[propext, Classical.choice, Quot.sound]`.
