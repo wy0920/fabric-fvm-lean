@@ -758,6 +758,9 @@ Round 163 re-runs the nine-endpoint audit after these G1 results
 Round 164 refreshes the Chinese progress summary with the radial and W
 G1 status and the all-Lean count 1056 (documentation only).
 
+Round 173 adds `WStep_affine_existsUnique`: affine W step with old layer
+and forcing has a unique solution (all-Lean 1057).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 305 / 858 FVMNew theorems + 42 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 306 / 858 FVMNew theorems + 43 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1043,6 +1043,12 @@ G1 状态文档（round 294，新 goal round 153）：
 `NumericalSolution` 径向分量放电、G1 等价归约到耦合 T/Ca/W 存在性，
 以及仍需补齐的 Δt_sol 阈值与对角符号条件；README 加入链接。
 无 Lean 代码变化。
+
+带旧层与源项的仿射 W 单步可解（round 306，新 goal round 173）：
+`WExistence.lean` 新增 `WStep_affine_existsUnique`：给定旧层 `old` 与
+源项 `g`，`WStepLin … x = (i ↦ a i * old i / dt + g i)` 存在唯一解。
+这把 W 单步结果与 `CoupledScheme` 的 W 方程右端形式对齐。
+全 Lean `^theorem` 计数 1057，FVMNew 仍 858。
 
 W 扩散算子的对称形式与局部最大值原理（round 295，新 goal round 154）：
 在 `FVM/Model/Solvability.lean` 新增

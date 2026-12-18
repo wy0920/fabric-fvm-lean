@@ -172,4 +172,16 @@ theorem WStep_existsUnique_solution {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {
   intro y hy
   exact WStepLin_injective hM hdx hdt ha hK (by rw [hy, hx])
 
+/-- Affine implicit W step with old layer `old` and forcing `g` has a unique
+solution: the right-hand side is `a_i*old_i/dt + g_i`. -/
+theorem WStep_affine_existsUnique {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {K : Grid}
+    {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j)
+    (old g : Fin (M + 1) → ℝ) :
+    ∃! x : Fin (M + 1) → ℝ,
+      WStepLin M a K dx dt (ne_of_gt hdx) x
+        = fun i : Fin (M + 1) => a (i : ℕ) * old i / dt + g i :=
+  WStep_existsUnique_solution hM hdx hdt ha hK
+    (fun i : Fin (M + 1) => a (i : ℕ) * old i / dt + g i)
+
 end FVM
