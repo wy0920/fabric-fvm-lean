@@ -257,6 +257,7 @@ The 74 binders of `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` are in
 The full endpoint/binder-count matrix is [ENDPOINT_MATRIX.md](ENDPOINT_MATRIX.md).
 The latest reproducible audit record is [VERIFICATION.md](VERIFICATION.md).
 中文进度总报告见 [PROGRESS_CN.md](PROGRESS_CN.md)。
+Taylor consistency index: [BRIDGE_TAYLOR.md](BRIDGE_TAYLOR.md).
 The concrete missing bridge pieces for an end-to-end proof (continuous
 solution, `ExactInteriorData`/`DiscCoeffs` construction, G1/G4, final norm
 assembly, `M=1` and `D2=0` branches) are listed in

@@ -616,6 +616,10 @@ Round 128 adds `abs_time_plus_spatial_variable_sample_residual_at_le`:
 the fully continuous-coefficient time-space residual prototype at an
 arbitrary time layer `k` and spatial index `j`.
 
+Round 129 adds `BRIDGE_TAYLOR.md`, an index of the Taylor-consistency
+bridges (rounds 89–128), and re-runs the nine-endpoint audit (845
+theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
