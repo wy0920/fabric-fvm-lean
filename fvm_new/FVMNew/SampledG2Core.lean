@@ -26,6 +26,18 @@ structure SampledG2Core (p : Params) (M N : ℕ) (dx dt : ℝ) (co : DiscCoeffs 
   hc2 : 0 ≤ c2
   hc3 : 0 ≤ c3
 
+/-- Extensionality for `SampledG2Core`: the proof fields are propositions. -/
+@[ext]
+theorem SampledG2Core.ext {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    {C D : SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2}
+    (htoG2 : C.toG2 = D.toG2) : C = D := by
+  cases C
+  cases D
+  simp only at htoG2
+  subst htoG2
+  rfl
+
 /-- Forget the exact-family fields of a `SampledG2Family` to its
 six-field core. -/
 def SampledG2Family.toCore {p : Params} {M N : ℕ} {dx dt : ℝ}
