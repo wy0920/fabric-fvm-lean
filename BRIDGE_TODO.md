@@ -117,6 +117,10 @@ They fall into three groups:
    T condition `λ ∂_TΓ_ce ≤ 0` is not among (H1)–(H3) and would be needed
    for the base M-matrix existence argument.  This is already recorded in
    that file as a missing hypothesis, not a Lean proof failure.
+   New base lemmas (rounds 143–144): `tDiag_pos`, `caDiag_pos` (diagonal
+   strict positivity) and `radLap_interior_nonpos`, `radLap_zero_nonpos`
+   (local maximum principle for the radial Laplacian).  Full discrete
+   existence/uniqueness is still not proved.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

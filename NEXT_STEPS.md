@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 143 / endpoint `red36`:
+State after goal round 144 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -274,6 +274,9 @@ Round 142 adds the explicit G1 diagonal-condition note to `BRIDGE_TODO.md`
 Round 143 adds `tDiag_pos` and `caDiag_pos` in
 `FVM/Model/Solvability.lean` (G1 diagonal positivity; FVMNew count remains
 858, all-Lean theorem count 1017).
+Round 144 adds radial discrete maximum-principle local lemmas
+`radLap_interior_nonpos` and `radLap_zero_nonpos` (all-Lean count 1019,
+FVMNew count remains 858).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

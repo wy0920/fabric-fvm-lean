@@ -71,4 +71,48 @@ structure NumericalSolution (p : Params) (M N Mr : ℕ) (dx dt dr : ℝ)
   coupled : CoupledScheme p M N dx dt co T Ca W
   initial : CoupledInitial M T Ca W T0 Ca0 W0
 
+/-- Discrete maximum principle at an interior radial node: at a local maximum
+the radial Laplacian is nonpositive. -/
+theorem radLap_interior_nonpos {df dr : ℝ} (hdf : 0 < df) (hdr : 0 < dr)
+    {v : Grid} {i : ℕ} (hi : 1 ≤ i)
+    (hmax : v (i + 1) ≤ v i) (hmaxm : v (i - 1) ≤ v i) :
+    radLap df dr v i ≤ 0 := by
+  have hi0 : i ≠ 0 := by omega
+  have hii : (0 : ℝ) < (i : ℝ) := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hi)
+  simp only [radLap, if_neg hi0]
+  have hd1 : radDiff dr v i ≤ 0 := by
+    unfold radDiff
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hdr.le
+  have hd0 : 0 ≤ radDiff dr v (i - 1) := by
+    unfold radDiff
+    have hsub : i - 1 + 1 = i := by omega
+    rw [hsub]
+    exact div_nonneg (by linarith) hdr.le
+  have hdiv : radDiv dr v i ≤ 0 := by
+    unfold radDiv
+    have hnonneg1 : 0 ≤ ((i : ℝ) + 1 / 2) * dr := by positivity
+    have hnonneg2 : 0 ≤ ((i : ℝ) - 1 / 2) * dr := by
+      have : (1 : ℝ) ≤ (i : ℝ) := by exact_mod_cast hi
+      nlinarith [hdr]
+    have h1 : ((i : ℝ) + 1 / 2) * dr * radDiff dr v i ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hnonneg1 hd1
+    have h2 : 0 ≤ ((i : ℝ) - 1 / 2) * dr * radDiff dr v (i - 1) :=
+      mul_nonneg hnonneg2 hd0
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hdr.le
+  have hcoef : 0 ≤ df / ((i : ℝ) * dr) :=
+    (div_pos hdf (mul_pos hii hdr)).le
+  exact mul_nonpos_of_nonneg_of_nonpos hcoef hdiv
+
+/-- Discrete maximum principle at the radial centre `i=0`. -/
+theorem radLap_zero_nonpos {df dr : ℝ} (hdf : 0 < df) (hdr : 0 < dr)
+    {v : Grid} (hmax : v 1 ≤ v 0) :
+    radLap df dr v 0 ≤ 0 := by
+  simp only [radLap, if_pos rfl, radOp0, radDiff]
+  have h4 : 0 < 4 * df := by positivity
+  have hcoef : 0 ≤ 4 * df / dr := (div_pos h4 hdr).le
+  have hdiff : (v (0 + 1) - v 0) / dr ≤ 0 := by
+    simp only [zero_add]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hdr.le
+  exact mul_nonpos_of_nonneg_of_nonpos hcoef hdiff
+
 end FVM

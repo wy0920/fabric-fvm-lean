@@ -675,6 +675,10 @@ Round 142 records in `BRIDGE_TODO.md` the explicit diagonal conditions in
 Round 143 adds in `FVM/Model/Solvability.lean` the G1 diagonal positivity
 lemmas `tDiag_pos` and `caDiag_pos`; FVMNew still has 858 theorems.
 
+Round 144 adds the radial discrete maximum-principle local lemmas
+`radLap_interior_nonpos` and `radLap_zero_nonpos` to `Solvability.lean`
+(all-Lean theorem count 1019; FVMNew count 858).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
