@@ -136,6 +136,9 @@ They fall into three groups:
    `BridgeOperators.fluxDiv_variable_eq` similarly decomposes variable-
    coefficient `fluxDiv` into `K_j*DeltaX` plus a coefficient-variation
    correction at the left face.
+   `abs_fluxDiv_variable_sub_const_deriv_le` combines this with the `DeltaX`
+   Taylor bound to give the variable-coefficient flux consistency residual
+   `|K_j|*M3*dx²/6 + LK*|avg v(j-1)|`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

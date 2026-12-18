@@ -237,4 +237,52 @@ theorem abs_diffDiv_variable_sub_const_second_le_of_smooth
     linarith [hshift]
   exact abs_diffDiv_variable_sub_const_second_le_of_bounds hdx hφ hM3 hj hKdiff hG
 
+/-- Variable-coefficient `fluxDiv` against `K_j * φ'`: the constant-coefficient
+central-difference Taylor error plus the face coefficient-variation term. -/
+theorem abs_fluxDiv_variable_sub_const_deriv_le
+    {φ : ℝ → ℝ} {K : Grid} {dx M3 LK : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + LK * |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)| := by
+  let v : Grid := fun i : ℕ => φ ((i : ℝ) * dx)
+  rw [fluxDiv_variable_eq (ne_of_gt hdx) K v hj]
+  have hdelta := abs_DeltaX_sample_sub_deriv_le
+    (φ := φ) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have hK0 : 0 ≤ LK := by
+    by_contra hneg
+    push_neg at hneg
+    have : LK * dx < 0 := mul_neg_of_neg_of_pos hneg hdx
+    linarith [abs_nonneg (K j - K (j - 1)), hKdiff]
+  have hc : |K j * DeltaX dx v j - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx ^ 2 / 6) := by
+    rw [← mul_sub, abs_mul]
+    exact mul_le_mul_of_nonneg_left hdelta (abs_nonneg _)
+  have hcorr : |(K j - K (j - 1)) * avg v (j - 1) / dx|
+      ≤ LK * |avg v (j - 1)| := by
+    rw [abs_div, abs_of_pos hdx, abs_mul]
+    have hnum : |K j - K (j - 1)| * |avg v (j - 1)|
+        ≤ (LK * dx) * |avg v (j - 1)| :=
+      mul_le_mul_of_nonneg_right hKdiff (abs_nonneg _)
+    calc
+      |K j - K (j - 1)| * |avg v (j - 1)| / dx
+          ≤ (LK * dx) * |avg v (j - 1)| / dx :=
+            div_le_div_of_nonneg_right hnum hdx.le
+      _ = LK * |avg v (j - 1)| := by
+        field_simp [ne_of_gt hdx]
+  have hsum := abs_add_le
+    (K j * DeltaX dx v j - K j * deriv φ ((j : ℝ) * dx))
+    ((K j - K (j - 1)) * avg v (j - 1) / dx)
+  have heq : K j * DeltaX dx v j
+        + (K j - K (j - 1)) * avg v (j - 1) / dx
+        - K j * deriv φ ((j : ℝ) * dx)
+      = (K j * DeltaX dx v j - K j * deriv φ ((j : ℝ) * dx))
+        + (K j - K (j - 1)) * avg v (j - 1) / dx := by ring
+  rw [heq]
+  linarith [hsum, hc, hcorr]
+
 end FVMNew

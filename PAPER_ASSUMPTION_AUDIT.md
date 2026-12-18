@@ -520,6 +520,10 @@ Round 102 adds `fluxDiv_variable_eq`: for `j ≥ 1`,
 separating the constant-coefficient centred flux from the coefficient-
 variation correction at the left face.
 
+Round 103 adds `abs_fluxDiv_variable_sub_const_deriv_le`: under
+`|K_j-K_{j-1}| ≤ LK*dx`, the variable-coefficient `fluxDiv` residual
+against `K_j*φ'` is at most `|K_j|*M3*dx²/6 + LK*|avg v(j-1)|`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
