@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             718 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             719 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**718 theorems, 0 `sorry`, 0 `axiom`**.
+**719 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
