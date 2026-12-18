@@ -116,6 +116,7 @@ import FVMNew.J5LagBudget
 import FVMNew.GammaSLag
 import FVMNew.FullBudget
 import FVMNew.ExactInterior
+import FVMNew.G1NewBridge
 import FVMNew.ExactBudget
 import FVMNew.ExactBudgetCW
 import FVMNew.ExactBudgetFull

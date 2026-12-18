@@ -1,4 +1,4 @@
-# Verification record (goal round 4 / repository round 310)
+# Verification record (goal round 5 / repository round 311)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 310:
+performs all checks below.  On repository round 311:
 
-* `lake build` completed with `Build completed successfully (18712 jobs)`;
+* `lake build` completed with `Build completed successfully (18714 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The round-309 snapshot was 18712 jobs and all-Lean count 1080.
+The round-310 snapshot was 18712 jobs and all-Lean count 1080.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18712 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 858 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1080 |
+| `lake build` | `Build completed successfully (18714 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 860 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1082 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -92,3 +92,11 @@ the explicit threshold `dt * sigmaMax < cMin` with
 `λ∂_TΓ_ce ≤ sigmaMax`, rather than assuming `λ∂_TΓ_ce ≤ 0`.  The full
 build and nine-endpoint audit remain `18712 jobs` and `OK`; theorem count
 is unchanged at 1080.
+
+Round 311 adds `FVMNew/G1NewBridge.lean` (2 theorems):
+`coupledSchemeNew_iff_coupledScheme_of_kappa_zero` and
+`coupledSchemeNew_exists_and_unique_of_kappa_zero`.  This is a degenerate
+frozen-linearization bridge from `CoupledSchemeNew` to the earlier
+`CoupledScheme`; the general new-scheme G1 remains open.  `#print axioms`
+on both reports only
+`[propext, Classical.choice, Quot.sound]`.

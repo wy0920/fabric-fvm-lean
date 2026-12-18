@@ -1,4 +1,4 @@
-# G1 status (after goal round 4 / repository round 310)
+# G1 status (after goal round 5 / repository round 311)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -154,6 +154,31 @@ calling `tDiag_pos` with a nonpositive sign it proves
 `Δt · σ_max < c_min`.  The fields `hTsign` are now `sigmaMax`,
 `hSigma_le`, and `hdtSigma`; all wrapper theorem statements are unchanged.
 
+## Scope correction and degenerate `CoupledSchemeNew` bridge (round 311)
+
+The main endpoint `FVMNew.theorem1_endpoint` assumes
+`hs : CoupledSchemeNew` (linearized `Γ_ce`/`Γ_s` in the new `T,C_a`).
+All `FVM.Model` G1 results through round 310 concern the earlier
+`CoupledScheme` with frozen sources.  Thus those results do **not** by
+themselves discharge the main endpoint's `hs`; the general
+`CoupledSchemeNew` existence/uniqueness problem remains open.
+
+`FVMNew/G1NewBridge.lean` records the first exact bridge.  Under the
+degenerate identities
+
+* `nc.kappa = 0` (so `sC = sT = 0`, `s0 = −(1−ε)β`);
+* `co.dTGam = 0`, `co.H = 0`, `co.Gam = co.Gam0`;
+* `co.GamS = −(1−ε) β`;
+* `co.D_half k 0 = co.D_node k 0`,
+  `co.D_half k (M−1) = co.D_node k M` (and nonzero boundary values),
+
+the two schemes are equivalent for the same arrays:
+`coupledSchemeNew_iff_coupledScheme_of_kappa_zero`.  Consequently
+`coupledSchemeNew_exists_and_unique_of_kappa_zero` transfers the
+`CoupledUniformBounds` existence/uniqueness result to
+`CoupledSchemeNew` in this frozen-linearization case.  This is only a
+sanity/starting bridge, not the general new-scheme G1 theorem.
+
 ## Proved: reduction of G1 to the coupled scheme
 
 In the same file, under the same radial positivity hypotheses and for
@@ -183,3 +208,8 @@ coefficient conditions.
   `|ε_H u| Δx ≤ D_half` for `Ca`; their derivation from the paper's
   assumptions or the step-size threshold is still open.
 * `Δt_sol` threshold estimates and the final H1-norm step-size assembly.
+* General existence/uniqueness for `CoupledSchemeNew`: the triangle
+  coupling through `gamCE` and `gamS`, and the different boundary flux
+  factor (`D_node` vs `D_half`) must be handled beyond the degenerate
+  bridge of round 311.  No Lean proof failure or paper contradiction is
+  asserted here.

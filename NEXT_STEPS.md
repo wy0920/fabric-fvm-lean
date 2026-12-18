@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 4 (repository round 310) / endpoint `red36`:
+State after goal round 5 (repository round 311) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18712 jobs), 858 `FVMNew` `theorem`s and 1080
+- `lake build` succeeds (18714 jobs), 860 `FVMNew` `theorem`s and 1082
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -368,6 +368,16 @@ Round 310 (new goal round 4) replaces the external T sign assumption
 `σ := λ∂_TΓ_ce ≤ σ_max` and `dt * σ_max < c_min`, proving
 `C_v/dt - σ ≥ c_min/dt - σ_max > 0`.  All wrapper statements remain
 unchanged; theorem count stays 1080, full build 18712 jobs, audit `OK`.
+Round 311 (new goal round 5) records an important scope correction:
+`theorem1_endpoint` assumes `CoupledSchemeNew` (linearized `Γ_ce/Γ_s`),
+whereas the FVM.Model G1 results concern the earlier frozen-source
+`CoupledScheme`.  `FVMNew/G1NewBridge.lean` adds the exact degenerate
+equivalence `coupledSchemeNew_iff_coupledScheme_of_kappa_zero` under
+`kappa=0`, `dTGam=H=0`, `Gam=Gam0`, matched `GamS`, and matched nonzero
+boundary `D_half=D_node`; `coupledSchemeNew_exists_and_unique_of_kappa_zero`
+transfers G1 existence/uniqueness to that frozen-linearization case.
+FVMNew theorem count 858→860, all-Lean 1080→1082; full build 18714 jobs;
+endpoint audit `OK`.  General `CoupledSchemeNew` G1 remains open.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

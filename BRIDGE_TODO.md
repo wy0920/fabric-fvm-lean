@@ -204,6 +204,14 @@ They fall into three groups:
    proves `C_v/dt − σ ≥ cMin/dt − sigmaMax > 0`.  This aligns the
    diagonal step with an explicit `Δt_sol`-type condition rather than an
    extra sign assumption.  The wrapper statements and counts are unchanged.
+   Round 311 (goal round 5) records the scope distinction: the endpoint's
+   `hs` is `CoupledSchemeNew`, not the `CoupledScheme` used in
+   `FVM.Model` G1 results.  `FVMNew/G1NewBridge.lean` proves the exact
+   equivalence and G1 transfer only in the degenerate frozen-linearization
+   case (`nc.kappa=0`, `dTGam=H=0`, `Gam=Gam0`, matched `GamS`, and
+   boundary `D_half=D_node≠0`): `coupledSchemeNew_iff_coupledScheme_of_kappa_zero`,
+   `coupledSchemeNew_exists_and_unique_of_kappa_zero`.
+   General `CoupledSchemeNew` existence/uniqueness remains an open G1 gap.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 310 / 858 FVMNew theorems / 全 Lean 1080 定理）
+# Theorem 1 形式化进度盘点（round 311 / 860 FVMNew theorems / 全 Lean 1082 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1183,6 +1183,20 @@ FVMNew 仍 858；完整构建 18712 jobs；端点审计 `OK`；三条新定理 a
 `σ_max=0` 的特例。字段 `hTsign` 改为 `sigmaMax`、`hSigma_le`、`hdtSigma`，
 三个包装定理的陈述不变。定理总数仍 1080，FVMNew 仍 858；完整构建
 18712 jobs；端点审计 `OK`；新定理 axioms 仍仅标准三公理。
+
+`CoupledSchemeNew` 范围核对与退化桥接（round 311，新 goal round 5）：
+核实主端点 `theorem1_endpoint` 假设的是 `hs : CoupledSchemeNew`（新层
+`Γ_ce`/`Γ_s` 线性化），而 round 307–310 的 G1 全部针对旧 `CoupledScheme`
+（源项冻结）；前者一般存在唯一性仍未证。新增 `FVMNew/G1NewBridge.lean`：
+在退化条件 `nc.kappa=0`、`co.dTGam=0`、`co.H=0`、`co.Gam=co.Gam0`、
+`co.GamS=-(1-eps)β`，以及端点扩散系数匹配 `D_half k0=D_node k0`、
+`D_half k(M-1)=D_node kM`（且非零）下，证明
+`coupledSchemeNew_iff_coupledScheme_of_kappa_zero` 与
+`coupledSchemeNew_exists_and_unique_of_kappa_zero`，把 G1 存在唯一性转移
+到这一冻结线性化特例。FVMNew 定理数 858→860，全 Lean 1080→1082；
+完整构建 18714 jobs；端点审计 `OK`；两条新定理 axioms 仅
+`[propext, Classical.choice, Quot.sound]`。这只是特例桥接，不是一般
+`CoupledSchemeNew` G1。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

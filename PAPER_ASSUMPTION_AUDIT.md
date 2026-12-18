@@ -801,6 +801,16 @@ the old sign condition is the special case `sigmaMax = 0`.  All wrapper
 statements, the theorem count (1080), and the build result (18712 jobs,
 audit `OK`) are unchanged.
 
+Round 311 (goal round 5) records that the endpoint's `hs` is
+`CoupledSchemeNew` (new-layer linearized `Γ_ce`/`Γ_s`), so the
+`FVM.Model` G1 results for the earlier frozen-source `CoupledScheme` do
+not by themselves discharge it.  `FVMNew/G1NewBridge.lean` proves
+equivalence with the old scheme and transfers G1 only under the
+degenerate conditions `nc.kappa=0`, `dTGam=H=0`, `Gam=Gam0`,
+`GamS=−(1−ε)β`, boundary `D_half=D_node≠0`.  FVMNew theorem count
+858→860, all-Lean 1080→1082, full build 18714 jobs, endpoint audit `OK`.
+General `CoupledSchemeNew` G1 remains an open gap, not a proof failure.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
