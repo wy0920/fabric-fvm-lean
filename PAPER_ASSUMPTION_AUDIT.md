@@ -48,26 +48,26 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 157 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 150 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 include a named `H1`, `H2`, `H3` package.  H1–H3 are replaced by a long list
 of scalar/sequence consequences (coefficient bounds, positivity bounds,
 Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"157 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 157 hypotheses from H1–H3 and the exact/
+"150 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 150 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 157 binders by provenance (case-sensitive count)
+## 3. The 150 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
 | A. paper premise / basic discretization setup | 8 | `hfam, hs, hlN, hdx, hdt, hM, hRf, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
 | B. initial/energy compatibility | 3 | `hEnn, hHnn, hY0` | should be derived from H1 + exact/discrete initial data, not new assumptions |
-| C. proof-choice constants / smallness conditions | 23 | `hc0, hc01, heps, heps6, heps32, heps1, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
+| C. proof-choice constants / smallness conditions | 22 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 34 | see §4 | inline/rewrite; no analytic content |
-| E. consequences still to derive from H1–H3 and definitions | 89 | see §5 | **main remaining mathematical work** |
+| E. consequences still to derive from H1–H3 and definitions | 83 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
 
@@ -97,7 +97,12 @@ hCvareq, hradT, hT2eq
 They should be discharged by unfolding/choosing the sequence definitions
 (`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
 
-## 5. Consequences still to derive (89)
+## 5. Consequences still to derive (83)
+
+Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
+`...Red9`), `hgradT,hgradC,hgradW` (from the same weight bounds by unfolding
+`gradT/gradC/gradW`, in `...Red10`), and `heps1` (from `heps6`, in
+`...Red11`).  The remaining counts below are after these removals.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -119,7 +124,7 @@ Should follow from H1–H3; `hEta6` is the nonnegativity of
 `2/Rf²·dtEtaSq k` (if `dtEtaSq` is a squared error increment, it should be
 immediate from its definition rather than a new hypothesis).
 
-### 5.4 h5/J5 inputs (13)
+### 5.4 h5/J5 inputs (12)
 
 `hc1, hc2, hc3, hEtaSqN, hG5, hlam5, hCv5, heps2b, hrho5, hR1b, hR2b, hR3b, hD2b`
 
@@ -138,16 +143,18 @@ particular:
 - `hGerr1` is a smoothness bound for the exact tangential source;
 - `hqeq1,htR1,hq21,hRb21` are radial parameter inequalities that must be
   realised by defining `q,Rb` (or by using the actual definitions);
-`hT2nn,hT2pw,hT2k_nn` were removed in round 146: the new wrapper sets
-`T2 := Tseq` via the bookkeeping equality `hT2eq`, and derives the three
-bounds from `hT1nn0`.  (Previously `hT2k_nn` was not derivable from `hT2nn`,
-since a positive partial sum does not imply a positive last term.)
+- `hT2nn,hT2pw,hT2k_nn` were removed in round 146: the wrapper sets
+  `T2 := Tseq` via the bookkeeping equality `hT2eq`, and derives the three
+  bounds from `hT1nn0`.  (Previously `hT2k_nn` was not derivable from `hT2nn`,
+  since a positive partial sum does not imply a positive last term.)
 
-### 5.6 h2/J2 inputs (4)
+### 5.6 h2/J2 inputs (1)
 
-`hAT2, hAC2, hAW2, hcap2`
+`hcap2`
 
-The \(J_2\) bound inputs; consequences of H1–H3 and the definitions.
+The remaining \(J_2\) bound input; it is the Cauchy--Schwarz/absorption cap
+estimate for the \(J_2\) boundary/interior terms, so it must be derived from
+H1–H3, the coefficient bounds, and Young's inequality.
 
 ### 5.7 hTseq coefficient bounds (12)
 
@@ -168,10 +175,10 @@ The coefficient time-variation bounds used by
 `hvar_of_coeff_time_bounds`.  They should follow from the C²/C³ regularity
 in H1–H3 and Taylor estimates.
 
-### 5.9 slot/model bounds (17)
+### 5.9 slot/model bounds (14)
 
-`hmuT, hmu, hwT, hwC, hwW, hgradT, hgradC, hgradW, hbnd, hbnd0,
-hslopeT, hslopeC, hslopeW, hb0, hbM, hSa, hSw`
+`hmuT, hmu, hwT, hwC, hwW, hbnd, hbnd0, hslopeT, hslopeC, hslopeW,
+hb0, hbM, hSa, hSw`
 
 These are bounds used by `hC_of_all_slots`.  They are consequences of the
 coefficient bounds in H2/H3 and H1 bounds, not separate paper assumptions.
@@ -185,7 +192,7 @@ from the energy absorption step (lines 929–948), not assumed.
 
 ## 6. Priority list: what to push next
 
-1. **Formalise H1–H3 as a single assumption block and derive the 89
+1. **Formalise H1–H3 as a single assumption block and derive the 83
    consequences from it.** Currently the endpoint bypasses H1–H3; the largest
    remaining gap is the bridge from H1–H3 + Taylor expansion to the scattered
    coefficient/radius/Taylor bounds.
@@ -220,8 +227,8 @@ from the energy absorption step (lines 929–948), not assumed.
   \(c_0,\varepsilon,M_0,M_2\) are proof-defined constants, not assumptions.
 - **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ/hRf` are basic setup;
-  89 binders are consequences that still need to be proved from H1–H3;
-  23 are proof-choice constants/smallness conditions; 34 are pure definition
+  83 binders are consequences that still need to be proved from H1–H3;
+  22 are proof-choice constants/smallness conditions; 34 are pure definition
   equalities; 3 are initial-energy compatibility conditions.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
   but a full paper-to-Lean Theorem 1 proof still needs the H1–H3 bridge and

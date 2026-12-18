@@ -336,6 +336,9 @@ These points are also stated in `README.md`, Section 4.
 | **再消去 `hCD`**：由 `hD2b 0` 的左端非负（`l2sq_nonneg`、`hK1s0..`、`epsScale5≥0` 等）与 `D2>0` 推出 `0≤CD` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red6` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed6` | proved |
 | **再消去 `hT1nn`**：由 `Tseq_nonneg` 与 `hEta6` 推出 `∀k,0≤Tseq ... k` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed7` | proved |
 | **消去 `T2` 的三个界假设**：用等式 `hT2eq : T2 = Tseq`（取 `T2 := Tseq`）替代 `hT2nn/hT2pw/hT2k_nn`，三个界改为由 `hT2eq` 与 `hT1nn0` 推出；绑定数 159→157 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red8` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed8` | proved |
+| **消去 `hAT2/hAC2/hAW2`**：由 `hwT/hwC/hwW`（权下界）与 `hdx` 推出三个非负求和界；绑定数 157→154 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red9` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed9` | proved |
+| **消去 `hgradT/hgradC/hgradW`**：展开 `gradT/gradC/gradW`，由同一组 `hwT/hwC/hwW` 与 `hdx` 推出非负；绑定数 154→151 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red10` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed10` | proved |
+| **消去 `heps1`**：由 `heps6 : eps ≤ 1/6` 推出 `eps ≤ 3`；绑定数 151→150 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red11` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed11` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -372,7 +375,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 699 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 702 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

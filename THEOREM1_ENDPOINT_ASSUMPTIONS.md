@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 157 binders.
+provenance/priority classification of all 150 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red8
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red11
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed8.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed11.lean`.
 
-The theorem statement has **157 explicit hypothesis binders** (counted by the
+The theorem statement has **150 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -31,15 +31,19 @@ hypotheses have been eliminated from this endpoint:
 * `hH2` — derived from `hH2_of_perLayer`.
 * `hTseq` — derived from `hTseq_of_coeff_bounds_rad`.
 * `hvar` — derived from `hvar_of_coeff_time_bounds`.
-* `hT2le` — in `red8` the equality `hT2eq : T2 = Tseq` (i.e. taking
+* `hT2le` — since `red8` the equality `hT2eq : T2 = Tseq` (i.e. taking
   `T2 := Tseq`) makes `hT2pw`, `hT2k_nn` and `hT2nn` local, and `hT2le`
   follows via `hT2le_of_pointwise_le`.
+* `hAT2,hAC2,hAW2` — derived from `hwT,hwC,hwW` (positive slot weights) and
+  `hdx` in `red9`; `hgradT,hgradC,hgradW` — derived from the same weight
+  bounds by unfolding `gradT/gradC/gradW` in `red10`; `heps1` — from
+  `heps6` in `red11`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (157 binders)
+## What remains (150 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -54,17 +58,17 @@ broad groups they are:
 3. **h3/h4/h6/h1/h5 coefficient inputs**:
    `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
    `hdDw6,hdD06,hdDM6`;
-   `hA0,hB0,hAC,hBC,hCG1,hCGt,heps1,hc1,hc2,hc3,hEtaSqN,hG5,hlam5,hCv5,`
+   `hA0,hB0,hAC,hBC,hCG1,hCGt,hc1,hc2,hc3,hEtaSqN,hG5,hlam5,hCv5,`
    `heps2b,hrho5,hR1b,hR2b,hR3b,hD2b`;
    `hqeq1,htR1,hq21,hRb21,hGerr1`;
-   `hAT2,hAC2,hAW2,hcap2`.
+   `hcap2`.
 4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,hrhoT,`
    `heps0T,hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT,hradT`.
 5. **hvar coefficient-variation bounds**: `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,`
    `hvbCM,hcTv0,hcCv0,hcWv0,hcBT0,hcBTM,hcBC0,hcBCM,hlT1,hlC1,hlW1,hlbT01,`
    `hlbTM1,hlbC01,hlbCM1,hCvareq`.
-6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,hgradT,hgradC,`
-   `hgradW,hbnd,hbnd0,hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
+6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
+   `hbnd,hbnd0,hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
 7. **Slot-definition equalities**: `hEdef,hC1def..hC7def,hCEdef,hCSdef,`
    `hM2def,hKmax0,hKeq,h2layer`, plus the `T2` definition choice `hT2eq`.
 

@@ -7,8 +7,8 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18606 jobs)` |
-| `FVMNew` theorems (`^theorem `) | 699 |
+| `lake build` | `Build completed successfully (18612 jobs)` |
+| `FVMNew` theorems (`^theorem `) | 702 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | short final endpoint | `FVMNew.theorem1_endpoint` (`Theorem1Endpoint.lean`) |

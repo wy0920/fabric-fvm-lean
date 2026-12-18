@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 146 / 699 theorems）
+# Theorem 1 形式化进度盘点（round 147 / 702 theorems）
 
 ## 已闭合的主链
 
@@ -220,6 +220,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 因此保留为输入；round 146 进一步用等式 `hT2eq : T2 = Tseq`（取 `T2 := Tseq`）替代
 `hT2nn/hT2pw/hT2k_nn` 三个输入，三个界改由 `hT2eq` 与 `hT1nn0` 推出。新 wrapper
 `..._var_red8` 的显式 hypothesis binders 由 159 降到 157。
+
+继续消去可推导假设（round 147，新 goal round 2）：
+`..._var_red9` 用 `hwT/hwC/hwW` 与 `hdx` 推出 `hAT2,hAC2,hAW2`；
+`..._var_red10` 展开 `gradT/gradC/gradW` 并用同一组槽位权界推出
+`hgradT,hgradC,hgradW`；`..._var_red11` 由 `heps6` 推出 `heps1`。
+最终 `theorem1_endpoint` 改指向 `..._var_red11`，显式 binders 降到 **150**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
