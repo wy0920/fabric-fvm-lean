@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 307 / 858 FVMNew theorems / 全 Lean 1073 定理）
+# Theorem 1 形式化进度盘点（round 308 / 858 FVMNew theorems / 全 Lean 1077 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1143,6 +1143,24 @@ T/Ca/W 解存在性、W 单步线性算子唯一可解已证；T/Ca、阈值与�
 全 Lean `^theorem` 计数由 1057 升至 1073（+16），FVMNew 仍 858；
 完整构建 18708 jobs；`verify_endpoints.ps1 -SkipBuild` 输出 `OK`，
 九端点 axioms 仍只有 `[propext, Classical.choice, Quot.sound]`。
+
+耦合格式存在唯一性与 G1 条件闭合（round 308，新 goal round 2）：
+新增 `FVM/Model/CoupledExistence.lean`（约 1300 行，4 条 `theorem` 与
+49 条辅助 `lemma`），把上一轮的泛型 `TStepLin`/`CaStepLin`/`WStepLin`
+逐行识别为实际 `CoupledScheme` 方程，并构造 `tNext/caNext/wNext`、
+`tSeq/caSeq/wSeq` 完成所有层递推。`CoupledStepConditions` 明列充分条件：
+`tDiag>0`、`caDiag>0`、T 的网格 Peclet 条件 `|ε_H u C_va|Δx/2≤K_e`、
+Ca 的 `|ε_H u|Δx≤D_half`、`D_node k0>0`、`D_node kM>0`、
+`ρ(1−ε)>0` 及 `D_w≥0`。
+`coupledScheme_exists_of_conditions` 证明耦合解存在；
+`coupledScheme_unique_on_of_conditions` 证明 `0≤k≤N,0≤j≤M` 上逐节点唯一；
+`coupledScheme_exists_and_unique_of_conditions` 合并两者；
+`nonempty_numericalSolution_of_conditions` 结合径向存在性得到
+`Nonempty NumericalSolution`。这使 G1 在显式充分系数条件下闭合，
+但这些条件尚未由 (H1)–(H3)/`Δt_sol` 推出，仍不是无条件端到端证明。
+全 Lean `^theorem` 1073→1077，FVMNew 仍 858；完整构建 18710 jobs；
+端点审计 `OK`；四条新主定理 axioms 仅
+`[propext, Classical.choice, Quot.sound]`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

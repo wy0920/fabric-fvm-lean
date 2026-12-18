@@ -1,4 +1,4 @@
-# Milestone (volume snapshot updated at round 307 / goal round 1)
+# Milestone (volume snapshot updated at round 308 / goal round 2)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -7,9 +7,9 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18708 jobs)` |
+| `lake build` | `Build completed successfully (18710 jobs)` |
 | `FVMNew` theorems (`^theorem `) | 858 |
-| all-Lean theorems (`FVM` + `FVMNew`) | 1073 |
+| all-Lean theorems (`FVM` + `FVMNew`) | 1077 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | short final endpoint | `FVMNew.theorem1_endpoint` (`Theorem1Endpoint.lean`) |
@@ -19,7 +19,7 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 | end-to-end gap list | `BRIDGE_TODO.md` |
 | last synced commit | see repository HEAD |
 
-## Current frontier (round 307)
+## Current frontier (round 308)
 
 The endpoint reduction reached **96 explicit binders** for the main endpoint.
 The latest conditional reductions are documented in `ENDPOINT_MATRIX.md`:
@@ -33,10 +33,12 @@ they are not a net unrolled-assumption reduction.  `BRIDGE_TODO.md` lists
 the remaining concrete bridge construction work (continuous solution and
 sampled exact family, `DiscCoeffs` construction, G1/G4, final norm
 assembly, and the `M=1`, `D2=0` branches).  For G1, the generic `T`, `Ca`,
-and `W` one-step finite-dimensional operators are now uniquely solvable
-under their explicit positivity / mesh-Peclet hypotheses
-(`WExistence.lean`, `TCaExistence.lean`); identifying them with the
-actual coupled-scheme rows and iterating over time remains open.
+and `W` one-step finite-dimensional operators are identified with all
+actual `CoupledScheme` rows, and `CoupledExistence.lean` proves
+conditional existence and node-wise uniqueness of the coupled solution
+(and `Nonempty NumericalSolution`) under the explicit
+`CoupledStepConditions`.  Discharging those diagonal-positivity and
+mesh-Peclet inequalities from (H1)–(H3)/`Δt_sol` remains open.
 The sampling bridge lives in
 `BridgeSampling.lean`, `BridgeDischarge.lean`, `BridgeG2.lean`,
 `BridgeG2Family.lean`; the endpoint audits are in `scripts/`.

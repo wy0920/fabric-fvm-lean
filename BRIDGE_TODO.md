@@ -106,7 +106,10 @@ They fall into three groups:
    `sampledCv/sampledEps/...`, and `SampledG2Family` states
    `co.Cv = sampledCv`, etc.  It does not construct `co` with these equalities.
 4. **G1 (existence/uniqueness of the discrete numerical solution, threshold
-   `Δt_sol`)** remains an analytic gap.  The base layer does contain Taylor
+   `Δt_sol`)**: after round 308 the coupled scheme is conditionally closed
+   under `CoupledStepConditions` (see the round-308 entry below and
+   `G1_STATUS.md`); discharging those inequalities from (H1)–(H3) remains
+   an analytic gap.  The base layer does contain Taylor
    consistency machinery under `FVM.Consistency` (`Taylor1D`, `TaylorOrder1`,
    `InstantiateTime`, `RadialTrunc*`, `CoupledTrunc`), including
    `time_taylor_data`; what is still missing is the instantiation of these
@@ -174,6 +177,17 @@ They fall into three groups:
    analogues). These extra hypotheses are not yet discharged from
    (H1)–(H3) or `Δt_sol`, and the generic rows are not yet identified with
    the actual `co` arrays; coupled time recursion remains open.
+   Round 308 (goal round 2) adds `FVM/Model/CoupledExistence.lean`:
+   every interior and boundary row of `CoupledScheme` is identified with
+   `TStepLin`, `CaStepLin`, and `WStepLin`; `CoupledStepConditions`
+   collects explicit sufficient conditions; and recursive `tSeq`,
+   `caSeq`, `wSeq` yield `coupledScheme_exists_of_conditions`,
+   `coupledScheme_unique_on_of_conditions`, and
+   `coupledScheme_exists_and_unique_of_conditions`. Combined with radial
+   existence, `nonempty_numericalSolution_of_conditions` gives a
+   `NumericalSolution`. Thus G1 is closed conditional on
+   `CoupledStepConditions`; discharging those inequalities from
+   (H1)–(H3) and the step-size threshold is the remaining G1 task.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

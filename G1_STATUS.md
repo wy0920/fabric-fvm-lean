@@ -1,4 +1,4 @@
-# G1 status (after goal round 1 / repository round 307)
+# G1 status (after goal round 2 / repository round 308)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -88,6 +88,41 @@ identified row-by-row with the actual `co` arrays of `CoupledScheme`.
 No Lean proof failed and no contradiction with the paper has been
 established; these remain hypotheses/gaps.
 
+## Proved: actual coupled scheme existence and uniqueness (round 308)
+
+`fvm_new/FVM/Model/CoupledExistence.lean` (1300+ lines) performs the
+row-by-row identification with the actual `co` arrays of `CoupledScheme`
+and closes the conditional recursion.
+
+* `tDiagArr`, `tAdvArr`, `tDiffArr`, `tRhs`, `caDiagArr`, `caAdvArr`,
+  `caDiffArr`, `caRhs`, `wCoeffExt`, `wDiffExt`, `wRhs` define the actual
+  one-step coefficients and right-hand sides.
+* The `*_of_step` and `*_to_step`, `*_to_step_row` lemmas identify every
+  interior and boundary row of all three equations with `TStepLin`,
+  `CaStepLin`, `WStepLin`.  They are purely algebraic/time-layer
+  statements (with ordinary `dx>0`, `dt>0` and boundary nonvanishing).
+* `CoupledStepConditions` collects explicit sufficient conditions for all
+  layers `k < N`: strict positivity of `tDiag` and `caDiag`, the
+  mesh-Peclet inequalities
+  `|ε_H u C_va| Δx / 2 ≤ K_e` (T) and `|ε_H u| Δx ≤ D_half` (Ca),
+  `D_node k 0 > 0`, `D_node k M > 0`, `ρ(1−ε)>0`, and `D_w ≥ 0`.
+* `tNext`, `caNext`, `wNext` choose one-step solutions and `tSeq`,
+  `caSeq`, `wSeq` recurse over all natural-number layers (stuttering
+  after `N`).  `coupledScheme_exists_of_conditions` proves
+  `∃ T Ca W, CoupledScheme … ∧ CoupledInitial …`.
+* `T_step_eq_tNext`, `Ca_step_eq_tNext`, `W_step_eq_tNext` and the
+  `*Next_congr_nodes` lemmas prove that every scheme solution must use
+  the same next layer; `coupledScheme_unique_on_of_conditions` proves
+  node-wise uniqueness on `0 ≤ k ≤ N`, `0 ≤ j ≤ M`;
+  `coupledScheme_exists_and_unique_of_conditions` packages both.
+* `nonempty_numericalSolution_of_conditions` combines existence with
+  radial `radialScheme_exists`, hence gives a `NumericalSolution` under
+  `CoupledStepConditions` plus radial positivity.
+
+This closes G1 **conditional on `CoupledStepConditions`**.  These
+conditions are sufficient and still have to be derived from (H1)–(H3)
+and the step-size threshold; the file does not assert they are necessary.
+
 ## Proved: reduction of G1 to the coupled scheme
 
 In the same file, under the same radial positivity hypotheses and for
@@ -99,24 +134,19 @@ arbitrary `M,N,dx,dt,dr,co,T0,Ca0,W0`:
 * `nonempty_numericalSolution_iff_coupled`:
   `Nonempty NumericalSolution ↔ ∃ T Ca W, CoupledScheme … ∧ CoupledInitial …`.
 
-Thus the radial component is fully discharged.  The remaining G1 task is
-exactly the existence of a coupled T/Ca/W solution (and the `Δt_sol`
-threshold conditions).
+Thus the radial component is fully discharged, and round 308 discharges
+the coupled T/Ca/W existence/uniqueness step conditionally on the stated
+coefficient conditions.
 
 ## Still open
 
-* Existence of a solution of `CoupledScheme` on
-  `0 ≤ k < N`, `0 ≤ j ≤ M` from `CoupledInitial` (this is now the only
-  missing existence statement in G1).
-* Identification of the generic `TStepLin`, `CaStepLin`, and `WStepLin`
-  rows with the actual `co` arrays of `CoupledScheme`, followed by the
-  recursive construction across all time layers.
-* The sufficient diagonal sign conditions recorded in
+* Deriving `CoupledStepConditions` from the paper's assumptions and
+  threshold hypotheses.  The diagonal sign conditions recorded in
   `FVM/Model/Solvability.lean`:
   `λ ∂_TΓ_ce ≤ 0` (T), `H ≥ 0` (Ca), `ρ(1−ε)/Δt > 0` (W).  The T sign
   condition is not among (H1)–(H3); it was already recorded as an
   additional condition in that file, not as a Lean proof failure.
-  The new round also exposes sufficient mesh-Peclet inequalities
+  The new rounds also expose sufficient mesh-Peclet inequalities
   `|ε_H u C_va| Δx / 2 ≤ K_e` for `T` and
   `|ε_H u| Δx ≤ D_half` for `Ca`; their derivation from the paper's
   assumptions or the step-size threshold is still open.

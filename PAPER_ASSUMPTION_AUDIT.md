@@ -772,6 +772,18 @@ mathematical contradiction with the paper has been established.
 FVMNew count remains 858; all-Lean count becomes 1073; full build
 18708 jobs; endpoint audit `OK`.
 
+Round 308 (goal round 2) adds `FVM/Model/CoupledExistence.lean`: it
+identifies the actual `CoupledScheme` rows with the finite-dimensional
+operators and proves conditional existence and node-wise uniqueness of
+the coupled `T/Ca/W` solution, plus `Nonempty NumericalSolution`, under
+`CoupledStepConditions` (strict diagonal positivity, boundary
+`D_node > 0`, nonnegative `D_w`, and mesh-Peclet inequalities
+`|ε_H u C_va| dx/2 ≤ K_e`, `|ε_H u| dx ≤ D_half`).  These conditions
+remain sufficient hypotheses to be discharged from (H1)–(H3)/`Δt_sol`;
+no necessity or paper contradiction is asserted.  All-Lean theorem count
+is 1077 (+4 theorems, plus 49 auxiliary lemmas); full build 18710 jobs;
+endpoint audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

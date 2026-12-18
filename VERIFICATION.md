@@ -1,4 +1,4 @@
-# Verification record (goal round 1 / repository round 307)
+# Verification record (goal round 2 / repository round 308)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 307:
+performs all checks below.  On repository round 308:
 
-* `lake build` completed with `Build completed successfully (18708 jobs)`;
+* `lake build` completed with `Build completed successfully (18710 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The previous round-176 snapshot was 18706 jobs and all-Lean count 1057.
+The round-307 snapshot was 18708 jobs and all-Lean count 1073.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18708 jobs)` |
+| `lake build` | `Build completed successfully (18710 jobs)` |
 | `FVMNew` theorems (`^theorem\s`) | 858 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1073 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1077 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -62,6 +62,19 @@ No Lean proof failure and no disagreement with the paper has been found.
 
 Round 307 added 16 generic one-step existence theorems for the `T` and
 `Ca` operators in `FVM/Model/TCaExistence.lean`. They are conditional on
-explicit diagonal-positivity and mesh-Peclet coefficient inequalities;
-their discharge from (H1)–(H3) and identification with the `co` rows of
-`CoupledScheme` are still open.
+explicit diagonal-positivity and mesh-Peclet coefficient inequalities.
+
+Round 308 adds `FVM/Model/CoupledExistence.lean` (4 theorems, 49 lemmas).
+It identifies all actual `CoupledScheme` rows with the finite-dimensional
+operators, constructs recursive sequences, and proves
+`coupledScheme_exists_of_conditions`,
+`coupledScheme_unique_on_of_conditions`,
+`coupledScheme_exists_and_unique_of_conditions`, and
+`nonempty_numericalSolution_of_conditions` under the explicit
+`CoupledStepConditions`.  `#print axioms` on these four theorems reports
+only `[propext, Classical.choice, Quot.sound]`.
+
+The remaining gap is discharging `CoupledStepConditions` (diagonal
+positivity, boundary `D_node` positivity, and mesh-Peclet inequalities)
+from the paper assumptions or threshold hypotheses; no Lean proof failure
+or definite mathematical contradiction has been found.

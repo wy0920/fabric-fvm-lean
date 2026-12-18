@@ -141,7 +141,7 @@ operator.  Under the strict diagonal margin and the mesh-Peclet sign
 conditions, a homogeneous equation can have no positive maximum; applying
 the same statement to `-x` gives `x = 0`. -/
 theorem T_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     {x : Fin (M + 1) → ℝ}
@@ -184,7 +184,7 @@ theorem T_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
       field_simp [hdx.ne']
       ring
     have hterm1 : 0 < (d 0 + r0) * v 0 :=
-      mul_pos (by linarith [hd 0]) hposi
+      mul_pos (by linarith [hd 0 (by omega)]) hposi
     have hterm2 : 0 ≤ (b 0 / dx - 2 * K 0 / dx ^ 2) * (v 1 - v 0) :=
       mul_nonneg_of_nonpos_of_nonpos hA (by linarith)
     rw [hsplit] at hzi
@@ -214,7 +214,7 @@ theorem T_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
         field_simp [hdx.ne']
         ring
       have hterm1 : 0 < (d M + rM) * v M :=
-        mul_pos (by linarith [hd M]) hposi
+        mul_pos (by linarith [hd M (by omega)]) hposi
       have hterm2 : 0 ≤ (-b (M - 1) / dx - 2 * K (M - 1) / dx ^ 2)
           * (v (M - 1) - v M) :=
         mul_nonneg_of_nonpos_of_nonpos hA (by linarith)
@@ -239,7 +239,7 @@ theorem T_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
         ring
       have hvnext : v (i + 1) ≤ v i := hmax_mem (i + 1) (by omega)
       have hvprev : v (i - 1) ≤ v i := hmax_mem (i - 1) (by omega)
-      have hterm1 : 0 < d i * v i := mul_pos (hd i) hposi
+      have hterm1 : 0 < d i * v i := mul_pos (hd i (by omega)) hposi
       have hterm2 : 0 ≤
           (b i / (2 * dx) - K i / dx ^ 2) * (v (i + 1) - v i) :=
         mul_nonneg_of_nonpos_of_nonpos hAp (by linarith)
@@ -252,7 +252,7 @@ theorem T_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
 
 /-- The homogeneous temperature one-step problem has only the zero solution. -/
 theorem T_step_zero {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     {x : Fin (M + 1) → ℝ}
@@ -271,7 +271,7 @@ theorem T_step_zero {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
 
 /-- The finite-dimensional temperature one-step operator is injective. -/
 theorem TStepLin_injective {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM) :
     Function.Injective (TStepLin M d b K dx r0 rM (ne_of_gt hdx)) := by
@@ -283,7 +283,7 @@ theorem TStepLin_injective {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
 
 /-- Finite-dimensional surjectivity of the temperature one-step operator. -/
 theorem TStepLin_surjective {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM) :
     Function.Surjective (TStepLin M d b K dx r0 rM (ne_of_gt hdx)) :=
@@ -294,7 +294,7 @@ theorem TStepLin_surjective {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
 /-- Every right-hand side of the temperature one-step linear equation has a
 solution. -/
 theorem TStep_exists_solution {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     (rhs : Fin (M + 1) → ℝ) :
@@ -304,7 +304,7 @@ theorem TStep_exists_solution {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
 
 /-- Unique solvability of an affine temperature step. -/
 theorem TStep_affine_existsUnique {M : ℕ} (hM : 1 ≤ M) {d b K : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hKb : ∀ i, i < M → |b i| * dx / 2 ≤ K i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     (rhs : Fin (M + 1) → ℝ) :
@@ -395,7 +395,7 @@ The mesh-Peclet hypothesis here is `|c i| * dx ≤ D i`, reflecting the
 factor-two difference between the symmetric vapor diffusion stencil and
 the conservative temperature stencil. -/
 theorem Ca_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     {x : Fin (M + 1) → ℝ}
@@ -444,7 +444,7 @@ theorem Ca_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
       field_simp [hdx.ne']
       ring
     have hterm1 : 0 < (d 0 + r0) * v 0 :=
-      mul_pos (by linarith [hd 0]) hposi
+      mul_pos (by linarith [hd 0 (by omega)]) hposi
     have hterm2 : 0 ≤ (c 0 / dx - 2 * D 0 / dx ^ 2) * (v 1 - v 0) :=
       mul_nonneg_of_nonpos_of_nonpos hA (by linarith)
     rw [hsplit] at hzi
@@ -479,7 +479,7 @@ theorem Ca_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
         field_simp [hdx.ne']
         ring
       have hterm1 : 0 < (d M + rM) * v M :=
-        mul_pos (by linarith [hd M]) hposi
+        mul_pos (by linarith [hd M (by omega)]) hposi
       have hterm2 : 0 ≤ (-c (M - 1) / dx - 2 * D (M - 1) / dx ^ 2)
           * (v (M - 1) - v M) :=
         mul_nonneg_of_nonpos_of_nonpos hA (by linarith)
@@ -525,7 +525,7 @@ theorem Ca_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
         ring
       have hvnext : v (i + 1) ≤ v i := hmax_mem (i + 1) (by omega)
       have hvprev : v (i - 1) ≤ v i := hmax_mem (i - 1) (by omega)
-      have hterm1 : 0 < d i * v i := mul_pos (hd i) hposi
+      have hterm1 : 0 < d i * v i := mul_pos (hd i (by omega)) hposi
       have hterm2 : 0 ≤
           (c i / (2 * dx) - (D i + D (i - 1)) / (2 * dx ^ 2))
             * (v (i + 1) - v i) :=
@@ -539,7 +539,7 @@ theorem Ca_step_nonpos {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
 
 /-- The homogeneous vapor one-step problem has only the zero solution. -/
 theorem Ca_step_zero {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     {x : Fin (M + 1) → ℝ}
@@ -558,7 +558,7 @@ theorem Ca_step_zero {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
 
 /-- The finite-dimensional vapor one-step operator is injective. -/
 theorem CaStepLin_injective {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM) :
     Function.Injective (CaStepLin M d c D dx r0 rM (ne_of_gt hdx)) := by
@@ -570,7 +570,7 @@ theorem CaStepLin_injective {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
 
 /-- Finite-dimensional surjectivity of the vapor one-step operator. -/
 theorem CaStepLin_surjective {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM) :
     Function.Surjective (CaStepLin M d c D dx r0 rM (ne_of_gt hdx)) :=
@@ -581,7 +581,7 @@ theorem CaStepLin_surjective {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
 /-- Every right-hand side of the vapor one-step linear equation has a
 solution. -/
 theorem CaStep_exists_solution {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     (rhs : Fin (M + 1) → ℝ) :
@@ -591,7 +591,7 @@ theorem CaStep_exists_solution {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
 
 /-- Unique solvability of an affine vapor step. -/
 theorem CaStep_affine_existsUnique {M : ℕ} (hM : 1 ≤ M) {d c D : Grid}
-    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, 0 < d j)
+    {dx r0 rM : ℝ} (hdx : 0 < dx) (hd : ∀ j, j ≤ M → 0 < d j)
     (hDc : ∀ i, i < M → |c i| * dx ≤ D i)
     (hr0 : 0 ≤ r0) (hrM : 0 ≤ rM)
     (rhs : Fin (M + 1) → ℝ) :

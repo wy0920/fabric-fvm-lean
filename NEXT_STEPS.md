@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 1 (repository round 307) / endpoint `red36`:
+State after goal round 2 (repository round 308) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18708 jobs), 858 `FVMNew` `theorem`s and 1073
+- `lake build` succeeds (18710 jobs), 858 `FVMNew` `theorem`s and 1077
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -343,6 +343,17 @@ Under explicit strict diagonal and mesh-Peclet hypotheses,
 at 858; endpoint audit `OK`). The next G1 step is the row-by-row
 identification with `CoupledScheme` and the time recursion, followed by
 discharging the sufficient coefficient inequalities.
+Round 308 (new goal round 2) adds `FVM/Model/CoupledExistence.lean`:
+actual-row identifications, recursive `tSeq/caSeq/wSeq`,
+`coupledScheme_exists_of_conditions`,
+`coupledScheme_unique_on_of_conditions`,
+`coupledScheme_exists_and_unique_of_conditions`, and
+`nonempty_numericalSolution_of_conditions` under the explicit
+`CoupledStepConditions`.  All-Lean theorem count becomes 1077 (+4
+theorems, plus 49 lemmas); full build reports 18710 jobs; endpoint audit
+`OK`; key new theorems depend only on the three standard axioms.
+The next G1 task is discharging `CoupledStepConditions` from the paper
+assumptions or adding the threshold hypotheses explicitly.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
