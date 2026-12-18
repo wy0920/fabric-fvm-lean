@@ -133,6 +133,9 @@ They fall into three groups:
    `abs_sampled_shift_diff_le` bounds the sampled shift by
    `dx|φ'|+M2*dx²/2`, yielding the smoothed bound
    `abs_diffDiv_variable_sub_const_second_le_of_smooth`.
+   `BridgeOperators.fluxDiv_variable_eq` similarly decomposes variable-
+   coefficient `fluxDiv` into `K_j*DeltaX` plus a coefficient-variation
+   correction at the left face.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

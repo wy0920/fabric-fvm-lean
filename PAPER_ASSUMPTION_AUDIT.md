@@ -515,6 +515,11 @@ M2*dx²/2` from `taylor1_bound`) and the smoothed variable-diffDiv bound
 `abs_diffDiv_variable_sub_const_second_le_of_smooth`, with error
 `|K_j|*(M3*dx/3) + LK*(|φ'((j-1)dx)| + M2*dx/2)`.
 
+Round 102 adds `fluxDiv_variable_eq`: for `j ≥ 1`,
+`fluxDiv dx K v j = K_j*DeltaX dx v j + (K_j-K_{j-1})*avg v(j-1)/dx`,
+separating the constant-coefficient centred flux from the coefficient-
+variation correction at the left face.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

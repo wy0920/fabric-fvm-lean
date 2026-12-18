@@ -65,6 +65,18 @@ theorem diffDiv_variable_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (
   field_simp [hdx]
   ring
 
+/-- Variable-coefficient `fluxDiv` decomposed into a constant-coefficient
+centred flux plus a coefficient-variation correction at the left face. -/
+theorem fluxDiv_variable_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    fluxDiv dx K v j
+      = K j * DeltaX dx v j
+        + (K j - K (j - 1)) * avg v (j - 1) / dx := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold fluxDiv avg DeltaX
+  rw [hjm]
+  field_simp [hdx]
+  ring
+
 /-- Residual of the variable-coefficient `diffDiv` against `K_j * φ''`
 bounded by the constant-coefficient Taylor error plus the coefficient-
 variation term. -/
