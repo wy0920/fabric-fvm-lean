@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 241 / 813 theorems）
+# Theorem 1 形式化进度盘点（round 242 / 814 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -757,6 +757,11 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 `|diffDiv dx K (i↦φ(i*dx)) j - K j * φ''(j*dx)|`
 ≤ `|K j|*(M3*dx/3) + |(K j-K(j-1))*(φ(j*dx)-φ((j-1)*dx))|/dx²`。
 第一项用常系数中心二阶 Taylor 界，第二项为系数变差修正。
+
+变系数 diffDiv 的定量界（round 242，新 goal round 100）：
+新增 `abs_diffDiv_variable_sub_const_second_le_of_bounds`：在
+`|K j-K(j-1)|≤LK·dx`、`|φ(jdx)-φ((j-1)dx)|≤G·dx` 下，
+`|diffDiv dx K (i↦φ(i*dx)) j - K j φ''(jdx)| ≤ |K j|·(M3 dx/3) + LK·G`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

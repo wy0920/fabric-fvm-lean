@@ -505,6 +505,11 @@ Round 99 adds `abs_diffDiv_variable_sub_const_second_le`: for
 residual against `K_j*φ''` is bounded by `|K_j|*M3*dx/3` plus the absolute
 coefficient-variation correction term.
 
+Round 100 adds `abs_diffDiv_variable_sub_const_second_le_of_bounds`: under
+`|K_j-K_{j-1}| ≤ LK*dx` and `|φ(j*dx)-φ((j-1)*dx)| ≤ G*dx`, the
+variable-coefficient `diffDiv` residual against `K_j*φ''` is at most
+`|K_j|*(M3*dx/3) + LK*G`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -131,4 +131,48 @@ theorem abs_diffDiv_variable_sub_const_second_le
               * (φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx))| / dx ^ 2 := by
         rw [hterm]
 
+/-- Quantified form of `abs_diffDiv_variable_sub_const_second_le`: if the
+coefficient difference is `O(LK*dx)` and the sampled value difference is
+`O(G*dx)`, the coefficient-variation correction is bounded by `LK*G`. -/
+theorem abs_diffDiv_variable_sub_const_second_le_of_bounds
+    {φ : ℝ → ℝ} {K : Grid} {dx M3 LK G : ℝ}
+    (hdx : 0 < dx) (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx)
+    (hφdiff : |φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)| ≤ G * dx) :
+    |diffDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * iteratedDeriv 2 φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx / 3) + LK * G := by
+  have hbase := abs_diffDiv_variable_sub_const_second_le
+    (φ := φ) (K := K) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have hLK0 : 0 ≤ LK := by
+    by_contra hneg
+    push_neg at hneg
+    have : LK * dx < 0 := mul_neg_of_neg_of_pos hneg hdx
+    linarith [abs_nonneg (K j - K (j - 1)), hKdiff]
+  have hG0 : 0 ≤ G := by
+    by_contra hneg
+    push_neg at hneg
+    have : G * dx < 0 := mul_neg_of_neg_of_pos hneg hdx
+    linarith [abs_nonneg (φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)), hφdiff]
+  have hdx2 : 0 < dx ^ 2 := by positivity
+  have hcorr :
+      |(K j - K (j - 1))
+          * (φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx))| / dx ^ 2
+        ≤ LK * G := by
+    rw [abs_mul]
+    have hnum : |K j - K (j - 1)|
+        * |φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)|
+        ≤ (LK * dx) * (G * dx) :=
+      mul_le_mul hKdiff hφdiff (abs_nonneg _) (mul_nonneg hLK0 hdx.le)
+    calc
+      |K j - K (j - 1)|
+          * |φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)| / dx ^ 2
+          ≤ (LK * dx) * (G * dx) / dx ^ 2 :=
+            div_le_div_of_nonneg_right hnum hdx2.le
+      _ = LK * G := by
+        field_simp [ne_of_gt hdx]
+  linarith [hbase, hcorr]
+
 end FVMNew
