@@ -443,6 +443,9 @@ the six field equalities (`toG2,hM2,hD2nz,hc1,hc2,hc3`), and proves
 
 Round 85 adds extensionality `SampledG2Core.ext` (equality of `toG2` suffices).
 
+Round 86 re-runs the nine-endpoint audit (797 theorems, 0 `sorry`, 0 custom
+axiom, all binder and alias axiom checks `OK`); `VERIFICATION.md` is refreshed.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

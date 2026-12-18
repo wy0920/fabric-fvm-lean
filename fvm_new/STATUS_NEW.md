@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 227 / 797 theorems）
+# Theorem 1 形式化进度盘点（round 228 / 797 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -673,6 +673,10 @@ Section 性质与 exists 加强（round 226，新 goal round 84）：
 Core 外延性（round 227，新 goal round 85）：
 `SampledG2Core.lean` 新增 `@[ext] SampledG2Core.ext`：仅需
 `C.toG2 = D.toG2` 即得 `C = D`（其余 5 个字段都是命题，证明不可区分）。
+
+审计刷新（round 228，新 goal round 86）：
+`verify_endpoints.ps1 -SkipBuild` 再次通过（9 端点、9 alias axioms、
+797 theorems / 0 sorry / 0 axiom）；`VERIFICATION.md` 更新为 round 86。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
