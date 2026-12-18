@@ -421,6 +421,10 @@ Round 79 adds `FVMNew/DiscCoeffsExistence.lean` (`nonempty_discCoeffs`):
 those fields and its sampling identification, not the existence of a
 `DiscCoeffs`.
 
+Round 80 weakens the `exists_exactInteriorData` hypothesis from `2 ≤ M` to
+`1 ≤ M` (the boundary branches `j=0,M` are distinct for `M ≥ 1` and the
+proof never needed `M ≥ 2`); this covers the `M = 1` case as well.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

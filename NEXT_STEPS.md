@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 79 / endpoint `red36`:
+State after goal round 80 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -139,6 +139,8 @@ arbitrary-`hfam` family endpoints.
 Round 79 adds `DiscCoeffsExistence.nonempty_discCoeffs`: `DiscCoeffs` is a
 free 18-function record, hence inhabited (all zero); the real gap is its
 continuous formula/sampling identification.
+Round 80 weakens `exists_exactInteriorData` from `2 ≤ M` to `1 ≤ M`
+(covering the `M = 1` case); the proof never used `M ≥ 2`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

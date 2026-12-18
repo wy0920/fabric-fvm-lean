@@ -68,7 +68,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 1. 连续模型解与连续 PDE 数据（`FVM` 基座只有 H1/H2/H3 声明，无连续解结构）。
 2. 由连续解定义精确数组并证明其残差界；`hfam` 本身可由 `ExactExistence.lean`
-   的 `exists_exactInteriorData` 对任意精确数组吸收进 `R1,R2,R3` 构造。
+   的 `exists_exactInteriorData`（现只需 `1≤M`）对任意精确数组吸收进 `R1,R2,R3` 构造。
    进一步，`SampledG2Family.exists_of_sampledG2` 说明任意 `SampledG2` 加
    `2≤M,D2≠0,c_i≥0,` 公共数组都可补全成 `SampledG2Family`。
 3. 完整构造 `co : DiscCoeffs`（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）。

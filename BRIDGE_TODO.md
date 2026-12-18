@@ -74,7 +74,7 @@ They fall into three groups:
 
 1. **Concrete continuous model data**: the FVM base layer has `Params`,
    `PhysRange`, `H1/H2/H3`, but no continuous PDE solution structure.
-   `ExactExistence.lean` (`exists_exactInteriorData`) shows that for any
+   `ExactExistence.lean` (`exists_exactInteriorData`) shows that for `1 ≤ M` and any
    chosen exact arrays the free residuals `R1,R2,R3` can absorb the
    equations, so `hfam : ExactInteriorData` itself is an **algebraic
    completion**, not an extra existence assumption.  What is still missing

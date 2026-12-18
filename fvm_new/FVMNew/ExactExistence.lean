@@ -87,7 +87,7 @@ noncomputable def exactR3 (p : Params) {M N : ℕ} {dx dt : ℝ} {co : DiscCoeff
         + exactGamCE GamE dTGamE HE Tex Caex k j)
 
 theorem exists_exactInteriorData
-    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} (k : ℕ) (hM2 : 2 ≤ M)
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} (k : ℕ) (hM1 : 1 ≤ M)
     (Tex Caex Wex : ℕ → ℕ → ℝ)
     (CvE epsE epsHE uE KeE DHalfE DwE GamE dTGamE HE GamSExact DnodeE : ℕ → ℝ) :
     ∃ h : ExactInteriorData p M N dx dt co k,
@@ -168,7 +168,7 @@ theorem SampledG2Family.exists_of_sampledG2
     intro k
     obtain ⟨h, hT, hC, hW, hCv, hEp, _⟩ :=
       exists_exactInteriorData (p := p) (M := M) (N := N) (dx := dx) (dt := dt)
-        (co := co) k hM2 Tex Caex Wex
+        (co := co) k (by omega) Tex Caex Wex
         (fun j => sampledCv p G2.Wtot dx dt k j)
         (fun j => sampledEps p G2.Wtilde dx dt k j)
         (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
