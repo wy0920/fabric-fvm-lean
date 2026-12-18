@@ -1,0 +1,54 @@
+# G1 status (after goal round 152)
+
+G1 is the existence/uniqueness of the discrete numerical solution, including
+the radial scheme and the coupled T/Ca/W scheme.  This note records what is
+proved in Lean and what remains open.
+
+## Proved: radial scheme (general Mr)
+
+In `fvm_new/FVM/Model/RadialExistence.lean`, under
+`Mr ≥ 1`, `p.df > 0`, `dr > 0`, `dt > 0`:
+
+* `radialStepLin` is the finite-dimensional linear endomorphism of
+  `(Fin (Mr+1) → ℝ)` encoding one implicit radial step.
+* `radialStepLin_injective` follows from the local maximum principle
+  (`radLap_interior_nonpos`, `radLap_zero_nonpos`) and the homogeneous
+  zero-step theorem `radial_step_zero`.
+* Finite-dimensional `LinearMap.injective_iff_surjective` yields
+  surjectivity, and recursion over time gives:
+  * `radialScheme_exists : ∃ C, RadialScheme p Mr dr dt C`;
+  * `radialScheme_exists_and_unique` combines existence with
+    `radialScheme_unique_on` (two solutions agree on nodes `0..Mr`).
+
+Earlier ingredients in `FVM/Model/Solvability.lean`:
+`tDiag_pos`, `caDiag_pos`, `radLap_interior_nonpos`, `radLap_zero_nonpos`,
+`radial_step_nonpos`, `radLap_neg`, `radial_step_zero`,
+`radLap_sub`, `radOp0_sub`, `radialScheme_unique_on`,
+`radialScheme_exists_one` (special `Mr=1`).
+
+## Proved: reduction of G1 to the coupled scheme
+
+In the same file, under the same radial positivity hypotheses and for
+arbitrary `M,N,dx,dt,dr,co,T0,Ca0,W0`:
+
+* `nonempty_numericalSolution_of_coupled`: a coupled solution with matching
+  initial data plus the radial existence theorem constructs a
+  `NumericalSolution`;
+* `nonempty_numericalSolution_iff_coupled`:
+  `Nonempty NumericalSolution ↔ ∃ T Ca W, CoupledScheme … ∧ CoupledInitial …`.
+
+Thus the radial component is fully discharged.  The remaining G1 task is
+exactly the existence of a coupled T/Ca/W solution (and the `Δt_sol`
+threshold conditions).
+
+## Still open
+
+* Existence of a solution of `CoupledScheme` on
+  `0 ≤ k < N`, `0 ≤ j ≤ M` from `CoupledInitial` (this is now the only
+  missing existence statement in G1).
+* The sufficient diagonal sign conditions recorded in
+  `FVM/Model/Solvability.lean`:
+  `λ ∂_TΓ_ce ≤ 0` (T), `H ≥ 0` (Ca), `ρ(1−ε)/Δt > 0` (W).  The T sign
+  condition is not among (H1)–(H3); it was already recorded as an
+  additional condition in that file, not as a Lean proof failure.
+* `Δt_sol` threshold estimates and the final H1-norm step-size assembly.

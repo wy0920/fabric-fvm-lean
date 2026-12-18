@@ -713,6 +713,10 @@ positivity hypotheses, `Nonempty NumericalSolution` is equivalent to the
 existence of T,Ca,W satisfying `CoupledScheme` and `CoupledInitial`
 (all-Lean count 1039).
 
+Round 153 adds `G1_STATUS.md`, a consolidated statement of what is proved
+for radial G1 and the remaining open coupled-scheme and threshold gap
+(documentation only).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
