@@ -733,6 +733,10 @@ Round 157 adds `W_step_nonpos`, `WOp_neg` and `W_step_zero`: under
 `a j > 0`, `K j ≥ 0`, the homogeneous one-step W problem (with zero old
 layer) has only the zero grid (all-Lean count 1046).
 
+Round 158 adds `WOp_add` and `WOp_smul`: linearity of the W diffusion
+operator `diffDiv dx K v j − divX dx K j * DeltaX dx v j`
+(all-Lean count 1048).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

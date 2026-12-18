@@ -400,6 +400,26 @@ theorem WOp_neg {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j
     diffDiv_sub_divX_mul_DeltaX hdx K v hj]
   ring
 
+theorem WOp_add {dx : ℝ} (hdx : dx ≠ 0) (K : Grid) (A B : Grid) {j : ℕ}
+    (hj : 1 ≤ j) :
+    diffDiv dx K (fun k : ℕ => A k + B k) j
+        - divX dx K j * DeltaX dx (fun k : ℕ => A k + B k) j
+      = (diffDiv dx K A j - divX dx K j * DeltaX dx A j)
+        + (diffDiv dx K B j - divX dx K j * DeltaX dx B j) := by
+  rw [diffDiv_sub_divX_mul_DeltaX hdx K (fun k : ℕ => A k + B k) hj,
+    diffDiv_sub_divX_mul_DeltaX hdx K A hj,
+    diffDiv_sub_divX_mul_DeltaX hdx K B hj]
+  ring
+
+theorem WOp_smul {dx : ℝ} (hdx : dx ≠ 0) (K : Grid) (c : ℝ) (A : Grid) {j : ℕ}
+    (hj : 1 ≤ j) :
+    diffDiv dx K (fun k : ℕ => c * A k) j
+        - divX dx K j * DeltaX dx (fun k : ℕ => c * A k) j
+      = c * (diffDiv dx K A j - divX dx K j * DeltaX dx A j) := by
+  rw [diffDiv_sub_divX_mul_DeltaX hdx K (fun k : ℕ => c * A k) hj,
+    diffDiv_sub_divX_mul_DeltaX hdx K A hj]
+  ring
+
 /-- Homogeneous one-step W problem with zero old layer has only the zero
 new layer (under the positivity assumptions of `W_step_nonpos`). -/
 theorem W_step_zero {M : ℕ} (hM : 1 ≤ M) {dx dt : ℝ}

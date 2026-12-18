@@ -42,6 +42,8 @@ one-step W equations hold (zero old layer), then every node of the new
 layer is zero.  This covers the W component of the single-step kernel;
 constructing the finite-dimensional W step operator and the T/Ca analogue
 remain open.
+Round 158 adds the W operator linearity lemmas `WOp_add`, `WOp_smul`, a
+preparation for packaging the W step as a finite-dimensional linear map.
 
 ## Proved: reduction of G1 to the coupled scheme
 
