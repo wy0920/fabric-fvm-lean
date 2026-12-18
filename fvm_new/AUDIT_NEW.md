@@ -335,6 +335,7 @@ These points are also stated in `README.md`, Section 4.
 | **再消去 `hc7`**：由 `hJ7b 0` 与 `dx²+dt>0` 推出 `0≤c7` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red5` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed5` | proved |
 | **再消去 `hCD`**：由 `hD2b 0` 的左端非负（`l2sq_nonneg`、`hK1s0..`、`epsScale5≥0` 等）与 `D2>0` 推出 `0≤CD` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red6` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed6` | proved |
 | **再消去 `hT1nn`**：由 `Tseq_nonneg` 与 `hEta6` 推出 `∀k,0≤Tseq ... k` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed7` | proved |
+| **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 142 / 698 theorems）
+# Theorem 1 形式化进度盘点（round 143 / 698 theorems）
 
 ## 已闭合的主链
 
@@ -213,3 +213,8 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 
 再消去 `hT1nn`（round 142）：`FVMNew/...VarRed7.lean` 的 `..._var_red7` 由
 `Tseq_nonneg` 与 `hEta6` 推出 `∀k,0≤Tseq ... k`。
+
+最终 endpoint 短名（round 143）：`FVMNew/Theorem1Endpoint.lean` 用
+`alias theorem1_endpoint := theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7`
+提供稳定的最终定理入口名。`hT2k_nn` 不能由 `hT2nn` 推出（部分和为正不推出单项为正），
+因此保留为输入。
