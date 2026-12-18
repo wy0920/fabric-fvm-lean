@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 9 / 仓库 round 315）
+# Theorem 1 形式化进度报告（截至 goal round 10 / 仓库 round 316）
 
 ## 1. 总体状态
 
@@ -8,16 +8,16 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18718 jobs） |
-| `FVMNew` 定理数 | 867 |
-| 全 Lean 定理数（FVM+FVMNew） | 1089 |
+| `lake build` | 成功（18720 jobs） |
+| `FVMNew` 定理数 | 868 |
+| 全 Lean 定理数（FVM+FVMNew） | 1090 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
 | sampledG2Family（M≥2）端点 | 75 binders |
 | sampledG2Family（M≥2, D2≠0）端点 | 74 binders |
 | sampledG2Core（6 字段，hfam 构造）端点 | 75 / 74 binders |
-| 9 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
+| 10 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
 
 以上数字与检查均由 `scripts/verify_endpoints.ps1` 统一审计，最近一次完整运行
 记录在 `VERIFICATION.md`。
@@ -109,11 +109,13 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    G4 的 Taylor 一致性机器已在 `FVM.Consistency`（`time_taylor_data` 等），
    缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。
-6. 主端点的 `M=1`、`D2=0` 分支。
+6. 主端点的 `M=1` 分支已补：`Theorem1OneLe.lean` /
+   `theorem1_endpoint_of_eq_one`（89 binders，`KCa=KW=KD=0`）；`D2=0`
+   分支仍开放。
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（1089 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1090 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。

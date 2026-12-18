@@ -848,6 +848,15 @@ conditional `CoupledSchemeNew` existence/uniqueness on the `SampledG2`
 interface in that special case.  FVMNew theorem count 866→867, all-Lean
 1088→1089; build 18718 jobs; audit `OK`.
 
+Round 316 (goal round 10) adds the `M=1` endpoint branch
+`theorem1_of_exactFamily_red36_of_eq_one` / `theorem1_endpoint_of_eq_one`
+(89 binders) in `FVMNew/Theorem1OneLe.lean`.  At `M=1`,
+`Finset.Ico 1 M = ∅`, so `hdD4,hdDw4,hDivD3,hDivW3` are removed as
+vacuous and `KCa=KW=KD=0` removes `hKCa,hKW,hKD`.  The ten-endpoint audit
+passes with standard axioms only.  FVMNew theorem count 867→868,
+all-Lean 1089→1090; build 18720 jobs.  This closes only the `M=1`
+endpoint branch, not the main H1–H3 or G4/G1-new gaps.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

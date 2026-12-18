@@ -1,6 +1,7 @@
 import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36
 import FVMNew.Theorem1TwoLe
 import FVMNew.Theorem1TwoLeD2ne
+import FVMNew.Theorem1OneLe
 import FVMNew.Theorem1Red36D2ne
 import FVMNew.Theorem1SampledG2
 import FVMNew.Theorem1SampledG2Family
@@ -27,6 +28,11 @@ alias theorem1_endpoint_of_two_le :=
 /-- Conditional `M ≥ 2` and `D2 ≠ 0` endpoint: replaces `hD2pos` by nonvanishing (93 binders). -/
 alias theorem1_endpoint_of_two_le_D2_ne_zero :=
   theorem1_of_exactFamily_red36_of_two_le_D2_ne_zero
+
+/-- Conditional `M = 1` endpoint: removes `hKCa,hKW,hKD` and the four
+vacuous `Ico 1 M` bounds (89 binders). -/
+alias theorem1_endpoint_of_eq_one :=
+  theorem1_of_exactFamily_red36_of_eq_one
 
 /-- Main-endpoint variant: replaces `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0` (96 binders). -/
 alias theorem1_endpoint_D2_ne_zero :=

@@ -241,6 +241,12 @@ They fall into three groups:
    `SampledG2` G1 bounds composed with the frozen-linearization bridge
    yield conditional `CoupledSchemeNew` existence/uniqueness in that
    special case.  FVMNew theorem count 866→867, all-Lean 1088→1089.
+   Round 316 (goal round 10) adds `FVMNew/Theorem1OneLe.lean` and alias
+   `theorem1_endpoint_of_eq_one` (89 binders).  For `M=1` it uses
+   `Finset.Ico 1 M = ∅` to eliminate `hdD4,hdDw4,hDivD3,hDivW3`, sets
+   `KCa=KW=KD=0`, and calls `red36` without `hKCa,hKW,hKD`.  The audit
+   now covers ten endpoints; FVMNew theorem count 867→868, all-Lean
+   1089→1090, build 18720 jobs.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
@@ -346,8 +352,9 @@ They fall into three groups:
    give the analogous W boundary time-space prototypes.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
-6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
-   `M = 1` branch is open, except under the structured `hM2` interface) and
+6. **Degenerate branches**: main endpoint still assumes `1 ≤ M`; the
+   `M = 1` branch is now closed by `theorem1_endpoint_of_eq_one` (89
+   binders), while
    `0 < D2` (the `D2 = 0` branch is open; the `D2 ≠ 0` endpoint excludes it).
    `M1Branch.lean` records that for `M = 1`, `Ico 1 1 = ∅`, the `hD2b`
    `Ksum` contribution vanishes (`M1_hD2b_reduce`), and the `Ico 1 M`
@@ -372,5 +379,5 @@ The structured-interface frontier is saturated: further shrinking the
 explicit binder count by adding fields to `SampledG2Family` would not
 advance the actual end-to-end proof.  Real progress requires constructing
 the missing continuous-solution/exact-family data (items 1–3) and discharging
-the analytic bounds above from H1–H3, or closing the `M = 1` and `D2 = 0`
-branches (item 6).
+the analytic bounds above from H1–H3, or closing the remaining `D2 = 0`
+branch (item 6; `M=1` is closed by round 316).

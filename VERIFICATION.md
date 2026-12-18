@@ -1,4 +1,4 @@
-# Verification record (goal round 9 / repository round 315)
+# Verification record (goal round 10 / repository round 316)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,24 +12,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 315:
+performs all checks below.  On repository round 316:
 
-* `lake build` completed with `Build completed successfully (18718 jobs)`;
+* `lake build` completed with `Build completed successfully (18720 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
-  printed `OK` (binder + axiom audit for nine endpoints).
+  printed `OK` (binder + axiom audit for ten endpoints).
 
-The round-314 snapshot was 18718 jobs and all-Lean count 1088.
+The round-315 snapshot was 18718 jobs and all-Lean count 1089.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18718 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 867 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1089 |
+| `lake build` | `Build completed successfully (18720 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 868 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1090 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
 | binder count `Theorem1TwoLe` | 93 |
 | binder count `Theorem1TwoLeD2ne` | 93 |
+| binder count `Theorem1OneLe` (`M=1`) | 89 |
 | binder count `Theorem1Red36D2ne` | 96 |
 | binder count `Theorem1SampledG2` | 85 |
 | binder count `Theorem1SampledG2Family` | 75 |
@@ -37,7 +38,7 @@ The round-314 snapshot was 18718 jobs and all-Lean count 1088.
 | binder count `Theorem1SampledG2Core` | 75 |
 | binder count `Theorem1SampledG2CoreD2ne` | 74 |
 
-All nine endpoint aliases were checked with `#print axioms` and depend only
+All ten endpoint aliases were checked with `#print axioms` and depend only
 on
 
 ```text
@@ -127,3 +128,10 @@ Round 315 adds
 `FVMNew/G1Sampled.lean`, composing the `SampledG2` G1 bounds with the
 strengthened frozen bridge.  The build remains 18718 jobs and audit
 `OK`; counts become FVMNew 867 / all-Lean 1089.
+
+Round 316 adds the `M=1` endpoint branch in `FVMNew/Theorem1OneLe.lean`
+(alias `FVMNew.theorem1_endpoint_of_eq_one`, 89 binders):
+`theorem1_of_exactFamily_red36_of_eq_one` removes `hKCa,hKW,hKD` and the
+four vacuous `Ico 1 M` bounds by setting `KCa=KW=KD=0`.  The audit now
+checks ten endpoints; build reports 18720 jobs and `OK`; counts become
+FVMNew 868 / all-Lean 1090.
