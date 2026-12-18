@@ -612,6 +612,10 @@ theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 Round 127 adds `abs_dtDiff_at_sub_deriv_le`: the time-Taylor bound at an
 arbitrary layer `k` on the sampled table `m ↦ ψ(m*dt)`.
 
+Round 128 adds `abs_time_plus_spatial_variable_sample_residual_at_le`:
+the fully continuous-coefficient time-space residual prototype at an
+arbitrary time layer `k` and spatial index `j`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

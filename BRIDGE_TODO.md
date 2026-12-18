@@ -183,6 +183,8 @@ They fall into three groups:
    semidiscrete residual prototype.
    `BridgeTaylor.abs_dtDiff_at_sub_deriv_le` states the time-Taylor bound at
    an arbitrary layer `k` (not only layer 0).
+   `abs_time_plus_spatial_variable_sample_residual_at_le` combines it with
+   the continuous-coefficient spatial bound for arbitrary `(k,j)`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

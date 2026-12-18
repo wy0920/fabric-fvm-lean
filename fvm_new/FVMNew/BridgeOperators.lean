@@ -1088,4 +1088,67 @@ theorem abs_time_plus_spatial_variable_sample_residual_le
     exact abs_add_le _ _
   linarith [htri, ht, hs]
 
+/-- Arbitrary-layer version of the continuous-coefficient time-space residual
+prototype. -/
+theorem abs_time_plus_spatial_variable_sample_residual_at_le
+    {ψ φ κ δ : ℝ → ℝ} {dx dt Mtt M2φ M2κ M2δ M3 : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {k : ℕ}
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc ((k : ℝ) * dt) ((k : ℝ) * dt + dt)))
+    (hψM : ∀ s ∈ uIoo ((k : ℝ) * dt) ((k : ℝ) * dt + dt),
+      |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2φ : ∀ y, |iteratedDeriv 2 φ y| ≤ M2φ)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    (hκ : ContDiff ℝ 2 κ)
+    (hM2κ : ∀ y, |iteratedDeriv 2 κ y| ≤ M2κ)
+    (hδ : ContDiff ℝ 2 δ)
+    (hM2δ : ∀ y, |iteratedDeriv 2 δ y| ≤ M2δ)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k j
+        + fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (deriv ψ ((k : ℝ) * dt) + κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)
+            + δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ Mtt * dt / 2
+        + (|κ ((j : ℝ) * dx)| * (M3 * dx ^ 2 / 6)
+          + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+            * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2)
+          + |δ ((j : ℝ) * dx)| * (M3 * dx / 3)
+          + (|deriv δ (((j - 1 : ℕ) : ℝ) * dx)| + M2δ * dx / 2)
+            * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2)) := by
+  have ht := abs_dtDiff_at_sub_deriv_le
+    (ψ := ψ) (dt := dt) (Mtt := Mtt) hdt (k := k) hψ1 hψc hψM
+  have htj : dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k j
+      = dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0 := rfl
+  rw [htj]
+  have hs := abs_spatial_variable_sample_operator_sub_le
+    (φ := φ) (κ := κ) (δ := δ) (dx := dx) (M2φ := M2φ)
+    (M2κ := M2κ) (M2δ := M2δ) (M3 := M3)
+    hdx hφ hM2φ hM3 hκ hM2κ hδ hM2δ hj
+  let A := dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+  let A0 := deriv ψ ((k : ℝ) * dt)
+  let B := fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+      (fun i : ℕ => φ ((i : ℝ) * dx)) j
+  let C := diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+      (fun i : ℕ => φ ((i : ℝ) * dx)) j
+  let B0 := κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)
+  let C0 := δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx)
+  have htri : |A + B + C - (A0 + B0 + C0)|
+      ≤ |A - A0| + |B + C - (B0 + C0)| := by
+    have heq : A + B + C - (A0 + B0 + C0) = (A - A0) + (B + C - (B0 + C0)) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  have hA : |A - A0| ≤ Mtt * dt / 2 := ht
+  have hBC : |B + C - (B0 + C0)|
+      ≤ |κ ((j : ℝ) * dx)| * (M3 * dx ^ 2 / 6)
+        + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+          * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2)
+        + |δ ((j : ℝ) * dx)| * (M3 * dx / 3)
+        + (|deriv δ (((j - 1 : ℕ) : ℝ) * dx)| + M2δ * dx / 2)
+          * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2) := hs
+  linarith [htri, hA, hBC]
+
 end FVMNew
