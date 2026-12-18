@@ -411,6 +411,7 @@ These points are also stated in `README.md`, Section 4.
 | **D2=0 时间差逐点消失**：`dtDiff_eq_zero_of_hD2b_D2_zero`（`dtDiff dt (hfam 0).Tex/Caex/Wex 0 j=0`，`j≤M`） | `dtDiff_eq_zero_of_hD2b_D2_zero` | `D2ZeroBranch` | proved |
 | **全时间层参数化**：`l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero`（任意 k） | `l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero` | `D2ZeroBranch` | proved |
 | **全时间层 D2=0 时间差消失**：`dtDiff_eq_zero_all_of_hD2b_D2_zero`（∀k,j≤M） | `dtDiff_eq_zero_all_of_hD2b_D2_zero` | `D2ZeroBranch` | proved |
+| **全量验证记录**：新增 `VERIFICATION.md`，记录完整 audit 命令、782 theorems、96/93/93/96/85/75/74、7 alias axioms 与审计边界 | — | `VERIFICATION.md` | documentation |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

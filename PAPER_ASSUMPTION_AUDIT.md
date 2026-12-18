@@ -362,6 +362,10 @@ and proves `dtDiff_eq_zero_all_of_hD2b_D2_zero`: if `hD2b k` holds for all
 all `k` and `j ≤ M`.  Thus `D2 = 0` forces the exact sequences to be time
 independent at every layer.
 
+Round 68 records the full reproducible endpoint audit (build, binder counts,
+theorem count, `sorry`/axiom counts, `#print axioms` for all seven aliases)
+in `VERIFICATION.md`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

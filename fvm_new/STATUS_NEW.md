@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 209 / 782 theorems）
+# Theorem 1 形式化进度盘点（round 210 / 782 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -572,6 +572,11 @@ D2=0 时间差 `l2sq` 消失（round 207，新 goal round 65）：
 `D2=0`、`2≤M`、`c1,c2,c3≠0` 且 `hdKe6/hdD6/hdDw6`，则
 `dtDiff dt (hfam k).Tex k j = 0`（及 Caex/Wex）对所有 `k`、`j≤M` 成立。
 即 D2=0 会迫使精确解在全部时间层的时间差为零（精确解时间常数）。
+
+全量验证记录（round 210，新 goal round 68）：
+`scripts/verify_endpoints.ps1` 完整运行（含 `lake build`、7 端点 binder 数、
+定理数、sorry/axiom、7 个 alias 的 `#print axioms`）通过并输出 `OK`；
+新增 `VERIFICATION.md` 记录命令、结果与审计边界。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
