@@ -320,6 +320,7 @@ These points are also stated in `README.md`, Section 4.
 | **无 `h7` 版全槽位包装**：用 `h7_of_J7_le_const_l_te` 替换 `h7` 假设（新增 `hJ7b : ∀k≤l, |J7 k|≤c7(Δx²+Δt)`、`hT2nn`、`hTe_succ`） | `theorem1_of_exactFamily_allSlots_no_h7` | `Theorem1AllSlotsNoH7` | proved |
 | **无 `h7`/无 `h6` 版全槽位包装**：用 `h6_of_J6_le_ledger_C6seq` 替换 `h6` 假设（新增 `hEta6` 与 `dKe/dD/dDw/dDn/dDnM` 的逐层平方界） | `theorem1_of_exactFamily_allSlots_no_h7_h6` | `Theorem1AllSlotsNoH7H6` | proved |
 | **无 `h7`/`h6` 且 `hT2le` 点态化**：用 `hT2pw : T2 k≤Tseq k` 经 `hT2le_of_pointwise_le` 推出 `hT2le` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2` | `Theorem1AllSlotsNoH7H6T2` | proved |
+| **再消去 `h4`**：用 `h4_of_J4_le_ledger` 从 `dAT/dBCa/dDCa/dDwW` 的平方界推出 `h4` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4` | `Theorem1AllSlotsNoH7H6T2H4` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -355,7 +356,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 683 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 684 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
