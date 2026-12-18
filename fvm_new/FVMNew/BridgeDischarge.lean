@@ -103,4 +103,19 @@ theorem H2.hepslowT_of_sampled_eps {p : Params} {R : PhysRange}
   simp only [sampledEps]
   exact H2.sample_eps_ge h2 (hWle k j)
 
+/-- `hwW`-style lower bound (`1 ≤ co.Dw k i`) from the sampled-`Dw`
+identification, assuming the sampled `Dw` lower bound is at least `1`. -/
+theorem H2.hwW_of_sampled_Dw {p : Params} {R : PhysRange}
+    {Wtot Wtilde : ℝ → ℝ → ℝ} (h2 : FVM.H2 p R Wtot Wtilde)
+    {M N : ℕ} {co : DiscCoeffs M N} {dx dt : ℝ}
+    (hcoDw : co.Dw = sampledDw p Wtilde dx dt)
+    (hDwmin1 : 1 ≤ h2.Dwmin)
+    (hWmem : ∀ k i, i ∈ Finset.range M → sample2 Wtilde dx dt k i ∈ FVM.OmegaW R) :
+    ∀ k, ∀ i ∈ Finset.range M, 1 ≤ co.Dw k i := by
+  intro k i hi
+  have heq := congrFun (congrFun hcoDw k) i
+  rw [heq]
+  simp only [sampledDw]
+  exact le_trans hDwmin1 (H2.sample_Dw_ge h2 (hWmem k i hi))
+
 end FVMNew

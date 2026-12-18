@@ -234,6 +234,10 @@ Round 44 adds two more conditional discharges in the same file:
 (from `co.eps = sampledEps`, `epsMinT = FVM.epsMin p R`, and sampled
 `Wtilde ≤ W_max + δ`).
 
+Round 45 adds `H2.hwW_of_sampled_Dw`: from `co.Dw = sampledDw`, the
+auxiliary bound `1 ≤ h2.Dwmin`, and `Ω_W` membership of sampled `Wtilde`,
+it derives `1 ≤ co.Dw k i` on `i ∈ range M`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

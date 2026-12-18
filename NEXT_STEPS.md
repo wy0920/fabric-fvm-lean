@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 44 / endpoint `red36`:
+State after goal round 45 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18672 jobs), 760 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18672 jobs), 761 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -41,6 +41,8 @@ sampling bridge: `H2.hWepsT_of_sampled_eps` and
 Round 44 adds `H2.hCvT_of_sampled_Cv` and
 `H2.hepslowT_of_sampled_eps` (conditional on `co.Cv = sampledCv` /
 `co.eps = sampledEps`, `CminT = h2.Cmin`, `epsMinT = FVM.epsMin p R`).
+Round 45 adds `H2.hwW_of_sampled_Dw` (conditional on
+`co.Dw = sampledDw`, `1 ≤ h2.Dwmin`, and sampled `Wtilde ∈ Ω_W`).
 It is not yet connected to the 96 endpoint inputs.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
