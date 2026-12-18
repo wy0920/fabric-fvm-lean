@@ -162,6 +162,8 @@ They fall into three groups:
    estimate without a coefficient Lipschitz assumption.
    `abs_spatial_variable_operator_sub_le_noLip` combines it with the
    non-Lipschitz `diffDiv` decomposition into a full spatial residual bound.
+   `abs_diffDiv_const_sub_second_le` specializes the diffusion bound to
+   constant coefficient `d`: `|d|*M3*dx/3`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

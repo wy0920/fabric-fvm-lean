@@ -97,6 +97,33 @@ theorem diffDiv_variable_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (
   field_simp [hdx]
   ring
 
+/-- Constant-coefficient diffusion estimate: the `M3*dx/3` bound scaled by
+`|d|` (with no coefficient-variation term). -/
+theorem abs_diffDiv_const_sub_second_le
+    {φ : ℝ → ℝ} {d dx M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - d * iteratedDeriv 2 φ ((j : ℝ) * dx)|
+      ≤ |d| * (M3 * dx / 3) := by
+  rw [diffDiv_const (ne_of_gt hdx) (fun i : ℕ => φ ((i : ℝ) * dx)) hj]
+  have h := abs_centralSecondDiff_sub_iteratedDeriv_two_le
+    (φ := φ) (x := (j : ℝ) * dx) (dx := dx) (M3 := M3) hdx hφ hM
+  have hcastp : ((j + 1 : ℕ) : ℝ) * dx = (j : ℝ) * dx + dx := by push_cast; ring
+  have hcastm : ((j - 1 : ℕ) : ℝ) * dx = (j : ℝ) * dx - dx := by
+    rw [Nat.cast_sub hj]
+    norm_num
+    ring
+  rw [hcastp, hcastm]
+  have hfac : d * (φ ((j : ℝ) * dx + dx) - 2 * φ ((j : ℝ) * dx)
+        + φ ((j : ℝ) * dx - dx)) / dx ^ 2
+      - d * iteratedDeriv 2 φ ((j : ℝ) * dx)
+      = d * (((φ ((j : ℝ) * dx + dx) - 2 * φ ((j : ℝ) * dx)
+        + φ ((j : ℝ) * dx - dx)) / dx ^ 2) - iteratedDeriv 2 φ ((j : ℝ) * dx)) := by ring
+  rw [hfac, abs_mul]
+  exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
+
 /-- Variable-coefficient `fluxDiv` decomposed into a constant-coefficient
 centred flux plus a coefficient-variation correction at the left face. -/
 theorem fluxDiv_variable_eq {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j) :

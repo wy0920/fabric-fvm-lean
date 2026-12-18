@@ -573,6 +573,9 @@ Round 117 adds `abs_spatial_variable_operator_sub_le_noLip`: the combined
 spatial variable-coefficient residual bound without Lipschitz assumptions,
 keeping both coefficient-variation terms explicit.
 
+Round 118 adds `abs_diffDiv_const_sub_second_le`: for constant coefficient
+`d`, `|diffDiv − d*φ''| ≤ |d|*M3*dx/3` (no coefficient-variation term).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

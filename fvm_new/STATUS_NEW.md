@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 258 / 831 theorems）
+# Theorem 1 形式化进度盘点（round 259 / 832 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -841,6 +841,10 @@ divX(avg)=DeltaX（round 256，新 goal round 115）：
 无 Lipschitz 空间联合残差界（round 258，新 goal round 117）：
 新增 `abs_spatial_variable_operator_sub_le_noLip`：把无 Lipschitz 的乘积型
 flux 界与无 Lipschitz 的 diffDiv 分解界合并，系数变差项保持显式。
+
+常系数扩散界（round 259，新 goal round 118）：
+新增 `abs_diffDiv_const_sub_second_le`：
+`|diffDiv dx (fun _=>d) (i↦φ(i*dx)) j - d φ''(jdx)| ≤ |d|*(M3 dx/3)`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
