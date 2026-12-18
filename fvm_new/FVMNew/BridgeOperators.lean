@@ -175,4 +175,54 @@ theorem abs_diffDiv_variable_sub_const_second_le_of_bounds
         field_simp [ne_of_gt hdx]
   linarith [hbase, hcorr]
 
+/-- First-order Taylor bound for a sampled forward difference:
+`|φ(x+dx)-φ x| ≤ dx*|φ'(x)| + M2*dx²/2`. -/
+theorem abs_sampled_shift_diff_le
+    {φ : ℝ → ℝ} {x dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |φ (x + dx) - φ x| ≤ dx * |deriv φ x| + M2 * dx ^ 2 / 2 := by
+  have hsmooth : ∀ y, ContDiffAt ℝ 1 φ y := by
+    intro y
+    exact (hφ.contDiffAt (x := y)).of_le (by norm_num)
+  have h := taylor1_bound (f := φ) (x₀ := x) (x := x + dx) (M := M2)
+    (by linarith [hdx]) hsmooth hφ.contDiffOn (fun y _ => hM2 y)
+  rw [show x + dx - x = dx by ring, abs_of_pos hdx] at h
+  have htri : |φ (x + dx) - φ x|
+      ≤ |φ (x + dx) - (φ x + dx * deriv φ x)| + |dx * deriv φ x| := by
+    have heq : φ (x + dx) - φ x
+        = (φ (x + dx) - (φ x + dx * deriv φ x)) + dx * deriv φ x := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  rw [abs_mul, abs_of_pos hdx] at htri
+  linarith [htri, h]
+
+/-- The quantified variable-coefficient bound with `G` expanded into the
+one-step derivative and second-derivative Taylor terms. -/
+theorem abs_diffDiv_variable_sub_const_second_le_of_smooth
+    {φ : ℝ → ℝ} {K : Grid} {dx M2 M3 LK : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx) :
+    |diffDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * iteratedDeriv 2 φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx / 3)
+        + LK * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2) := by
+  have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
+  have hshift := abs_sampled_shift_diff_le
+    (φ := φ) (x := ((j - 1 : ℕ) : ℝ) * dx) (dx := dx) (M2 := M2) hdx hφ2 hM2
+  have hxeq : ((j - 1 : ℕ) : ℝ) * dx + dx = (j : ℝ) * dx := by
+    rw [Nat.cast_sub hj]
+    norm_num
+    ring
+  rw [hxeq] at hshift
+  have hG : |φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx)|
+      ≤ (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2) * dx := by
+    have heq : dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2
+        = (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2) * dx := by ring
+    linarith [hshift]
+  exact abs_diffDiv_variable_sub_const_second_le_of_bounds hdx hφ hM3 hj hKdiff hG
+
 end FVMNew

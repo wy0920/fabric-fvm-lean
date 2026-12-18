@@ -130,6 +130,9 @@ They fall into three groups:
    With `|K_j-K_{j-1}| ≤ LK*dx` and `|φ(j*dx)-φ((j-1)*dx)| ≤ G*dx`, the
    quantified form `abs_diffDiv_variable_sub_const_second_le_of_bounds`
    gives the clean bound `|K_j|*M3*dx/3 + LK*G`.
+   `abs_sampled_shift_diff_le` bounds the sampled shift by
+   `dx|φ'|+M2*dx²/2`, yielding the smoothed bound
+   `abs_diffDiv_variable_sub_const_second_le_of_smooth`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

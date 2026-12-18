@@ -510,6 +510,11 @@ Round 100 adds `abs_diffDiv_variable_sub_const_second_le_of_bounds`: under
 variable-coefficient `diffDiv` residual against `K_j*φ''` is at most
 `|K_j|*(M3*dx/3) + LK*G`.
 
+Round 101 adds `abs_sampled_shift_diff_le` (`|φ(x+dx)-φ x| ≤ dx|φ'(x)| +
+M2*dx²/2` from `taylor1_bound`) and the smoothed variable-diffDiv bound
+`abs_diffDiv_variable_sub_const_second_le_of_smooth`, with error
+`|K_j|*(M3*dx/3) + LK*(|φ'((j-1)dx)| + M2*dx/2)`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
