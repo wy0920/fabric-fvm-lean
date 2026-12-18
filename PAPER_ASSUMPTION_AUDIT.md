@@ -203,6 +203,9 @@ Round 38 adds sampled coefficient array definitions `sampledCv`, `sampledKe`,
 `sampledDw`, `sampledEps` and the sampled epsilon lower bound
 `H2.sample_eps_ge`.
 
+Round 39 adds the sampled pointwise bounds `H2.sample_u_bound` and
+`H2.sample_lam_bound`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -142,6 +142,22 @@ theorem H2.sample_eps_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ
     FVM.epsMin p R ≤ FVM.eps p (sample2 Wtilde dx dt k j) :=
   h2.eps_ge hw
 
+/-- H2 pointwise bound on the sampled `u` coefficient. -/
+theorem H2.sample_u_bound {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L)
+    (ht0 : 0 ≤ k * dt) (htL : k * dt ≤ p.Te) :
+    |p.u (j * dx) (k * dt)| ≤ h2.u_max :=
+  h2.u_bound (j * dx) (k * dt) hx0 hxL ht0 htL
+
+/-- H2 pointwise bound on the sampled `λ` coefficient. -/
+theorem H2.sample_lam_bound {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L)
+    (ht0 : 0 ≤ k * dt) (htL : k * dt ≤ p.Te) :
+    |p.lam (j * dx) (k * dt)| ≤ h2.lam_max :=
+  h2.lam_bound (j * dx) (k * dt) hx0 hxL ht0 htL
+
 /-- H3 Lipschitz bound for two sampled `W_eq` values. -/
 theorem H3.sample_Weq_lip {p : Params} {R : PhysRange}
     (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
