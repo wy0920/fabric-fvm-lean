@@ -48,7 +48,7 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 147 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 141 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 mention `H1`, `H2`, or `H3`.  One qualification: the older module
 `FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
 `FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
@@ -60,11 +60,11 @@ Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"147 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 147 hypotheses from H1–H3 and the exact/
+"141 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 141 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 147 binders by provenance (case-sensitive count)
+## 3. The 141 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
@@ -72,7 +72,7 @@ discrete solution premises.
 | B. initial/energy compatibility | 3 | `hEnn, hHnn, hY0` | should be derived from H1 + exact/discrete initial data, not new assumptions |
 | C. proof-choice constants / smallness conditions | 22 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 34 | see §4 | inline/rewrite; no analytic content |
-| E. consequences still to derive from H1–H3 and definitions | 81 | see §5 | **main remaining mathematical work** |
+| E. consequences still to derive from H1–H3 and definitions | 75 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
 
@@ -103,15 +103,16 @@ hCvareq, hradT, hT2eq
 They should be discharged by unfolding/choosing the sequence definitions
 (`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
 
-## 5. Consequences still to derive (81)
+## 5. Consequences still to derive (75)
 
 Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
 `...Red9`), `hgradT,hgradC,hgradW` (from the same weight bounds by unfolding
 `gradT/gradC/gradW`, in `...Red10`), and `heps1` (from `heps6`, in
 `...Red11`).  Round 3 (red12) additionally identified `Rf := p.Rf`,
 `eps0T := p.eps0`, and derived `hRf`, `heps0T`, `hrhoT` from the
-`FVM.Params` positivity fields.  The remaining counts below are after these
-removals.
+`FVM.Params` positivity fields.  Round 4 (red13) set `cTv,cCv,cWv := 1` and
+derived `hcTv0,hcCv0,hcWv0` (trivial) and `hlT1,hlC1,hlW1` (from
+`hwT,hwC,hwW`).  The remaining counts below are after these removals.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -174,11 +175,10 @@ These are lower/upper bounds for coefficients entering the `hTseq` reduction;
 they are expressed through chosen constants (`CminT`, etc) but their
 mathematical content is H2/H3 positivity and boundedness.
 
-### 5.8 hvar coefficient-variation bounds (21)
+### 5.8 hvar coefficient-variation bounds (15)
 
-`hvT, hvC, hvW, hvbT0, hvbTM, hvbC0, hvbCM, hcTv0, hcCv0, hcWv0,
-hcBT0, hcBTM, hcBC0, hcBCM, hlT1, hlC1, hlW1, hlbT01, hlbTM1,
-hlbC01, hlbCM1`
+`hvT, hvC, hvW, hvbT0, hvbTM, hvbC0, hvbCM,
+hcBT0, hcBTM, hcBC0, hcBCM, hlbT01, hlbTM1, hlbC01, hlbCM1`
 
 The coefficient time-variation bounds used by
 `hvar_of_coeff_time_bounds`.  They should follow from the C²/C³ regularity
@@ -241,7 +241,7 @@ from the energy absorption step (lines 929–948), not assumed.
 - **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
   `Rf,eps0T` are identified with `FVM.Params` fields in red12);
-  81 binders are consequences that still need to be proved from H1–H3;
+  75 binders are consequences that still need to be proved from H1–H3;
   22 are proof-choice constants/smallness conditions; 34 are pure definition
   equalities; 3 are initial-energy compatibility conditions.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
