@@ -248,7 +248,8 @@ The current exact list of all 96 explicit hypothesis binders of
 Recount with `pwsh scripts/audit_binder_count.ps1 <wrapper-file>`.
 The 85 binders of the conditional `theorem1_endpoint_of_sampledG2` are in
 [SAMPLEDG2_BINDERS.txt](SAMPLEDG2_BINDERS.txt); `scripts/verify_endpoints.ps1`
-checks all wrapper binder counts, theorem count, and `sorry`/custom-axiom counts.
+checks all wrapper binder counts, theorem count, `sorry`/custom-axiom counts,
+and the `#print axioms` list of all seven endpoint aliases.
 The 75 binders of the conditional `theorem1_endpoint_of_sampledG2Family` are in
 [SAMPLEDG2FAMILY_BINDERS.txt](SAMPLEDG2FAMILY_BINDERS.txt).
 The 74 binders of `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` are in

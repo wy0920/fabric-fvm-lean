@@ -1,9 +1,9 @@
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$SkipAxioms)
 
 # Endpoint audit helper for the FVMNew Theorem-1 formalization.
 # Run from anywhere:  pwsh scripts/verify_endpoints.ps1
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $fvm = Join-Path $root 'fvm_new'
 $audit = Join-Path $PSScriptRoot 'audit_binder_count.ps1'
@@ -32,6 +32,38 @@ $sorryCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '\b
 $axiomCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '^\s*axiom\s' | Measure-Object).Count
 Write-Output ("theorems=" + $theoremCount + " sorry=" + $sorryCount + " custom_axioms=" + $axiomCount)
 if ($sorryCount -ne 0 -or $axiomCount -ne 0) { exit 3 }
+
+$aliases = @(
+    'FVMNew.theorem1_endpoint',
+    'FVMNew.theorem1_endpoint_of_two_le',
+    'FVMNew.theorem1_endpoint_of_two_le_D2_ne_zero',
+    'FVMNew.theorem1_endpoint_D2_ne_zero',
+    'FVMNew.theorem1_endpoint_of_sampledG2',
+    'FVMNew.theorem1_endpoint_of_sampledG2Family',
+    'FVMNew.theorem1_endpoint_of_sampledG2Family_D2_ne_zero'
+)
+
+if (-not $SkipAxioms) {
+    $tmpLean = Join-Path $fvm 'tmp_verify_axioms.lean'
+    $axLog = Join-Path $fvm 'tmp_verify_axioms.log'
+    $lines = @('import FVMNew')
+    foreach ($a in $aliases) { $lines += ('#print axioms ' + $a) }
+    [IO.File]::WriteAllText($tmpLean, (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
+    Push-Location $fvm
+    try {
+        & (Join-Path $env:USERPROFILE '.elan\bin\lake.exe') env lean $tmpLean *> $axLog
+        if ($LASTEXITCODE -ne 0) { Write-Output 'AXIOM_CHECK_FAILED'; exit 5 }
+        $axOut = Get-Content $axLog | Where-Object { $_ -match 'depends on axioms' }
+        if ($axOut.Count -ne $aliases.Count) { Write-Output ('AXIOM_COUNT_MISMATCH ' + $axOut.Count); exit 5 }
+        foreach ($line in $axOut) { Write-Output $line }
+        if ($axOut | Where-Object { $_ -notmatch '\[propext, Classical.choice, Quot.sound\]' }) {
+            Write-Output 'UNEXPECTED_AXIOMS'; exit 5
+        }
+    } finally {
+        Pop-Location
+        Remove-Item $tmpLean, $axLog -ErrorAction SilentlyContinue
+    }
+}
 
 if (-not $SkipBuild) {
     Push-Location $fvm

@@ -322,6 +322,10 @@ setup, plus the missing continuous solution, `ExactInteriorData` and
 `DiscCoeffs` construction, G1/G4, final norm assembly and the `M=1`,
 `D2=0` branches.
 
+Round 60 extends `scripts/verify_endpoints.ps1` with an automated
+`#print axioms` check for all seven endpoint aliases; all report
+`[propext, Classical.choice, Quot.sound]`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

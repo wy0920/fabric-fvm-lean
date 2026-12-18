@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 201 / 772 theorems）
+# Theorem 1 形式化进度盘点（round 202 / 772 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -527,6 +527,10 @@ D2ne family 端点删除 `hD2ne` binder，负分支以 `{hG2F with hD2nz := …}
 `hfam` 的 `ExactInteriorData` 构造、`DiscCoeffs` 的完整构造、G1/G4、
 最终范数装配和 `M=1`/`D2=0` 分支。结论：结构化接口前沿已饱和，
 下一步需要真实桥接构造而非继续打包假设。
+
+端点审计脚本扩展（round 202，新 goal round 60）：
+`scripts/verify_endpoints.ps1` 新增自动 `#print axioms` 检查（7 个 alias），
+确认全部仅依赖 `[propext, Classical.choice, Quot.sound]`；运行通过。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

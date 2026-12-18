@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 59 / endpoint `red36`:
+State after goal round 60 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -84,6 +84,8 @@ their binder counts and structured-interface fields (with the honesty note
 that these are not unrolled-assumption reductions).
 Round 59 adds `BRIDGE_TODO.md`, the concrete missing-piece list for a true
 end-to-end proof; the structured-interface frontier is saturated.
+Round 60 extends `scripts/verify_endpoints.ps1` with automated
+`#print axioms` checks for all seven endpoint aliases.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
