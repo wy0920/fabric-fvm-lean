@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 69 / endpoint `red36`:
+State after goal round 70 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -109,6 +109,9 @@ axioms) successfully and records it in `VERIFICATION.md`.
 Round 69 adds `M1Branch.lean`: for `M = 1`, `Ico 1 1 = ∅`, the `hD2b`
 `Ksum` contribution vanishes (`M1_hD2b_reduce`), and the `Ico 1 M` bounds
 become vacuous.
+Round 70 re-runs the full endpoint audit after the M=1 additions:
+786 theorems, 18686 jobs, all seven endpoints and axioms pass; `VERIFICATION.md`
+is updated to this snapshot.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

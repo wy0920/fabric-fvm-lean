@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 211 / 786 theorems）
+# Theorem 1 形式化进度盘点（round 212 / 786 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -583,6 +583,10 @@ M=1 分支基本事实（round 211，新 goal round 69）：
 `range_one_eq_singleton`，以及 `M1_hD2b_reduce`（M=1 时 `hD2b` 的
 `Ico 1 M` 项消失，不等式等价于 `A ≤ CD*D2`）。说明 M=1 分支中
 `hDivD3/hDivW3/hdD4/hdDw4` 的约束为空、`hD2b` 不提供 Ksum 约束。
+
+当前审计刷新（round 212，新 goal round 70）：
+在 M=1 分支文件后重新完整运行 `verify_endpoints.ps1`（build + 7 端点 +
+axioms），结果 `OK`；`VERIFICATION.md` 更新为 786 theorems / 18686 jobs。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
