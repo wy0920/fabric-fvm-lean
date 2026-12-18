@@ -107,6 +107,8 @@ They fall into three groups:
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
    FVMNew `dxDiff` form.
+   `BridgeTaylor.diffDiv_const` rewrites constant-coefficient `diffDiv` as
+   the three-point central second difference over `dx²`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

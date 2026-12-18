@@ -464,6 +464,10 @@ Round 90 adds `abs_dxDiff_sub_deriv_le`: the spatial one-sided Taylor
 remainder bound in FVMNew `dxDiff` form on the sampled grid `i ↦ ψ(i*dx)`,
 with the same `M2*dx/2` coefficient.
 
+Round 91 adds `BridgeTaylor.diffDiv_const`: for `j ≥ 1`,
+`diffDiv dx (fun _ => K) v j = K * (v(j+1) - 2*v j + v(j-1)) / dx^2`,
+the exact three-point central second-difference identity.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

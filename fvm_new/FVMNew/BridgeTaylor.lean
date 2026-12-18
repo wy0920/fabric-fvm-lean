@@ -49,4 +49,15 @@ theorem abs_dxDiff_sub_deriv_le {ψ : ℝ → ℝ} {dx M2 R : ℝ} (hdx : 0 < dx
   rw [hdiff]
   exact hj
 
+/-- Constant-coefficient `diffDiv` is the three-point central second
+difference times `K` (for interior index `j ≥ 1`). -/
+theorem diffDiv_const {dx K : ℝ} (hdx : dx ≠ 0) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    diffDiv dx (fun _ => K) v j
+      = K * (v (j + 1) - 2 * v j + v (j - 1)) / dx ^ 2 := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold diffDiv divX dxDiff
+  simp only [hjm]
+  field_simp [hdx]
+  ring
+
 end FVMNew

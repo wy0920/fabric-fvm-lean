@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 232 / 800 theorems）
+# Theorem 1 形式化进度盘点（round 233 / 801 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -702,6 +702,11 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 `i ↦ ψ(i*dx)` 有
 `|dxDiff dx ... j - deriv ψ (j*dx)| ≤ M2*dx/2`。与 `abs_dtDiff_sub_deriv_le`
 构成时间/空间一阶 Taylor 余项的 FVMNew 算子形式。
+
+常系数 diffDiv 恒等式（round 233，新 goal round 91）：
+`BridgeTaylor.lean` 新增 `diffDiv_const`：对 `j≥1`，
+`diffDiv dx (fun _=>K) v j = K*(v(j+1)-2v j+v(j-1))/dx²`。
+这给出 `diffDiv` 与三点中心二阶差分的精确恒等式，为下一步二阶 Taylor 界铺路。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
