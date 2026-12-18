@@ -665,6 +665,9 @@ Round 140 adds `abs_boundary_W_zero_residual_le` and
 prototypes (time difference + boundary diffusion flux), matching
 `hWb0`/`hWbM`.
 
+Round 141 re-runs the nine-endpoint audit after these prototypes (858
+theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

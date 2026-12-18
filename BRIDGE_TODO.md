@@ -1,6 +1,6 @@
 # Theorem 1 bridge: what is still missing for end-to-end
 
-This is the honest gap list after goal round 129.  No Lean proof failure or
+This is the honest gap list after goal round 141.  No Lean proof failure or
 conflict with the paper has been found; the main theorem is a conditional
 weighted-energy result.
 

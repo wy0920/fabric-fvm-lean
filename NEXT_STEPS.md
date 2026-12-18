@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 140 / endpoint `red36`:
+State after goal round 141 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -267,6 +267,8 @@ Round 139 adds `abs_boundary_T_pred_residual_le`: its right-boundary
 `dxDiff (j-1)` version.
 Round 140 adds the W-equation boundary time-space prototypes
 `abs_boundary_W_zero_residual_le` and `abs_boundary_W_pred_residual_le`.
+Round 141 re-runs the nine-endpoint audit after these prototypes (858
+theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
