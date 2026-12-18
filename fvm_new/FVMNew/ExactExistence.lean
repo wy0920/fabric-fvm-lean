@@ -160,7 +160,8 @@ theorem SampledG2Family.exists_of_sampledG2
     (Tex Caex Wex : ℕ → ℕ → ℝ) :
     ∃ F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3
         D2 Tex Caex Wex,
-      F.toG2 = G2 := by
+      F.toG2 = G2 ∧ F.hM2 = hM2 ∧ F.hD2nz = hD2nz ∧
+      F.hc1 = hc1 ∧ F.hc2 = hc2 ∧ F.hc3 = hc3 := by
   have hspec : ∀ k, ∃ h : ExactInteriorData p M N dx dt co k,
       h.Tex = Tex ∧ h.Caex = Caex ∧ h.Wex = Wex ∧
       h.CvE = (fun j => sampledCv p G2.Wtot dx dt k j) ∧
@@ -193,6 +194,6 @@ theorem SampledG2Family.exists_of_sampledG2
     hc1 := hc1
     hc2 := hc2
     hc3 := hc3
-  }, rfl⟩
+  }, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end FVMNew

@@ -59,7 +59,21 @@ theorem SampledG2Core.family_toG2 {p : Params} {M N : ℕ} {dx dt : ℝ}
     (C : SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2)
     (Tex Caex Wex : ℕ → ℕ → ℝ) :
     (C.family Tex Caex Wex).toG2 = C.toG2 :=
-  Classical.choose_spec
+  (Classical.choose_spec
+    (SampledG2Family.exists_of_sampledG2 C.toG2 C.hM2 C.hD2nz C.hc1 C.hc2 C.hc3 Tex Caex Wex)).1
+
+/-- `SampledG2Core.family` is a section of the projection `toCore`: forgetting
+the constructed family fields recovers the original six-field core. -/
+theorem SampledG2Core.toCore_family {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    (C : SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2)
+    (Tex Caex Wex : ℕ → ℕ → ℝ) :
+    (C.family Tex Caex Wex).toCore = C := by
+  rcases Classical.choose_spec
     (SampledG2Family.exists_of_sampledG2 C.toG2 C.hM2 C.hD2nz C.hc1 C.hc2 C.hc3 Tex Caex Wex)
+    with ⟨h1, h2, h3, h4, h5, h6⟩
+  simp only [SampledG2Family.toCore]
+  unfold SampledG2Core.family
+  rw [h1, h2, h3, h4, h5, h6]
 
 end FVMNew

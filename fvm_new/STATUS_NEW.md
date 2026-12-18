@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 225 / 795 theorems）
+# Theorem 1 形式化进度盘点（round 226 / 796 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -663,6 +663,12 @@ Family→Core 投影（round 225，新 goal round 83）：
 `SampledG2Core.lean` 新增 `SampledG2Family.toCore` 与
 `SampledG2Family.toCore_toG2`：任意 `SampledG2Family` 可遗忘精确家族字段
 得到 6 字段 `SampledG2Core`；与 `SampledG2Core.family` 的构造方向相对。
+
+Section 性质与 exists 加强（round 226，新 goal round 84）：
+- `SampledG2Family.exists_of_sampledG2` 结论加强为同时给出
+  `F.toG2=G2` 及 `F.hM2/hD2nz/hc1/hc2/hc3` 分别等于输入；
+- 新增 `SampledG2Core.toCore_family`：`(C.family Tex Caex Wex).toCore = C`，
+  即 `family` 是投影 `toCore` 的一个 section。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
