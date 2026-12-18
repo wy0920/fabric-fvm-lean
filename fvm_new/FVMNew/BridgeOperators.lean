@@ -11,6 +11,18 @@ namespace FVMNew
 
 open FVM
 
+theorem dxDiff_sample (ψ : ℝ → ℝ) (dx : ℝ) (j : ℕ) :
+    dxDiff dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j
+      = (ψ (((j + 1 : ℕ) : ℝ) * dx) - ψ ((j : ℝ) * dx)) / dx := by
+  unfold dxDiff
+  rfl
+
+theorem DeltaX_sample (ψ : ℝ → ℝ) (dx : ℝ) (j : ℕ) :
+    DeltaX dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j
+      = (ψ (((j + 1 : ℕ) : ℝ) * dx) - ψ (((j - 1 : ℕ) : ℝ) * dx)) / (2 * dx) := by
+  unfold DeltaX
+  rfl
+
 theorem divX_const (dx a : ℝ) (j : ℕ) :
     divX dx (fun _ : ℕ => a) j = 0 := by
   unfold divX

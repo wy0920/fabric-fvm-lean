@@ -114,6 +114,8 @@ They fall into three groups:
    corollary `abs_diffDiv_one_sample_second_deriv_le`.
    `BridgeOperators.lean` adds the elementary identities `divX_const`,
    `DeltaX_eq_dxDiff_add`, and `fluxDiv_const`.
+   Its `dxDiff_sample` and `DeltaX_sample` unfold these operators on the
+   sampled grid `i ↦ ψ(i*dx)`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

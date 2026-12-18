@@ -479,6 +479,10 @@ coefficient), `DeltaX_eq_dxDiff_add` (`DeltaX` as average of neighbouring
 `dxDiff`s for `j ≥ 1`), and `fluxDiv_const` (`fluxDiv` with constant
 coefficient equals `a * DeltaX` for `j ≥ 1`).
 
+Round 94 adds `dxDiff_sample` and `DeltaX_sample`: on the sampled grid
+`i ↦ ψ(i*dx)`, `dxDiff`/`DeltaX` unfold to the adjacent-node difference
+quotients of `ψ`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

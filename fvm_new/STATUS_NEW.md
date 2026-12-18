@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 235 / 806 theorems）
+# Theorem 1 形式化进度盘点（round 236 / 808 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -722,6 +722,10 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 - `divX_const`：常系数散度 `divX dx (fun _=>a) j=0`；
 - `DeltaX_eq_dxDiff_add`：`DeltaX dx v j=(dxDiff v j+dxDiff v(j-1))/2`（j≥1）；
 - `fluxDiv_const`：常系数 `fluxDiv dx (fun _=>a) v j=a*DeltaX dx v j`（j≥1）。
+
+采样算子展开（round 236，新 goal round 94）：
+`BridgeOperators.lean` 新增 `dxDiff_sample` 与 `DeltaX_sample`：
+采样网格 `i ↦ ψ(i*dx)` 上的 `dxDiff`/`DeltaX` 展开为 ψ 在相邻节点的差商。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
