@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 102 binders.
+provenance/priority classification of all 95 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red31
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red32
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed31.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed32.lean`.
 
-The theorem statement has **102 explicit hypothesis binders** (counted by the
+The theorem statement has **95 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -75,13 +75,16 @@ hypotheses have been eliminated from this endpoint:
   expression and `hJ2eq` is removed.  In `red30`, `J4,J6,J7` are replaced
   by their `FVMNew.J4/J6/J7` expressions and `hJ4,hJ6,hJ7` are removed.  In
   `red31`, `heps6` is derived from `heps32` and `hc01`
-  (`eps ≤ c0/32 ≤ 1/32 ≤ 1/6`) and removed.
+  (`eps ≤ c0/32 ≤ 1/32 ≤ 1/6`) and removed.  In `red32`, the seven
+  nonnegativity hypotheses `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,hvbCM` are
+  derived from the corresponding `hδ*1` variation bounds evaluated at
+  `k=0,i=0`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (102 binders)
+## What remains (95 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -102,8 +105,7 @@ broad groups they are:
    `hcap2`.
 4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,`
    `hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT`.
-5. **hvar coefficient-variation bounds**: `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,`
-   `hvbCM,hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
+5. **hvar coefficient-variation bounds**: `hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
    `hlbTM1,hlbC01,hlbCM1`.
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
    `hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.

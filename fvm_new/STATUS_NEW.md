@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 167 / 722 theorems）
+# Theorem 1 形式化进度盘点（round 168 / 723 theorems）
 
 ## 已闭合的主链
 
@@ -335,6 +335,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red31` 中 `eps ≤ c0/32 ≤ 1/32 ≤ 1/6`，删去 binder `heps6`，
 并改为局部 `have heps6`；本文件能量缩写重命名为 `Eseq31`；
 显式 binders 降到 **102**。
+
+由 `hδ*1` 在 `(k,i)=(0,0)` 的取值推出七个变化常数非负（round 168，新 goal round 24）：
+`..._var_red32` 中由 `0 ≤ |差| ≤ dt * vT` 与 `dt>0` 得 `0≤vT`，同理得
+`hvC,hvW,hvbT0,hvbTM,hvbC0,hvbCM`；这七个 binder 删除并改为局部 `have`；
+本文件能量缩写重命名为 `Eseq32`；显式 binders 降到 **95**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
