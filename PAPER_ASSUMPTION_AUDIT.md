@@ -425,6 +425,9 @@ Round 80 weakens the `exists_exactInteriorData` hypothesis from `2 ≤ M` to
 `1 ≤ M` (the boundary branches `j=0,M` are distinct for `M ≥ 1` and the
 proof never needed `M ≥ 2`); this covers the `M = 1` case as well.
 
+Round 81 adds `nonempty_newCoeffs`: `NewCoeffs M N` is a free five-function
+record (`kappa,aT,aCa,g,beta`) and is inhabited for every `M,N`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

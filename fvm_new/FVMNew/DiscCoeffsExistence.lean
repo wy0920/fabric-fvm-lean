@@ -1,4 +1,5 @@
 import FVM.Model.CoupledScheme
+import FVMNew.Model
 
 /-!
 # `DiscCoeffs` is a free record
@@ -34,6 +35,16 @@ theorem nonempty_discCoeffs (M N : ℕ) : Nonempty (DiscCoeffs M N) := by
     Tenv := fun _ => 0
     Cain := fun _ => 0
     Caenv := fun _ => 0
+  }⟩
+
+/-- `NewCoeffs` is likewise a free five-function record. -/
+theorem nonempty_newCoeffs (M N : ℕ) : Nonempty (NewCoeffs M N) := by
+  refine ⟨{
+    kappa := fun _ _ => 0
+    aT := fun _ _ => 0
+    aCa := fun _ _ => 0
+    g := fun _ _ => 0
+    beta := fun _ _ => 0
   }⟩
 
 end FVMNew

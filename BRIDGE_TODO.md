@@ -91,6 +91,8 @@ They fall into three groups:
    (`D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv`, ...)
    with sampled continuous quantities.  `SampledG2Family` only identifies
    `Cv, eps, Dw, epsH, u` with samples.
+   `NewCoeffs` is likewise a free five-function record
+   (`nonempty_newCoeffs`); its fields also need continuous formulas.
 3. **G2 coefficient identification**: the sampling bridge proves bounds for
    `sampledCv/sampledEps/...`, and `SampledG2Family` states
    `co.Cv = sampledCv`, etc.  It does not construct `co` with these equalities.

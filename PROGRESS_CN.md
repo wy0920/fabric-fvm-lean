@@ -9,7 +9,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 | 项目 | 当前值 |
 |---|---|
 | `lake build` | 成功（18696 jobs） |
-| `FVMNew` 定理数 | 793 |
+| `FVMNew` 定理数 | 794 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -42,6 +42,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
   不是原 arbitrary-`hfam` family 端点的直接逻辑弱化。
 - `DiscCoeffsExistence.nonempty_discCoeffs`：`DiscCoeffs` 是 18 个自由函数的
   记录，对任意 M,N 非空（可取全 0）；缺口是其连续公式/采样识别，而非存在性。
+  `nonempty_newCoeffs` 同理：`NewCoeffs` 是 5 个自由函数的记录。
 
 ## 3. 退化分支进展
 
