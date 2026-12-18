@@ -1,0 +1,231 @@
+# Paper ↔ `theorem1_endpoint` assumption audit
+
+Audited against `C:\Users\Administrator\Downloads\JSC261208_NEW.tex`
+(1254 lines; line references below are to that file) at round 145–146.
+
+## 1. What the paper actually assumes
+
+The paper has exactly one block of explicit analytic assumptions:
+
+- **(H1)** (line 400): the continuous problem has a unique smooth solution
+  \(T,C_a,\tilde W\in C^{4,3}\), with the radial regularities listed there,
+  plus positive lower/upper bounds for \(T,C_a,\tilde W,C_f\) (and
+  \(\tilde W_{\max}<\rho_w\varepsilon_0/(\rho(1-\varepsilon_0))\)).
+- **(H2)** (lines 406–423): the positive safety margins \(\delta,\delta_f\)
+  and windows \(\Omega_T,\Omega_{C_a},\Omega_{\tilde W},\Omega_{C_f}\);
+  \(0<\lambda_{\min}\le\lambda\le\lambda_{\max}\),
+  \(K_x/\mu,D_a,\tau,d_f>0\); \(C_v,K_e,D_w\) regularity; and the
+  positivity/boundedness intervals for \(\varepsilon,\rho_s,C_v,K_e,D,D_w\).
+- **(H3)** (line 425): \(\Gamma_{ce}\in C^2\) with
+  \(H=\partial_{C_a}\Gamma_{ce}>0\); \(g\in C^3\); the bounds
+  \(0<\alpha_{C_a,\min}\le\alpha_{C_a}\le\alpha_{C_a,\max}\) and
+  \(0<\alpha_{T,\min}\le\alpha_T\le\alpha_{T,\max}\), hence the
+  corresponding bounds for \(\mu_T=\alpha_T/(\lambda(1-\varepsilon))\)
+  and \(\mu_C=\alpha_{C_a}/(1-\varepsilon)\).
+
+In addition the theorem is stated for exact/discrete solutions:
+
+- Theorem 1, line 450: "let \((T,C_a,\tilde W,C_f')\) solve the continuous
+  equations, and let \((T_j^k,\dots)\) solve the discrete equations";
+- Theorem 1, lines 451–459: the final step-size condition
+  \(\Delta x\le\min\{L/2,1,\kappa^{2/3}\}\),
+  \(\Delta t\le\min\{\Delta t_0,\kappa\Delta x^{1/2}\}\),
+  \(\Delta r^2\le\min\{R_f^2/4,\delta_f/(2c_{\mathrm{avg}}),\kappa\Delta x^{1/2}\}\).
+- The constants \(E_0,\Delta t_0,\kappa\) are **conclusions**, not assumptions
+  (their definitions are at lines 970–974); \(c_0,\varepsilon,M_0,M_2\),
+  \(c_{\mathcal Y},E_*\) are also proof-chosen quantities (lines 929, 948,
+  960, 970).
+- Taylor constants \(c_4,c_q,c_{\mathrm{avg}},C_{g,2},C_{g,3},\tilde c_m\)
+  are stated to be consequences of smoothness (lines 366–390), and the
+  truncation bounds `eq:wucha_R1`–`eq:wucha_bdry_dt` are likewise derived
+  by Taylor expansion (lines 256–265, 366–390).
+
+The paper's reproducibility paragraph (lines 1245–1249) says the Lean project
+verifies the radial identities, Sobolev/radial-tangent lemmas, the per-step
+estimates \(J_1\)–\(J_7\), and the Gronwall closure with \(E_*,c_{\mathcal Y},\kappa\),
+while "the Taylor remainder bounds and the regularity assumptions (H1)–(H3)
+are kept as explicit hypotheses."
+
+## 2. Does `theorem1_endpoint` literally assume H1–H3?
+
+No.  The 159 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+include a named `H1`, `H2`, `H3` package.  H1–H3 are replaced by a long list
+of scalar/sequence consequences (coefficient bounds, positivity bounds,
+Taylor-type bounds) and by the discretized exact-data structure `hfam`.
+
+So the current endpoint is **not yet** a theorem of the form
+"(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
+"159 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 159 hypotheses from H1–H3 and the exact/
+discrete solution premises.
+
+## 3. The 159 binders by provenance (case-sensitive count)
+
+| bucket | count | what it is | action |
+|---|---:|---|---|
+| A. paper premise / basic discretization setup | 8 | `hfam, hs, hlN, hdx, hdt, hM, hRf, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
+| B. initial/energy compatibility | 3 | `hEnn, hHnn, hY0` | should be derived from H1 + exact/discrete initial data, not new assumptions |
+| C. proof-choice constants / smallness conditions | 23 | `hc0, hc01, heps, heps6, heps32, heps1, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
+| D. pure bookkeeping / definition equalities | 33 | see §4 | inline/rewrite; no analytic content |
+| E. consequences still to derive from H1–H3 and definitions | 92 | see §5 | **main remaining mathematical work** |
+
+`A` caveat:
+
+- `hfam : ∀k, ExactInteriorData …` is a **discretized exact-data carrier**.
+  It bundles sampled exact fields, discrete exact equations with residual
+  fields `R1,R2,R3`, and coefficient arrays.  It is not literally H1; from
+  H1 + Taylor expansion one should construct it.
+- `hs : CoupledSchemeNew …` is the formal counterpart of the theorem's
+  premise that the discrete solution solves the scheme.
+- `hlN,hdx,hdt,hM,hTe_succ` are indexing/mesh/time-horizon conventions, not
+  H1–H3 assumptions.  `hRf` is the geometric parameter \(R_f>0\).
+
+## 4. Pure bookkeeping (33)
+
+These only identify different names for the same objects or record Lean's
+constructor projections; they have no paper-level analytic content:
+
+```
+hTex, hCaex, hWex, hGam, hdTGam, hHE, hGS, hCvE, hdTEx, hepsE,
+hdCaEx, hrhosEx, hdWEx, hR1, hR2, hR3,
+hJ4, hJ6, hJ7, hJ2eq,
+hEdef, hC1def, hC2def, hC3def, hC4def, hC5def, hC6def, hC7def,
+hCEdef, hCSdef, hM2def,
+hCvareq, hradT
+```
+
+They should be discharged by unfolding/choosing the sequence definitions
+(`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
+
+## 5. Consequences still to derive (92)
+
+### 5.1 h3 coefficient bounds (4)
+
+`hAT3, hAC3, hDivD3, hDivW3`
+
+Consequences of H1–H3 (bounded smooth coefficients, positive weights).
+
+### 5.2 h4 coefficient bounds (4)
+
+`hdA4, hdB4, hdD4, hdDw4`
+
+Derivative-difference bounds; consequences of H1–H3.
+
+### 5.3 h6 coefficient bounds (6)
+
+`hEta6, hdKe6, hdD6, hdDw6, hdD06, hdDM6`
+
+Should follow from H1–H3; `hEta6` is the nonnegativity of
+`2/Rf²·dtEtaSq k` (if `dtEtaSq` is a squared error increment, it should be
+immediate from its definition rather than a new hypothesis).
+
+### 5.4 h5/J5 inputs (13)
+
+`hc1, hc2, hc3, hEtaSqN, hG5, hlam5, hCv5, heps2b, hrho5, hR1b, hR2b, hR3b, hD2b`
+
+These are constants and bounds used in the \(J_5\) estimate.  They are not
+paper assumptions; derive from H1–H3 and the definitions of the discrete
+coefficients.
+
+### 5.5 h1/J1 and radial inputs (10)
+
+`hJ7b, hT2nn, hT2pw, hT2k_nn, hrad, hqeq1, htR1, hq21, hRb21, hGerr1`
+
+Mix of Taylor/radial-bound consequences and proof-parameter conditions.  In
+particular:
+
+- `hJ7b` is the Taylor truncation estimate for \(J_7\);
+- `hGerr1` is a smoothness bound for the exact tangential source;
+- `hqeq1,htR1,hq21,hRb21` are radial parameter inequalities that must be
+  realised by defining `q,Rb` (or by using the actual definitions);
+- `hT2nn,hT2pw,hT2k_nn` concern the abstract sequence `T2`.  `T2` is not a
+  symbol in the paper; it is Lean bookkeeping for Taylor remainder terms.
+  In particular `hT2k_nn` is **not** derivable from `hT2nn` (positivity of a
+  partial sum does not imply positivity of its last term).  Either define
+  `T2` from the actual error terms and prove these, or remove `T2` from the
+  closure.
+
+### 5.6 h2/J2 inputs (4)
+
+`hAT2, hAC2, hAW2, hcap2`
+
+The \(J_2\) bound inputs; consequences of H1–H3 and the definitions.
+
+### 5.7 hTseq coefficient bounds (12)
+
+`hCminT, hmuTminT, hepsMinT, hmuCminT, hrhoT, heps0T, hc0cmacT, hCvT,
+hmuTlowT, hepslowT, hmuClowT, hWepsT`
+
+These are lower/upper bounds for coefficients entering the `hTseq` reduction;
+they are expressed through chosen constants (`CminT`, etc) but their
+mathematical content is H2/H3 positivity and boundedness.
+
+### 5.8 hvar coefficient-variation bounds (21)
+
+`hvT, hvC, hvW, hvbT0, hvbTM, hvbC0, hvbCM, hcTv0, hcCv0, hcWv0,
+hcBT0, hcBTM, hcBC0, hcBCM, hlT1, hlC1, hlW1, hlbT01, hlbTM1,
+hlbC01, hlbCM1`
+
+The coefficient time-variation bounds used by
+`hvar_of_coeff_time_bounds`.  They should follow from the C²/C³ regularity
+in H1–H3 and Taylor estimates.
+
+### 5.9 slot/model bounds (17)
+
+`hmuT, hmu, hwT, hwC, hwW, hgradT, hgradC, hgradW, hbnd, hbnd0,
+hslopeT, hslopeC, hslopeW, hb0, hbM, hSa, hSw`
+
+These are bounds used by `hC_of_all_slots`.  They are consequences of the
+coefficient bounds in H2/H3 and H1 bounds, not separate paper assumptions.
+
+### 5.10 Gronwall/absorption input (1)
+
+`h2layer`
+
+The per-layer absorbed inequality yielding `hH2`; in the paper it is derived
+from the energy absorption step (lines 929–948), not assumed.
+
+## 6. Priority list: what to push next
+
+1. **Formalise H1–H3 as a single assumption block and derive the 92
+   consequences from it.** Currently the endpoint bypasses H1–H3; the largest
+   remaining gap is the bridge from H1–H3 + Taylor expansion to the scattered
+   coefficient/radius/Taylor bounds.
+2. **Create `hfam` from H1 + Taylor** (or prove the exact discrete identities
+   and residual bounds), and derive `hJ7b`, `hrad`, `hGerr1`, the `hq/hRb/h tR`
+   parameter conditions, and the `T2` bounds from the actual definitions.
+3. **Eliminate proof-choice constants** (bucket C): choose
+   \(c_0=\min\{c_{\mathrm{mac}},3/4\}\),
+   \(\varepsilon=\min\{1/6,c_0/32\}\) as in line 929, choose
+   \(M_0,M_2,c_{\mathcal Y},E_0,\Delta t_0,\kappa\) as in lines 948–974, and
+   prove `hM0pos`, `hsmall`, `h2layer`, `hKmax0`, `hKeq`, etc., instead of
+   assuming them.
+4. **Handle initial/energy consistency** (`hEnn,hHnn,hY0`): derive from the
+   exact/discrete initial values and energy definition.
+5. **Inline the 33 bookkeeping equalities** (mechanical): remove `hEdef`,
+   `hC1def..hC7def`, `hCEdef`, `hCSdef`, `hM2def`, `hJ...` etc. by defining
+   the sequences directly in terms of the RHS expressions.
+6. **Re-assemble the full Theorem 1 conclusion.** The current endpoint proves
+   a weighted energy estimate
+   `Hglob(l+1)+E(l+1)+c0·Δt·ΣTseq ≤ 4 M2' e^{8M0 Te} D2`,
+   not yet the complete H1/L∞ theorem (Theorem 1 lines 460–475) with
+   \(E_0,\Delta t_0,\kappa\) and the final step-size condition (451–459).
+   After the above reductions one must add the coercivity/Sobolev step,
+   the discrete \(L^\infty\) bound, and the induction closure.
+
+## 7. Short answer
+
+- **Paper-original assumptions:** only (H1)–(H3) (regularity, positivity and
+  coefficient bounds) plus the theorem premise that exact and discrete
+  solutions solve the corresponding equations; the step-size condition is
+  part of Theorem 1's statement, and \(E_0,\Delta t_0,\kappa\), the \(c\)'s,
+  \(c_0,\varepsilon,M_0,M_2\) are proof-defined constants, not assumptions.
+- **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
+  (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ/hRf` are basic setup;
+  92 binders are consequences that still need to be proved from H1–H3;
+  23 are proof-choice constants/smallness conditions; 33 are pure definition
+  equalities; 3 are initial-energy compatibility conditions.
+- **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
+  but a full paper-to-Lean Theorem 1 proof still needs the H1–H3 bridge and
+  the final norm/step-size assembly.  No Lean proof failure or conflict with
+  the paper was found in this audit.

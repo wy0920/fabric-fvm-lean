@@ -1,5 +1,9 @@
 # `theorem1_endpoint`: remaining hypothesis inventory
 
+See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
+comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
+provenance/priority classification of all 159 binders.
+
 At goal round 144 the most reduced Theorem-1 endpoint is
 
 ```lean
