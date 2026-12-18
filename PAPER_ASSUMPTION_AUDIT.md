@@ -576,6 +576,10 @@ keeping both coefficient-variation terms explicit.
 Round 118 adds `abs_diffDiv_const_sub_second_le`: for constant coefficient
 `d`, `|diffDiv − d*φ''| ≤ |d|*M3*dx/3` (no coefficient-variation term).
 
+Round 119 adds `abs_spatial_const_operator_sub_le`: the constant-coefficient
+spatial advection+diffusion residual bound
+`|a|*M3*dx²/6 + |d|*M3*dx/3`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

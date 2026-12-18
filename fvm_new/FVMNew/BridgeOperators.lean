@@ -618,6 +618,41 @@ theorem abs_spatial_variable_operator_sub_le_noLip
     exact abs_add_le _ _
   linarith [htri, hA, hB]
 
+/-- Constant-coefficient spatial advection + diffusion residual bound. -/
+theorem abs_spatial_const_operator_sub_le
+    {φ : ℝ → ℝ} {a d dx M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (a * deriv φ ((j : ℝ) * dx)
+            + d * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |a| * (M3 * dx ^ 2 / 6) + |d| * (M3 * dx / 3) := by
+  have hA := abs_fluxDiv_const_sample_sub_deriv_le
+    (φ := φ) (dx := dx) (a := a) (M3 := M3) hdx hφ hM hj
+  have hB := abs_diffDiv_const_sub_second_le
+    (φ := φ) (d := d) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have htri : |fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (a * deriv φ ((j : ℝ) * dx)
+            + d * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - a * deriv φ ((j : ℝ) * dx)|
+        + |diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - d * iteratedDeriv 2 φ ((j : ℝ) * dx)| := by
+    have heq : fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - (a * deriv φ ((j : ℝ) * dx)
+              + d * iteratedDeriv 2 φ ((j : ℝ) * dx))
+        = (fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - a * deriv φ ((j : ℝ) * dx))
+          + (diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - d * iteratedDeriv 2 φ ((j : ℝ) * dx)) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, hA, hB]
+
 /-- Time-space separable prototype of the semidiscrete residual: the time
 Taylor bound, the centered variable-coefficient flux bound and the
 variable-coefficient diffusion bound are combined into one residual estimate. -/

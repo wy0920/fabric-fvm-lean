@@ -164,6 +164,8 @@ They fall into three groups:
    non-Lipschitz `diffDiv` decomposition into a full spatial residual bound.
    `abs_diffDiv_const_sub_second_le` specializes the diffusion bound to
    constant coefficient `d`: `|d|*M3*dx/3`.
+   `abs_spatial_const_operator_sub_le` combines the constant-coefficient
+   advection and diffusion Taylor bounds into one spatial residual.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
