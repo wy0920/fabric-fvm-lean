@@ -159,6 +159,10 @@ They fall into three groups:
    operator), preparing the finite-dimensional W step map.
    Round 159 adds `FVM/Model/WExistence.lean` with `WStepFun`,
    `WStepFun_add/smul` and the linear endomorphism `WStepLin`.
+   Round 160 adds `WStepLin_injective` and `WStepLin_surjective`
+   (W one-step unique solvability under `M≥1`, `a j>0`, `K j≥0`,
+   `dx>0`, `dt>0`); T/Ca analogues and the coefficient-threshold
+   identification remain open.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

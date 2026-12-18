@@ -49,6 +49,13 @@ Round 159 adds `FVM/Model/WExistence.lean`: `WStepFun` on
 and the finite-dimensional real linear endomorphism `WStepLin`.
 Injectivity from `W_step_zero` and the resulting surjectivity/existence
 are the next step.
+Round 160 completes this step: `WStepLin_injective` follows from
+`W_step_zero`, and finite-dimensional `LinearMap.injective_iff_surjective`
+gives `WStepLin_surjective`.  Therefore, under `M≥1`, `a j>0`, `K j≥0`,
+`dx>0`, `dt>0`, the one-step W implicit linear problem is uniquely
+solvable for every right-hand side.  The nonlinear threshold conditions
+that identify `a` and `K` with the actual coefficients, and the T/Ca
+analogues, remain open.
 
 ## Proved: reduction of G1 to the coupled scheme
 

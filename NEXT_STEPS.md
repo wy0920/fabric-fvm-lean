@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 159 / endpoint `red36`:
+State after goal round 160 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -317,6 +317,9 @@ operator; all-Lean count 1048; FVMNew 858).
 Round 159 adds `FVM/Model/WExistence.lean`: finite-vector W step
 `WStepFun`, its linearity and `WStepLin` linear endomorphism
 (all-Lean 1052; full build 18706 jobs; FVMNew 858).
+Round 160 adds `WStepLin_injective` and `WStepLin_surjective`: the W
+one-step linear map has trivial kernel and is onto under
+`M≥1`, `a j>0`, `K j≥0`, `dx>0`, `dt>0` (all-Lean 1054).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

@@ -80,4 +80,75 @@ def WStepLin (M : ℕ) (a : ℕ → ℝ) (K : Grid) (dx dt : ℝ) (hdx : dx ≠ 
   map_add' := WStepFun_add hdx
   map_smul' := fun c x => WStepFun_smul (c := c) hdx x
 
+/-- The finite-dimensional W step operator has trivial kernel, by the
+homogeneous one-step maximum principle `W_step_zero`. -/
+theorem WStepLin_injective {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {K : Grid}
+    {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j) :
+    Function.Injective
+      (WStepLin M a K dx dt (ne_of_gt hdx)) := by
+  intro x y hxy
+  have hzero : WStepLin M a K dx dt (ne_of_gt hdx) (x - y) = 0 := by
+    rw [map_sub, hxy, sub_self]
+  let v : Grid := radialExtend M (x - y)
+  have hzfun : ∀ i : Fin (M + 1),
+      WStepLin M a K dx dt (ne_of_gt hdx) (x - y) i = 0 :=
+    fun i => congrFun hzero i
+  have hvzero : ∀ j, j ≤ M → v j = 0 := by
+    apply W_step_zero hM hdx hdt ha hK
+    · intro j hj hle
+      have hlt : j < M + 1 := by omega
+      let fi : Fin (M + 1) := ⟨j, hlt⟩
+      have hz := hzfun fi
+      change WStepFun M a K dx dt (x - y) fi = 0 at hz
+      have h0 : (fi : ℕ) ≠ 0 := by dsimp [fi]; omega
+      have hMne : (fi : ℕ) ≠ M := by
+        intro h
+        dsimp [fi] at h
+        omega
+      simp only [WStepFun, h0, dif_neg, hMne] at hz
+      have hEq : a j * (v j / dt)
+          = diffDiv dx K v j - divX dx K j * DeltaX dx v j := by
+        simpa [v, fi, radialExtend, hlt, mul_div_assoc] using sub_eq_zero.mp hz
+      exact hEq
+    · let f0 : Fin (M + 1) := ⟨0, by omega⟩
+      have hz := hzfun f0
+      change WStepFun M a K dx dt (x - y) f0 = 0 at hz
+      simp [WStepFun, f0] at hz
+      have hEq : a 0 * (v 0 / dt) = (2 / dx) * K 0 * dxDiff dx v 0 := by
+        simpa [v, f0, radialExtend, mul_div_assoc] using sub_eq_zero.mp hz
+      exact hEq
+    · let fM : Fin (M + 1) := ⟨M, by omega⟩
+      have hz := hzfun fM
+      change WStepFun M a K dx dt (x - y) fM = 0 at hz
+      have h0 : (fM : ℕ) ≠ 0 := by dsimp [fM]; omega
+      simp [WStepFun, fM, h0] at hz
+      have hEq : a M * (v M / dt)
+          = -((2 / dx) * K (M - 1) * dxDiff dx v (M - 1)) := by
+        have hz' : a M * ((x - y) fM / dt)
+            + (2 / dx) * K (M - 1)
+              * dxDiff dx (radialExtend M (x - y)) (M - 1) = 0 := by
+          simpa [v, fM, mul_div_assoc] using hz
+        have hvM : v M = (x - y) fM := by
+          simp [v, fM, radialExtend]
+        rw [hvM]
+        linarith
+      exact hEq
+  funext i
+  have hi := hvzero i.val (by omega)
+  have hsub : (x - y) i = 0 := by
+    have hlt := i.isLt
+    simpa [v, radialExtend, hlt] using hi
+  exact sub_eq_zero.mp hsub
+
+/-- Finite-dimensional surjectivity: every right-hand side of one implicit
+W step is solvable under the positivity hypotheses. -/
+theorem WStepLin_surjective {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {K : Grid}
+    {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j) :
+    Function.Surjective (WStepLin M a K dx dt (ne_of_gt hdx)) :=
+  (LinearMap.injective_iff_surjective
+    (f := WStepLin M a K dx dt (ne_of_gt hdx))).mp
+    (WStepLin_injective hM hdx hdt ha hK)
+
 end FVM

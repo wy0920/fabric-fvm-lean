@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 300 / 858 FVMNew theorems + 38 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 301 / 858 FVMNew theorems + 40 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1084,6 +1084,13 @@ W 单步有限维线性算子（round 300，新 goal round 159）：
 与 `WStepLin`（有限维实线性自同态）。`FVMNew.lean` 导入该模块。
 下一步用 `W_step_zero` 证明 `WStepLin` 核为零并由有限维对偶性得满射。
 全 Lean `^theorem` 计数 1052，完整构建 18706 jobs，FVMNew 仍 858。
+
+W 单步算子核为零、满射与存在性（round 301，新 goal round 160）：
+`WExistence.lean` 新增 `WStepLin_injective`（由 `W_step_zero` 得
+`WStepLin` 单射/核为零）与 `WStepLin_surjective`（有限维
+`LinearMap.injective_iff_surjective`）。因此在 `M≥1`、`a j>0`、`K j≥0`、
+`dx>0`、`dt>0` 下，W 单步任意右端可解，W 隐式子问题的存在唯一性完成。
+全 Lean `^theorem` 计数 1054，FVMNew 仍 858；端点审计输出 `OK`。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
