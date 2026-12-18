@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 197 / 771 theorems）
+# Theorem 1 形式化进度盘点（round 198 / 772 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -502,6 +502,13 @@ family 端点加入 `M≥2` 分支（round 197，新 goal round 55）：
 `SampledG2Family` 增 `hM2 : 2≤M` 字段；由 `1∈Finset.Ico 1 M` 与
 `hDivD3,hDivW3,hdD4` 推出 `0≤KCa,0≤KW,0≤KD`，从 family 端点删除这三个
 binder，78→**75 binders**。
+
+family 端点的 `D2≠0` 版本（round 198，新 goal round 56）：
+新增 `Theorem1SampledG2FamilyD2ne.lean` /
+`theorem1_endpoint_of_sampledG2Family_D2_ne_zero`：在 75-binder family
+端点上把 `hD2pos : 0<D2` 换成 `hD2ne : D2≠0`（binder 数仍 75）；
+证明用 `D2>0 / D2<0` 分支，负分支 `(CD,D2)→(-CD,-D2)` 后由
+`hCM2,C5K` 与 `field_simp [hD2ne]` 化回原结论。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

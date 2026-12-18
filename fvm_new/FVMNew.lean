@@ -177,6 +177,7 @@ import FVMNew.BridgeG2
 import FVMNew.BridgeG2Family
 import FVMNew.Theorem1SampledG2
 import FVMNew.Theorem1SampledG2Family
+import FVMNew.Theorem1SampledG2FamilyD2ne
 import FVMNew.Theorem1Endpoint
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger

@@ -300,6 +300,10 @@ nested `SampledG2`), derives `0 ≤ KCa, 0 ≤ KW, 0 ≤ KD` from
 `hDivD3,hDivW3,hdD4` at `1 ∈ Finset.Ico 1 M`, and removes `hKCa,hKW,hKD`.
 The family conditional endpoint now has **75 explicit binders**.
 
+Round 56 adds `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` (also 75
+binders), replacing `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0` with the same
+`CD := -CD, D2 := -D2` sign-flip branch used at the 96-binder level.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -93,6 +93,17 @@ zero-difference.  Round 55 also deletes `hKCa,hKW,hKD`, derived from `hM2`
 and `hDivD3,hDivW3,hdD4` at `1 ∈ Ico 1 M`.  As before this is a structured
 conditional endpoint, not a net unrolled-assumption reduction.
 
+Round 56 adds
+
+```lean
+FVMNew.theorem1_endpoint_of_sampledG2Family_D2_ne_zero
+```
+
+(also 75 binders, one of them `hD2ne : D2 ≠ 0` instead of `hD2pos : 0 < D2`).
+It uses the same `D2 > 0 / D2 < 0` sign-flip branch as the earlier
+`theorem1_endpoint_D2_ne_zero`, calling the family endpoint with
+`CD := -CD, D2 := -D2` in the negative case.
+
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
