@@ -99,10 +99,11 @@ Round 56 adds
 FVMNew.theorem1_endpoint_of_sampledG2Family_D2_ne_zero
 ```
 
-(also 75 binders, one of them `hD2ne : D2 ≠ 0` instead of `hD2pos : 0 < D2`).
-It uses the same `D2 > 0 / D2 < 0` sign-flip branch as the earlier
-`theorem1_endpoint_D2_ne_zero`, calling the family endpoint with
-`CD := -CD, D2 := -D2` in the negative case.
+(**74 binders** since round 57): `D2` is a parameter of `SampledG2Family`
+with field `hD2nz : D2 ≠ 0`, so the explicit `hD2ne` binder is gone.  The
+proof uses the same `D2 > 0 / D2 < 0` sign-flip branch, calling the family
+endpoint with `CD := -CD, D2 := -D2` and `{hG2F with hD2nz := …}` in the
+negative case.
 
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate

@@ -18,7 +18,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family_D2_ne_zero {M N : ℕ} {p 
     {Δt A B c1 c2 c3 : ℝ} {q Rb : ℕ → ℝ}
     {CminT muTminT epsMinT muCminT Kmax : ℝ}
     {vT vC vW vbT0 vbTM vbC0 vbCM cBT0 cBTM cBC0 cBCM : ℝ}
-    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 Tex Caex Wex)
+    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 Tex Caex Wex)
     (hs : CoupledSchemeNew p M N dx dt co nc T Ca W)
     (hlN : l < N)
     (hJ7b : ∀ k ≤ l, |(fun k => FVMNew.J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := (hG2F.hfam k).Tex) (Caex := (hG2F.hfam k).Caex) (Wex := (hG2F.hfam k).Wex) k (dx / 2 * (hG2F.hfam k).R1 0) (dx / 2 * (hG2F.hfam k).R1 M) (dx / 2 * (hG2F.hfam k).R2 0) (dx / 2 * (hG2F.hfam k).R2 M) (dx / 2 * (hG2F.hfam k).R3 0) (dx / 2 * (hG2F.hfam k).R3 M)) k| ≤ c7 * (dx ^ 2 + dt))
@@ -109,7 +109,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family_D2_ne_zero {M N : ℕ} {p 
 
     (hlbT01 : ∀ k, cBT0 ≤ bcT0 p co nc k) (hlbTM1 : ∀ k, cBTM ≤ bcTM p co nc k)
     (hlbC01 : ∀ k, cBC0 ≤ bcC0 p co nc k) (hlbCM1 : ∀ k, cBCM ≤ bcCM p co nc k)
-    (hD2ne : D2 ≠ 0) (hCnn : 0 ≤ C)
+    (hCnn : 0 ≤ C)
     (hEc : 0 ≤ Ec)
 
     (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
@@ -152,16 +152,18 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family_D2_ne_zero {M N : ℕ} {p 
   · have hD2pos : 0 < D2 := hpos
     exact theorem1_of_exactFamily_red36_sampledG2Family hG2F hs hlN hJ7b hEta6 hdKe6 hdD6 hdDw6 hdD06 hdDM6 hrad hc01 heps heps32 hsmall hdA4 hdB4 hdD4 hdDw4 hDivD3 hDivW3 hΔt hAC hBC hCG1 hCGt hEtaSqN hG5 hlam5 hR1b hR2b hR3b hD2b hqeq1 htR1 hq21 hRb21 hGerr1 hcap2 hmuTminT hmuCminT hc0cmacT hmuTlowT hmuClowT hcBT0 hcBTM hcBC0 hcBCM hδT1 hδC1 hδbT01 hδbTM1 hδbC01 hδbCM1 hlbT01 hlbTM1 hlbC01 hlbCM1 hD2pos hCnn hEc hmuT hmu hwT hwC hslopeT hslopeC hslopeW hb0 hbM hSa hSw hKmax0 h2layer hTe_succ
   · have hle : D2 ≤ 0 := le_of_not_gt hpos
-    have hneg : D2 < 0 := lt_of_le_of_ne hle hD2ne
+    have hneg : D2 < 0 := lt_of_le_of_ne hle hG2F.hD2nz
     have hD2pos' : 0 < -D2 := by linarith
+    let hG2F' : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 (-D2) Tex Caex Wex :=
+      { hG2F with hD2nz := by simpa using hG2F.hD2nz }
     have hD2b' : ∀ k, (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Tex k) k) + c2 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Caex k) k)
               + c3 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Wex k) k))
             + dx * ((K1s + K2s + K3s) / (4 * epsScale5 eps) * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))
           ≤ (-CD) * (-D2) := by
       simpa [neg_mul_neg] using hD2b
-    have h := theorem1_of_exactFamily_red36_sampledG2Family (CD := -CD) (D2 := -D2) hG2F hs hlN hJ7b hEta6 hdKe6 hdD6 hdDw6 hdD06 hdDM6 hrad hc01 heps heps32 hsmall hdA4 hdB4 hdD4 hdDw4 hDivD3 hDivW3 hΔt hAC hBC hCG1 hCGt hEtaSqN hG5 hlam5 hR1b hR2b hR3b hD2b' hqeq1 htR1 hq21 hRb21 hGerr1 hcap2 hmuTminT hmuCminT hc0cmacT hmuTlowT hmuClowT hcBT0 hcBTM hcBC0 hcBCM hδT1 hδC1 hδbT01 hδbTM1 hδbC01 hδbCM1 hlbT01 hlbTM1 hlbC01 hlbCM1 hD2pos' hCnn hEc hmuT hmu hwT hwC hslopeT hslopeC hslopeW hb0 hbM hSa hSw hKmax0 h2layer hTe_succ
+    have h := theorem1_of_exactFamily_red36_sampledG2Family (CD := -CD) (D2 := -D2) hG2F' hs hlN hJ7b hEta6 hdKe6 hdD6 hdDw6 hdD06 hdDM6 hrad hc01 heps heps32 hsmall hdA4 hdB4 hdD4 hdDw4 hDivD3 hDivW3 hΔt hAC hBC hCG1 hCGt hEtaSqN hG5 hlam5 hR1b hR2b hR3b hD2b' hqeq1 htR1 hq21 hRb21 hGerr1 hcap2 hmuTminT hmuCminT hc0cmacT hmuTlowT hmuClowT hcBT0 hcBTM hcBC0 hcBCM hδT1 hδC1 hδbT01 hδbTM1 hδbC01 hδbCM1 hlbT01 hlbTM1 hlbC01 hlbCM1 hD2pos' hCnn hEc hmuT hmu hwT hwC hslopeT hslopeC hslopeW hb0 hbM hSa hSw hKmax0 h2layer hTe_succ
     simp only [hCM2, C5K] at h ⊢
-    field_simp [hD2ne] at h ⊢
+    field_simp [hG2F.hD2nz] at h ⊢
     exact h
 
 end FVMNew

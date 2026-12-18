@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 198 / 772 theorems）
+# Theorem 1 形式化进度盘点（round 199 / 772 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -509,6 +509,11 @@ family 端点的 `D2≠0` 版本（round 198，新 goal round 56）：
 端点上把 `hD2pos : 0<D2` 换成 `hD2ne : D2≠0`（binder 数仍 75）；
 证明用 `D2>0 / D2<0` 分支，负分支 `(CD,D2)→(-CD,-D2)` 后由
 `hCM2,C5K` 与 `field_simp [hD2ne]` 化回原结论。
+
+`hD2nz` 去 binder 化（round 199，新 goal round 57）：
+`SampledG2Family` 增 `D2` 参数与 `hD2nz : D2≠0` 字段（现 12 字段）；
+D2ne family 端点删除 `hD2ne` binder，负分支以 `{hG2F with hD2nz := …}`
+翻转到 `-D2`，75→**74 binders**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 56 / endpoint `red36`:
+State after goal round 57 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -77,6 +77,8 @@ Round 55 adds `hM2 : 2 ≤ M` to `SampledG2Family` (11 fields) and derives
 **75 explicit binders**.
 Round 56 adds `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` (75 binders),
 replacing `hD2pos` by `D2 ≠ 0` via the sign-flip branch.
+Round 57 adds `D2`/`hD2nz` to `SampledG2Family` (12 fields) and removes the
+`hD2ne` binder from the D2≠0 family endpoint, reaching **74 explicit binders**.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

@@ -304,6 +304,12 @@ Round 56 adds `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` (also 75
 binders), replacing `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0` with the same
 `CD := -CD, D2 := -D2` sign-flip branch used at the 96-binder level.
 
+Round 57 adds `D2` as a `SampledG2Family` parameter and `hD2nz : D2 ≠ 0`
+as a field (the structure now has 12 fields on top of nested `SampledG2`).
+The D2≠0 family endpoint no longer has the `hD2ne` explicit binder and drops
+to **74 explicit binders**; in the negative branch it uses
+`{hG2F with hD2nz := …}` for the flipped parameter `-D2`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

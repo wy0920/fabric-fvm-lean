@@ -251,5 +251,7 @@ The 85 binders of the conditional `theorem1_endpoint_of_sampledG2` are in
 checks all wrapper binder counts, theorem count, and `sorry`/custom-axiom counts.
 The 75 binders of the conditional `theorem1_endpoint_of_sampledG2Family` are in
 [SAMPLEDG2FAMILY_BINDERS.txt](SAMPLEDG2FAMILY_BINDERS.txt).
+The 74 binders of `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` are in
+[SAMPLEDG2FAMILYD2NE_BINDERS.txt](SAMPLEDG2FAMILYD2NE_BINDERS.txt).
 The current frontier and blocked reduction attempts are recorded in
 [NEXT_STEPS.md](NEXT_STEPS.md).

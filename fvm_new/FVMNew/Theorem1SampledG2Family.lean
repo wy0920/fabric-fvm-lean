@@ -20,7 +20,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
     {Δt A B c1 c2 c3 : ℝ} {q Rb : ℕ → ℝ}
     {CminT muTminT epsMinT muCminT Kmax : ℝ}
     {vT vC vW vbT0 vbTM vbC0 vbCM cBT0 cBTM cBC0 cBCM : ℝ}
-    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 Tex Caex Wex)
+    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 Tex Caex Wex)
     (hs : CoupledSchemeNew p M N dx dt co nc T Ca W)
     (hlN : l < N)
     (hJ7b : ∀ k ≤ l, |(fun k => FVMNew.J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := (hG2F.hfam k).Tex) (Caex := (hG2F.hfam k).Caex) (Wex := (hG2F.hfam k).Wex) k (dx / 2 * (hG2F.hfam k).R1 0) (dx / 2 * (hG2F.hfam k).R1 M) (dx / 2 * (hG2F.hfam k).R2 0) (dx / 2 * (hG2F.hfam k).R2 M) (dx / 2 * (hG2F.hfam k).R3 0) (dx / 2 * (hG2F.hfam k).R3 M)) k| ≤ c7 * (dx ^ 2 + dt))
