@@ -214,6 +214,43 @@ theorem abs_boundary_diffusion_flux_pred_sub_deriv_le
     _ = |D0| * M2 := by
       field_simp [ne_of_gt hdx]
 
+/-- Boundary convection-diffusion combination appearing in the T/C boundary
+equations: `a*dxDiff + (2/dx)*D0*dxDiff` approximates its continuous
+counterpart with error `|a|*M2*dx/2 + |D0|*M2`. -/
+theorem abs_boundary_convection_diffusion_zero_sub_deriv_le
+    {φ : ℝ → ℝ} {a D0 dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        + (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (a * deriv φ 0 + (2 / dx) * D0 * deriv φ 0)|
+      ≤ |a| * (M2 * dx / 2) + |D0| * M2 := by
+  have h1 := abs_dxDiff_sample_zero_sub_deriv_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2
+  have h2 := abs_boundary_diffusion_flux_zero_sub_deriv_le
+    (φ := φ) (D0 := D0) (dx := dx) (M2 := M2) hdx hφ hM2
+  have hA : |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - a * deriv φ 0| ≤ |a| * (M2 * dx / 2) := by
+    have heq : a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - a * deriv φ 0
+        = a * (dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - deriv φ 0) := by ring
+    rw [heq, abs_mul]
+    exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
+  have htri : |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        + (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (a * deriv φ 0 + (2 / dx) * D0 * deriv φ 0)|
+      ≤ |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - a * deriv φ 0|
+        + |(2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+            - (2 / dx) * D0 * deriv φ 0| := by
+    have heq : a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+          + (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+          - (a * deriv φ 0 + (2 / dx) * D0 * deriv φ 0)
+        = (a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - a * deriv φ 0)
+          + ((2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+              - (2 / dx) * D0 * deriv φ 0) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, hA, h2]
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

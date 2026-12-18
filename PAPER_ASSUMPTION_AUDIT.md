@@ -632,6 +632,11 @@ Round 132 adds boundary diffusion-flux Taylor prototypes:
 `|D0|*M2` (`abs_boundary_diffusion_flux_zero_sub_deriv_le`), plus the
 `dxDiff (j-1)` version.
 
+Round 133 adds `abs_boundary_convection_diffusion_zero_sub_deriv_le`:
+the boundary convection+diffusion combination
+`a*dxDiff + (2/dx)*D0*dxDiff` has error `|a|*M2*dx/2 + |D0|*M2`
+against its continuous counterpart (matching the T/C boundary equations).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -27,6 +27,9 @@ This note indexes the Taylor-consistency results built in
   `abs_boundary_diffusion_flux_pred_sub_deriv_le`: the boundary diffusion
   term `(2/dx)*D0*dxDiff` approximates `(2/dx)*D0*φ'` with error
   `|D0|*M2`.
+* `abs_boundary_convection_diffusion_zero_sub_deriv_le`: boundary
+  convection+diffusion combination `a*dxDiff + (2/dx)*D0*dxDiff` has
+  error `|a|*M2*dx/2 + |D0|*M2`.
 
 ## 3. Second-order central difference
 

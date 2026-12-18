@@ -200,6 +200,8 @@ They fall into three groups:
    `abs_boundary_diffusion_flux_pred_sub_deriv_le` give first boundary
    diffusion-flux residual prototypes `(2/dx)*D0*dxDiff` with error
    `|D0|*M2`.
+   `abs_boundary_convection_diffusion_zero_sub_deriv_le` combines boundary
+   convection and diffusion with error `|a|*M2*dx/2 + |D0|*M2`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

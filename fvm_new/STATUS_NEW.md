@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 273 / 849 theorems）
+# Theorem 1 形式化进度盘点（round 274 / 850 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -915,6 +915,11 @@ Taylor 桥接索引与审计（round 270，新 goal round 129）：
 `abs_boundary_diffusion_flux_pred_sub_deriv_le`：
 `(2/dx)*D0*dxDiff 0` 逼近 `(2/dx)*D0*φ'(0)`，误差 `≤ |D0|*M2`；
 右侧 `(j-1)` 版本同。
+
+边界对流-扩散联合残差原型（round 274，新 goal round 133）：
+新增 `abs_boundary_convection_diffusion_zero_sub_deriv_le`：
+`a*dxDiff 0 + (2/dx)*D0*dxDiff 0` 对其连续对应项的误差为
+`|a|*(M2 dx/2)+|D0|*M2`，对应 T/C 边界方程中的对流+扩散首项组合。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
