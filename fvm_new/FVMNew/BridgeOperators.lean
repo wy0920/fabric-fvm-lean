@@ -17,6 +17,16 @@ theorem divX_const (dx a : ℝ) (j : ℕ) :
   unfold divX
   ring
 
+/-- Discrete product rule for `divX` (for `j ≥ 1`). -/
+theorem divX_mul_eq {dx : ℝ} (hdx : dx ≠ 0) (a v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    divX dx (fun i : ℕ => a i * v i) j
+      = a j * divX dx v j + v (j - 1) * divX dx a j := by
+  have hjm : j - 1 + 1 = j := by omega
+  unfold divX
+  simp only [hjm]
+  field_simp [hdx]
+  ring
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

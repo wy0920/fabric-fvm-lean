@@ -153,6 +153,7 @@ They fall into three groups:
    bound in the combined advection-diffusion spatial residual estimate.
    `abs_time_plus_spatial_residual_le` combines the time Taylor bound with
    this spatial residual as a first semidiscrete-residual prototype.
+   `BridgeOperators.divX_mul_eq` adds the discrete product rule for `divX`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

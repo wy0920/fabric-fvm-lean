@@ -556,6 +556,9 @@ residual into a single semidiscrete residual prototype.
 Round 112 re-runs the nine-endpoint audit after the residual prototype
 addition (825 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 113 adds the discrete product rule `divX_mul_eq`: for `j ≥ 1`,
+`divX dx (a*v) j = a_j*divX v j + v_{j-1}*divX a j`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
