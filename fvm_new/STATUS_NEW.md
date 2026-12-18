@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 236 / 808 theorems）
+# Theorem 1 形式化进度盘点（round 237 / 810 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -726,6 +726,14 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 采样算子展开（round 236，新 goal round 94）：
 `BridgeOperators.lean` 新增 `dxDiff_sample` 与 `DeltaX_sample`：
 采样网格 `i ↦ ψ(i*dx)` 上的 `dxDiff`/`DeltaX` 展开为 ψ 在相邻节点的差商。
+
+中心差商的一阶导数 Taylor 界（round 237，新 goal round 95）：
+`BridgeTaylor2.lean` 新增：
+- `abs_centralDiff_sub_deriv_le`：在 `0<dx`、`ContDiff ℝ 3 φ`、
+  `∀y,|φ'''(y)|≤M3` 下，
+  `|(φ(x+dx)-φ(x-dx))/(2dx) - deriv φ x| ≤ M3*dx²/6`；
+- `abs_DeltaX_sample_sub_deriv_le`：采样网格上的 `DeltaX` 版本（j≥1）。
+并把 `dxDiff_sample/DeltaX_sample` 移到 `BridgeTaylor.lean` 以便两处复用。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

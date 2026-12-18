@@ -483,6 +483,11 @@ Round 94 adds `dxDiff_sample` and `DeltaX_sample`: on the sampled grid
 `i ↦ ψ(i*dx)`, `dxDiff`/`DeltaX` unfold to the adjacent-node difference
 quotients of `ψ`.
 
+Round 95 adds `abs_centralDiff_sub_deriv_le`: for `C^3` `φ` with
+`|φ'''| ≤ M3`, the symmetric difference quotient approximates `φ'` to
+`M3 * dx^2 / 6`; `abs_DeltaX_sample_sub_deriv_le` is its `DeltaX`
+sampled-grid corollary (`j ≥ 1`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -60,4 +60,16 @@ theorem diffDiv_const {dx K : ℝ} (hdx : dx ≠ 0) (v : Grid) {j : ℕ} (hj : 1
   field_simp [hdx]
   ring
 
+theorem dxDiff_sample (ψ : ℝ → ℝ) (dx : ℝ) (j : ℕ) :
+    dxDiff dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j
+      = (ψ (((j + 1 : ℕ) : ℝ) * dx) - ψ ((j : ℝ) * dx)) / dx := by
+  unfold dxDiff
+  rfl
+
+theorem DeltaX_sample (ψ : ℝ → ℝ) (dx : ℝ) (j : ℕ) :
+    DeltaX dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j
+      = (ψ (((j + 1 : ℕ) : ℝ) * dx) - ψ (((j - 1 : ℕ) : ℝ) * dx)) / (2 * dx) := by
+  unfold DeltaX
+  rfl
+
 end FVMNew
