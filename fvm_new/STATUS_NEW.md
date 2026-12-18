@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 154 / 709 theorems）
+# Theorem 1 形式化进度盘点（round 155 / 710 theorems）
 
 ## 已闭合的主链
 
@@ -260,6 +260,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red18` 中 `h2layer 0` 的空和给出 `E 0 ≤ 0`，结合 `E 0 ≥ 0` 得 `E 0 = 0`；
 于是三个 `sub2` 在 `k=0` 处逐点为 0，从而 `Hgrad 0 0 = Bnd 0 0 = 0`、`Hglob 0 = 0`，
 最终 `Hglob 0 + E 0 = 0`。`hY0` 删除，显式 binders 降到 **135**。
+
+代入 `K` 的显式公式消去 `hKeq`（round 155，新 goal round 11）：
+`..._var_red19` 将 `K` 全局替换为 `Kmax * 16 * (1 / 2 + CE') ^ 2 / c0`，
+`hKeq` 变为自反等式并从签名删除；`hK0/hKpos` 的证明改为直接对显式公式证非负/正；
+显式 binders 降到 **134**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
