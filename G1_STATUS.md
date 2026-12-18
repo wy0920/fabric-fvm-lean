@@ -1,4 +1,4 @@
-# G1 status (after goal round 15 / repository round 321)
+# G1 status (after goal round 16 / repository round 322)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -288,3 +288,6 @@ endpoint on the `SampledG2` interface (`79 binders`).
 
 Round 321 also makes no change to G1.  It adds the `SampledG2` endpoint
 with `D2 ≠ 0` (`85 binders`).
+
+Round 322 also makes no change to G1.  It adds the `M=1` `SampledG2`
+endpoint with `D2 ≠ 0` (`79 binders`).

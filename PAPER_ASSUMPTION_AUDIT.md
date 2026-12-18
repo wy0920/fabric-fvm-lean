@@ -895,6 +895,12 @@ endpoint with `hD2pos` replaced by `D2≠0`.  Thirteen endpoints pass the
 audit; FVMNew theorem count 876→877, all-Lean 1098→1099; build 18730
 jobs.
 
+Round 322 (goal round 16) adds `FVMNew/Theorem1OneSampledG2D2ne.lean` /
+`theorem1_endpoint_of_eq_one_sampledG2_D2_ne_zero` (79 binders): the
+`M=1` `SampledG2` endpoint with `D2≠0`.  Fourteen endpoints pass the
+audit; FVMNew theorem count 877→878, all-Lean 1099→1100; build 18732
+jobs.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

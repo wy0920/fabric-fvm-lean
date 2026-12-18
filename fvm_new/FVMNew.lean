@@ -182,6 +182,7 @@ import FVMNew.Theorem1OneLe
 import FVMNew.Theorem1OneLeD2ne
 import FVMNew.Theorem1OneSampledG2
 import FVMNew.Theorem1SampledG2D2ne
+import FVMNew.Theorem1OneSampledG2D2ne
 import FVMNew.Theorem1Red36D2ne
 import FVMNew.BridgeSampling
 import FVMNew.BridgeDischarge

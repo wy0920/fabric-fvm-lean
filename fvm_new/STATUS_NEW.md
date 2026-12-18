@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 321 / 877 FVMNew theorems / 全 Lean 1099 定理）
+# Theorem 1 形式化进度盘点（round 322 / 878 FVMNew theorems / 全 Lean 1100 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1299,6 +1299,14 @@ FVMNew 定理 875→876，全 Lean 1097→1098；完整构建 18728 jobs；
 `theorem1_of_exactFamily_red36_D2_ne_zero`，仍为 **85 binders**。
 端点审计扩为 **13 个端点**；FVMNew 定理 876→877，全 Lean 1098→1099；
 完整构建 18730 jobs；新别名 axioms 仅标准三公理。
+
+`M=1, SampledG2, D2≠0` 端点（round 322，新 goal round 16）：
+新增 `FVMNew/Theorem1OneSampledG2D2ne.lean` 与别名
+`theorem1_endpoint_of_eq_one_sampledG2_D2_ne_zero`。在 `M=1` 的
+`SampledG2` 端点中把 `hD2pos` 换成 `hD2ne : D2≠0`，并调用上一轮的
+`theorem1_of_exactFamily_red36_sampledG2_D2_ne_zero`。仍为 **79 binders**；
+端点审计扩为 **14 个端点**；FVMNew 定理 877→878，全 Lean 1099→1100；
+完整构建 18732 jobs；新别名 axioms 仅标准三公理。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
