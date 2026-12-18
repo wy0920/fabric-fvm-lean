@@ -158,6 +158,8 @@ They fall into three groups:
    `divX(K * avg v)` rewriting and its product form.
    `divX_avg_eq_DeltaX` identifies `divX(avg v)` with the centred slope
    `DeltaX v` for `j ≥ 1`.
+   `abs_fluxDiv_variable_sub_const_deriv_le_divX` gives a product-rule flux
+   estimate without a coefficient Lipschitz assumption.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

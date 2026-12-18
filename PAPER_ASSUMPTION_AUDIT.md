@@ -565,6 +565,10 @@ definitionally) and its product form `fluxDiv_divX_mul_eq` for `j ≥ 1`.
 Round 115 adds `divX_avg_eq_DeltaX`: for `j ≥ 1`,
 `divX dx (avg v) j = DeltaX dx v j`.
 
+Round 116 adds `abs_fluxDiv_variable_sub_const_deriv_le_divX`: without a
+coefficient Lipschitz assumption,
+`|fluxDiv − K_j*φ'| ≤ |K_j|*(M3*dx²/6) + |avg v(j-1)|*|divX K j|`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

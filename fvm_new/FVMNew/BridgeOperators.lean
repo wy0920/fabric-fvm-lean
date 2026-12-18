@@ -317,6 +317,44 @@ theorem abs_fluxDiv_variable_sub_const_deriv_le
   rw [heq]
   linarith [hsum, hc, hcorr]
 
+/-- Product-rule form of the variable-coefficient flux estimate, with no
+coefficient Lipschitz assumption: the coefficient variation is kept as
+`|avg v(j-1)| * |divX K j|`. -/
+theorem abs_fluxDiv_variable_sub_const_deriv_le_divX
+    {φ : ℝ → ℝ} {K : Grid} {dx M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+          * |divX dx K j| := by
+  let v : Grid := fun i : ℕ => φ ((i : ℝ) * dx)
+  rw [fluxDiv_divX_mul_eq (ne_of_gt hdx) K v hj]
+  rw [divX_avg_eq_DeltaX dx v hj]
+  have hdelta := abs_DeltaX_sample_sub_deriv_le
+    (φ := φ) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have htri : |K j * DeltaX dx v j + avg v (j - 1) * divX dx K j
+        - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j * (DeltaX dx v j - deriv φ ((j : ℝ) * dx))|
+        + |avg v (j - 1) * divX dx K j| := by
+    have heq : K j * DeltaX dx v j + avg v (j - 1) * divX dx K j
+          - K j * deriv φ ((j : ℝ) * dx)
+        = K j * (DeltaX dx v j - deriv φ ((j : ℝ) * dx))
+          + avg v (j - 1) * divX dx K j := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  have h1 : |K j * (DeltaX dx v j - deriv φ ((j : ℝ) * dx))|
+      ≤ |K j| * (M3 * dx ^ 2 / 6) := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hdelta (abs_nonneg _)
+  have h2 : |avg v (j - 1) * divX dx K j|
+      = |avg v (j - 1)| * |divX dx K j| := abs_mul _ _
+  dsimp [v] at htri h1 h2 ⊢
+  rw [h2] at htri
+  exact le_trans htri (add_le_add h1 le_rfl)
+
 theorem abs_avg_le (v : Grid) (j : ℕ) :
     |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by
   unfold avg
