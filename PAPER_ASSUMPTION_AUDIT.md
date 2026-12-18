@@ -48,7 +48,7 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 141 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 140 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 mention `H1`, `H2`, or `H3`.  One qualification: the older module
 `FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
 `FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
@@ -60,17 +60,17 @@ Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"141 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 141 hypotheses from H1–H3 and the exact/
+"140 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 140 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 141 binders by provenance (case-sensitive count)
+## 3. The 140 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
 | A. paper premise / basic discretization setup | 7 | `hfam, hs, hlN, hdx, hdt, hM, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
 | B. initial/energy compatibility | 3 | `hEnn, hHnn, hY0` | should be derived from H1 + exact/discrete initial data, not new assumptions |
-| C. proof-choice constants / smallness conditions | 22 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
+| C. proof-choice constants / smallness conditions | 21 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 34 | see §4 | inline/rewrite; no analytic content |
 | E. consequences still to derive from H1–H3 and definitions | 75 | see §5 | **main remaining mathematical work** |
 
@@ -112,7 +112,9 @@ Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
 `eps0T := p.eps0`, and derived `hRf`, `heps0T`, `hrhoT` from the
 `FVM.Params` positivity fields.  Round 4 (red13) set `cTv,cCv,cWv := 1` and
 derived `hcTv0,hcCv0,hcWv0` (trivial) and `hlT1,hlC1,hlW1` (from
-`hwT,hwC,hwW`).  The remaining counts below are after these removals.
+`hwT,hwC,hwW`).  Round 5/6 (red14) derived `hM0pos` from `hCsum_nn`,
+`hCEdef/hCCE_nonneg`, `hKeq`, `hKmax0`, `hc0`.  The remaining counts below
+are after these removals.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -213,7 +215,7 @@ from the energy absorption step (lines 929–948), not assumed.
    \(c_0=\min\{c_{\mathrm{mac}},3/4\}\),
    \(\varepsilon=\min\{1/6,c_0/32\}\) as in line 929, choose
    \(M_0,M_2,c_{\mathcal Y},E_0,\Delta t_0,\kappa\) as in lines 948–974, and
-   prove `hM0pos`, `hsmall`, `h2layer`, `hKmax0`, `hKeq`, etc., instead of
+   prove `hsmall`, `h2layer`, `hKmax0`, `hKeq`, etc., instead of
    assuming them.
 4. **Handle initial/energy consistency** (`hEnn,hHnn,hY0`): derive from the
    exact/discrete initial values and energy definition.
@@ -242,7 +244,7 @@ from the energy absorption step (lines 929–948), not assumed.
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
   `Rf,eps0T` are identified with `FVM.Params` fields in red12);
   75 binders are consequences that still need to be proved from H1–H3;
-  22 are proof-choice constants/smallness conditions; 34 are pure definition
+  21 are proof-choice constants/smallness conditions; 34 are pure definition
   equalities; 3 are initial-energy compatibility conditions.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
   but a full paper-to-Lean Theorem 1 proof still needs the H1–H3 bridge and

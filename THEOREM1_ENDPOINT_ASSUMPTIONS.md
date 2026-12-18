@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 141 binders.
+provenance/priority classification of all 140 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red13
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red14
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed13.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed14.lean`.
 
-The theorem statement has **141 explicit hypothesis binders** (counted by the
+The theorem statement has **140 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -41,13 +41,15 @@ hypotheses have been eliminated from this endpoint:
   (`hRf` from `p.hRf`), `eps0T` by `p.eps0` (`heps0T` from `p.heps0_lt_one`),
   and `hrhoT` from `p.hrho.le`.  In `red13`, `cTv,cCv,cWv` are set to `1`;
   `hcTv0,hcCv0,hcWv0` become trivial (`0<1`) and `hlT1,hlC1,hlW1` follow from
-  `hwT,hwC,hwW` after unfolding `coeffT/coeffC/coeffW`.
+  `hwT,hwC,hwW` after unfolding `coeffT/coeffC/coeffW`.  In `red14`,
+  `hM0pos` is derived from `hCsum_nn`, `hCEdef/hCCE_nonneg`, `hKeq`,
+  `hKmax0`, and `hc0` (which give `K > 0`).
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (141 binders)
+## What remains (140 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -58,7 +60,7 @@ broad groups they are:
    `hdTEx,hepsE,hdCaEx,hrhosEx,hdWEx,hR1,hR2,hR3,hJ4,hJ6,hJ7`, and the J7 bound
    `hJ7b`.
 2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc0,hc01,heps,`
-   `heps6,heps32,hTe_succ,hM0pos,hsmall,hHnn,hEnn,hY0,hD2pos,hCnn,hCb,hEc`.
+   `heps6,heps32,hTe_succ,hsmall,hHnn,hEnn,hY0,hD2pos,hCnn,hCb,hEc`.
 3. **h3/h4/h6/h1/h5 coefficient inputs**:
    `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
    `hdDw6,hdD06,hdDM6`;
