@@ -1,0 +1,94 @@
+# Theorem 1 bridge: what is still missing for end-to-end
+
+This is the honest gap list after goal round 58.  No Lean proof failure or
+conflict with the paper has been found; the main theorem is a conditional
+weighted-energy result.
+
+## Current best endpoints
+
+* Main interface: `theorem1_endpoint` (`red36`) — **96 explicit binders**.
+* Structured sampling interface: `theorem1_endpoint_of_sampledG2` — 85.
+* Sampled exact-family interface: `theorem1_endpoint_of_sampledG2Family` — 75
+  (requires `2 ≤ M`).
+* Same with `D2 ≠ 0` as a family field:
+  `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` — **74** explicit binders.
+
+See `ENDPOINT_MATRIX.md` for the exact matrix and caveat: the structured
+endpoints are **conditional interfaces**, not a net unrolled-assumption
+reduction.
+
+## What `SampledG2` / `SampledG2Family` already provide (as fields)
+
+* `R`, `Wtot`, `Wtilde`, `H2`, `hdx`, `hdt`, `hM`; for the family also
+  `hM2 : 2 ≤ M`, `D2`, `hD2nz : D2 ≠ 0`;
+* sampling identifications
+  `co.Cv = sampledCv p Wtot dx dt`, `co.eps = sampledEps p Wtilde dx dt`,
+  `co.Dw = sampledDw p Wtilde dx dt`, `co.epsH = sampledEps p Wtilde dx dt`,
+  `co.u = sampledU p dx dt`;
+* constant alignments `CminT = h2.Cmin`, `epsMinT = FVM.epsMin p R`,
+  `vW = h2.LDw * h2.LW`, `AmaxT = p.eps0*h2.u_max*p.Cva`,
+  `AmaxC = p.eps0*h2.u_max`;
+* family fields `hfam : ∀k, ExactInteriorData p M N dx dt co k`,
+  `hTex/hCaex/hWex`, `hfam.CvE/epsE` sampling identifications,
+  `hc1,hc2,hc3 : 0 ≤ c1,c2,c3`;
+* range/time/space/membership side conditions (`hWtot`, `hW0`, `hWle`,
+  `hWmem`, `hDwmin1`, `hTe`, `hxL`, derived `hx0`).
+
+These yield the discharges listed in `ENDPOINT_MATRIX.md`.
+
+## Remaining 74 explicit binders of the best family endpoint
+
+`hG2F hs hlN hJ7b hEta6 hdKe6 hdD6 hdDw6 hdD06 hdDM6 hrad hc01 heps heps32
+hsmall hdA4 hdB4 hdD4 hdDw4 hDivD3 hDivW3 hΔt hAC hBC hCG1 hCGt hEtaSqN hG5
+hlam5 hR1b hR2b hR3b hD2b hqeq1 htR1 hq21 hRb21 hGerr1 hcap2 hmuTminT
+hmuCminT hc0cmacT hmuTlowT hmuClowT hcBT0 hcBTM hcBC0 hcBCM hδT1 hδC1
+hδbT01 hδbTM1 hδbC01 hδbCM1 hlbT01 hlbTM1 hlbC01 hlbCM1 hCnn hEc hmuT hmu
+hwT hwC hslopeT hslopeC hslopeW hb0 hbM hSa hSw hKmax0 h2layer hTe_succ`
+
+They fall into three groups:
+
+1. **Taylor/truncation and residual bounds** — `hJ7b, hEta6, hdKe6, hdD6,
+   hdDw6, hdD06, hdDM6, hdA4, hdB4, hdD4, hdDw4, hDivD3, hDivW3, hR1b,
+   hR2b, hR3b, hD2b, hqeq1, htR1, hq21, hRb21, hGerr1, hcap2, hG5`.
+2. **Coefficient/model bounds, variation and slot bounds** — `hrad, hlam5,
+   hδT1, hδC1, hδbT01, hδbTM1, hδbC01, hδbCM1, hlbT01, hlbTM1, hlbC01,
+   hlbCM1, hmuT, hmu, hwT, hwC, hslopeT, hslopeC, hslopeW, hb0, hbM, hSa,
+   hSw, h2layer`.
+3. **Chosen constants / smallness / sign conditions** — `hc01, heps, heps32,
+   hsmall, hΔt, hAC, hBC, hCG1, hCGt, hEtaSqN, hmuTminT, hmuCminT,
+   hc0cmacT, hmuTlowT, hmuClowT, hcBT0, hcBTM, hcBC0, hcBCM, hCnn, hEc,
+   hKmax0`.
+4. **Setup** — `hs, hlN, hTe_succ`.
+
+## Missing bridge pieces
+
+1. **Concrete continuous model data**: the FVM base layer has `Params`,
+   `PhysRange`, `H1/H2/H3`, but no continuous PDE solution structure and no
+   proof that a sampled continuous solution satisfies the exact discrete
+   equations in `hfam : ExactInteriorData`.  Constructing this `hfam` (all
+   `ExactInteriorData` fields and the `hT/hC/hW` equations) is the main gap;
+   currently it is a field of `SampledG2Family`.
+2. **Discrete coefficient construction**: `co : DiscCoeffs` has fields
+   `D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv` for which
+   there is not yet a continuous formula/construction.  `SampledG2Family`
+   only identifies `Cv, eps, Dw, epsH, u` with samples.
+3. **G2 coefficient identification**: the sampling bridge proves bounds for
+   `sampledCv/sampledEps/...`, and `SampledG2Family` states
+   `co.Cv = sampledCv`, etc.  It does not construct `co` with these equalities.
+4. **G1 (existence/uniqueness of the discrete numerical solution, threshold
+   `Δt_sol`)** and **G4 (Taylor remainder existence)** are separate analytic
+   gaps noted by the base layer; neither is proved in this repository.
+5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
+   step-size conditions) is not connected to the weighted-energy endpoint.
+6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
+   `M = 1` branch is open, except under the structured `hM2` interface) and
+   `0 < D2` (the `D2 = 0` branch is open; the `D2 ≠ 0` endpoint excludes it).
+
+## Practical next work
+
+The structured-interface frontier is saturated: further shrinking the
+explicit binder count by adding fields to `SampledG2Family` would not
+advance the actual end-to-end proof.  Real progress requires constructing
+the missing continuous-solution/exact-family data (items 1–3) and discharging
+the analytic bounds above from H1–H3, or closing the `M = 1` and `D2 = 0`
+branches (item 6).

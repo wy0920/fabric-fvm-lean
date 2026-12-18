@@ -315,6 +315,13 @@ their explicit-binder counts (96/93/93/96/85/75/74), the fields of the
 structured interfaces, and the caveat that these counts are not a net
 reduction of unrolled assumptions.
 
+Round 59 adds `BRIDGE_TODO.md`: a concrete missing-piece list for the
+end-to-end proof, with the remaining 74 family binders grouped into
+Taylor/residual bounds, coefficient/model bounds, chosen constants and
+setup, plus the missing continuous solution, `ExactInteriorData` and
+`DiscCoeffs` construction, G1/G4, final norm assembly and the `M=1`,
+`D2=0` branches.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
