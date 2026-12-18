@@ -111,4 +111,11 @@ theorem triDiscCoeffs_satisfies_triangular_hypotheses :
     (triDiscCoeffs 1 1).D_half 0 (1 - 1) = (triDiscCoeffs 1 1).D_node 0 1 := by
   simp [triDiscCoeffs, goodDiscCoeffs, zeroNewCoeffs]
 
+/-- The nonzero-`dTGam` witness also supplies a concrete
+`CoupledStepConditions` record. -/
+theorem triDiscCoeffs_stepConditions (p : Params) :
+    Nonempty (CoupledStepConditions p 1 (1 / 2) (triDiscCoeffs 1 1)) := by
+  obtain ⟨hb⟩ := triDiscCoeffs_uniformBounds p
+  exact ⟨hb.toStepConditions⟩
+
 end FVMNew

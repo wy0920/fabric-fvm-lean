@@ -1,4 +1,4 @@
-# G1 status (after goal round 21 / repository round 327)
+# G1 status (after goal round 22 / repository round 328)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -336,3 +336,7 @@ No uniqueness result for the triangular case is claimed.
 Round 327 adds `triDiscCoeffs_satisfies_triangular_hypotheses`, checking
 the concrete nonzero `dTGam`, `H=0`, `kappa=0`, and matched boundary
 diffusion factors together.
+
+Round 328 derives `triDiscCoeffs_stepConditions : Nonempty
+(CoupledStepConditions p 1 (1/2) (triDiscCoeffs 1 1))` from the same
+uniform-bounds witness.

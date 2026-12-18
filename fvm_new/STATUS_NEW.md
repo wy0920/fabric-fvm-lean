@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 327 / 885 FVMNew theorems / 全 Lean 1107 定理）
+# Theorem 1 形式化进度盘点（round 328 / 886 FVMNew theorems / 全 Lean 1108 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1350,6 +1350,10 @@ FVMNew 定理 883→884，全 Lean 1105→1106；完整构建 18736 jobs。
 `triDiscCoeffs_satisfies_triangular_hypotheses`，在同一具体见证上
 逐项验证 `dTGam=1`、`H=0`、`kappa=0` 以及边界扩散系数匹配。
 FVMNew 定理 884→885，全 Lean 1106→1107；完整构建 18736 jobs。
+
+（round 328，新 goal round 22）新增 `triDiscCoeffs_stepConditions`：
+从同一见证的统一上界推出非空 `CoupledStepConditions p 1 (1/2) (triDiscCoeffs 1 1)`。
+FVMNew 定理 885→886，全 Lean 1107→1108；完整构建 18736 jobs。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
