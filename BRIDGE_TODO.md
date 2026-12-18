@@ -124,6 +124,10 @@ They fall into three groups:
    Round 145 adds `radial_step_nonpos`, `radLap_neg` and `radial_step_zero`
    (the homogeneous one-step radial problem with zero boundary has only
    the zero grid).
+   Round 146 adds `radLap_sub`, `radOp0_sub`, and `radialScheme_unique_on`
+   (uniqueness of `RadialScheme` on nodes `0..Mr` under `p.df>0, dr>0,
+   dt>0, Mr≥1`).  Existence of the radial solution and the coupled one-step
+   existence remain open.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

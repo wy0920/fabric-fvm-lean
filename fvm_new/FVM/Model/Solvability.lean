@@ -164,6 +164,24 @@ theorem radLap_neg (df dr : ℝ) (D : Grid) (i : ℕ) :
   · simp only [radLap, if_neg hi0, radDiv, radDiff]
     ring
 
+/-- The radial Laplacian is additive. -/
+theorem radLap_sub (df dr : ℝ) (A B : Grid) (i : ℕ) :
+    radLap df dr (fun k : ℕ => A k - B k) i
+      = radLap df dr A i - radLap df dr B i := by
+  by_cases hi0 : i = 0
+  · subst hi0
+    simp only [radLap, if_true, radOp0, radDiff]
+    ring
+  · simp only [radLap, if_neg hi0, radDiv, radDiff]
+    ring
+
+/-- The centre radial operator is additive. -/
+theorem radOp0_sub (df dr : ℝ) (A B : Grid) :
+    radOp0 df dr (fun k : ℕ => A k - B k)
+      = radOp0 df dr A - radOp0 df dr B := by
+  unfold radOp0 radDiff
+  ring
+
 /-- Homogeneous implicit radial step with zero surface value is zero, provided
 the diagonal positivity hypotheses on `df, dr, dt` hold. -/
 theorem radial_step_zero {Mr : ℕ} (hMr : 1 ≤ Mr) {df dr dt : ℝ}
@@ -192,5 +210,52 @@ theorem radial_step_zero {Mr : ℕ} (hMr : 1 ≤ Mr) {df dr dt : ℝ}
   have h1 : D i ≤ 0 := hnonpos i hi
   have h2 : -D i ≤ 0 := hnonneg i hi
   linarith
+
+/-- Uniqueness of the radial scheme on all considered nodes: two solutions
+with the same boundary data and zero initial value coincide. -/
+theorem radialScheme_unique_on {p : Params} {Mr : ℕ} {dr dt : ℝ}
+    (hMr : 1 ≤ Mr) (hdf : 0 < p.df) (hdr : 0 < dr) (hdt : 0 < dt)
+    {C C' : ℕ → ℕ → ℝ}
+    (hC : RadialScheme p Mr dr dt C) (hC' : RadialScheme p Mr dr dt C') :
+    ∀ k i, i ≤ Mr → C k i = C' k i := by
+  intro k
+  induction k with
+  | zero =>
+    intro i hi
+    rw [hC.initial i hi, hC'.initial i hi]
+  | succ k ih =>
+    let D : Grid := fun i => C (k + 1) i - C' (k + 1) i
+    have hDzero : ∀ i, i ≤ Mr → D i = 0 := by
+      apply radial_step_zero hMr hdf hdr hdt
+      · intro i hi hle
+        have h1 := hC.interior k i hi hle
+        have h2 := hC'.interior k i hi hle
+        have hRs := radLap_sub p.df dr (C (k + 1)) (C' (k + 1)) i
+        have hik := ih i (by omega)
+        dsimp [D]
+        have hcalc : (C (k + 1) i - C' (k + 1) i) / dt
+            = (C (k + 1) i - C k i) / dt - (C' (k + 1) i - C' k i) / dt
+              + (C k i - C' k i) / dt := by ring
+        rw [hcalc, h1, h2, hik, ← hRs]
+        ring
+      · have h1 := hC.center k
+        have h2 := hC'.center k
+        have hRs := radOp0_sub p.df dr (C (k + 1)) (C' (k + 1))
+        have hik := ih 0 (by omega)
+        dsimp [D]
+        have hcalc : (C (k + 1) 0 - C' (k + 1) 0) / dt
+            = (C (k + 1) 0 - C k 0) / dt - (C' (k + 1) 0 - C' k 0) / dt
+              + (C k 0 - C' k 0) / dt := by ring
+        rw [hcalc, h1, h2, hik, ← hRs]
+        ring
+      · have h1 := hC.surface k
+        have h2 := hC'.surface k
+        dsimp [D]
+        rw [h1, h2]
+        ring
+    intro i hi
+    have hz := hDzero i hi
+    dsimp [D] at hz
+    exact sub_eq_zero.mp hz
 
 end FVM

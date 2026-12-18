@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 286 / 858 FVMNew theorems + 7 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 287 / 858 FVMNew theorems + 10 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -985,6 +985,13 @@ G1 对角正性（round 284，新 goal round 143）：
 `radLap_neg`（radLap 奇性）与 `radial_step_zero`
 （齐次径向步零表面值 ⇒ 所有节点为 0，给定 df,dr,dt>0）。
 全 Lean `^theorem` 计数升至 1022，FVMNew 仍 858。
+
+径向格式唯一性（round 287，新 goal round 146）：
+在 `FVM/Model/Solvability.lean` 新增 `radLap_sub`、`radOp0_sub` 与
+`radialScheme_unique_on`：若 `Mr≥1`、`p.df>0`、`dr>0`、`dt>0`，
+两个 `RadialScheme p Mr dr dt` 解在 `0..Mr` 节点上一致。
+证明对两个解作差、按时间层归纳并应用 `radial_step_zero`。
+全 Lean `^theorem` 计数升至 1025，FVMNew 仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

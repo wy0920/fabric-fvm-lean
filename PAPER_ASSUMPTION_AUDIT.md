@@ -683,6 +683,10 @@ Round 145 adds `radial_step_nonpos`, `radLap_neg` and `radial_step_zero`:
 the homogeneous one-step radial problem with zero boundary value has
 only the zero solution (all-Lean theorem count 1022).
 
+Round 146 adds `radLap_sub`, `radOp0_sub` and `radialScheme_unique_on`:
+uniqueness of the radial scheme on nodes `0..Mr` under
+`p.df>0`, `dr>0`, `dt>0`, `Mr≥1` (all-Lean theorem count 1025).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
