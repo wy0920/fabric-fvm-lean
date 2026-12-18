@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 146 / endpoint `red36`:
+State after goal round 147 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -282,6 +282,8 @@ for the homogeneous one-step radial problem (all-Lean count 1022,
 FVMNew count remains 858).
 Round 146 adds `radLap_sub`, `radOp0_sub` and `radialScheme_unique_on`:
 uniqueness of the radial scheme on the node range (all-Lean count 1025).
+Round 147 re-runs the nine-endpoint audit after the G1 lemmas (FVMNew
+858 theorems, all-Lean 1025, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

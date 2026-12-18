@@ -687,6 +687,9 @@ Round 146 adds `radLap_sub`, `radOp0_sub` and `radialScheme_unique_on`:
 uniqueness of the radial scheme on nodes `0..Mr` under
 `p.df>0`, `dr>0`, `dt>0`, `Mr≥1` (all-Lean theorem count 1025).
 
+Round 147 re-runs the nine-endpoint audit after the G1 lemmas (FVMNew
+858 theorems, all-Lean 1025, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
