@@ -48,26 +48,31 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 150 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
-include a named `H1`, `H2`, `H3` package.  H1–H3 are replaced by a long list
-of scalar/sequence consequences (coefficient bounds, positivity bounds,
+No.  The 147 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+mention `H1`, `H2`, or `H3`.  One qualification: the older module
+`FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
+`FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
+`FVM.Model.CoupledScheme`), but they are **not used at all** in `FVMNew`:
+a project-wide search finds only their declarations and the `h1/h2/h3`
+fields of the package.  In `FVMNew` the H1–H3 content is replaced by a long
+list of scalar/sequence consequences (coefficient bounds, positivity bounds,
 Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"150 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 150 hypotheses from H1–H3 and the exact/
+"147 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 147 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 150 binders by provenance (case-sensitive count)
+## 3. The 147 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
-| A. paper premise / basic discretization setup | 8 | `hfam, hs, hlN, hdx, hdt, hM, hRf, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
+| A. paper premise / basic discretization setup | 7 | `hfam, hs, hlN, hdx, hdt, hM, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
 | B. initial/energy compatibility | 3 | `hEnn, hHnn, hY0` | should be derived from H1 + exact/discrete initial data, not new assumptions |
 | C. proof-choice constants / smallness conditions | 22 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hKeq, hM0pos, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
 | D. pure bookkeeping / definition equalities | 34 | see §4 | inline/rewrite; no analytic content |
-| E. consequences still to derive from H1–H3 and definitions | 83 | see §5 | **main remaining mathematical work** |
+| E. consequences still to derive from H1–H3 and definitions | 81 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
 
@@ -78,7 +83,8 @@ discrete solution premises.
 - `hs : CoupledSchemeNew …` is the formal counterpart of the theorem's
   premise that the discrete solution solves the scheme.
 - `hlN,hdx,hdt,hM,hTe_succ` are indexing/mesh/time-horizon conventions, not
-  H1–H3 assumptions.  `hRf` is the geometric parameter \(R_f>0\).
+  H1–H3 assumptions.  In round 3 `Rf` was identified with `p.Rf` and `hRf`
+  derived from `p.hRf` (so it disappeared from the binder list).
 
 ## 4. Pure bookkeeping (34)
 
@@ -97,12 +103,15 @@ hCvareq, hradT, hT2eq
 They should be discharged by unfolding/choosing the sequence definitions
 (`E,C1..C7,CE',Csum',M2'`), not by adding hypotheses to the final theorem.
 
-## 5. Consequences still to derive (83)
+## 5. Consequences still to derive (81)
 
 Round 2 removed: `hAT2,hAC2,hAW2` (from `hwT,hwC,hwW` and `hdx`, in
 `...Red9`), `hgradT,hgradC,hgradW` (from the same weight bounds by unfolding
 `gradT/gradC/gradW`, in `...Red10`), and `heps1` (from `heps6`, in
-`...Red11`).  The remaining counts below are after these removals.
+`...Red11`).  Round 3 (red12) additionally identified `Rf := p.Rf`,
+`eps0T := p.eps0`, and derived `hRf`, `heps0T`, `hrhoT` from the
+`FVM.Params` positivity fields.  The remaining counts below are after these
+removals.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -156,9 +165,9 @@ The remaining \(J_2\) bound input; it is the Cauchy--Schwarz/absorption cap
 estimate for the \(J_2\) boundary/interior terms, so it must be derived from
 H1–H3, the coefficient bounds, and Young's inequality.
 
-### 5.7 hTseq coefficient bounds (12)
+### 5.7 hTseq coefficient bounds (10)
 
-`hCminT, hmuTminT, hepsMinT, hmuCminT, hrhoT, heps0T, hc0cmacT, hCvT,
+`hCminT, hmuTminT, hepsMinT, hmuCminT, hc0cmacT, hCvT,
 hmuTlowT, hepslowT, hmuClowT, hWepsT`
 
 These are lower/upper bounds for coefficients entering the `hTseq` reduction;
@@ -192,10 +201,11 @@ from the energy absorption step (lines 929–948), not assumed.
 
 ## 6. Priority list: what to push next
 
-1. **Formalise H1–H3 as a single assumption block and derive the 83
-   consequences from it.** Currently the endpoint bypasses H1–H3; the largest
-   remaining gap is the bridge from H1–H3 + Taylor expansion to the scattered
-   coefficient/radius/Taylor bounds.
+1. **Connect `FVM.H1/H2/H3/Assumptions` (already defined in
+   `FVM/Model/Assumptions.lean`) to the 81 remaining consequences.**
+   Currently those structures exist but are unused; the largest remaining gap
+   is the bridge from them (plus Taylor expansion and the sampled-grid setup)
+   to the scattered coefficient/radius/Taylor bounds of `FVMNew`.
 2. **Create `hfam` from H1 + Taylor** (or prove the exact discrete identities
    and residual bounds), and derive `hJ7b`, `hrad`, `hGerr1`, the `hq/hRb/h tR`
    parameter conditions from the actual definitions.
@@ -225,9 +235,13 @@ from the energy absorption step (lines 929–948), not assumed.
   solutions solve the corresponding equations; the step-size condition is
   part of Theorem 1's statement, and \(E_0,\Delta t_0,\kappa\), the \(c\)'s,
   \(c_0,\varepsilon,M_0,M_2\) are proof-defined constants, not assumptions.
+  An older Lean statement of H1–H3 exists in `FVM/Model/Assumptions.lean`
+  (`FVM.H1`, `FVM.H2`, `FVM.H3`, `FVM.Assumptions`), but the `FVMNew`
+  endpoint does not use it yet.
 - **In the current Lean endpoint:** roughly `hfam/hs` carry the paper premise
-  (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ/hRf` are basic setup;
-  83 binders are consequences that still need to be proved from H1–H3;
+  (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
+  `Rf,eps0T` are identified with `FVM.Params` fields in red12);
+  81 binders are consequences that still need to be proved from H1–H3;
   22 are proof-choice constants/smallness conditions; 34 are pure definition
   equalities; 3 are initial-energy compatibility conditions.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
