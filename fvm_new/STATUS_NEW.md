@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 210 / 782 theorems）
+# Theorem 1 形式化进度盘点（round 211 / 786 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -577,6 +577,12 @@ D2=0 时间差 `l2sq` 消失（round 207，新 goal round 65）：
 `scripts/verify_endpoints.ps1` 完整运行（含 `lake build`、7 端点 binder 数、
 定理数、sorry/axiom、7 个 alias 的 `#print axioms`）通过并输出 `OK`；
 新增 `VERIFICATION.md` 记录命令、结果与审计边界。
+
+M=1 分支基本事实（round 211，新 goal round 69）：
+新增 `M1Branch.lean`：`Ico_one_one_eq_empty`, `sum_Ico_one_one`,
+`range_one_eq_singleton`，以及 `M1_hD2b_reduce`（M=1 时 `hD2b` 的
+`Ico 1 M` 项消失，不等式等价于 `A ≤ CD*D2`）。说明 M=1 分支中
+`hDivD3/hDivW3/hdD4/hdDw4` 的约束为空、`hD2b` 不提供 Ksum 约束。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

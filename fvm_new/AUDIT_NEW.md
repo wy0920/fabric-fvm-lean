@@ -412,6 +412,7 @@ These points are also stated in `README.md`, Section 4.
 | **全时间层参数化**：`l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero`（任意 k） | `l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero` | `D2ZeroBranch` | proved |
 | **全时间层 D2=0 时间差消失**：`dtDiff_eq_zero_all_of_hD2b_D2_zero`（∀k,j≤M） | `dtDiff_eq_zero_all_of_hD2b_D2_zero` | `D2ZeroBranch` | proved |
 | **全量验证记录**：新增 `VERIFICATION.md`，记录完整 audit 命令、782 theorems、96/93/93/96/85/75/74、7 alias axioms 与审计边界 | — | `VERIFICATION.md` | documentation |
+| **M=1 分支基本事实**：`Ico_one_one_eq_empty`, `sum_Ico_one_one`, `range_one_eq_singleton`, `M1_hD2b_reduce`（M=1 时 `hD2b` 的 Ksum 项消失） | `M1_hD2b_reduce` 等 | `M1Branch` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -448,7 +449,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 782 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 786 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

@@ -366,6 +366,11 @@ Round 68 records the full reproducible endpoint audit (build, binder counts,
 theorem count, `sorry`/axiom counts, `#print axioms` for all seven aliases)
 in `VERIFICATION.md`.
 
+Round 69 adds `FVMNew/M1Branch.lean`: `Ico_one_one_eq_empty`,
+`sum_Ico_one_one`, `range_one_eq_singleton`, and `M1_hD2b_reduce`, showing
+that for `M = 1` the `Ico 1 M` contribution in `hD2b` vanishes and the
+bounds `hDivD3,hDivW3,hdD4,hdDw4` over `Ico 1 M` are vacuous.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
