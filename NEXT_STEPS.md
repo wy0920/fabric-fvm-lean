@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 13 (repository round 319) / endpoint `red36`:
+State after goal round 14 (repository round 320) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18726 jobs), 875 `FVMNew` `theorem`s and 1097
+- `lake build` succeeds (18728 jobs), 876 `FVMNew` `theorem`s and 1098
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -428,6 +428,11 @@ corollaries `exact_time_independent_of_hD2b_D2_zero_M1` /
 time-independent in the `D2=0` necessary-condition branch.  FVMNew
 theorem count 872→875, all-Lean 1094→1097; full build 18726 jobs;
 audit `OK`.
+Round 320 (new goal round 14) adds `FVMNew/Theorem1OneSampledG2.lean`
+and alias `theorem1_endpoint_of_eq_one_sampledG2` (79 binders): the
+`M=1` branch on the `SampledG2` interface.  Audit covers twelve
+endpoints; FVMNew theorem count 875→876, all-Lean 1097→1098; full
+build 18728 jobs; audit `OK`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

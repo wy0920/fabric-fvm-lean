@@ -1,4 +1,4 @@
-# Verification record (goal round 13 / repository round 319)
+# Verification record (goal round 14 / repository round 320)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 319:
+performs all checks below.  On repository round 320:
 
-* `lake build` completed with `Build completed successfully (18726 jobs)`;
+* `lake build` completed with `Build completed successfully (18728 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
-  printed `OK` (binder + axiom audit for eleven endpoints).
+  printed `OK` (binder + axiom audit for twelve endpoints).
 
-The round-318 snapshot was 18724 jobs and all-Lean count 1094.
+The round-319 snapshot was 18726 jobs and all-Lean count 1097.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18726 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 875 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1097 |
+| `lake build` | `Build completed successfully (18728 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 876 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1098 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -32,6 +32,7 @@ The round-318 snapshot was 18724 jobs and all-Lean count 1094.
 | binder count `Theorem1TwoLeD2ne` | 93 |
 | binder count `Theorem1OneLe` (`M=1`) | 89 |
 | binder count `Theorem1OneLeD2ne` (`M=1, D2≠0`) | 89 |
+| binder count `Theorem1OneSampledG2` (`M=1` + SampledG2) | 79 |
 | binder count `Theorem1Red36D2ne` | 96 |
 | binder count `Theorem1SampledG2` | 85 |
 | binder count `Theorem1SampledG2Family` | 75 |
@@ -39,7 +40,7 @@ The round-318 snapshot was 18724 jobs and all-Lean count 1094.
 | binder count `Theorem1SampledG2Core` | 75 |
 | binder count `Theorem1SampledG2CoreD2ne` | 74 |
 
-All eleven endpoint aliases were checked with `#print axioms` and depend only
+All twelve endpoint aliases were checked with `#print axioms` and depend only
 on
 
 ```text
@@ -156,3 +157,9 @@ Round 319 adds `FVMNew/D2ZeroTimeIndependent.lean` with three theorems:
 `exact_time_independent_of_hD2b_D2_zero` (the `M≥2` counterpart).
 Build reports 18726 jobs; audit `OK`; counts become FVMNew 875 /
 all-Lean 1097.
+
+Round 320 adds `FVMNew/Theorem1OneSampledG2.lean` and alias
+`FVMNew.theorem1_endpoint_of_eq_one_sampledG2` (79 binders): the `M=1`
+branch on the `SampledG2` interface.  Audit covers twelve endpoints;
+build reports 18728 jobs and `OK`; counts become FVMNew 876 / all-Lean
+1098.

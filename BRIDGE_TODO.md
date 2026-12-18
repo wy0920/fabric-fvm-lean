@@ -268,6 +268,12 @@ They fall into three groups:
    `exact_time_independent_of_hD2b_D2_zero` show all exact arrays are
    time-independent.  FVMNew theorem count 872→875, all-Lean 1094→1097;
    build 18726 jobs; audit `OK`.  These are still necessary conditions.
+   Round 320 (goal round 14) adds `FVMNew/Theorem1OneSampledG2.lean` and
+   alias `theorem1_endpoint_of_eq_one_sampledG2` (79 binders): the `M=1`
+   branch on the `SampledG2` interface, discharging the sampled
+   coefficient bounds via `G.CvT/epsLowT/epsUpperT/WW/AT3/AC3`.  Audit
+   covers twelve endpoints; FVMNew theorem count 875→876, all-Lean
+   1097→1098; build 18728 jobs.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

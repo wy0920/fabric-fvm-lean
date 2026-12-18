@@ -883,6 +883,12 @@ three exact arrays for `M=1` and `2≤M` respectively.  FVMNew theorem
 count 872→875, all-Lean 1094→1097; build 18726 jobs; audit `OK`.  This
 is still a necessary condition, not a proof of the `D2=0` endpoint.
 
+Round 320 (goal round 14) adds `FVMNew/Theorem1OneSampledG2.lean` /
+`theorem1_endpoint_of_eq_one_sampledG2` (79 binders): the `M=1` branch
+with the `SampledG2` interface replacing the sampled coefficient bounds.
+Twelve endpoints pass the audit; FVMNew theorem count 875→876, all-Lean
+1097→1098; build 18728 jobs.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -1,4 +1,4 @@
-# Milestone (volume snapshot updated at round 319 / goal round 13)
+# Milestone (volume snapshot updated at round 320 / goal round 14)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -7,21 +7,22 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18726 jobs)` |
-| `FVMNew` theorems (`^theorem `) | 875 |
-| all-Lean theorems (`FVM` + `FVMNew`) | 1097 |
+| `lake build` | `Build completed successfully (18728 jobs)` |
+| `FVMNew` theorems (`^theorem `) | 876 |
+| all-Lean theorems (`FVM` + `FVMNew`) | 1098 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | short final endpoint | `FVMNew.theorem1_endpoint` (`Theorem1Endpoint.lean`) |
 | explicit binders of endpoints (main / sampledG2 / family / family D2≠0) | 96 / 85 / 75 / 74 |
 | `M=1` endpoint (`theorem1_endpoint_of_eq_one`) | 89 binders |
 | `M=1, D2≠0` endpoint (`theorem1_endpoint_of_eq_one_D2_ne_zero`) | 89 binders |
+| `M=1` SampledG2 endpoint (`theorem1_endpoint_of_eq_one_sampledG2`) | 79 binders |
 | SampledG2Core endpoints (6-field core, `hfam` constructed) | 75 / 74 binders |
 | endpoint matrix | `ENDPOINT_MATRIX.md` |
 | end-to-end gap list | `BRIDGE_TODO.md` |
 | last synced commit | see repository HEAD |
 
-## Current frontier (round 319)
+## Current frontier (round 320)
 
 The endpoint reduction reached **96 explicit binders** for the main endpoint.
 The latest conditional reductions are documented in `ENDPOINT_MATRIX.md`:
