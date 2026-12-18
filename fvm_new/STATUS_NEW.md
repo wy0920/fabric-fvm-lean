@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 153 / 708 theorems）
+# Theorem 1 形式化进度盘点（round 154 / 709 theorems）
 
 ## 已闭合的主链
 
@@ -255,6 +255,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red17` 对任意 `k,m` 推出 `0≤gradT/gradC/gradW` 从而 `0≤Hgrad`，
 配合 `hbnd_any` 与 `Hbdy = Hgrad + Bnd`（`Hglob_zero/Hglob_succ`）得到
 `∀k,0≤Hglob … k`；`hHnn` 从输入端删除，显式 binders 降到 **136**。
+
+由 `h2layer 0` 推出 `hY0`（round 154，新 goal round 10）：
+`..._var_red18` 中 `h2layer 0` 的空和给出 `E 0 ≤ 0`，结合 `E 0 ≥ 0` 得 `E 0 = 0`；
+于是三个 `sub2` 在 `k=0` 处逐点为 0，从而 `Hgrad 0 0 = Bnd 0 0 = 0`、`Hglob 0 = 0`，
+最终 `Hglob 0 + E 0 = 0`。`hY0` 删除，显式 binders 降到 **135**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
