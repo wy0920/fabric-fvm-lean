@@ -550,6 +550,47 @@ theorem abs_spatial_variable_operator_sub_le_centered
     exact abs_add_le _ _
   linarith [htri, hA, hB]
 
+/-- No-Lipschitz combined spatial residual bound: the coefficient variations
+are kept explicit as `|avg v_{j-1}|*|divX K_j|` and
+`|(D_j-D_{j-1})*(φ(jdx)-φ((j-1)dx))|/dx²`. -/
+theorem abs_spatial_variable_operator_sub_le_noLip
+    {φ : ℝ → ℝ} {K D : Grid} {dx M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (K j * deriv φ ((j : ℝ) * dx)
+            + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)| * |divX dx K j|
+        + |D j| * (M3 * dx / 3)
+        + |(D j - D (j - 1))
+            * (φ ((j : ℝ) * dx) - φ (((j - 1 : ℕ) : ℝ) * dx))| / dx ^ 2 := by
+  have hA := abs_fluxDiv_variable_sub_const_deriv_le_divX
+    (φ := φ) (K := K) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have hB := abs_diffDiv_variable_sub_const_second_le
+    (φ := φ) (K := D) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have htri : |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (K j * deriv φ ((j : ℝ) * dx)
+            + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - K j * deriv φ ((j : ℝ) * dx)|
+        + |diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - D j * iteratedDeriv 2 φ ((j : ℝ) * dx)| := by
+    have heq : fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - (K j * deriv φ ((j : ℝ) * dx)
+              + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))
+        = (fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - K j * deriv φ ((j : ℝ) * dx))
+          + (diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - D j * iteratedDeriv 2 φ ((j : ℝ) * dx)) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, hA, hB]
+
 /-- Time-space separable prototype of the semidiscrete residual: the time
 Taylor bound, the centered variable-coefficient flux bound and the
 variable-coefficient diffusion bound are combined into one residual estimate. -/

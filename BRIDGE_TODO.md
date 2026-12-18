@@ -160,6 +160,8 @@ They fall into three groups:
    `DeltaX v` for `j ≥ 1`.
    `abs_fluxDiv_variable_sub_const_deriv_le_divX` gives a product-rule flux
    estimate without a coefficient Lipschitz assumption.
+   `abs_spatial_variable_operator_sub_le_noLip` combines it with the
+   non-Lipschitz `diffDiv` decomposition into a full spatial residual bound.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

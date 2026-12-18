@@ -569,6 +569,10 @@ Round 116 adds `abs_fluxDiv_variable_sub_const_deriv_le_divX`: without a
 coefficient Lipschitz assumption,
 `|fluxDiv − K_j*φ'| ≤ |K_j|*(M3*dx²/6) + |avg v(j-1)|*|divX K j|`.
 
+Round 117 adds `abs_spatial_variable_operator_sub_le_noLip`: the combined
+spatial variable-coefficient residual bound without Lipschitz assumptions,
+keeping both coefficient-variation terms explicit.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
