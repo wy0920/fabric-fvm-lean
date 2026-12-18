@@ -149,6 +149,8 @@ They fall into three groups:
    to the node value `φ(j*dx)` by half the one-step Taylor remainder.
    `abs_fluxDiv_variable_sub_const_deriv_le_centered` uses this to rewrite
    the variable-coefficient flux residual around `φ(j*dx)`.
+   `abs_spatial_variable_operator_sub_le_centered` uses the centered flux
+   bound in the combined advection-diffusion spatial residual estimate.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

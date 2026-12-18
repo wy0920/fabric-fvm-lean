@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 250 / 823 theorems）
+# Theorem 1 形式化进度盘点（round 251 / 824 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -806,6 +806,10 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 新增 `abs_fluxDiv_variable_sub_const_deriv_le_centered`：
 把 `LK*|avg v(j-1)|` 改写为关于 φ(jdx) 的
 `LK*(|φ(jdx)| + (dx|φ'((j-1)dx)|+M2 dx²/2)/2)`。
+
+节点中心化空间联合残差界（round 251，新 goal round 110）：
+新增 `abs_spatial_variable_operator_sub_le_centered`：把上一轮中心化
+flux 界与扩散界合并，得到只含节点值 φ(jdx) 与 φ'((j-1)dx) 的联合界。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

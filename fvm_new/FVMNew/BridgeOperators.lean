@@ -434,4 +434,50 @@ theorem abs_spatial_variable_operator_sub_le
     exact abs_add_le _ _
   linarith [htri, hA, hB]
 
+/-- Node-centered combined spatial residual bound: uses the centered
+variable-flux estimate, so only `φ(j*dx)` (not the old `avg`) appears in the
+advection coefficient-variation term. -/
+theorem abs_spatial_variable_operator_sub_le_centered
+    {φ : ℝ → ℝ} {K D : Grid} {dx M2 M3 LK LD : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx)
+    (hDdiff : |D j - D (j - 1)| ≤ LD * dx) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (K j * deriv φ ((j : ℝ) * dx)
+            + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + LK * (|φ ((j : ℝ) * dx)|
+            + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2)
+        + |D j| * (M3 * dx / 3)
+        + LD * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2) := by
+  have hA := abs_fluxDiv_variable_sub_const_deriv_le_centered
+    (φ := φ) (K := K) (dx := dx) (M2 := M2) (M3 := M3) (LK := LK)
+    hdx hφ hM2 hM3 hj hKdiff
+  have hB := abs_diffDiv_variable_sub_const_second_le_of_smooth
+    (φ := φ) (K := D) (dx := dx) (M2 := M2) (M3 := M3) (LK := LD)
+    hdx hφ hM2 hM3 hj hDdiff
+  have htri : |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (K j * deriv φ ((j : ℝ) * dx)
+            + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - K j * deriv φ ((j : ℝ) * dx)|
+        + |diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - D j * iteratedDeriv 2 φ ((j : ℝ) * dx)| := by
+    have heq : fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - (K j * deriv φ ((j : ℝ) * dx)
+              + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))
+        = (fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - K j * deriv φ ((j : ℝ) * dx))
+          + (diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - D j * iteratedDeriv 2 φ ((j : ℝ) * dx)) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, hA, hB]
+
 end FVMNew

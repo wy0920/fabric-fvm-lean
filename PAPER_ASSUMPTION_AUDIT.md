@@ -545,6 +545,10 @@ Round 109 adds `abs_fluxDiv_variable_sub_const_deriv_le_centered`: the
 variable-coefficient `fluxDiv` residual is rewritten around `φ(j*dx)`,
 using `abs_avg_sample_sub_point_le` in the coefficient-variation term.
 
+Round 110 adds `abs_spatial_variable_operator_sub_le_centered`: the combined
+node-centered variable-coefficient advection-diffusion spatial residual
+bound (using the centered flux estimate).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
