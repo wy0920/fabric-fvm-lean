@@ -402,6 +402,14 @@ arrays, `exists_exactInteriorData` builds a `SampledG2Family` with the same
 `toG2`.  Thus the sampled family interface is satisfiable for any sampled
 tuning basis; the remaining content is the analytic residual bounds.
 
+Round 77 adds the six-field `SampledG2Core` interface and two endpoints:
+`theorem1_endpoint_of_sampledG2Core` (75 binders) and
+`theorem1_endpoint_of_sampledG2Core_D2_ne_zero` (74 binders).  Their
+explicit binder counts equal the previous family endpoints, but the
+structure assumption drops from 12 fields to 6: `hfam`, `hTex`,
+`hCaex`, `hWex`, `hfamCv`, `hfamEps` are no longer assumed; `hfam` is
+constructed by `SampledG2Core.family` via `exists_of_sampledG2`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

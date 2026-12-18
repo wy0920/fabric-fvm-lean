@@ -1,6 +1,6 @@
 # Theorem 1 bridge: what is still missing for end-to-end
 
-This is the honest gap list after goal round 58.  No Lean proof failure or
+This is the honest gap list after goal round 77.  No Lean proof failure or
 conflict with the paper has been found; the main theorem is a conditional
 weighted-energy result.
 
@@ -12,6 +12,11 @@ weighted-energy result.
   (requires `2 ≤ M`).
 * Same with `D2 ≠ 0` as a family field:
   `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` — **74** explicit binders.
+* **New core endpoints** (`SampledG2Core`, six fields: `toG2`, `hM2`,
+  `hD2nz`, `hc1,hc2,hc3`): `theorem1_endpoint_of_sampledG2Core` — 75 and
+  `theorem1_endpoint_of_sampledG2Core_D2_ne_zero` — 74.  Same binder counts
+  as the family endpoints but `hfam,hTex,hCaex,hWex,hfamCv,hfamEps` are
+  constructed (not assumed) via `SampledG2Core.family`.
 
 See `ENDPOINT_MATRIX.md` for the exact matrix and caveat: the structured
 endpoints are **conditional interfaces**, not a net unrolled-assumption

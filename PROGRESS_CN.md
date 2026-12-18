@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 72）
+# Theorem 1 形式化进度报告（截至 goal round 77）
 
 ## 1. 总体状态
 
@@ -8,13 +8,14 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18688 jobs） |
-| `FVMNew` 定理数 | 789 |
+| `lake build` | 成功（18694 jobs） |
+| `FVMNew` 定理数 | 792 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
 | sampledG2Family（M≥2）端点 | 75 binders |
 | sampledG2Family（M≥2, D2≠0）端点 | 74 binders |
+| sampledG2Core（6 字段，hfam 构造）端点 | 75 / 74 binders |
 | 7 个 alias 的 axioms | 全部 `[propext, Classical.choice, Quot.sound]` |
 
 以上数字与检查均由 `scripts/verify_endpoints.ps1` 统一审计，最近一次完整运行
@@ -33,6 +34,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 - H1–H3 桥接已搭起采样层：`BridgeSampling.lean`（`sample1/sample2`、H1/H2/H3
   点态界、Lipschitz、时间差、`H2.sample_*` 等），以及 `BridgeDischarge.lean`、
   `BridgeG2.lean`、`BridgeG2Family.lean` 中的条件性放电。
+- `SampledG2Core` 用 `exists_exactInteriorData`/`exists_of_sampledG2` 把
+  `hfam` 及 5 个数组识别字段改为构造，核心结构仅剩 6 字段；对应端点仍为
+  75 / 74 binders。
 
 ## 3. 退化分支进展
 

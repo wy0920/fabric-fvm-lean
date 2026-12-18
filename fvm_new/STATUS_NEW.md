@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 218 / 789 theorems）
+# Theorem 1 形式化进度盘点（round 219 / 792 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -621,6 +621,16 @@ ExactExistence 加强（round 217，新 goal round 75）：
 `exists_exactInteriorData`（取 `CvE=sampledCv`, `epsE=sampledEps`，
 其余精确数组取 0）构造一个 `SampledG2Family`，其 `toG2` 等于原 `G2`。
 这说明 sampledG2Family 接口在任意采样基座上可满足。
+
+SampledG2Core 端点（round 219，新 goal round 77）：
+新增 `SampledG2Core` 结构（6 个字段：`toG2,hM2,hD2nz,hc1,hc2,hc3`），
+并用 `Classical.choose` 定义 `SampledG2Core.family`（由
+`exists_of_sampledG2` 构造 family，含 `hfam`）。
+由 family 75/74 端点派生出：
+- `theorem1_endpoint_of_sampledG2Core`（75 binders，6 字段结构）；
+- `theorem1_endpoint_of_sampledG2Core_D2_ne_zero`（74 binders，6 字段结构）。
+显式 binder 数不变，但结构假设从 12 字段降为 6 字段，`hfam/hTex/hCaex/
+hWex/hfamCv/hfamEps` 不再作为字段假设（`hfam` 由构造给出）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

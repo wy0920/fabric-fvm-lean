@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 76 / endpoint `red36`:
+State after goal round 77 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18688 jobs), 789 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18694 jobs), 792 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -127,6 +127,11 @@ parameters.
 Round 76 adds `SampledG2Family.exists_of_sampledG2`: any `SampledG2`, with
 `2 ≤ M`, `D2 ≠ 0`, `c1,c2,c3 ≥ 0` and chosen common arrays, can be completed
 to a `SampledG2Family` by `exists_exactInteriorData`.
+Round 77 adds the 6-field `SampledG2Core` and derives
+`theorem1_endpoint_of_sampledG2Core` (75) and
+`theorem1_endpoint_of_sampledG2Core_D2_ne_zero` (74); `hfam` and the five
+array-identification fields are no longer structure assumptions because
+`SampledG2Core.family` constructs them.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

@@ -181,6 +181,9 @@ import FVMNew.Theorem1SampledG2FamilyD2ne
 import FVMNew.D2ZeroBranch
 import FVMNew.M1Branch
 import FVMNew.ExactExistence
+import FVMNew.SampledG2Core
+import FVMNew.Theorem1SampledG2Core
+import FVMNew.Theorem1SampledG2CoreD2ne
 import FVMNew.Theorem1Endpoint
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger

@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (updated at goal round 73)
+# Theorem 1 endpoint matrix (updated at goal round 77)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
@@ -12,6 +12,18 @@ checked by `scripts/verify_endpoints.ps1`.
 | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2.lean` | 85 | conditional on `SampledG2` (22 fields) |
 | `theorem1_endpoint_of_sampledG2Family` | `Theorem1SampledG2Family.lean` | 75 | conditional on `SampledG2Family` (11 own fields) + `2 ≤ M` |
 | `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` | `Theorem1SampledG2FamilyD2ne.lean` | 74 | same family interface, `D2 ≠ 0` field |
+| `theorem1_endpoint_of_sampledG2Core` | `Theorem1SampledG2Core.lean` | 75 | six-field `SampledG2Core`; `hfam` constructed |
+| `theorem1_endpoint_of_sampledG2Core_D2_ne_zero` | `Theorem1SampledG2CoreD2ne.lean` | 74 | six-field `SampledG2Core`, `D2 ≠ 0` field |
+
+### `SampledG2Core` (SampledG2Core.lean, 6 fields)
+
+`toG2 : SampledG2`, `hM2 : 2 ≤ M`, `hD2nz : D2 ≠ 0`, and
+`hc1,hc2,hc3 : 0 ≤ c1,c2,c3`.  The `hfam`, common arrays and the
+identifications `hTex,hCaex,hWex,hfamCv,hfamEps` are no longer fields:
+`SampledG2Core.family` chooses a `SampledG2Family` using
+`SampledG2Family.exists_of_sampledG2` (and `exists_exactInteriorData`).
+The two core endpoints therefore keep 75 / 74 explicit binders while
+removing six structure fields relative to `SampledG2Family`.
 
 ## Structured conditional interfaces
 
