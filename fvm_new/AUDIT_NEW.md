@@ -328,6 +328,7 @@ These points are also stated in `README.md`, Section 4.
 | **再消去 `hTseq`**：用 `hTseq_of_coeff_bounds_rad` 从系数正下界、`c0≤cmac`、`radLHS=(2/Rf²)dtEtaSq` 推出 `hTseq` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2Tseq` | proved |
 | **再消去 `hH2`**：用 `hH2_of_perLayer` 从 `K = Kmax·16(1/2+CE')²/c0` 与 `h2layer` 推出 `hH2` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2` | proved |
 | **再消去 `hvar`**：用 `hvar_of_coeff_time_bounds` 从系数时间变化界与正下界推出 `hvar` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2Var` | proved |
+| **再消去冗余假设 `hTe`/`hCvar`/`hH0`**：由 `hTe_succ` 推出 `l·Δt≤Te`、由 `hCvareq` 推出 `0≤Cvar`、由 `hY0+hHnn+hEnn` 推出 `Hglob 0=0` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -363,7 +364,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 691 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 692 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
