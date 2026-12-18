@@ -213,6 +213,8 @@ They fall into three groups:
    difference with the left T boundary convection-diffusion-Robin term.
    `abs_boundary_T_pred_residual_le` gives its right-boundary `dxDiff (j-1)`
    counterpart matching `hTbM`/`hCabM`.
+   `abs_boundary_W_zero_residual_le` and `abs_boundary_W_pred_residual_le`
+   give the analogous W boundary time-space prototypes.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

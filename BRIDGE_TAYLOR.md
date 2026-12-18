@@ -42,6 +42,9 @@ This note indexes the Taylor-consistency results built in
   coupling/source terms).
 * `abs_boundary_T_pred_residual_le`: the right-boundary `dxDiff (j-1)`
   version of the same time-space prototype.
+* `abs_boundary_W_zero_residual_le`, `abs_boundary_W_pred_residual_le`:
+  W-equation boundary time-space prototypes (time difference plus boundary
+  diffusion flux for `hWb0`/`hWbM`).
 
 ## 3. Second-order central difference
 

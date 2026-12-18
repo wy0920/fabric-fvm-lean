@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 280 / 856 theorems）
+# Theorem 1 形式化进度盘点（round 281 / 858 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -949,6 +949,12 @@ Taylor 误差仍为 `|a|*(M2 dx/2)+|D0|*M2`。
 左边界对流-扩散+Robin 界组合，给出 `hTb0` 形式（不含 γ 代数项）
 的边界时间-空间残差上界
 `|C0|*(Mtt dt/2)+|a|*(M2 dx/2)+|D0|*M2`。
+
+W 方程边界时间-空间原型（round 281，新 goal round 140）：
+新增 `abs_boundary_W_zero_residual_le` 与
+`abs_boundary_W_pred_residual_le`：由 T/C 原型取 a=0、B=φ 边界值消去
+Robin 项，得到 `hWb0`/`hWbM` 的时间差 + 边界扩散通量原型，
+上界 `|C0|*(Mtt dt/2)+|D0|*M2`（右边界含负扩散号）。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

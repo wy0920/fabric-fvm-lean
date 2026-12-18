@@ -660,6 +660,11 @@ Round 139 adds `abs_boundary_T_pred_residual_le`: the right-boundary
 `dxDiff (j-1)` version of the time-difference plus convection-diffusion-
 Robin residual prototype.
 
+Round 140 adds `abs_boundary_W_zero_residual_le` and
+`abs_boundary_W_pred_residual_le`: W-equation boundary time-space
+prototypes (time difference + boundary diffusion flux), matching
+`hWb0`/`hWbM`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

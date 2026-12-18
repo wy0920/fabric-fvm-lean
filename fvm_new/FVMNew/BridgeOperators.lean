@@ -1491,4 +1491,48 @@ theorem abs_boundary_T_pred_residual_le
   dsimp [E, S, E0, S0] at htri htC hS ⊢
   linarith [htri, htC, hS]
 
+/-- W-equation left-boundary time-space prototype, obtained from the T/C
+prototype with zero advection and a `B = φ 0` Robin choice (the Robin
+algebraic term cancels). -/
+theorem abs_boundary_W_zero_residual_le
+    {ψ φ : ℝ → ℝ} {C0 D0 dx dt Mtt M2 Rt : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {k : ℕ}
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc ((k : ℝ) * dt) ((k : ℝ) * dt + dt)))
+    (hψM : ∀ s ∈ uIoo ((k : ℝ) * dt) ((k : ℝ) * dt + dt),
+      |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |C0 * dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (C0 * deriv ψ ((k : ℝ) * dt)
+            - (2 / dx) * D0 * deriv φ 0)|
+      ≤ |C0| * (Mtt * dt / 2) + |D0| * M2 := by
+  have h := abs_boundary_T_zero_residual_le
+    (ψ := ψ) (φ := φ) (C0 := C0) (a := 0) (D0 := D0) (B := φ 0)
+    (Rt := Rt) (dx := dx) (dt := dt) (Mtt := Mtt) (M2 := M2)
+    hdx hdt hψ1 hψc hψM hφ hM2
+  simpa [mul_assoc] using h
+
+/-- W-equation right-boundary time-space prototype (`dxDiff` at `j-1`). -/
+theorem abs_boundary_W_pred_residual_le
+    {ψ φ : ℝ → ℝ} {C0 D0 dx dt Mtt M2 Rt : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {k : ℕ} {j : ℕ} (hj : 1 ≤ j)
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc ((k : ℝ) * dt) ((k : ℝ) * dt + dt)))
+    (hψM : ∀ s ∈ uIoo ((k : ℝ) * dt) ((k : ℝ) * dt + dt),
+      |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |C0 * dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - (-((2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)))
+        - (C0 * deriv ψ ((k : ℝ) * dt)
+            - (-((2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx))))|
+      ≤ |C0| * (Mtt * dt / 2) + |D0| * M2 := by
+  have h := abs_boundary_T_pred_residual_le
+    (ψ := ψ) (φ := φ) (C0 := C0) (a := 0) (D0 := D0) (B := φ ((j : ℝ) * dx))
+    (Rt := Rt) (dx := dx) (dt := dt) (Mtt := Mtt) (M2 := M2)
+    hdx hdt (k := k) hj hψ1 hψc hψM hφ hM2
+  simpa [mul_assoc] using h
+
 end FVMNew
