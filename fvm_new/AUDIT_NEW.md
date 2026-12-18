@@ -403,6 +403,7 @@ These points are also stated in `README.md`, Section 4.
 | **端到端缺口清单**：`BRIDGE_TODO.md` 列剩余 74 binders 分类、SampledG2Family 字段、缺失的连续解/hfam/DiscCoeffs 构造、G1/G4、最终装配、退化分支 | — | `BRIDGE_TODO.md` | documentation |
 | **自动化 axiom 审计**：`scripts/verify_endpoints.ps1` 新增 7 个 alias 的 `#print axioms` 检查，全部为 `[propext, Classical.choice, Quot.sound]` | — | `scripts/verify_endpoints.ps1` | tooling |
 | **family 放电引理命名化**：新增 `SampledG2Family.hCv5/.heps2b/.hrho5` 三条可复用引理 | `SampledG2Family.hCv5`, `.heps2b`, `.hrho5` | `BridgeG2Family` | proved |
+| **MILESTONE 现状刷新**：更新为 775 theorems / 18682 jobs、96/85/75/74 endpoints、桥接缺口指针 | — | `MILESTONE.md` | documentation |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

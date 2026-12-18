@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 203 / 775 theorems）
+# Theorem 1 形式化进度盘点（round 204 / 775 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -536,6 +536,11 @@ SampledG2Family 放电引理命名化（round 203，新 goal round 61）：
 `BridgeG2Family.lean` 新增 `SampledG2Family.hCv5`, `.heps2b`, `.hrho5`
 三条可复用引理（由 family 的采样识别与 `hc1/hc2/hc3` 推出零差界）；
 定理总数 772→775。
+
+MILESTONE 同步现状（round 204，新 goal round 62）：
+更新 `MILESTONE.md` 的顶栏与当前前沿：775 theorems / 18682 jobs，
+96/85/75/74 endpoints、`ENDPOINT_MATRIX.md`、`BRIDGE_TODO.md`、桥接模块清单；
+删除过时的“剩余工作”条目并指向当前缺口清单。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

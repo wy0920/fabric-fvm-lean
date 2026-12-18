@@ -330,6 +330,10 @@ Round 61 factors the three zero-difference discharges into reusable named
 lemmas `SampledG2Family.hCv5`, `SampledG2Family.heps2b`,
 `SampledG2Family.hrho5` (theorem count 772→775).
 
+Round 62 refreshes `MILESTONE.md` to the current 775-theorem / 18682-job
+snapshot, the 96/85/75/74 endpoint matrix, and the `BRIDGE_TODO.md` gap
+list (replacing stale round-135 remaining-work notes).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

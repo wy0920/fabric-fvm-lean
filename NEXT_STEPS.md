@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 61 / endpoint `red36`:
+State after goal round 62 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -88,6 +88,8 @@ Round 60 extends `scripts/verify_endpoints.ps1` with automated
 `#print axioms` checks for all seven endpoint aliases.
 Round 61 factors the three zero-difference family discharges into named
 `SampledG2Family.hCv5`, `.heps2b`, `.hrho5` lemmas (theorem count 772→775).
+Round 62 refreshes `MILESTONE.md` to the current 775-theorem / 96-85-75-74
+frontier and points its remaining-work section to `BRIDGE_TODO.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

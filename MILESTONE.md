@@ -1,4 +1,4 @@
-# Milestone (volume snapshot updated at round 135)
+# Milestone (volume snapshot updated at round 204)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -12,7 +12,27 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | short final endpoint | `FVMNew.theorem1_endpoint` (`Theorem1Endpoint.lean`) |
+| explicit binders of endpoints (main / sampledG2 / family / family D2≠0) | 96 / 85 / 75 / 74 |
+| endpoint matrix | `ENDPOINT_MATRIX.md` |
+| end-to-end gap list | `BRIDGE_TODO.md` |
 | last synced commit | see repository HEAD |
+
+## Current frontier (round 204)
+
+The endpoint reduction reached **96 explicit binders** for the main endpoint.
+The latest conditional reductions are documented in `ENDPOINT_MATRIX.md`:
+
+* `theorem1_endpoint_of_sampledG2` (85 binders, structured `SampledG2` interface);
+* `theorem1_endpoint_of_sampledG2Family` (75 binders, `2 ≤ M`);
+* `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` (74 binders).
+
+These structured endpoints are conditional interfaces carrying many fields;
+they are not a net unrolled-assumption reduction.  `BRIDGE_TODO.md` lists
+the remaining concrete bridge construction work (continuous solution and
+sampled exact family, `DiscCoeffs` construction, G1/G4, final norm
+assembly, and the `M=1`, `D2=0` branches).  The sampling bridge lives in
+`BridgeSampling.lean`, `BridgeDischarge.lean`, `BridgeG2.lean`,
+`BridgeG2Family.lean`; the endpoint audits are in `scripts/`.
 
 ## Main conditional theorem
 
@@ -104,10 +124,9 @@ regularity inputs.
 
 ## Remaining work
 
-1. Discharge the remaining model coefficient bounds, coefficient-variation
-   bounds, smallness conditions, regularity/Taylor-remainder hypotheses, and
-   the initial nonnegativity/`Hglob 0=0` inputs.
-2. Optionally eliminate the compatibility equalities `hEdef/hC1def..hC7def/
-   hCEdef/hCSdef/hM2def/hJ4/hJ6/hJ7` by inlining the sequence definitions.
+See `BRIDGE_TODO.md` for the current concrete list: construct the continuous
+solution / sampled exact family and discrete coefficients, discharge the
+remaining analytic bounds (Taylor/residual, coefficient/model, constants),
+close the final norm assembly, and handle the `M=1` and `D2=0` branches.
 
 No Lean proof failure or disagreement with the paper has been encountered.
