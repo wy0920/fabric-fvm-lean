@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 240 / 812 theorems）
+# Theorem 1 形式化进度盘点（round 241 / 813 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -750,6 +750,13 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 `BridgeOperators.lean` 新增 `diffDiv_variable_eq`：对 `j≥1`，
 `diffDiv dx K v j = K j*(v(j+1)-2v j+v(j-1))/dx² + (K j-K(j-1))*(v j-v(j-1))/dx²`。
 把变系数扩散写成常系数中心二阶差 + 系数变差修正项。
+
+变系数 diffDiv 的 Taylor 分解界（round 241，新 goal round 99）：
+`BridgeOperators.lean` 新增 `abs_diffDiv_variable_sub_const_second_le`：
+对 `j≥1`、φ∈C³、|φ'''|≤M3，
+`|diffDiv dx K (i↦φ(i*dx)) j - K j * φ''(j*dx)|`
+≤ `|K j|*(M3*dx/3) + |(K j-K(j-1))*(φ(j*dx)-φ((j-1)*dx))|/dx²`。
+第一项用常系数中心二阶 Taylor 界，第二项为系数变差修正。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

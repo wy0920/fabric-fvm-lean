@@ -125,6 +125,8 @@ They fall into three groups:
    `BridgeOperators.diffDiv_variable_eq` splits variable-coefficient
    `diffDiv` into the constant-coefficient central second difference plus
    the coefficient-variation correction term.
+   `abs_diffDiv_variable_sub_const_second_le` bounds its residual against
+   `K_j*φ''` by `|K_j|*M3*dx/3` plus that correction term.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

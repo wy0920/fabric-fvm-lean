@@ -500,6 +500,11 @@ Round 98 adds `BridgeOperators.diffDiv_variable_eq`: for `j ≥ 1`,
 + (K j-K(j-1))*(v j-v(j-1))/dx²`, separating the constant-coefficient
 central second difference from the coefficient-variation correction.
 
+Round 99 adds `abs_diffDiv_variable_sub_const_second_le`: for
+`j ≥ 1`, `φ ∈ C³`, `|φ'''| ≤ M3`, the variable-coefficient `diffDiv`
+residual against `K_j*φ''` is bounded by `|K_j|*M3*dx/3` plus the absolute
+coefficient-variation correction term.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
