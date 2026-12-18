@@ -89,15 +89,13 @@ theorem coupled_schemeNew_exists_trivial (p : Params) (T0 Ca0 W0 : Grid) :
     ∃ T Ca W, CoupledSchemeNew p 1 1 1 1 (goodDiscCoeffs 1 1)
         (zeroNewCoeffs 1 1) T Ca W ∧ CoupledInitial 1 T Ca W T0 Ca0 W0 := by
   obtain ⟨hb⟩ := goodDiscCoeffs_uniformBounds p
-  exact (coupledSchemeNew_exists_and_unique_of_kappa_zero
+  exact (coupledSchemeNew_exists_and_unique_frozenOldCoeffs
     (p := p) (M := 1) (N := 1) (co := goodDiscCoeffs 1 1)
     (nc := zeroNewCoeffs 1 1) (dx := 1) (dt := 1)
     (T0 := T0) (Ca0 := Ca0) (W0 := W0) hb
     (by intro k j; simp [goodDiscCoeffs])
     (by intro k j; simp [goodDiscCoeffs])
-    (by intro k j; simp [goodDiscCoeffs])
     (by intro k j; simp [zeroNewCoeffs])
-    (by intro k j; simp [goodDiscCoeffs, zeroNewCoeffs])
     (by intro k; simp [goodDiscCoeffs])
     (by intro k; simp [goodDiscCoeffs])
     (by intro k; norm_num [goodDiscCoeffs])

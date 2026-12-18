@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 312 / 862 FVMNew theorems / 全 Lean 1084 定理）
+# Theorem 1 形式化进度盘点（round 313 / 864 FVMNew theorems / 全 Lean 1086 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1207,6 +1207,17 @@ G1 条件非空见证（round 312，新 goal round 6）：
 非空，但不是一般 `CoupledSchemeNew` 的存在唯一性证明。
 FVMNew 定理 860→862，全 Lean 1082→1084；完整构建 18716 jobs；
 端点审计 `OK`；新定理 axioms 仅 `[propext, Classical.choice, Quot.sound]`。
+
+冻结桥接强化（round 313，新 goal round 7）：
+在 `G1NewBridge.lean` 新增 `frozenOldCoeffs co nc`（复制 `co`，把
+`Gam0` 设为 `co.Gam`，`GamS` 设为 `-(1-eps)*nc.beta`），并证明
+`coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs`：只需
+`nc.kappa=0`、`co.dTGam=0`、`co.H=0` 及边界 `D_half=D_node≠0`，即可
+`CoupledSchemeNew … co nc ↔ CoupledScheme … (frozenOldCoeffs co nc)`，
+不再要求原 `co` 满足 `Gam=Gam0` 或预先匹配 `GamS`。对应存在唯一性包装
+`coupledSchemeNew_exists_and_unique_frozenOldCoeffs` 已证明，
+`G1Nonvacuous.lean` 改用它。FVMNew 定理 862→864，全 Lean1084→1086；
+完整构建 18716 jobs；端点审计 `OK`；新定理 axioms 仅标准三公理。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

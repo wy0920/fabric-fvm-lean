@@ -218,6 +218,14 @@ They fall into three groups:
    `coupled_schemeNew_exists_trivial` for every initial grid.  This shows
    the conditional G1 assumptions are consistent and non-vacuous; it does
    not prove the general new scheme's existence/uniqueness.
+   Round 313 (goal round 7) strengthens the frozen bridge with
+   `frozenOldCoeffs co nc` (`Gam0 := co.Gam`,
+   `GamS := −(1−ε) nc.beta`):
+   `coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs` and
+   `coupledSchemeNew_exists_and_unique_frozenOldCoeffs` need only
+   `kappa=0`, `dTGam=H=0`, and boundary `D_half=D_node≠0`; the original
+   `Gam=Gam0` and pre-matched `GamS` assumptions are removed.  FVMNew
+   theorem count 862→864, all-Lean 1084→1086; build 18716 jobs; audit `OK`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

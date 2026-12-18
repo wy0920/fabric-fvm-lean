@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 6 (repository round 312) / endpoint `red36`:
+State after goal round 7 (repository round 313) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18716 jobs), 862 `FVMNew` `theorem`s and 1084
+- `lake build` succeeds (18716 jobs), 864 `FVMNew` `theorem`s and 1086
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -385,6 +385,13 @@ explicit `M=N=1, dx=dt=1` record `goodDiscCoeffs` is proved to satisfy
 initial grid via the frozen-linearization bridge.  This checks
 consistency/non-vacuity of the conditional G1 hypotheses (+2 FVMNew
 theorems; all-Lean 1084; full build 18716 jobs; audit `OK`).
+Round 313 (new goal round 7) adds `frozenOldCoeffs co nc` and proves
+`coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs` and
+`coupledSchemeNew_exists_and_unique_frozenOldCoeffs` under only
+`kappa=0`, `dTGam=H=0`, boundary `D_half=D_node≠0`; this removes the
+pre-existing `Gam=Gam0` and matched-`GamS` assumptions.  FVMNew theorem
+count 862→864, all-Lean 1084→1086; build and audit unchanged at 18716
+jobs and `OK`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

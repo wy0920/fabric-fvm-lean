@@ -1,4 +1,4 @@
-# G1 status (after goal round 6 / repository round 312)
+# G1 status (after goal round 7 / repository round 313)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -225,3 +225,17 @@ for every `p : Params`.  Consequently
 (through the frozen-linearization bridge).  This shows the conditional
 G1 assumptions are consistent/non-vacuous; it is a witness result, not
 the general `CoupledSchemeNew` G1 proof.
+
+## Round 313: removed two preconditions from the frozen bridge
+
+Added `frozenOldCoeffs co nc`: it copies `co` and sets
+`Gam0 := co.Gam` and `GamS := −(1−ε) nc.beta`.  The strengthened theorem
+`coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs` proves
+`CoupledSchemeNew … co nc ↔ CoupledScheme … (frozenOldCoeffs co nc)`
+under only `nc.kappa=0`, `co.dTGam=0`, `co.H=0`, boundary
+`D_half=D_node≠0`.  The original preconditions `co.Gam=co.Gam0` and a
+pre-matched `co.GamS` are no longer needed: they are supplied by the
+constructed frozen record.  The wrapper
+`coupledSchemeNew_exists_and_unique_frozenOldCoeffs` transfers
+`CoupledUniformBounds` existence/uniqueness directly, and
+`G1Nonvacuous.lean` now uses this stronger wrapper.

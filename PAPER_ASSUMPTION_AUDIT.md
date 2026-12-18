@@ -820,6 +820,15 @@ initial grid via the frozen-linearization bridge.  This is a
 consistency/non-vacuity witness, not a general G1 result.  FVMNew
 theorems 860→862, all-Lean 1082→1084, full build 18716 jobs, audit `OK`.
 
+Round 313 (goal round 7) removes two assumptions from the frozen bridge
+by constructing `frozenOldCoeffs co nc` with `Gam0 := co.Gam` and
+`GamS := −(1−ε)nc.beta`.  Under `kappa=0`, `dTGam=H=0`, boundary
+`D_half=D_node≠0`, `coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs`
+and `coupledSchemeNew_exists_and_unique_frozenOldCoeffs` no longer
+require pre-existing `Gam=Gam0` or a matched `GamS`.  FVMNew theorem count
+862→864, all-Lean 1084→1086; build 18716 jobs; audit `OK`.  This remains
+the degenerate frozen-linearization case only.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
