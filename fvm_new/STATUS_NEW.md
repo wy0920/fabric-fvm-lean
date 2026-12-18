@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 155 / 710 theorems）
+# Theorem 1 形式化进度盘点（round 156 / 711 theorems）
 
 ## 已闭合的主链
 
@@ -265,6 +265,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red19` 将 `K` 全局替换为 `Kmax * 16 * (1 / 2 + CE') ^ 2 / c0`，
 `hKeq` 变为自反等式并从签名删除；`hK0/hKpos` 的证明改为直接对显式公式证非负/正；
 显式 binders 降到 **134**。
+
+代入 `Cvar` 的显式公式消去 `hCvareq`（round 156，新 goal round 12）：
+`..._var_red20` 将 `Cvar` 全局替换为
+`vT/1 + vC/1 + vW/1 + vbT0/cBT0 + vbTM/cBTM + vbC0/cBC0 + vbCM/cBCM`，
+`hCvareq` 变为自反等式并删除；`hCvar0` 改为直接证明该和为非负；
+显式 binders 降到 **133**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

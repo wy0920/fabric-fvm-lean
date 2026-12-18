@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 134 binders.
+provenance/priority classification of all 133 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red19
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red20
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed19.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed20.lean`.
 
-The theorem statement has **134 explicit hypothesis binders** (counted by the
+The theorem statement has **133 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -55,13 +55,15 @@ hypotheses have been eliminated from this endpoint:
   sub2 Wex W 0 = 0`, hence `Hgrad 0 0 = Bnd 0 0 = 0`, `Hglob 0 = 0`,
   and finally `Hglob 0 + E 0 = 0`.  In `red19`, `K` is replaced by the
   explicit expression `Kmax * 16 * (1/2 + CE')^2 / c0`, so `hKeq` becomes
-  reflexive and is removed.
+  reflexive and is removed.  In `red20`, `Cvar` is replaced by its explicit
+  formula `vT + vC + vW + vbT0/cBT0 + vbTM/cBTM + vbC0/cBC0 + vbCM/cBCM`,
+  so `hCvareq` becomes reflexive and is removed.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (134 binders)
+## What remains (133 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -84,7 +86,7 @@ broad groups they are:
    `hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT,hradT`.
 5. **hvar coefficient-variation bounds**: `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,`
    `hvbCM,hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
-   `hlbTM1,hlbC01,hlbCM1,hCvareq`.
+   `hlbTM1,hlbC01,hlbCM1`.
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
    `hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
 7. **Slot-definition equalities**: `hEdef,hC1def..hC7def,hCEdef,hCSdef,`
