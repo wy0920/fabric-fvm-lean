@@ -121,6 +121,9 @@ They fall into three groups:
    strict positivity) and `radLap_interior_nonpos`, `radLap_zero_nonpos`
    (local maximum principle for the radial Laplacian).  Full discrete
    existence/uniqueness is still not proved.
+   Round 145 adds `radial_step_nonpos`, `radLap_neg` and `radial_step_zero`
+   (the homogeneous one-step radial problem with zero boundary has only
+   the zero grid).
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

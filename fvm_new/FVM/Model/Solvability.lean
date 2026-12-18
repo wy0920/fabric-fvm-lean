@@ -115,4 +115,82 @@ theorem radLap_zero_nonpos {df dr : ℝ} (hdf : 0 < df) (hdr : 0 < dr)
     exact div_nonpos_of_nonpos_of_nonneg (by linarith) hdr.le
   exact mul_nonpos_of_nonneg_of_nonpos hcoef hdiff
 
+/-- One-step maximum principle for the homogeneous implicit radial step:
+if a grid `D` satisfies the interior and centre equations with zero surface
+value, then every node is nonpositive. -/
+theorem radial_step_nonpos {Mr : ℕ} (hMr : 1 ≤ Mr) {df dr dt : ℝ}
+    (hdf : 0 < df) (hdr : 0 < dr) (hdt : 0 < dt) {D : Grid}
+    (hint : ∀ i, 1 ≤ i → i ≤ Mr - 1 → D i / dt = radLap df dr D i)
+    (hcenter : D 0 / dt = radOp0 df dr D)
+    (hbd : D Mr = 0) :
+    ∀ i, i ≤ Mr → D i ≤ 0 := by
+  intro j hj
+  by_contra hnot
+  push_neg at hnot
+  have hne : (Finset.range (Mr + 1)).Nonempty := ⟨0, by simp⟩
+  obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image (Finset.range (Mr + 1)) D hne
+  have hi_le : i ≤ Mr := by simpa using hi
+  have hposi : 0 < D i := lt_of_lt_of_le hnot (hmax j (by simpa using hj))
+  have hmax_mem : ∀ k, k ≤ Mr → D k ≤ D i := by
+    intro k hk
+    exact hmax k (by simpa using hk)
+  by_cases hiM : i = Mr
+  · rw [hiM, hbd] at hposi
+    exact lt_irrefl 0 hposi
+  · have hi_lt : i < Mr := lt_of_le_of_ne hi_le hiM
+    by_cases hi0 : i = 0
+    · subst hi0
+      have h1 : D 1 ≤ D 0 := hmax_mem 1 (by omega)
+      have hz := radLap_zero_nonpos (df := df) (dr := dr) hdf hdr h1
+      have hz' : radOp0 df dr D ≤ 0 := by simpa [radLap] using hz
+      have hleft : 0 < D 0 / dt := div_pos hposi hdt
+      have heq := hcenter
+      linarith
+    · have hi1 : 1 ≤ i := by omega
+      have hint_i := hint i hi1 (by omega)
+      have hp : D (i + 1) ≤ D i := hmax_mem (i + 1) (by omega)
+      have hm : D (i - 1) ≤ D i := hmax_mem (i - 1) (by omega)
+      have hz := radLap_interior_nonpos (df := df) (dr := dr) hdf hdr hi1 hp hm
+      have hleft : 0 < D i / dt := div_pos hposi hdt
+      linarith
+
+/-- The radial Laplacian is odd. -/
+theorem radLap_neg (df dr : ℝ) (D : Grid) (i : ℕ) :
+    radLap df dr (fun k : ℕ => -D k) i = - radLap df dr D i := by
+  by_cases hi0 : i = 0
+  · subst hi0
+    simp only [radLap, if_true, radOp0, radDiff]
+    ring
+  · simp only [radLap, if_neg hi0, radDiv, radDiff]
+    ring
+
+/-- Homogeneous implicit radial step with zero surface value is zero, provided
+the diagonal positivity hypotheses on `df, dr, dt` hold. -/
+theorem radial_step_zero {Mr : ℕ} (hMr : 1 ≤ Mr) {df dr dt : ℝ}
+    (hdf : 0 < df) (hdr : 0 < dr) (hdt : 0 < dt) {D : Grid}
+    (hint : ∀ i, 1 ≤ i → i ≤ Mr - 1 → D i / dt = radLap df dr D i)
+    (hcenter : D 0 / dt = radOp0 df dr D)
+    (hbd : D Mr = 0) :
+    ∀ i, i ≤ Mr → D i = 0 := by
+  have hnonpos := radial_step_nonpos (Mr := Mr) hMr (df := df) (dr := dr) (dt := dt)
+    hdf hdr hdt hint hcenter hbd
+  have hintn : ∀ i, 1 ≤ i → i ≤ Mr - 1 →
+      (fun k : ℕ => -D k) i / dt = radLap df dr (fun k : ℕ => -D k) i := by
+    intro i hi hle
+    change (-D i) / dt = radLap df dr (fun k : ℕ => -D k) i
+    rw [radLap_neg, neg_div, hint i hi hle]
+  have hcentern : (fun k : ℕ => -D k) 0 / dt = radOp0 df dr (fun k : ℕ => -D k) := by
+    change (-D 0) / dt = radOp0 df dr (fun k : ℕ => -D k)
+    have hradn : radLap df dr (fun k : ℕ => -D k) 0 = radOp0 df dr (fun k : ℕ => -D k) := by
+      simp [radLap]
+    have hrad : radLap df dr D 0 = radOp0 df dr D := by simp [radLap]
+    rw [← hradn, radLap_neg, neg_div, hcenter, ← hrad]
+  have hbdn : (fun k : ℕ => -D k) Mr = 0 := by simp [hbd]
+  have hnonneg := radial_step_nonpos (Mr := Mr) hMr (df := df) (dr := dr) (dt := dt)
+    hdf hdr hdt hintn hcentern hbdn
+  intro i hi
+  have h1 : D i ≤ 0 := hnonpos i hi
+  have h2 : -D i ≤ 0 := hnonneg i hi
+  linarith
+
 end FVM

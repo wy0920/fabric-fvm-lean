@@ -679,6 +679,10 @@ Round 144 adds the radial discrete maximum-principle local lemmas
 `radLap_interior_nonpos` and `radLap_zero_nonpos` to `Solvability.lean`
 (all-Lean theorem count 1019; FVMNew count 858).
 
+Round 145 adds `radial_step_nonpos`, `radLap_neg` and `radial_step_zero`:
+the homogeneous one-step radial problem with zero boundary value has
+only the zero solution (all-Lean theorem count 1022).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
