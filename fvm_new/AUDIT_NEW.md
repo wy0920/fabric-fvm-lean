@@ -349,6 +349,7 @@ These points are also stated in `README.md`, Section 4.
 | **代入 `K` 的表达式消去 `hKeq`**：用 `Kmax * 16 * (1/2+CE')^2 / c0` 全局代替 `K`，`hKeq` 变自反并删除；`hK0/hKpos` 对显式公式直接证非负/正；绑定数 135→134 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red19` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed19` | proved |
 | **代入 `Cvar` 的表达式消去 `hCvareq`**：用 `vT/1+vC/1+vW/1+vbT0/cBT0+vbTM/cBTM+vbC0/cBC0+vbCM/cBCM` 全局代替 `Cvar`，`hCvareq` 变自反并删除；`hCvar0` 直接证该和为非负；绑定数 134→133 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red20` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed20` | proved |
 | **用 `Eseq` 缩写内联 `E` 并删除 `hEdef`**：定义 `Eseq M dx Tex T Caex Ca Wex W etaSq := fun k => E0 …`，全局用 `Eseq …` 代替 `E`，并调整 `hEnn/hE0v/hE0zero/hE0expr/hE0h/hC'` 的证明；绑定数 133→132 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red21` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed21` | proved |
+| **内联 `C1..C7` 的定义并删除七个定义等式**：按 `hC1def..hC7def` 的右端 lambda 全局替换 `C1..C7`，简化 `hC'` 与 `h1'..h7'` 的 `simpa`；绑定数 132→125 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red22` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed22` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -385,7 +386,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 712 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 713 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
