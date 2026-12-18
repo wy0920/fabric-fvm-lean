@@ -345,6 +345,11 @@ Round 64 adds `coeff_diff_eq_zero_of_hD2b_D2_zero`: under the same `D2 = 0`,
 `dKeT = dDCa = dDwW = 0` for every `j ∈ range M`, i.e. exact and discrete
 coefficients agree pointwise on the grid.
 
+Round 65 adds `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero`: under the same
+conditions with `c1,c2,c3 ≠ 0`, the three `k = 0` time-difference `l2sq`
+terms (`Tex,Caex,Wex`) in `hD2b` all vanish.  This is a further necessary
+condition for the open `D2 = 0` branch.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

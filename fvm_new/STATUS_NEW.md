@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 206 / 777 theorems）
+# Theorem 1 形式化进度盘点（round 207 / 778 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -553,6 +553,12 @@ D2=0 系数差推论（round 206，新 goal round 64）：
 `D2=0`、`2≤M` 与 `hD2b` 下，由已证的 `K1s=K2s=K3s=0` 及
 `hdKe6,hdD6,hdDw6` 得 `dKeT=dDCa=dDwW=0`（所有 `j∈range M`），
 即精确系数与离散系数在网格点一致。
+
+D2=0 时间差 `l2sq` 消失（round 207，新 goal round 65）：
+`D2ZeroBranch.lean` 新增 `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero`：
+在 `D2=0`,`2≤M`,`hD2b`,`hdKe6,hdD6,hdDw6` 且 `c1,c2,c3 ≠ 0` 时，
+`hD2b` 在 `k=0` 的三个时间差 `l2sq` 项
+（`Tex,Caex,Wex`）均为 0。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -88,6 +88,8 @@ They fall into three groups:
    Its corollary `coeff_diff_eq_zero_of_hD2b_D2_zero` further gives
    `dKeT = dDCa = dDwW = 0` on `range M` (exact and discrete coefficients
    agree).
+   With `c1,c2,c3 ≠ 0`, `l2sq_dtDiff_eq_zero_of_hD2b_D2_zero` also makes
+   the three `k = 0` time-difference `l2sq` terms vanish.
 
 ## Practical next work
 
