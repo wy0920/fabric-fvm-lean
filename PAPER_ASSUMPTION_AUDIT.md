@@ -749,6 +749,9 @@ under `M≥1, a j>0, K j≥0, dx>0, dt>0` (all-Lean 1054).
 Round 161 adds the named corollary `WStep_exists_solution`
 (all-Lean 1055).
 
+Round 162 adds `WStep_existsUnique_solution`: unique solvability
+`∃! x, WStepLin … x = b` (all-Lean 1056).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

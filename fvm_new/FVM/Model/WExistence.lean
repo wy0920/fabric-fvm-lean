@@ -160,4 +160,16 @@ theorem WStep_exists_solution {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {K : Gr
       WStepLin M a K dx dt (ne_of_gt hdx) x = b :=
   WStepLin_surjective hM hdx hdt ha hK b
 
+/-- Unique solvability form of the one-step W linear equation. -/
+theorem WStep_existsUnique_solution {M : ℕ} (hM : 1 ≤ M) {a : ℕ → ℝ} {K : Grid}
+    {dx dt : ℝ} (hdx : 0 < dx) (hdt : 0 < dt)
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j)
+    (b : Fin (M + 1) → ℝ) :
+    ∃! x : Fin (M + 1) → ℝ,
+      WStepLin M a K dx dt (ne_of_gt hdx) x = b := by
+  obtain ⟨x, hx⟩ := WStep_exists_solution hM hdx hdt ha hK b
+  refine ⟨x, hx, ?_⟩
+  intro y hy
+  exact WStepLin_injective hM hdx hdt ha hK (by rw [hy, hx])
+
 end FVM
