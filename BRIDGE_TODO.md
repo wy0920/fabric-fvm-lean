@@ -181,6 +181,8 @@ They fall into three groups:
    `abs_time_plus_spatial_variable_sample_residual_le` adds the time
    Taylor bound to form the fully continuous-coefficient time-space
    semidiscrete residual prototype.
+   `BridgeTaylor.abs_dtDiff_at_sub_deriv_le` states the time-Taylor bound at
+   an arbitrary layer `k` (not only layer 0).
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

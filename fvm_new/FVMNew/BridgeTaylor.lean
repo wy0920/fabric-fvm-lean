@@ -30,6 +30,29 @@ theorem abs_dtDiff_sub_deriv_le {ψ : ℝ → ℝ} {t dt Mtt : ℝ} (hdt : 0 < d
     simp
   simpa [dtDiff, hsub, hsub0] using h
 
+/-- Time-layer version: on the sampled table `m ↦ ψ(m*dt)`, the difference at
+layer `k` approximates `ψ'(k*dt)` to `Mtt*dt/2`. -/
+theorem abs_dtDiff_at_sub_deriv_le {ψ : ℝ → ℝ} {dt Mtt : ℝ} (hdt : 0 < dt)
+    {k : ℕ}
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc ((k : ℝ) * dt) ((k : ℝ) * dt + dt)))
+    (hψM : ∀ s ∈ uIoo ((k : ℝ) * dt) ((k : ℝ) * dt + dt),
+      |iteratedDeriv 2 ψ s| ≤ Mtt) :
+    |dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - deriv ψ ((k : ℝ) * dt)| ≤ Mtt * dt / 2 := by
+  have hbase := abs_dtDiff_sub_deriv_le
+    (ψ := ψ) (t := (k : ℝ) * dt) (dt := dt) (Mtt := Mtt) hdt hψ1 hψc hψM
+  have hk : ((k + 1 : ℕ) : ℝ) * dt = (k : ℝ) * dt + dt := by
+    push_cast
+    ring
+  have hEq : dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+      = dtDiff dt (fun m (_ : ℕ) => ψ ((k : ℝ) * dt + (m : ℝ) * dt)) 0 0 := by
+    unfold dtDiff
+    simp only [zero_add, Nat.cast_one, Nat.cast_zero, one_mul, zero_mul, add_zero]
+    rw [hk]
+  rw [hEq]
+  simpa using hbase
+
 /-- Spatial one-sided Taylor remainder in `dxDiff` form on a sampled grid:
 `dxDiff dx (j ↦ ψ (j*dx)) j` differs from `deriv ψ (j*dx)` by at most
 `M2 * dx / 2`. -/

@@ -609,6 +609,9 @@ fully continuous-coefficient time-space semidiscrete residual prototype
 Round 126 re-runs the nine-endpoint audit after that addition (843
 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 127 adds `abs_dtDiff_at_sub_deriv_le`: the time-Taylor bound at an
+arbitrary layer `k` on the sampled table `m ↦ ψ(m*dt)`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

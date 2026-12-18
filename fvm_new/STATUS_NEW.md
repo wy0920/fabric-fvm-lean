@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 267 / 843 theorems）
+# Theorem 1 形式化进度盘点（round 268 / 844 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -883,6 +883,11 @@ flux 与 diffusion 界合并为只含 `κ,κ',δ,δ',φ',φ'',φ'''` 的联合�
 在连续系数时间-空间残差原型加入后重跑 `verify_endpoints.ps1 -SkipBuild`，
 输出 `OK`（9 端点、9 alias axioms、843 theorems、0 sorry、0 custom axiom）；
 `VERIFICATION.md` 更新到 round 126。
+
+任意时间层 k 的 dtDiff Taylor 界（round 268，新 goal round 127）：
+`BridgeTaylor.lean` 新增 `abs_dtDiff_at_sub_deriv_le`：对采样表
+`m ↦ ψ(m*dt)`，在层 k 处（`t=k*dt` 附近的 C²/二阶导界假设下）
+`|dtDiff dt ... k 0 - deriv ψ (k*dt)| ≤ Mtt*dt/2`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
