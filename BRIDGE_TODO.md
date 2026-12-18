@@ -194,6 +194,8 @@ They fall into three groups:
    an arbitrary layer `k` (not only layer 0).
    `abs_time_plus_spatial_variable_sample_residual_at_le` combines it with
    the continuous-coefficient spatial bound for arbitrary `(k,j)`.
+   `abs_dxDiff_sample_zero_sub_deriv_le` and `abs_dxDiff_sample_zero_le`
+   provide boundary one-sided difference Taylor bounds for `dxDiff ... 0`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

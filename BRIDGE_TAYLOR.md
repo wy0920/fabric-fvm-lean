@@ -20,6 +20,9 @@ This note indexes the Taylor-consistency results built in
 * `abs_dxDiff_sample_pred_sub_deriv_le`, `abs_dxDiff_sample_pred_le`:
   the same at index `j−1` (`dxDiff(j−1) = divX j`), used for coefficient
   variation terms.
+* `abs_dxDiff_sample_zero_sub_deriv_le`, `abs_dxDiff_sample_zero_le`:
+  boundary (`j=0`) one-sided difference Taylor bounds `M2*dx/2` and
+  `|φ'(0)|+M2*dx/2`.
 
 ## 3. Second-order central difference
 

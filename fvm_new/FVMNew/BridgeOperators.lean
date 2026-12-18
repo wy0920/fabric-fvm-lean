@@ -140,6 +140,26 @@ theorem abs_dxDiff_sample_pred_le
   rw [← divX_eq_dxDiff_pred dx (fun i : ℕ => φ ((i : ℝ) * dx)) hj]
   exact abs_divX_sample_le hdx hφ hM2 hj
 
+/-- Boundary (`j = 0`) one-sided derivative approximation. -/
+theorem abs_dxDiff_sample_zero_sub_deriv_le
+    {φ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - deriv φ 0|
+      ≤ M2 * dx / 2 := by
+  simpa using abs_dxDiff_sample_pred_sub_deriv_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2 (j := 1) (by norm_num)
+
+/-- Absolute boundary one-sided difference bound. -/
+theorem abs_dxDiff_sample_zero_le
+    {φ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0|
+      ≤ |deriv φ 0| + M2 * dx / 2 := by
+  simpa using abs_dxDiff_sample_pred_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2 (j := 1) (by norm_num)
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

@@ -623,6 +623,10 @@ theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 Round 130 aligns `BRIDGE_TODO.md` and `PROGRESS_CN.md` with the Taylor
 bridge index (documentation only).
 
+Round 131 adds boundary one-sided difference Taylor corollaries
+`abs_dxDiff_sample_zero_sub_deriv_le` and `abs_dxDiff_sample_zero_le`
+for the `dxDiff ... 0` terms in `ExactInteriorData`'s boundary equations.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

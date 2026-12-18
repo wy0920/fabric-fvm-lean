@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 271 / 845 theorems）
+# Theorem 1 形式化进度盘点（round 272 / 847 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -903,6 +903,12 @@ Taylor 桥接索引与审计（round 270，新 goal round 129）：
 文档指针对齐（round 271，新 goal round 130）：
 `BRIDGE_TODO.md` 顶部更新到 round 129，并加入 Taylor 桥接小节指向
 `BRIDGE_TAYLOR.md`；`PROGRESS_CN.md` 加入 Taylor 桥接摘要。
+
+边界单侧差商 Taylor 界（round 272，新 goal round 131）：
+新增 `abs_dxDiff_sample_zero_sub_deriv_le` 与 `abs_dxDiff_sample_zero_le`：
+`|dxDiff dx (sample φ) 0 - φ'(0)| ≤ M2 dx/2` 及其绝对界；
+对应 `ExactInteriorData` 边界方程（`hTb0,hCab0,hWb0,hTbM,...`）中的
+`dxDiff ... 0` / `dxDiff ... (M-1)` 项。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
