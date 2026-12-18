@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 140 binders.
+provenance/priority classification of all 138 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red14
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red15
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed14.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed15.lean`.
 
-The theorem statement has **140 explicit hypothesis binders** (counted by the
+The theorem statement has **138 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -43,13 +43,15 @@ hypotheses have been eliminated from this endpoint:
   `hcTv0,hcCv0,hcWv0` become trivial (`0<1`) and `hlT1,hlC1,hlW1` follow from
   `hwT,hwC,hwW` after unfolding `coeffT/coeffC/coeffW`.  In `red14`,
   `hM0pos` is derived from `hCsum_nn`, `hCEdef/hCCE_nonneg`, `hKeq`,
-  `hKmax0`, and `hc0` (which give `K > 0`).
+  `hKmax0`, and `hc0` (which give `K > 0`); in `red15`, `hbnd` and `hbnd0`
+  are derived by unfolding `Bnd` and using `hmuTminT,hmuTlowT,hmuCminT,
+  hmuClowT` plus the strict positivity of `Rt0,RtM,Rd0,RdM` from `Params`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (140 binders)
+## What remains (138 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -74,7 +76,7 @@ broad groups they are:
    `hvbCM,hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
    `hlbTM1,hlbC01,hlbCM1,hCvareq`.
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
-   `hbnd,hbnd0,hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
+   `hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
 7. **Slot-definition equalities**: `hEdef,hC1def..hC7def,hCEdef,hCSdef,`
    `hM2def,hKmax0,hKeq,h2layer`, plus the `T2` definition choice `hT2eq`.
 

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 150 / 705 theorems）
+# Theorem 1 形式化进度盘点（round 151 / 706 theorems）
 
 ## 已闭合的主链
 
@@ -241,6 +241,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red14` 由 `hCEdef/hCCE_nonneg` 得 `CE'≥0`，从而 `(1/2+CE')^2>0`，
 结合 `hKmax0,hc0` 得 `K>0`，再由 `hCsum_nn` 得 `0 < (max Cvar 0 + Csum')+K`；
 `hM0pos` 从输入端删除，显式 binders 降到 **140**。
+
+由 μT/μC 下界推出边界项非负（round 151，新 goal round 7）：
+`..._var_red15` 展开 `Bnd`，由 `hmuTminT,hmuTlowT,hmuCminT,hmuClowT` 与
+`p.hRt0,RtM_pos p,p.hRd0,RdM_pos p` 推出 `hbnd,hbnd0`；两者从输入端删除，
+显式 binders 降到 **138**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
