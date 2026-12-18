@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 214 / 787 theorems）
+# Theorem 1 形式化进度盘点（round 215 / 787 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -596,6 +596,11 @@ D2=0 必要条件汇总定理（round 213，新 goal round 71）：
 中文进度总报告（round 214，新 goal round 72）：
 新增 `PROGRESS_CN.md`，汇总当前 787 定理 / 96-85-75-74 endpoints、
 已验证内容、D2=0 与 M=1 分支进展、真实桥接缺口与不建议继续结构化打包的结论。
+
+审计/矩阵刷新（round 215，新 goal round 73）：
+在 D2=0 汇总定理之后重新完整运行 `verify_endpoints.ps1`（787 theorems,
+18686 jobs, 7 endpoints, 7 alias axioms）输出 `OK`；`VERIFICATION.md` 与
+`ENDPOINT_MATRIX.md` 更新至 round 73，并加入 D2=0/M=1 分支最新结论。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 72 / endpoint `red36`:
+State after goal round 73 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -117,6 +117,8 @@ Round 71 packages the `D2 = 0` necessary conditions into
 time-independence together).
 Round 72 adds `PROGRESS_CN.md`, a Chinese consolidated progress report
 (status, endpoints, D2=0/M=1 branch findings, real missing bridge pieces).
+Round 73 refreshes the full audit record to 787 theorems / 18686 jobs and
+updates `ENDPOINT_MATRIX.md` with the latest D2=0 and M=1 branch findings.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

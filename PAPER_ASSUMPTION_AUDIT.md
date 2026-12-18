@@ -383,6 +383,9 @@ Round 72 adds `PROGRESS_CN.md`, a Chinese consolidated progress report
 covering the verified state, endpoint counts, branch findings and the real
 bridge gaps.
 
+Round 73 refreshes the full audit record to 787 theorems / 18686 jobs and
+adds the latest `D2 = 0` and `M = 1` branch findings to `ENDPOINT_MATRIX.md`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

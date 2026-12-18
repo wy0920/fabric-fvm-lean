@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (after goal round 58)
+# Theorem 1 endpoint matrix (updated at goal round 73)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
@@ -54,3 +54,13 @@ main unconditional-interface endpoint remains the 96-binder `red36`
 endpoint.  Full end-to-end Theorem 1 still requires constructing the
 sampled exact family and proving the remaining analytic inputs (H1–H3
 bridge), plus the `M = 1` and `D2 = 0` degenerate branches.
+
+## Latest branch findings (rounds 63–71)
+
+`D2ZeroBranch.lean` proves the `D2 = 0` necessary-condition package
+`D2_zero_necessary_conditions`: for `2 ≤ M`, `D2 = 0`, `hD2b` for all layers,
+`hdKe6,hdD6,hdDw6` and `c1,c2,c3 ≠ 0`, the exact and discrete coefficients
+agree on `range M` and all exact time differences `dtDiff … k j` vanish for
+`j ≤ M` at every layer.  `M1Branch.lean` records `Ico 1 1 = ∅`,
+`M1_hD2b_reduce` (the `Ksum` term vanishes at `M = 1`), and the vacuity of
+the `Ico 1 M` bounds there.  Neither branch is closed yet.
