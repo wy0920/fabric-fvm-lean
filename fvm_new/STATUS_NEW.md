@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 230 / 798 theorems）
+# Theorem 1 形式化进度盘点（round 231 / 799 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -687,6 +687,14 @@ G4 现状澄清（round 229，新 goal round 87）：
 Core 非空性（round 230，新 goal round 88）：
 `SampledG2Core.nonempty_of_sampledG2`：任意 `SampledG2` 加
 `2≤M,D2≠0,c1,c2,c3≥0` 即给出 `Nonempty SampledG2Core`（直接打包）。
+
+Taylor→dtDiff 桥接（round 231，新 goal round 89）：
+新增 `BridgeTaylor.lean` 的 `abs_dtDiff_sub_deriv_le`：把
+`time_part_bound`（来自 `FVM.Consistency.InstantiateTime.time_taylor_data`）
+改写为 FVMNew 的 `dtDiff` 形式：对采样时间表
+`(k,j) ↦ ψ (t + k*dt)`，有
+`|dtDiff dt ... 0 0 - deriv ψ t| ≤ Mtt*dt/2`（在 `ContDiffAt`/`ContDiffOn`
+与二阶导数界假设下）。这是 G4 Taylor 界进入 FVMNew 算子的第一步。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

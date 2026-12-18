@@ -181,6 +181,7 @@ import FVMNew.Theorem1SampledG2FamilyD2ne
 import FVMNew.D2ZeroBranch
 import FVMNew.M1Branch
 import FVMNew.ExactExistence
+import FVMNew.BridgeTaylor
 import FVMNew.DiscCoeffsExistence
 import FVMNew.SampledG2Core
 import FVMNew.Theorem1SampledG2Core

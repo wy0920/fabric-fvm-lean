@@ -103,6 +103,8 @@ They fall into three groups:
    `time_taylor_data`; what is still missing is the instantiation of these
    remainder bounds into the `FVMNew` residual hypotheses (`hR1b,. ..,hD2b`)
    and the connection to the full continuous solution.
+   `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
+   bound in the FVMNew `dtDiff` form on a sampled time table.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
