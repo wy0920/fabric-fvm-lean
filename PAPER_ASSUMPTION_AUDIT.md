@@ -725,6 +725,10 @@ difference) and its local maximum principle `WOp_nonpos_of_local_max`
 Round 155 re-runs the nine-endpoint audit after these G1 lemmas
 (FVMNew 858, all-Lean 1041, all checks `OK`).
 
+Round 156 adds `W_boundary_left_nonpos` and `W_boundary_right_nonpos`:
+the two W boundary-flux terms are nonpositive at a local maximum when
+their diffusion coefficients are nonnegative (all-Lean count 1043).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

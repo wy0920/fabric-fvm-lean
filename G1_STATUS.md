@@ -32,6 +32,11 @@ For the coupled W equation, round 154 adds the identity
 and the local maximum principle `WOp_nonpos_of_local_max` under
 `K j + K (j-1) ≥ 0`.  This is a first step toward the W one-step
 existence/injectivity argument.
+Round 156 adds the boundary pieces `W_boundary_left_nonpos` and
+`W_boundary_right_nonpos`: at a local maximum the W boundary fluxes
+`(2/dx)*K0*dxDiff 0` and `-((2/dx)*K*dxDiff (M-1))` are nonpositive when
+the boundary diffusion coefficients are nonnegative.
+The full W maximum-principle/one-step zero theorem is not yet assembled.
 
 ## Proved: reduction of G1 to the coupled scheme
 

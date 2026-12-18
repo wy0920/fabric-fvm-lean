@@ -324,4 +324,27 @@ theorem WOp_nonpos_of_local_max {dx : ℝ} (hdx : 0 < dx) {K v : Grid}
     mul_nonpos_of_nonneg_of_nonpos hKavg hsecond
   exact div_nonpos_of_nonpos_of_nonneg hmul (pow_pos hdx 2).le
 
+/-- At a local maximum at the left boundary, the W boundary flux
+`(2/dx)*K0*dxDiff 0` is nonpositive when `K0 ≥ 0`. -/
+theorem W_boundary_left_nonpos {dx : ℝ} (hdx : 0 < dx) {K0 : ℝ} (hK : 0 ≤ K0)
+    {v : Grid} (hmax : v 1 ≤ v 0) :
+    (2 / dx) * K0 * dxDiff dx v 0 ≤ 0 := by
+  unfold dxDiff
+  have hcoef : 0 ≤ (2 / dx) * K0 := by positivity
+  have hdiff : (v (0 + 1) - v 0) / dx ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (by simpa using sub_nonpos.mpr hmax) hdx.le
+  exact mul_nonpos_of_nonneg_of_nonpos hcoef hdiff
+
+/-- At a local maximum at the right boundary (`M ≥ 1`), the W boundary flux
+`-(2/dx)*Kl*dxDiff (M-1)` is nonpositive when `Kl ≥ 0`. -/
+theorem W_boundary_right_nonpos {dx : ℝ} (hdx : 0 < dx) {Kl : ℝ} (hK : 0 ≤ Kl)
+    {v : Grid} {M : ℕ} (hM : 1 ≤ M) (hmax : v (M - 1) ≤ v M) :
+    -((2 / dx) * Kl * dxDiff dx v (M - 1)) ≤ 0 := by
+  unfold dxDiff
+  rw [Nat.sub_add_cancel hM]
+  have hnonneg : 0 ≤ (2 / dx) * Kl * ((v M - v (M - 1)) / dx) := by
+    have hcoef : 0 ≤ (2 / dx) * Kl := by positivity
+    exact mul_nonneg hcoef (div_nonneg (by linarith) hdx.le)
+  exact neg_nonpos.mpr hnonneg
+
 end FVM

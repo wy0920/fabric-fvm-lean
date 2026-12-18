@@ -149,6 +149,8 @@ They fall into three groups:
    `diffDiv_sub_divX_mul_DeltaX` (equal to the symmetric mean-coefficient
    second difference) and its local maximum principle
    `WOp_nonpos_of_local_max` when `K j + K (j-1) ≥ 0`.
+   Round 156 adds `W_boundary_left_nonpos` and `W_boundary_right_nonpos`
+   (boundary-flux local maximum signs for the W equation).
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
