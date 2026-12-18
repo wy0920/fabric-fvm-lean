@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 170 / 725 theorems）
+# Theorem 1 形式化进度盘点（round 171 / 726 theorems）
 
 ## 已闭合的主链
 
@@ -351,6 +351,10 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 由原 `hG5` 得截断后的 `hG'`，由原 `hAC,hBC` 与 `hCG0` 得截断后的
 `hAC',hBC'`；因结论不依赖 `A,B`，最终定理不受影响；
 两个 binder 删除；本文件能量缩写重命名为 `Eseq34`；显式 binders 降到 **90**。
+
+由 `heps : 0<eps` 与 `heps32 : eps ≤ c0/32` 推出 `hc0 : 0<c0`（round 171，新 goal round 27）：
+`..._var_red35` 删除 `hc0` binder，改为局部 `have hc0 := by nlinarith [heps, heps32]`；
+本文件能量缩写重命名为 `Eseq35`；显式 binders 降到 **89**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

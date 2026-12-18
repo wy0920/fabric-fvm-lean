@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 90 binders.
+provenance/priority classification of all 89 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red34
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red35
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed34.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed35.lean`.
 
-The theorem statement has **90 explicit hypothesis binders** (counted by the
+The theorem statement has **89 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -81,13 +81,15 @@ hypotheses have been eliminated from this endpoint:
   `k=0,i=0`.  In `red33`, `hc1,hc2,hc3` are derived from `hCv5,heps2b,hrho5`
   at `(0,0)` using `0 ≤ |…|`.  In `red34`, `A,B` are replaced inside the
   `h5` call by `max A 0, max B 0`, deriving `hA0,hB0` and weakening
-  `hAC,hBC` accordingly; the conclusion is independent of `A,B`.
+  `hAC,hBC` accordingly; the conclusion is independent of `A,B`.  In
+  `red35`, `hc0 : 0 < c0` is derived from `heps` and `heps32`
+  (`0 < eps ≤ c0/32`).
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (90 binders)
+## What remains (89 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -97,7 +99,7 @@ broad groups they are:
    the compatibility equalities `hTex,hCaex,hWex`, and the J7
    bound
    `hJ7b`.
-2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc0,hc01,heps,`
+2. **Basic positivity/smallness/radius data**: `hrad,hdx,hdt,hM,hc01,heps,`
    `heps32,hTe_succ,hsmall,hD2pos,hCnn,hCb,hEc`.
 3. **h3/h4/h6/h1/h5 coefficient inputs**:
    `hAT3,hAC3,hDivD3,hDivW3`; `hdA4,hdB4,hdD4,hdDw4`; `hEta6,hdKe6,hdD6,`
