@@ -637,6 +637,10 @@ the boundary convection+diffusion combination
 `a*dxDiff + (2/dx)*D0*dxDiff` has error `|a|*M2*dx/2 + |D0|*M2`
 against its continuous counterpart (matching the T/C boundary equations).
 
+Round 134 adds the right-boundary `dxDiff (j-1)` version
+`abs_boundary_convection_diffusion_pred_sub_deriv_le` with the same
+error bound.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
