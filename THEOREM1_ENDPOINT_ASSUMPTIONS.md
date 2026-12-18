@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 122 binders.
+provenance/priority classification of all 121 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red23
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red24
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed23.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed24.lean`.
 
-The theorem statement has **122 explicit hypothesis binders** (counted by the
+The theorem statement has **121 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -31,9 +31,9 @@ hypotheses have been eliminated from this endpoint:
 * `hH2` — derived from `hH2_of_perLayer`.
 * `hTseq` — derived from `hTseq_of_coeff_bounds_rad`.
 * `hvar` — derived from `hvar_of_coeff_time_bounds`.
-* `hT2le` — since `red8` the equality `hT2eq : T2 = Tseq` (i.e. taking
-  `T2 := Tseq`) makes `hT2pw`, `hT2k_nn` and `hT2nn` local, and `hT2le`
-  follows via `hT2le_of_pointwise_le`.
+* `hT2le` — since `red24` `T2` is inlined as the `Tseq ...` expression;
+  `hT2pw`, `hT2k_nn` and `hT2nn` are local, and `hT2le` follows via
+  `hT2le_of_pointwise_le`.
 * `hAT2,hAC2,hAW2` — derived from `hwT,hwC,hwW` (positive slot weights) and
   `hdx` in `red9`; `hgradT,hgradC,hgradW` — derived from the same weight
   bounds by unfolding `gradT/gradC/gradW` in `red10`; `heps1` — from
@@ -63,13 +63,14 @@ hypotheses have been eliminated from this endpoint:
   `C1..C7` are replaced by their defining lambda expressions (using the
   `C1expr..C7seq` definitions), removing `hC1def..hC7def`.  In `red23`,
   `CE',Csum',M2'` are replaced by their explicit `hCCE/hCCsum/hCM2`
-  expressions, removing `hCEdef,hCSdef,hM2def`.
+  expressions, removing `hCEdef,hCSdef,hM2def`.  In `red24`, `T2` is
+  replaced by its `Tseq` expression and `hT2eq` is removed.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (122 binders)
+## What remains (121 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -95,8 +96,7 @@ broad groups they are:
    `hlbTM1,hlbC01,hlbCM1`.
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,`
    `hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
-7. **Slot-definition equalities**: `hKmax0,h2layer`, plus the `T2` definition
-   choice `hT2eq`.
+7. **Slot-definition equalities**: `hKmax0,h2layer`.
 
 (The list above is a grouping of the exact signature, not a replacement for
 reading the theorem statement; the binder count was extracted at round 144.)

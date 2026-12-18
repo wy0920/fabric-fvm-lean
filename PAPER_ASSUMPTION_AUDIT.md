@@ -48,7 +48,7 @@ are kept as explicit hypotheses."
 
 ## 2. Does `theorem1_endpoint` literally assume H1–H3?
 
-No.  The 122 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
+No.  The 121 hypothesis binders of `FVMNew.theorem1_endpoint` do **not**
 mention `H1`, `H2`, or `H3`.  One qualification: the older module
 `FVM/Model/Assumptions.lean` does define structures `FVM.H1`, `FVM.H2`,
 `FVM.H3`, and their package `FVM.Assumptions` (imported transitively via
@@ -60,18 +60,18 @@ Taylor-type bounds) and by the discretized exact-data structure `hfam`.
 
 So the current endpoint is **not yet** a theorem of the form
 "(H1)–(H3) ⇒ Theorem 1".  It is a theorem of the form
-"122 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
-work is to derive (or choose) those 122 hypotheses from H1–H3 and the exact/
+"121 explicit hypotheses ⇒ weighted energy estimate".  The main remaining
+work is to derive (or choose) those 121 hypotheses from H1–H3 and the exact/
 discrete solution premises.
 
-## 3. The 122 binders by provenance (case-sensitive count)
+## 3. The 121 binders by provenance (case-sensitive count)
 
 | bucket | count | what it is | action |
 |---|---:|---|---|
 | A. paper premise / basic discretization setup | 7 | `hfam, hs, hlN, hdx, hdt, hM, hTe_succ` | keep only as long as it genuinely replaces the paper premise; see caveat below |
 | B. initial/energy compatibility | 0 | — | `hY0` is discharged in red18 (see below) |
 | C. proof-choice constants / smallness conditions | 20 | `hc0, hc01, heps, heps6, heps32, hCG1, hCGt, hA0, hB0, hAC, hBC, hD2pos, hKmax0, hsmall, hCnn, hCb, hEc, hKCa, hKW, hKD` | not paper assumptions; choose/prove existentially or eliminate |
-| D. pure bookkeeping / definition equalities | 22 | see §4 | inline/rewrite; no analytic content |
+| D. pure bookkeeping / definition equalities | 21 | see §4 | inline/rewrite; no analytic content |
 | E. consequences still to derive from H1–H3 and definitions | 73 | see §5 | **main remaining mathematical work** |
 
 `A` caveat:
@@ -86,7 +86,7 @@ discrete solution premises.
   H1–H3 assumptions.  In round 3 `Rf` was identified with `p.Rf` and `hRf`
   derived from `p.hRf` (so it disappeared from the binder list).
 
-## 4. Pure bookkeeping (22)
+## 4. Pure bookkeeping (21)
 
 These only identify different names for the same objects or record Lean's
 constructor projections; they have no paper-level analytic content:
@@ -95,7 +95,7 @@ constructor projections; they have no paper-level analytic content:
 hTex, hCaex, hWex, hGam, hdTGam, hHE, hGS, hCvE, hdTEx, hepsE,
 hdCaEx, hrhosEx, hdWEx, hR1, hR2, hR3,
 hJ4, hJ6, hJ7, hJ2eq,
-hradT, hT2eq
+hradT
 ```
 
 They should be discharged by unfolding/choosing the sequence definitions
@@ -128,7 +128,8 @@ Round 13 (red21) replaced `E` by the definitional abbreviation `Eseq` and
 removed `hEdef`.  Round 14 (red22) replaced `C1..C7` by their defining
 lambdas over `C1expr..C7seq` and removed `hC1def..hC7def`.  Round 15
 (red23) replaced `CE',Csum',M2'` by `hCCE,hCCsum,hCM2` expressions and
-removed `hCEdef,hCSdef,hM2def`.
+removed `hCEdef,hCSdef,hM2def`.  Round 16 (red24) inlined `T2` as its
+`Tseq` expression and removed `hT2eq`.
 
 ### 5.1 h3 coefficient bounds (4)
 
@@ -169,9 +170,11 @@ particular:
 - `hGerr1` is a smoothness bound for the exact tangential source;
 - `hqeq1,htR1,hq21,hRb21` are radial parameter inequalities that must be
   realised by defining `q,Rb` (or by using the actual definitions);
-- `hT2nn,hT2pw,hT2k_nn` were removed in round 146: the wrapper sets
-  `T2 := Tseq` via the bookkeeping equality `hT2eq`, and derives the three
-  bounds from `hT1nn0`.  (Previously `hT2k_nn` was not derivable from `hT2nn`,
+- `hT2nn,hT2pw,hT2k_nn` were removed in round 146: the wrapper set
+  `T2 := Tseq` via the bookkeeping equality `hT2eq`, and derived the three
+  bounds from `hT1nn0`; round 16 (red24) then inlined `T2` directly as its
+  `Tseq` expression and removed `hT2eq` itself.  (Previously `hT2k_nn` was
+  not derivable from `hT2nn`,
   since a positive partial sum does not imply a positive last term.)
 
 ### 5.6 h2/J2 inputs (1)
@@ -233,7 +236,7 @@ from the energy absorption step (lines 929–948), not assumed.
    assuming them.
 4. **(Done in red18)** initial/energy consistency (`hY0`) was derived from
    `h2layer 0` and the energy definition.
-5. **Inline the 22 bookkeeping equalities** (mechanical): remove `hJ...`
+5. **Inline the 21 bookkeeping equalities** (mechanical): remove `hJ...`
    etc. by defining
    the sequences directly in terms of the RHS expressions.
 6. **Re-assemble the full Theorem 1 conclusion.** The current endpoint proves
@@ -258,7 +261,7 @@ from the energy absorption step (lines 929–948), not assumed.
   (as discretized objects); `hlN/hdx/hdt/hM/hTe_succ` are basic setup (and
   `Rf,eps0T` are identified with `FVM.Params` fields in red12);
   73 binders are consequences that still need to be proved from H1–H3;
-  20 are proof-choice constants/smallness conditions; 22 are pure definition
+  20 are proof-choice constants/smallness conditions; 21 are pure definition
   equality; there are **no** initial-energy compatibility conditions left.
 - **Therefore:** the endpoint is a valid conditional weighted-energy theorem,
   but a full paper-to-Lean Theorem 1 proof still needs the H1–H3 bridge and
