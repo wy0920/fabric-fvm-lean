@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 228 / 797 theorems）
+# Theorem 1 形式化进度盘点（round 229 / 797 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -677,6 +677,12 @@ Core 外延性（round 227，新 goal round 85）：
 审计刷新（round 228，新 goal round 86）：
 `verify_endpoints.ps1 -SkipBuild` 再次通过（9 端点、9 alias axioms、
 797 theorems / 0 sorry / 0 axiom）；`VERIFICATION.md` 更新为 round 86。
+
+G4 现状澄清（round 229，新 goal round 87）：
+核对 `FVM.Consistency` 后确认已有 Taylor 一致性机器
+（`Taylor1D`,`TaylorOrder1`,`InstantiateTime`,`RadialTrunc*`,`CoupledTrunc`，
+如 `time_taylor_data`）；真正缺口是尚未把这些余项界实例化到 `FVMNew`
+的残差假设 `hR1b..hD2b` 并连接完整连续解，而非 Taylor 机器完全不存在。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

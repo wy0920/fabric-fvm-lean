@@ -97,8 +97,12 @@ They fall into three groups:
    `sampledCv/sampledEps/...`, and `SampledG2Family` states
    `co.Cv = sampledCv`, etc.  It does not construct `co` with these equalities.
 4. **G1 (existence/uniqueness of the discrete numerical solution, threshold
-   `Δt_sol`)** and **G4 (Taylor remainder existence)** are separate analytic
-   gaps noted by the base layer; neither is proved in this repository.
+   `Δt_sol`)** remains an analytic gap.  The base layer does contain Taylor
+   consistency machinery under `FVM.Consistency` (`Taylor1D`, `TaylorOrder1`,
+   `InstantiateTime`, `RadialTrunc*`, `CoupledTrunc`), including
+   `time_taylor_data`; what is still missing is the instantiation of these
+   remainder bounds into the `FVMNew` residual hypotheses (`hR1b,. ..,hD2b`)
+   and the connection to the full continuous solution.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

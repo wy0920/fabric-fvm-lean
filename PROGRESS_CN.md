@@ -72,14 +72,16 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    的 `exists_exactInteriorData`（现只需 `1≤M`）对任意精确数组吸收进 `R1,R2,R3` 构造。
    进一步，`SampledG2Family.exists_of_sampledG2` 说明任意 `SampledG2` 加
    `2≤M,D2≠0,c_i≥0,` 公共数组都可补全成 `SampledG2Family`。
-3. 完整构造 `co : DiscCoeffs`（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）。
-4. G1（离散解存在唯一性）、G4（Taylor 余项）缺口。
+3. 为 `co : DiscCoeffs` 的连续公式（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）；
+   `DiscCoeffs`/`NewCoeffs` 的非空性已由 `nonempty_discCoeffs`/`nonempty_newCoeffs` 给出。
+4. G1（离散解存在唯一性）仍缺；G4 的 Taylor 一致性机器已在 `FVM.Consistency`
+   （`time_taylor_data` 等），缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。
 6. 主端点的 `M=1`、`D2=0` 分支。
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（789 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（797 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。
