@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 2 / 仓库 round 308）
+# Theorem 1 形式化进度报告（截至 goal round 3 / 仓库 round 309）
 
 ## 1. 总体状态
 
@@ -8,9 +8,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18710 jobs） |
+| `lake build` | 成功（18712 jobs） |
 | `FVMNew` 定理数 | 858 |
-| 全 Lean 定理数（FVM+FVMNew） | 1077 |
+| 全 Lean 定理数（FVM+FVMNew） | 1080 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -92,7 +92,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    显式 `CoupledStepConditions` 下证明 `CoupledScheme` 存在与节点范围唯一性
    （`coupledScheme_exists_and_unique_of_conditions`）以及
    `Nonempty NumericalSolution`（`nonempty_numericalSolution_of_conditions`）。
-   剩余：从 (H1)–(H3)/`Δt_sol` 推出这些充分条件；
+   `G1Uniform.lean` 将逐层条件归约到 `CoupledUniformBounds`（一致系数界与
+   网格 `B_T dx/2≤K_min`、`B_C dx≤D_min`）。剩余：从 (H1)–(H3)/`Δt_sol`
+   推出这些充分条件；
    G4 的 Taylor 一致性机器已在 `FVM.Consistency`（`time_taylor_data` 等），
    缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。
@@ -100,7 +102,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（1077 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（1080 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。

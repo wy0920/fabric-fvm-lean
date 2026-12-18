@@ -188,6 +188,16 @@ They fall into three groups:
    `NumericalSolution`. Thus G1 is closed conditional on
    `CoupledStepConditions`; discharging those inequalities from
    (H1)–(H3) and the step-size threshold is the remaining G1 task.
+   Round 309 (goal round 3) adds `FVM/Model/G1Uniform.lean`:
+   `CoupledUniformBounds` collects uniform sufficient bounds
+   (`cMin`, the sign `λ∂_TΓ_ce ≤ 0`, `epsMin`, `eps < 1`, `H ≥ 0`,
+   `Kmin`, `B_T` with `B_T dx/2 ≤ Kmin`, `Dmin`, `B_C` with
+   `B_C dx ≤ Dmin`, endpoint `D_node > 0`, and `D_w ≥ 0`).
+   `CoupledUniformBounds.toStepConditions` derives the per-layer
+   `CoupledStepConditions`; `coupledScheme_exists_and_unique_of_uniform_bounds`
+   and `nonempty_numericalSolution_of_uniform_bounds` are conditional
+   G1 wrappers.  These uniform bounds are still explicit sufficient
+   hypotheses, not consequences of (H1)–(H3) established here.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

@@ -1,4 +1,4 @@
-# Verification record (goal round 2 / repository round 308)
+# Verification record (goal round 3 / repository round 309)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 308:
+performs all checks below.  On repository round 309:
 
-* `lake build` completed with `Build completed successfully (18710 jobs)`;
+* `lake build` completed with `Build completed successfully (18712 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The round-307 snapshot was 18708 jobs and all-Lean count 1073.
+The round-308 snapshot was 18710 jobs and all-Lean count 1077.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18710 jobs)` |
+| `lake build` | `Build completed successfully (18712 jobs)` |
 | `FVMNew` theorems (`^theorem\s`) | 858 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1077 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1080 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -78,3 +78,11 @@ The remaining gap is discharging `CoupledStepConditions` (diagonal
 positivity, boundary `D_node` positivity, and mesh-Peclet inequalities)
 from the paper assumptions or threshold hypotheses; no Lean proof failure
 or definite mathematical contradiction has been found.
+
+Round 309 adds `FVM/Model/G1Uniform.lean` (3 theorems):
+`CoupledUniformBounds.toStepConditions`,
+`coupledScheme_exists_and_unique_of_uniform_bounds`, and
+`nonempty_numericalSolution_of_uniform_bounds`.  It reduces the per-layer
+conditions to uniform coefficient bounds and the mesh inequalities
+`B_T dx/2 ≤ K_min`, `B_C dx ≤ D_min`.  `#print axioms` on these three
+theorems reports only `[propext, Classical.choice, Quot.sound]`.

@@ -1,4 +1,4 @@
-# G1 status (after goal round 2 / repository round 308)
+# G1 status (after goal round 3 / repository round 309)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -123,6 +123,28 @@ This closes G1 **conditional on `CoupledStepConditions`**.  These
 conditions are sufficient and still have to be derived from (H1)–(H3)
 and the step-size threshold; the file does not assert they are necessary.
 
+## Proved: reduction to uniform coefficient bounds (round 309)
+
+`fvm_new/FVM/Model/G1Uniform.lean` introduces `CoupledUniformBounds`, a
+layer-independent set of explicit sufficient bounds:
+
+* `C_v ≥ c_min > 0`, `λ ∂_TΓ_ce ≤ 0`;
+* `ε ≥ ε_min > 0`, `ε < 1`, `H ≥ 0`;
+* `K_e ≥ K_min > 0` and `|ε_H u C_va| ≤ B_T` with
+  `B_T Δx / 2 ≤ K_min`;
+* `D_half ≥ D_min > 0` and `|ε_H u| ≤ B_C` with `B_C Δx ≤ D_min`;
+* boundary `D_node k 0 > 0`, `D_node k M > 0`, and `D_w ≥ 0`.
+
+`CoupledUniformBounds.toStepConditions` constructs
+`CoupledStepConditions` from these bounds using `tDiag_pos`,
+`caDiag_pos`, and the two mesh inequalities.  The wrappers
+`coupledScheme_exists_and_unique_of_uniform_bounds` and
+`nonempty_numericalSolution_of_uniform_bounds` give conditional
+existence, node-wise uniqueness, and a `NumericalSolution` directly from
+the uniform bounds.  The bounds are still sufficient assumptions, not
+derived from (H1)–(H3); in particular the two mesh-Peclet inequalities
+and `D_node > 0` remain explicit.
+
 ## Proved: reduction of G1 to the coupled scheme
 
 In the same file, under the same radial positivity hypotheses and for
@@ -140,8 +162,9 @@ coefficient conditions.
 
 ## Still open
 
-* Deriving `CoupledStepConditions` from the paper's assumptions and
-  threshold hypotheses.  The diagonal sign conditions recorded in
+* Deriving `CoupledStepConditions` (or the uniform sufficient bounds of
+  `G1Uniform.lean`) from the paper's assumptions and threshold
+  hypotheses.  The diagonal sign conditions recorded in
   `FVM/Model/Solvability.lean`:
   `λ ∂_TΓ_ce ≤ 0` (T), `H ≥ 0` (Ca), `ρ(1−ε)/Δt > 0` (W).  The T sign
   condition is not among (H1)–(H3); it was already recorded as an

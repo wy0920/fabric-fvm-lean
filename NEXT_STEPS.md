@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 2 (repository round 308) / endpoint `red36`:
+State after goal round 3 (repository round 309) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18710 jobs), 858 `FVMNew` `theorem`s and 1077
+- `lake build` succeeds (18712 jobs), 858 `FVMNew` `theorem`s and 1080
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -354,6 +354,15 @@ theorems, plus 49 lemmas); full build reports 18710 jobs; endpoint audit
 `OK`; key new theorems depend only on the three standard axioms.
 The next G1 task is discharging `CoupledStepConditions` from the paper
 assumptions or adding the threshold hypotheses explicitly.
+Round 309 (new goal round 3) adds `FVM/Model/G1Uniform.lean`:
+`CoupledUniformBounds` collects layer-independent sufficient bounds
+(`C_v≥c_min>0`, `λ∂_TΓ_ce≤0`, `ε≥ε_min>0`, `ε<1`, `H≥0`,
+`K_e≥K_min>0`, `|ε_H u C_va|≤B_T` with `B_T dx/2≤K_min`,
+`D_half≥D_min>0` with `|ε_H u|≤B_C` and `B_C dx≤D_min`, plus endpoint
+`D_node>0`, `D_w≥0`).  `CoupledUniformBounds.toStepConditions` derives
+the previous per-layer conditions; wrappers give existence/uniqueness
+and `NumericalSolution` nonemptiness directly (+3 theorems; all-Lean
+1080; full build 18712 jobs; endpoint audit `OK`).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

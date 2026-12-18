@@ -784,6 +784,15 @@ no necessity or paper contradiction is asserted.  All-Lean theorem count
 is 1077 (+4 theorems, plus 49 auxiliary lemmas); full build 18710 jobs;
 endpoint audit `OK`.
 
+Round 309 (goal round 3) adds `FVM/Model/G1Uniform.lean`: it reduces the
+per-layer `CoupledStepConditions` to uniform sufficient bounds
+`C_v ≥ c_min > 0`, `λ∂_TΓ_ce ≤ 0`, `ε ≥ ε_min > 0`, `ε < 1`, `H ≥ 0`,
+`K_e ≥ K_min > 0`, `|ε_H u C_va| ≤ B_T` with `B_T dx / 2 ≤ K_min`,
+`D_half ≥ D_min > 0`, `|ε_H u| ≤ B_C` with `B_C dx ≤ D_min`, plus
+endpoint `D_node > 0`, `D_w ≥ 0`.  These are sufficient assumptions;
+their derivation from the paper's hypotheses remains open.  All-Lean
+theorem count is 1080 (+3); full build 18712 jobs; endpoint audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

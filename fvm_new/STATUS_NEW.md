@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 308 / 858 FVMNew theorems / 全 Lean 1077 定理）
+# Theorem 1 形式化进度盘点（round 309 / 858 FVMNew theorems / 全 Lean 1080 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1161,6 +1161,20 @@ Ca 的 `|ε_H u|Δx≤D_half`、`D_node k0>0`、`D_node kM>0`、
 全 Lean `^theorem` 1073→1077，FVMNew 仍 858；完整构建 18710 jobs；
 端点审计 `OK`；四条新主定理 axioms 仅
 `[propext, Classical.choice, Quot.sound]`。
+
+G1 一致系数上界归约（round 309，新 goal round 3）：
+新增 `FVM/Model/G1Uniform.lean`，定义 `CoupledUniformBounds`：层无关的
+`C_v≥c_min>0`、`λ∂_TΓ_ce≤0`、`ε≥ε_min>0`、`ε<1`、`H≥0`、`K_e≥K_min>0`、
+`|ε_H u C_va|≤B_T` 且 `B_T dx/2≤K_min`、`D_half≥D_min>0` 且
+`|ε_H u|≤B_C` 且 `B_C dx≤D_min`，以及端点 `D_node>0`、`D_w≥0`。
+`CoupledUniformBounds.toStepConditions` 用 `tDiag_pos`/`caDiag_pos` 与网格
+不等式推出上一轮的 `CoupledStepConditions`；两个包装定理
+`coupledScheme_exists_and_unique_of_uniform_bounds`、
+`nonempty_numericalSolution_of_uniform_bounds` 直接给出条件存在唯一性与
+`NumericalSolution` 非空。新增 3 条 theorem；全 Lean ^theorem 1077→1080，
+FVMNew 仍 858；完整构建 18712 jobs；端点审计 `OK`；三条新定理 axioms 仅
+`[propext, Classical.choice, Quot.sound]`。这些一致上界仍未从 (H1)–(H3)
+推出，网格 Peclet 条件与 `D_node>0` 仍是显式充分假设。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
