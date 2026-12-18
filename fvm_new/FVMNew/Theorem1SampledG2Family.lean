@@ -113,8 +113,6 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
     (hlbC01 : ∀ k, cBC0 ≤ bcC0 p co nc k) (hlbCM1 : ∀ k, cBCM ≤ bcCM p co nc k)
     (hD2pos : 0 < D2) (hCnn : 0 ≤ C)
     (hEc : 0 ≤ Ec)
-    (hKCa : 0 ≤ KCa) (hKW : 0 ≤ KW)
-    (hKD : 0 ≤ KD)
 
     (hmuT : ∀ k j, |muT co nc k j| ≤ cTm)
     (hmu : ∀ k j, |muC co nc k j| ≤ cC)
@@ -153,6 +151,10 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
             (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
       ≤ 4 * (hCM2 D2 dt Te (C1const p.Rf Cb S D n1 n2) (C4K eps cTm cC KA KB KD KW ST SC Sa Sw) (C5K CD D2) (C6K eps dx cTm cC K1s K2s K3s K4s K5s ST SC SW SB0 SBM Te dt) (C7const c7 Te dx dt)) * Real.exp (8 * (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * Te) * D2 := by
   let hfam := hG2F.hfam
+  have hjIco : 1 ∈ Finset.Ico 1 M := Finset.mem_Ico.mpr ⟨le_refl 1, by have := hG2F.hM2; omega⟩
+  have hKCa : 0 ≤ KCa := le_trans (sq_nonneg _) (hDivD3 0 1 hjIco)
+  have hKW : 0 ≤ KW := le_trans (sq_nonneg _) (hDivW3 0 1 hjIco)
+  have hKD : 0 ≤ KD := le_trans (sq_nonneg _) (hdD4 0 1 hjIco)
   let hG2 := hG2F.toG2
   have hTex := hG2F.hTex
   have hCaex := hG2F.hCaex

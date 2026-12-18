@@ -1,4 +1,4 @@
-theorem1_endpoint_of_sampledG2Family explicit hypothesis binders (actual Unicode-aware count = 78) 
+theorem1_endpoint_of_sampledG2Family explicit hypothesis binders (actual Unicode-aware count = 75) 
 hG2F
 hs
 hlN
@@ -60,9 +60,6 @@ hlbCM1
 hD2pos
 hCnn
 hEc
-hKCa
-hKW
-hKD
 hmuT
 hmu
 hwT

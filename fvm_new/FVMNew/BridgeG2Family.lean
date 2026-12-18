@@ -18,6 +18,7 @@ structure SampledG2Family (p : Params) (M N : ℕ) (dx dt : ℝ)
     (co : DiscCoeffs M N) (CminT epsMinT vW AmaxT AmaxC c1 c2 c3 : ℝ)
     (Tex Caex Wex : ℕ → ℕ → ℝ) where
   toG2 : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC
+  hM2 : 2 ≤ M
   hfam : ∀ k, ExactInteriorData p M N dx dt co k
   hTex : ∀ k, (hfam k).Tex = Tex
   hCaex : ∀ k, (hfam k).Caex = Caex

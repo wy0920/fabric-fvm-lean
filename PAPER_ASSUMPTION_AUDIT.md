@@ -295,6 +295,11 @@ signature uses the structure binder early and writes `(hG2F.hfam k)` in the
 later binder types.  The family conditional endpoint now has **78 explicit
 binders**.
 
+Round 55 adds `hM2 : 2 ≤ M` to `SampledG2Family` (11 fields on top of the
+nested `SampledG2`), derives `0 ≤ KCa, 0 ≤ KW, 0 ≤ KD` from
+`hDivD3,hDivW3,hdD4` at `1 ∈ Finset.Ico 1 M`, and removes `hKCa,hKW,hKD`.
+The family conditional endpoint now has **75 explicit binders**.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
