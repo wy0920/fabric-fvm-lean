@@ -641,6 +641,11 @@ Round 134 adds the right-boundary `dxDiff (j-1)` version
 `abs_boundary_convection_diffusion_pred_sub_deriv_le` with the same
 error bound.
 
+Round 135 adds `abs_boundary_robin_zero_sub_deriv_le` and
+`abs_boundary_robin_pred_sub_deriv_le`: boundary convection-diffusion plus
+the Robin terms appearing in `hTb0/hTbM` and `hCab0/hCabM`, with the same
+Taylor error bounds.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

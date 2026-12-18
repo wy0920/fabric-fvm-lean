@@ -32,6 +32,9 @@ This note indexes the Taylor-consistency results built in
   error `|a|*M2*dx/2 + |D0|*M2`.
 * `abs_boundary_convection_diffusion_pred_sub_deriv_le`: the right-boundary
   `dxDiff (j-1)` version with the same bound.
+* `abs_boundary_robin_zero_sub_deriv_le`, `abs_boundary_robin_pred_sub_deriv_le`:
+  boundary convection-diffusion including the Robin algebraic terms from
+  `hTb0/hTbM` and `hCab0/hCabM`, with the same Taylor error.
 
 ## 3. Second-order central difference
 

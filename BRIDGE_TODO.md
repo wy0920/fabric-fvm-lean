@@ -204,6 +204,9 @@ They fall into three groups:
    convection and diffusion with error `|a|*M2*dx/2 + |D0|*M2`.
    `abs_boundary_convection_diffusion_pred_sub_deriv_le` is its right-boundary
    `dxDiff (j-1)` version.
+   `abs_boundary_robin_zero_sub_deriv_le` and
+   `abs_boundary_robin_pred_sub_deriv_le` include the boundary Robin terms
+   from `hTb0/hTbM` and `hCab0/hCabM`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

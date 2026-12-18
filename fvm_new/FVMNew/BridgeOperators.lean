@@ -296,6 +296,64 @@ theorem abs_boundary_convection_diffusion_pred_sub_deriv_le
     exact abs_add_le _ _
   linarith [htri, hA, h2]
 
+/-- Left-boundary convection-diffusion plus Robin term, as in `hTb0` and
+`hCab0`: adding the algebraic Robin term does not change the Taylor error. -/
+theorem abs_boundary_robin_zero_sub_deriv_le
+    {φ : ℝ → ℝ} {a D0 B Rt dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        + (2 / dx) * (D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+            - (φ 0 - B) / Rt)
+        - (a * deriv φ 0
+            + (2 / dx) * (D0 * deriv φ 0 - (φ 0 - B) / Rt))|
+      ≤ |a| * (M2 * dx / 2) + |D0| * M2 := by
+  have h := abs_boundary_convection_diffusion_zero_sub_deriv_le
+    (φ := φ) (a := a) (D0 := D0) (dx := dx) (M2 := M2) hdx hφ hM2
+  have hEq : a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        + (2 / dx) * (D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+            - (φ 0 - B) / Rt)
+        - (a * deriv φ 0
+            + (2 / dx) * (D0 * deriv φ 0 - (φ 0 - B) / Rt))
+      = a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        + (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (a * deriv φ 0 + (2 / dx) * D0 * deriv φ 0) := by
+    field_simp [ne_of_gt hdx]
+    ring
+  rw [hEq]
+  exact h
+
+/-- Right-boundary version with the Robin term `(B - φ(j*dx))/Rt`, as in
+`hTbM` and `hCabM` (`j=M`). -/
+theorem abs_boundary_robin_pred_sub_deriv_le
+    {φ : ℝ → ℝ} {a D0 B Rt dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        + (2 / dx) * ((B - φ ((j : ℝ) * dx)) / Rt
+            - D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1))
+        - (a * deriv φ (((j - 1 : ℕ) : ℝ) * dx)
+            + (2 / dx) * ((B - φ ((j : ℝ) * dx)) / Rt
+                - D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)))|
+      ≤ |a| * (M2 * dx / 2) + |D0| * M2 := by
+  have h := abs_boundary_convection_diffusion_pred_sub_deriv_le
+    (φ := φ) (a := a) (D0 := -D0) (dx := dx) (M2 := M2) hdx hφ hM2 hj
+  have hEq : a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        + (2 / dx) * ((B - φ ((j : ℝ) * dx)) / Rt
+            - D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1))
+        - (a * deriv φ (((j - 1 : ℕ) : ℝ) * dx)
+            + (2 / dx) * ((B - φ ((j : ℝ) * dx)) / Rt
+                - D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)))
+      = a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        + (2 / dx) * (-D0) * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        - (a * deriv φ (((j - 1 : ℕ) : ℝ) * dx)
+            + (2 / dx) * (-D0) * deriv φ (((j - 1 : ℕ) : ℝ) * dx)) := by
+    field_simp [ne_of_gt hdx]
+    ring
+  rw [hEq]
+  simpa [abs_neg] using h
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
