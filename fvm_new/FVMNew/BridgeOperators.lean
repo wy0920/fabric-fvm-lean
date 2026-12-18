@@ -160,6 +160,60 @@ theorem abs_dxDiff_sample_zero_le
   simpa using abs_dxDiff_sample_pred_le
     (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2 (j := 1) (by norm_num)
 
+/-- Boundary diffusion flux at the left boundary: the `(2/dx)*D0*dxDiff 0`
+term approximates `(2/dx)*D0*φ'(0)` with error `|D0|*M2`. -/
+theorem abs_boundary_diffusion_flux_zero_sub_deriv_le
+    {φ : ℝ → ℝ} {D0 dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |(2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (2 / dx) * D0 * deriv φ 0|
+      ≤ |D0| * M2 := by
+  have h := abs_dxDiff_sample_zero_sub_deriv_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2
+  have hfac : (2 / dx) * D0 * (dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - deriv φ 0)
+      = (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+        - (2 / dx) * D0 * deriv φ 0 := by ring
+  rw [← hfac]
+  rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 / dx)]
+  have hle := mul_le_mul_of_nonneg_left h
+    (by positivity : (0 : ℝ) ≤ (2 / dx) * |D0|)
+  calc
+    (2 / dx) * |D0|
+        * |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0 - deriv φ 0|
+        ≤ (2 / dx) * |D0| * (M2 * dx / 2) := hle
+    _ = |D0| * M2 := by
+      field_simp [ne_of_gt hdx]
+
+/-- Boundary diffusion flux at the right boundary (`j ≥ 1`, `dxDiff` at
+`j-1`): approximates `(2/dx)*D0*φ'((j-1)dx)` with error `|D0|*M2`. -/
+theorem abs_boundary_diffusion_flux_pred_sub_deriv_le
+    {φ : ℝ → ℝ} {D0 dx M2 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |(2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        - (2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx)|
+      ≤ |D0| * M2 := by
+  have h := abs_dxDiff_sample_pred_sub_deriv_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ hM2 hj
+  have hfac : (2 / dx) * D0 * (dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        - deriv φ (((j - 1 : ℕ) : ℝ) * dx))
+      = (2 / dx) * D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        - (2 / dx) * D0 * deriv φ (((j - 1 : ℕ) : ℝ) * dx) := by ring
+  rw [← hfac]
+  rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 / dx)]
+  have hle := mul_le_mul_of_nonneg_left h
+    (by positivity : (0 : ℝ) ≤ (2 / dx) * |D0|)
+  calc
+    (2 / dx) * |D0|
+        * |dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+            - deriv φ (((j - 1 : ℕ) : ℝ) * dx)|
+        ≤ (2 / dx) * |D0| * (M2 * dx / 2) := hle
+    _ = |D0| * M2 := by
+      field_simp [ne_of_gt hdx]
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :

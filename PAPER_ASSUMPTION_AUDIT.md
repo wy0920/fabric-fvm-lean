@@ -627,6 +627,11 @@ Round 131 adds boundary one-sided difference Taylor corollaries
 `abs_dxDiff_sample_zero_sub_deriv_le` and `abs_dxDiff_sample_zero_le`
 for the `dxDiff ... 0` terms in `ExactInteriorData`'s boundary equations.
 
+Round 132 adds boundary diffusion-flux Taylor prototypes:
+`(2/dx)*D0*dxDiff 0` approximates `(2/dx)*D0*φ'(0)` with error
+`|D0|*M2` (`abs_boundary_diffusion_flux_zero_sub_deriv_le`), plus the
+`dxDiff (j-1)` version.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
