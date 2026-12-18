@@ -206,6 +206,10 @@ Round 38 adds sampled coefficient array definitions `sampledCv`, `sampledKe`,
 Round 39 adds the sampled pointwise bounds `H2.sample_u_bound` and
 `H2.sample_lam_bound`.
 
+Round 40 adds sampled array definitions `sampledU`, `sampledLam`,
+`sampledGamma`, `sampledDTGamma`, `sampledH`, `sampledWeq`
+(the theorem count does not change; these are definitions).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

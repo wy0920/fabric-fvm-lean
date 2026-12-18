@@ -379,6 +379,7 @@ These points are also stated in `README.md`, Section 4.
 | **H3 采样界补充**：新增 `H3.sample_Weq_bound/sample_H_ge/sample_Gamma_affine/sample_dT_lip` | `H3.sample_*` | `BridgeSampling` | proved (bridge) |
 | **采样系数数组与 ε 下界**：定义 `sampledCv/sampledKe/sampledDw/sampledEps`，证 `H2.sample_eps_ge` | `sampled*`, `H2.sample_eps_ge` | `BridgeSampling` | proved (bridge) |
 | **H2 采样 `u`/`λ` 界**：新增 `H2.sample_u_bound`, `H2.sample_lam_bound` | `H2.sample_u_bound`, `H2.sample_lam_bound` | `BridgeSampling` | proved (bridge) |
+| **更多采样系数数组定义**：新增 `sampledU/sampledLam/sampledGamma/sampledDTGamma/sampledH/sampledWeq`（仅定义，theorem 总数不变） | `sampledU` 等 | `BridgeSampling` | definitions |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

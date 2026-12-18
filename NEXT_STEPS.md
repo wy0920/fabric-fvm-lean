@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 39 / endpoint `red36`:
+State after goal round 40 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -26,6 +26,8 @@ Additional H3 transfers: `H3.sample_Weq_bound`, `H3.sample_H_ge`,
 Sampled coefficient arrays `sampledCv`, `sampledKe`, `sampledDw`, `sampledEps`
 and the sampled epsilon lower bound `H2.sample_eps_ge` are also defined.
 Sampled `u`/`λ` bounds are `H2.sample_u_bound`, `H2.sample_lam_bound`.
+Additional sampled arrays: `sampledU`, `sampledLam`, `sampledGamma`,
+`sampledDTGamma`, `sampledH`, `sampledWeq`.
 It is not yet connected to the 96 endpoint inputs.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in

@@ -45,6 +45,30 @@ noncomputable def sampledDw (p : Params) (Wtilde : ℝ → ℝ → ℝ) (dx dt :
 noncomputable def sampledEps (p : Params) (Wtilde : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
   fun k j => FVM.eps p (sample2 Wtilde dx dt k j)
 
+/-- Sampled `u` coefficient array. -/
+noncomputable def sampledU (p : Params) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.u (j * dx) (k * dt)
+
+/-- Sampled `λ` coefficient array. -/
+noncomputable def sampledLam (p : Params) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.lam (j * dx) (k * dt)
+
+/-- Sampled `Γ_ce(T,Ca)` array. -/
+noncomputable def sampledGamma (p : Params) (T Ca : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.Gamma_ce (sample2 T dx dt k j) (sample2 Ca dx dt k j)
+
+/-- Sampled `∂_T Γ_ce(T,Ca)` array. -/
+noncomputable def sampledDTGamma (p : Params) (T Ca : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.dT_Gamma_ce (sample2 T dx dt k j) (sample2 Ca dx dt k j)
+
+/-- Sampled `H(T)` array. -/
+noncomputable def sampledH (p : Params) (T : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.H (sample2 T dx dt k j)
+
+/-- Sampled `W_eq(T,Ca)` array. -/
+noncomputable def sampledWeq (p : Params) (T Ca : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.Weq (sample2 T dx dt k j) (sample2 Ca dx dt k j)
+
 @[simp] theorem sample2_apply (u : ℝ → ℝ → ℝ) (dx dt : ℝ) (k j : ℕ) :
     sample2 u dx dt k j = u (j * dx) (k * dt) := rfl
 
