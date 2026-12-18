@@ -690,6 +690,10 @@ uniqueness of the radial scheme on nodes `0..Mr` under
 Round 147 re-runs the nine-endpoint audit after the G1 lemmas (FVMNew
 858 theorems, all-Lean 1025, all checks `OK`).
 
+Round 148 adds `radialScheme_exists_one`: existence of a `RadialScheme`
+on the one-cell grid `Mr=1` (explicit geometric recurrence).  This is only
+a special case; general `Mr` existence and the coupled system remain open.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

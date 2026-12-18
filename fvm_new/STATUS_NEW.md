@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 288 / 858 FVMNew theorems + 10 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 289 / 858 FVMNew theorems + 11 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -998,6 +998,13 @@ G1 对角正性（round 284，新 goal round 143）：
 `verify_endpoints.ps1 -SkipBuild`，输出 `OK`（FVMNew 858 定理、9 端点、
 9 alias axioms）；全 Lean 计数 1025；`VERIFICATION.md` 更新到 round 147，
 build jobs 更正为 18702。
+
+径向格式 Mr=1 特例存在性（round 289，新 goal round 148）：
+在 `FVM/Model/Solvability.lean` 新增 `radialScheme_exists_one`：
+若 `p.df>0`、`dr>0`、`dt>0`，则存在 `C` 满足
+`RadialScheme p 1 dr dt C`。显式构造 `C k 0 = 1 - r^k`
+（`r = dr²/(dr²+4df dt)`），`k≥1` 时 `C k 1=1`、`C 0 i=0`。
+仅 `Mr=1` 特例；一般 Mr 的径向存在性仍未证。全 Lean 计数 1026。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

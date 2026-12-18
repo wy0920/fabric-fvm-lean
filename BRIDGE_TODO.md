@@ -128,6 +128,9 @@ They fall into three groups:
    (uniqueness of `RadialScheme` on nodes `0..Mr` under `p.df>0, dr>0,
    dt>0, Mr≥1`).  Existence of the radial solution and the coupled one-step
    existence remain open.
+   Round 148 adds `radialScheme_exists_one`: existence for the special
+   one-cell grid `Mr=1` via an explicit geometric recurrence; general `Mr`
+   existence is still open.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

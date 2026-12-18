@@ -258,4 +258,43 @@ theorem radialScheme_unique_on {p : Params} {Mr : ℕ} {dr dt : ℝ}
     dsimp [D] at hz
     exact sub_eq_zero.mp hz
 
+/-- Existence for the special radial grid `Mr = 1`: the centre value follows
+the explicit geometric recurrence `a_{k+1} = r*a_k + (1-r)`, `a_0 = 0`. -/
+theorem radialScheme_exists_one {p : Params} {dr dt : ℝ}
+    (hdf : 0 < p.df) (hdr : 0 < dr) (hdt : 0 < dt) :
+    ∃ C : ℕ → ℕ → ℝ, RadialScheme p 1 dr dt C := by
+  let Den : ℝ := dr ^ 2 + 4 * p.df * dt
+  let r : ℝ := dr ^ 2 / Den
+  let C : ℕ → ℕ → ℝ := fun k i =>
+    if k = 0 then 0 else if i = 0 then 1 - r ^ k else 1
+  have hDen : 0 < Den := by
+    dsimp [Den]
+    positivity
+  have hC0 : ∀ k, C k 0 = 1 - r ^ k := by
+    intro k
+    by_cases hk : k = 0
+    · subst hk
+      simp [C]
+    · simp [C, hk]
+  have hC1 : ∀ k, C (k + 1) 1 = 1 := by
+    intro k
+    simp [C]
+  refine ⟨C, ?_, ?_, ?_, ?_⟩
+  · intro k i hi hle
+    omega
+  · intro k
+    have hck := hC0 k
+    have hck1 := hC0 (k + 1)
+    rw [hck, hck1]
+    unfold radOp0 radDiff
+    rw [hC1 k, hck1]
+    rw [pow_succ]
+    dsimp [r, Den] at *
+    field_simp [hdr.ne', hdt.ne']
+    ring
+  · intro k
+    exact hC1 k
+  · intro i hi
+    simp [C]
+
 end FVM
