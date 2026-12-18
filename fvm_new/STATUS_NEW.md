@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 290 / 858 FVMNew theorems + 11 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 291 / 858 FVMNew theorems + 23 G1 radial lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1010,6 +1010,18 @@ build jobs 更正为 18702。
 在 `radialScheme_exists_one` 加入后重跑 `verify_endpoints.ps1 -SkipBuild`，
 输出 `OK`（FVMNew 858 定理、9 端点、9 alias axioms）；全 Lean 计数 1026；
 `VERIFICATION.md` 更新到 round 149。
+
+一般 Mr 径向存在性与唯一性（round 291，新 goal round 150）：
+新增文件 `FVM/Model/RadialExistence.lean`：
+`radialExtend` 与有限维线性映射 `radialStepLin`，线性性引理
+`radialExtend_add/smul`、`radOp0_add/smul`、`radLap_add/smul`、
+`radialStepFun_add/smul`；由最大值原理得到 `radialStepLin_injective`，
+再用有限维 `LinearMap.injective_iff_surjective` 得到递推解，
+证明 `radialScheme_exists`（一般 Mr）与合取定理
+`radialScheme_exists_and_unique`。这与既有 `radialScheme_unique_on`
+一起给出一般 Mr 径向格式的存在性与唯一性。
+`FVMNew.lean` 已导入该模块；全 Lean `^theorem` 计数 1037，
+完整构建 18704 jobs；FVMNew 计数仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

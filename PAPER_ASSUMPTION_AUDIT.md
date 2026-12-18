@@ -697,6 +697,12 @@ a special case; general `Mr` existence and the coupled system remain open.
 Round 149 re-runs the nine-endpoint audit after that existence theorem
 (FVMNew 858, all-Lean 1026, all checks `OK`).
 
+Round 150 adds `FVM/Model/RadialExistence.lean`: a finite-dimensional
+linear operator for one radial step, its injectivity from the homogeneous
+zero-step theorem, hence surjectivity and the general existence theorem
+`radialScheme_exists`, combined with uniqueness in
+`radialScheme_exists_and_unique` (all-Lean count 1037; full build 18704 jobs).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
