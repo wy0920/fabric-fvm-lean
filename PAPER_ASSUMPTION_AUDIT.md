@@ -280,6 +280,14 @@ Round 52 adds `scripts/verify_endpoints.ps1` (audit of the five wrapper
 binder counts 96/93/93/96/85, theorem count, `sorry` and custom axioms) and
 `SAMPLEDG2_BINDERS.txt` (the 85-binder sampled-G2 list).
 
+Round 53 adds `SampledG2Family` (`BridgeG2Family.lean`) and the conditional
+endpoint `theorem1_endpoint_of_sampledG2Family` (79 explicit binders).  It
+removes `hTex,hCaex,hWex,hCv5,heps2b,hrho5` using the family's common-array
+equalities, the `hfam.CvE/epsE` sampling identifications, and
+`hc1,hc2,hc3 : 0 ≤ c1,c2,c3`; `hCv5, heps2b, hrho5` follow because the
+corresponding differences are zero.  This is again a structured conditional
+endpoint, not a net unrolled-assumption reduction.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

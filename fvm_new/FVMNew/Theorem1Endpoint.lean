@@ -3,6 +3,7 @@ import FVMNew.Theorem1TwoLe
 import FVMNew.Theorem1TwoLeD2ne
 import FVMNew.Theorem1Red36D2ne
 import FVMNew.Theorem1SampledG2
+import FVMNew.Theorem1SampledG2Family
 
 /-!
 # Theorem 1 endpoint
@@ -34,5 +35,9 @@ alias theorem1_endpoint_D2_ne_zero :=
 from the 96-binder endpoint in exchange for one `SampledG2` interface binder. -/
 alias theorem1_endpoint_of_sampledG2 :=
   theorem1_of_exactFamily_red36_sampledG2
+
+/-- Conditional sampled exact-family endpoint: 79 explicit binders. -/
+alias theorem1_endpoint_of_sampledG2Family :=
+  theorem1_of_exactFamily_red36_sampledG2Family
 
 end FVMNew

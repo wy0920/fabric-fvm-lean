@@ -13,7 +13,8 @@ $wrappers = @(
     @{ Name = 'M>=2 (93)'; File = 'FVMNew/Theorem1TwoLe.lean'; Expected = 93 },
     @{ Name = 'M>=2,D2!=0 (93)'; File = 'FVMNew/Theorem1TwoLeD2ne.lean'; Expected = 93 },
     @{ Name = 'D2!=0 main-like (96)'; File = 'FVMNew/Theorem1Red36D2ne.lean'; Expected = 96 },
-    @{ Name = 'sampledG2 conditional (85)'; File = 'FVMNew/Theorem1SampledG2.lean'; Expected = 85 }
+    @{ Name = 'sampledG2 conditional (85)'; File = 'FVMNew/Theorem1SampledG2.lean'; Expected = 85 },
+    @{ Name = 'sampledG2Family conditional (79)'; File = 'FVMNew/Theorem1SampledG2Family.lean'; Expected = 79 }
 )
 
 foreach ($w in $wrappers) {

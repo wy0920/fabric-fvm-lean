@@ -76,6 +76,20 @@ range/time/space/membership side conditions).  This is a structured
 conditional endpoint; the main unconditional interface remains `red36` with
 96 binders.
 
+Round 53 adds the stronger conditional endpoint
+
+```lean
+FVMNew.theorem1_endpoint_of_sampledG2Family
+```
+
+with **79 explicit binders**: it keeps `hfam` as a binder but removes
+`hTex, hCaex, hWex, hCv5, heps2b, hrho5`.  The new `SampledG2Family` structure
+(`BridgeG2Family.lean`, 9 fields on top of the nested `SampledG2`) supplies
+the common exact arrays, the sampling identifications of `hfam.CvE/epsE`, and
+`hc1,hc2,hc3 : 0 ≤ c1,c2,c3`; from these `hCv5, heps2b, hrho5` follow by
+zero-difference.  As before this is a structured conditional endpoint, not a
+net unrolled-assumption reduction.
+
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
