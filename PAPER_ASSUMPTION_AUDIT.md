@@ -492,6 +492,9 @@ Round 96 adds `abs_fluxDiv_const_sample_sub_deriv_le`: for `C^3` `φ` with
 `|φ'''| ≤ M3`, `j ≥ 1`, the constant-coefficient `fluxDiv` sampled on
 `i ↦ φ(i*dx)` approximates `a * φ'` with error at most `|a|*M3*dx^2/6`.
 
+Round 97 re-runs the nine-endpoint audit after the Taylor and operator
+additions (811 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

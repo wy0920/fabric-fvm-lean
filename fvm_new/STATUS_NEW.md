@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 238 / 811 theorems）
+# Theorem 1 形式化进度盘点（round 239 / 811 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -740,6 +740,11 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 对 `j≥1`、`φ` 为 C³ 且 `|φ'''|≤M3`，
 `|fluxDiv dx (fun _=>a) (fun i=>φ(i*dx)) j - a*deriv φ(j*dx)| ≤ |a|*(M3*dx²/6)`。
 由 `fluxDiv_const`、`abs_DeltaX_sample_sub_deriv_le` 与 `abs_mul` 得到。
+
+审计刷新（round 239，新 goal round 97）：
+在 Taylor/算子桥接新增后重跑 `verify_endpoints.ps1 -SkipBuild` 输出 `OK`；
+9 端点、9 alias axioms、811 theorems / 0 sorry / 0 axiom 全部通过；
+`VERIFICATION.md` 更新到 round 97。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
