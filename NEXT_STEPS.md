@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 31 / endpoint `red36`:
+State after goal round 33 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18664 jobs), 728 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18668 jobs), 730 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -18,6 +18,8 @@ Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew.theorem1_endpoint_of_two_le_D2_ne_zero` in `FVMNew/Theorem1TwoLeD2ne.lean`
 (also 93 binders) additionally replaces `hD2pos : 0 < D2` by
 `hD2ne : D2 ≠ 0` via the `D2 < 0` sign-flip branch (`CD := -CD, D2 := -D2`).
+At the 96-binder level, `FVMNew.theorem1_endpoint_D2_ne_zero` in
+`FVMNew/Theorem1Red36D2ne.lean` does the same replacement on `red36`.
 
 ## What is still an input
 
@@ -92,9 +94,9 @@ energy theorem.  A complete Theorem 1 still needs:
 1. Attack the `M = 1` degenerate branch for `hKCa,hKW,hKD` (the `M ≥ 2`
    branch is now discharged in `theorem1_endpoint_of_two_le`).
 2. Try to eliminate `hD2ne`/`hD2pos`: the `D2 < 0` sign-flip branch is now
-   formalized in `theorem1_endpoint_of_two_le_D2_ne_zero` (93 binders, replacing
-   `hD2pos` by `hD2ne`).  Only the `D2 = 0` case remains for a further
-   reduction.
+   formalized in `theorem1_endpoint_of_two_le_D2_ne_zero` (93 binders) and
+   in `theorem1_endpoint_D2_ne_zero` (96 binders), replacing `hD2pos` by
+   `hD2ne`; only the `D2 = 0` case remains.
 3. Begin the H1–H3 bridge at the level of definitions (sampling of `T,Ca,W`,
    and the exact discrete equations carried by `ExactInteriorData`) rather
    than adding further small hypothesis-reduction wrappers.

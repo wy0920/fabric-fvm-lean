@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 174 / 729 theorems）
+# Theorem 1 形式化进度盘点（round 175 / 730 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -377,6 +377,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `D2>0` 直接调 `red36_of_two_le`；`D2<0` 时令 `CD'=-CD,D2'=-D2`，
 此时 `hD2b` 保持（乘积不变），翻转后的结论经 `hCM2,C5K` 与
 `field_simp [hD2ne]` 化回原结论。
+
+主端点版本同样用 `D2≠0` 替代 `hD2pos`（round 175，新 goal round 33）：
+新增 `Theorem1Red36D2ne.lean` / `theorem1_endpoint_D2_ne_zero`，
+在 `red36` 上做同样的 `D2>0 / D2<0` 分支，96 binders（binder 数不变，
+但把 `0<D2` 弱化为 `D2≠0`）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

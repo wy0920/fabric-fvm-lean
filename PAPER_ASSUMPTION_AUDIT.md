@@ -175,6 +175,10 @@ sign-flip branch `CD := -CD, D2 := -D2`; `hD2b` is invariant because its
 RHS is the product `CD * D2`, and the conclusion factor `hCM2 * D2` is
 invariant after clearing the denominator with `field_simp [hD2ne]`.
 
+Round 33 extends the same sign-flip argument to the main 96-binder endpoint:
+`theorem1_endpoint_D2_ne_zero` replaces `hD2pos : 0 < D2` by
+`hD2ne : D2 ≠ 0` without changing the binder count.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
