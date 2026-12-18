@@ -428,6 +428,10 @@ proof never needed `M ≥ 2`); this covers the `M = 1` case as well.
 Round 81 adds `nonempty_newCoeffs`: `NewCoeffs M N` is a free five-function
 record (`kappa,aT,aCa,g,beta`) and is inhabited for every `M,N`.
 
+Round 82 re-runs the extended nine-endpoint audit: 794 theorems, 0 `sorry`,
+0 custom axiom, all endpoint binder counts and all nine alias axiom checks
+pass (`OK`); `VERIFICATION.md` is refreshed.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 223 / 794 theorems）
+# Theorem 1 形式化进度盘点（round 224 / 794 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -654,6 +654,10 @@ ExactExistence 边界放宽（round 222，新 goal round 80）：
 NewCoeffs 非空性（round 223，新 goal round 81）：
 `DiscCoeffsExistence.lean` 新增 `nonempty_newCoeffs`：`NewCoeffs M N`
 是 5 个自由函数（`kappa,aT,aCa,g,beta`）的记录，对任意 M,N 非空（全 0）。
+
+审计刷新（round 224，新 goal round 82）：
+`verify_endpoints.ps1 -SkipBuild` 运行通过：9 端点 binder 数、axioms 与
+794 定理 / 0 sorry / 0 axiom 全部 `OK`；`VERIFICATION.md` 更新为 round 82。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

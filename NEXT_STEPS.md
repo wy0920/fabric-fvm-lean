@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 81 / endpoint `red36`:
+State after goal round 82 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -143,6 +143,8 @@ Round 80 weakens `exists_exactInteriorData` from `2 ≤ M` to `1 ≤ M`
 (covering the `M = 1` case); the proof never used `M ≥ 2`.
 Round 81 adds `nonempty_newCoeffs`: `NewCoeffs` is a free five-function
 record, hence inhabited for all `M,N`.
+Round 82 re-runs the nine-endpoint audit after the new existence results
+(794 theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
