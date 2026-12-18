@@ -386,6 +386,13 @@ bridge gaps.
 Round 73 refreshes the full audit record to 787 theorems / 18686 jobs and
 adds the latest `D2 = 0` and `M = 1` branch findings to `ENDPOINT_MATRIX.md`.
 
+Round 74 adds `FVMNew/ExactExistence.lean`: `exists_exactInteriorData` shows
+that for `2 ≤ M` any chosen exact arrays extend to an `ExactInteriorData`
+by defining the free residuals `R1,R2,R3` as the corresponding residual
+expressions (boundary values at `j=0,M`, zero off-stencil).  Thus the `hfam`
+field is not an extra existence assumption on the exact arrays; the real
+content lives in the residual bounds and sampling identifications.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

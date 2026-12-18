@@ -63,11 +63,14 @@ They fall into three groups:
 ## Missing bridge pieces
 
 1. **Concrete continuous model data**: the FVM base layer has `Params`,
-   `PhysRange`, `H1/H2/H3`, but no continuous PDE solution structure and no
-   proof that a sampled continuous solution satisfies the exact discrete
-   equations in `hfam : ExactInteriorData`.  Constructing this `hfam` (all
-   `ExactInteriorData` fields and the `hT/hC/hW` equations) is the main gap;
-   currently it is a field of `SampledG2Family`.
+   `PhysRange`, `H1/H2/H3`, but no continuous PDE solution structure.
+   `ExactExistence.lean` (`exists_exactInteriorData`) shows that for any
+   chosen exact arrays the free residuals `R1,R2,R3` can absorb the
+   equations, so `hfam : ExactInteriorData` itself is an **algebraic
+   completion**, not an extra existence assumption.  What is still missing
+   is the continuous-solution definition and the analytic proof that its
+   residuals satisfy the bound hypotheses (`hR1b,. ..,hD2b`) and the
+   sampling identifications.
 2. **Discrete coefficient construction**: `co : DiscCoeffs` has fields
    `D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv` for which
    there is not yet a continuous formula/construction.  `SampledG2Family`

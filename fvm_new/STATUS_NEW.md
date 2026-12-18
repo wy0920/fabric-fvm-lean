@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 215 / 787 theorems）
+# Theorem 1 形式化进度盘点（round 216 / 788 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -601,6 +601,14 @@ D2=0 必要条件汇总定理（round 213，新 goal round 71）：
 在 D2=0 汇总定理之后重新完整运行 `verify_endpoints.ps1`（787 theorems,
 18686 jobs, 7 endpoints, 7 alias axioms）输出 `OK`；`VERIFICATION.md` 与
 `ENDPOINT_MATRIX.md` 更新至 round 73，并加入 D2=0/M=1 分支最新结论。
+
+`ExactInteriorData` 存在性构造（round 216，新 goal round 74）：
+新增 `ExactExistence.lean` 的 `exists_exactInteriorData`：对任意
+`2≤M`、任意选择 `Tex,Caex,Wex,CvE,epsE,KeE,DHalfE,DwE,…` 等精确数组，
+通过把余项吸收进 `R1,R2,R3` 的逐点分段定义，可构造
+`ExactInteriorData p M N dx dt co k`，并保持八个指定字段相等。
+这说明 `hfam` 不是精确数组存在性的额外假设；真正内容是余项界
+（`hR1b,..,hD2b`）与采样识别。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

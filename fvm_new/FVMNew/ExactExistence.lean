@@ -1,0 +1,148 @@
+import FVMNew.ExactInterior
+
+/-!
+# Any chosen exact arrays extend to an `ExactInteriorData`
+
+The residual arrays `R1,R2,R3` in `ExactInteriorData` are free fields.  Given
+`2 ≤ M`, arbitrary exact arrays `Tex,Caex,Wex,CvE,...` can be completed to an
+`ExactInteriorData` by defining `R1,R2,R3` as the corresponding residuals
+(with boundary values at `j=0,M` and zero off the stencil).
+
+This records that the `hfam` field of `SampledG2Family` is not an additional
+existence assumption on the exact arrays: the actual content is in the
+residual bounds (e.g. `hR1b,hR2b,hR3b,hD2b`) and the sampling
+identifications.
+-/
+
+namespace FVMNew
+
+open FVM
+
+noncomputable def exactR1 (p : Params) {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    (k : ℕ) (Tex Caex Wex : ℕ → ℕ → ℝ) (CvE epsHE uE KeE GamE dTGamE HE GamSExact : ℕ → ℝ)
+    (j : ℕ) : ℝ :=
+  if j = 0 then
+    CvE 0 * dtDiff dt Tex k 0
+      - (exactA p epsHE uE 0 * dxDiff dx (Tex (k + 1)) 0
+        + (2 / dx) * (KeE 0 * dxDiff dx (Tex (k + 1)) 0
+            - (Tex (k + 1) 0 - co.Tin (k + 1)) / p.Rt0)
+        + co.lam k 0 * exactGamCE GamE dTGamE HE Tex Caex k 0
+        + co.lam k 0 * GamSExact 0)
+  else if j = M then
+    CvE M * dtDiff dt Tex k M
+      - (exactA p epsHE uE (M - 1) * dxDiff dx (Tex (k + 1)) (M - 1)
+        + (2 / dx) * ((co.Tenv (k + 1) - Tex (k + 1) M) / RtM p
+            - KeE (M - 1) * dxDiff dx (Tex (k + 1)) (M - 1))
+        + co.lam k M * exactGamCE GamE dTGamE HE Tex Caex k M
+        + co.lam k M * GamSExact M)
+  else
+    CvE j * dtDiff dt Tex k j
+      - (fluxDiv dx (exactA p epsHE uE) (Tex (k + 1)) j
+        + Tex (k + 1) j * divX dx (fun i => epsHE i * uE i * p.Cva) j
+        + diffDiv dx KeE (Tex (k + 1)) j
+        + co.lam k j * exactGamCE GamE dTGamE HE Tex Caex k j
+        + co.lam k j * GamSExact j)
+
+noncomputable def exactR2 (p : Params) {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    (k : ℕ) (Tex Caex Wex : ℕ → ℕ → ℝ) (epsE epsHE uE DHalfE DnodeE GamE dTGamE HE GamSExact : ℕ → ℝ)
+    (j : ℕ) : ℝ :=
+  if j = 0 then
+    epsE 0 * dtDiff dt Caex k 0
+      - (exactB epsHE uE 0 * dxDiff dx (Caex (k + 1)) 0
+        - exactGamCE GamE dTGamE HE Tex Caex k 0
+        - GamSExact 0
+        + (2 / dx) * (DnodeE 0 * dxDiff dx (Caex (k + 1)) 0
+            - (Caex (k + 1) 0 - co.Cain (k + 1)) / p.Rd0))
+  else if j = M then
+    epsE M * dtDiff dt Caex k M
+      - (exactB epsHE uE (M - 1) * dxDiff dx (Caex (k + 1)) (M - 1)
+        - exactGamCE GamE dTGamE HE Tex Caex k M
+        - GamSExact M
+        + (2 / dx) * ((co.Caenv (k + 1) - Caex (k + 1) M) / RdM p
+            - DnodeE M * dxDiff dx (Caex (k + 1)) (M - 1)))
+  else
+    epsE j * dtDiff dt Caex k j
+      - (fluxDiv dx (exactB epsHE uE) (Caex (k + 1)) j
+        + Caex (k + 1) j * divX dx (fun i => epsHE i * uE i) j
+        + diffDiv dx DHalfE (Caex (k + 1)) j
+        - divX dx DHalfE j * DeltaX dx (Caex (k + 1)) j
+        - exactGamCE GamE dTGamE HE Tex Caex k j
+        - GamSExact j)
+
+noncomputable def exactR3 (p : Params) {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    (k : ℕ) (Tex Caex Wex : ℕ → ℕ → ℝ) (epsE DwE GamE dTGamE HE : ℕ → ℝ) (j : ℕ) : ℝ :=
+  if j = 0 then
+    p.rho * (1 - epsE 0) * dtDiff dt Wex k 0
+      - ((2 / dx) * DwE 0 * dxDiff dx (Wex (k + 1)) 0
+        + exactGamCE GamE dTGamE HE Tex Caex k 0)
+  else if j = M then
+    p.rho * (1 - epsE M) * dtDiff dt Wex k M
+      - (-(2 / dx) * DwE (M - 1) * dxDiff dx (Wex (k + 1)) (M - 1)
+        + exactGamCE GamE dTGamE HE Tex Caex k M)
+  else
+    p.rho * (1 - epsE j) * dtDiff dt Wex k j
+      - (diffDiv dx DwE (Wex (k + 1)) j
+        - divX dx DwE j * DeltaX dx (Wex (k + 1)) j
+        + exactGamCE GamE dTGamE HE Tex Caex k j)
+
+theorem exists_exactInteriorData
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N} (k : ℕ) (hM2 : 2 ≤ M)
+    (Tex Caex Wex : ℕ → ℕ → ℝ)
+    (CvE epsE epsHE uE KeE DHalfE DwE GamE dTGamE HE GamSExact DnodeE : ℕ → ℝ) :
+    ∃ h : ExactInteriorData p M N dx dt co k,
+      h.Tex = Tex ∧ h.Caex = Caex ∧ h.Wex = Wex ∧ h.CvE = CvE ∧ h.epsE = epsE ∧
+      h.KeE = KeE ∧ h.DHalfE = DHalfE ∧ h.DwE = DwE := by
+  let R1 := exactR1 (M := M) (N := N) (dx := dx) (dt := dt) (co := co) p k
+    Tex Caex Wex CvE epsHE uE KeE GamE dTGamE HE GamSExact
+  let R2 := exactR2 (M := M) (N := N) (dx := dx) (dt := dt) (co := co) p k
+    Tex Caex Wex epsE epsHE uE DHalfE DnodeE GamE dTGamE HE GamSExact
+  let R3 := exactR3 (M := M) (N := N) (dx := dx) (dt := dt) (co := co) p k
+    Tex Caex Wex epsE DwE GamE dTGamE HE
+  refine ⟨{
+    Tex := Tex, Caex := Caex, Wex := Wex,
+    CvE := CvE, epsE := epsE, epsHE := epsHE, uE := uE, KeE := KeE,
+    DHalfE := DHalfE, DwE := DwE, GamE := GamE, dTGamE := dTGamE,
+    HE := HE, GamSExact := GamSExact, DnodeE := DnodeE,
+    R1 := R1, R2 := R2, R3 := R3,
+    hT := by
+      intro j h1 hj
+      have h0 : j ≠ 0 := by omega
+      have hM : j ≠ M := by omega
+      simp only [R1, exactR1, h0, hM, if_false, if_true]
+      ring
+    hC := by
+      intro j h1 hj
+      have h0 : j ≠ 0 := by omega
+      have hM : j ≠ M := by omega
+      simp only [R2, exactR2, h0, hM, if_false, if_true]
+      ring
+    hW := by
+      intro j h1 hj
+      have h0 : j ≠ 0 := by omega
+      have hM : j ≠ M := by omega
+      simp only [R3, exactR3, h0, hM, if_false, if_true]
+      ring
+    hTb0 := by
+      simp only [R1, exactR1, if_true]
+      ring
+    hTbM := by
+      have hM0 : M ≠ 0 := by omega
+      simp only [R1, exactR1, hM0, if_false, if_true]
+      ring
+    hCab0 := by
+      simp only [R2, exactR2, if_true]
+      ring
+    hCabM := by
+      have hM0 : M ≠ 0 := by omega
+      simp only [R2, exactR2, hM0, if_false, if_true]
+      ring
+    hWb0 := by
+      simp only [R3, exactR3, if_true]
+      ring
+    hWbM := by
+      have hM0 : M ≠ 0 := by omega
+      simp only [R3, exactR3, hM0, if_false, if_true]
+      ring
+  }, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+end FVMNew

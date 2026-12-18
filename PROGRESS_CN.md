@@ -8,8 +8,8 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18686 jobs） |
-| `FVMNew` 定理数 | 787 |
+| `lake build` | 成功（18688 jobs） |
+| `FVMNew` 定理数 | 788 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -58,7 +58,8 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 ## 4. 真正缺口（详见 BRIDGE_TODO.md）
 
 1. 连续模型解与连续 PDE 数据（`FVM` 基座只有 H1/H2/H3 声明，无连续解结构）。
-2. 由连续解构造 `hfam : ∀k, ExactInteriorData ...`（含精确离散方程）。
+2. 由连续解定义精确数组并证明其残差界；`hfam` 本身可由 `ExactExistence.lean`
+   的 `exists_exactInteriorData` 对任意精确数组吸收进 `R1,R2,R3` 构造。
 3. 完整构造 `co : DiscCoeffs`（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）。
 4. G1（离散解存在唯一性）、G4（Taylor 余项）缺口。
 5. 最终 H1 范数/步长装配。
@@ -66,7 +67,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 ## 5. 结论与建议
 
-当前的条件性核心验证是稳固的（787 定理，0 sorry，0 自定义 axiom，所有
+当前的条件性核心验证是稳固的（788 定理，0 sorry，0 自定义 axiom，所有
 alias 仅标准三公理）。后续真正推进定理 1 端到端，应以构造 `SampledG2Family`
 的真实实例（连续解→采样→`hfam`/`co`）和补齐 H1–H3 解析界为主；继续向结构里
 塞字段只改变显式 binder 计数，不改变数学缺口。
