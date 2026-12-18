@@ -746,6 +746,9 @@ Round 160 adds `WStepLin_injective` (kernel zero from `W_step_zero`) and
 one-step implicit problem is uniquely solvable for every right-hand side
 under `M≥1, a j>0, K j≥0, dx>0, dt>0` (all-Lean 1054).
 
+Round 161 adds the named corollary `WStep_exists_solution`
+(all-Lean 1055).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
