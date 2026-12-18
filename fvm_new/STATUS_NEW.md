@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 162 / 717 theorems）
+# Theorem 1 形式化进度盘点（round 163 / 718 theorems）
 
 ## 已闭合的主链
 
@@ -305,6 +305,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `fun k => (hfam k).GamE` 等，删除 `hGam,hdTGam,hHE,hGS` 四个等式；
 最终调用处用局部 `rfl` 等式满足接口；本文件能量缩写重命名为 `Eseq26`；
 显式 binders 降到 **116**。
+
+用 `hfam` 字段表达式替换 `R1,R2,R3`（round 163，新 goal round 19）：
+`..._var_red27` 将 `R1,R2,R3` 替换为 `fun k => (hfam k).R1` 等，删除
+`hR1,hR2,hR3`，并在 `h5_of_J5_le_est_assembled` 调用的命名参数处保持参数名
+正确（同时保护了 `.R1/.R2/.R3` 字段访问）；本文件能量缩写重命名为 `Eseq27`；
+显式 binders 降到 **113**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
