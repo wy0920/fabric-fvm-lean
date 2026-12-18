@@ -2,7 +2,7 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 121 binders.
+provenance/priority classification of all 120 binders.
 
 At round 146 the most reduced Theorem-1 endpoint is
 
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red24
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red25
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed24.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed25.lean`.
 
-The theorem statement has **121 explicit hypothesis binders** (counted by the
+The theorem statement has **120 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -64,13 +64,15 @@ hypotheses have been eliminated from this endpoint:
   `C1expr..C7seq` definitions), removing `hC1def..hC7def`.  In `red23`,
   `CE',Csum',M2'` are replaced by their explicit `hCCE/hCCsum/hCM2`
   expressions, removing `hCEdef,hCSdef,hM2def`.  In `red24`, `T2` is
-  replaced by its `Tseq` expression and `hT2eq` is removed.
+  replaced by its `Tseq` expression and `hT2eq` is removed.  In `red25`,
+  `radLHS` is replaced by `fun k => 2/Rf^2 * dtEtaSq k`, and `hradT` is
+  removed.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (121 binders)
+## What remains (120 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -90,7 +92,7 @@ broad groups they are:
    `hqeq1,htR1,hq21,hRb21,hGerr1`;
    `hcap2`.
 4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,`
-   `hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT,hradT`.
+   `hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT`.
 5. **hvar coefficient-variation bounds**: `hvT,hvC,hvW,hvbT0,hvbTM,hvbC0,`
    `hvbCM,hcBT0,hcBTM,hcBC0,hcBCM,hlbT01,`
    `hlbTM1,hlbC01,hlbCM1`.

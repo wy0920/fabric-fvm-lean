@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 160 / 715 theorems）
+# Theorem 1 形式化进度盘点（round 161 / 716 theorems）
 
 ## 已闭合的主链
 
@@ -294,6 +294,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 替换 `T2`，删除 `hT2eq`，并把局部 `hT2k_nn/hT2pw/hT2nn` 的证明改为直接由
 `hT1nn0`/`le_refl` 得到；本文件能量缩写重命名为 `Eseq24`；
 显式 binders 降到 **121**。
+
+内联 `radLHS` 并删除 `hradT`（round 161，新 goal round 17）：
+`..._var_red25` 用 `fun k => 2 / p.Rf ^ 2 * dtEtaSq k` 替换 `radLHS`，
+`hTseq'` 调用处用局部 `hradT := fun _ => rfl`；
+本文件能量缩写重命名为 `Eseq25`；显式 binders 降到 **120**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
