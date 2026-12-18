@@ -1384,4 +1384,57 @@ theorem abs_time_plus_spatial_variable_sample_residual_at_le
           * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2) := hs
   linarith [htri, hA, hBC]
 
+/-- Complete left-boundary T-equation prototype: combines the time difference
+with the boundary convection-diffusion-Robin operator (excluding the
+algebraic coupling/source terms). -/
+theorem abs_boundary_T_zero_residual_le
+    {ψ φ : ℝ → ℝ} {C0 a D0 B Rt dx dt Mtt M2 : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {k : ℕ}
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc ((k : ℝ) * dt) ((k : ℝ) * dt + dt)))
+    (hψM : ∀ s ∈ uIoo ((k : ℝ) * dt) ((k : ℝ) * dt + dt),
+      |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 2 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2) :
+    |C0 * dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - (a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+            + (2 / dx) * (D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+                - (φ 0 - B) / Rt))
+        - (C0 * deriv ψ ((k : ℝ) * dt)
+            - (a * deriv φ 0
+                + (2 / dx) * (D0 * deriv φ 0 - (φ 0 - B) / Rt)))|
+      ≤ |C0| * (Mtt * dt / 2) + |a| * (M2 * dx / 2) + |D0| * M2 := by
+  have ht := abs_dtDiff_at_sub_deriv_le
+    (ψ := ψ) (dt := dt) (Mtt := Mtt) hdt (k := k) hψ1 hψc hψM
+  have hs := abs_boundary_robin_zero_sub_deriv_le
+    (φ := φ) (a := a) (D0 := D0) (B := B) (Rt := Rt)
+    (dx := dx) (M2 := M2) hdx hφ hM2
+  have htC : |C0 * (dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - deriv ψ ((k : ℝ) * dt))| ≤ |C0| * (Mtt * dt / 2) := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left ht (abs_nonneg _)
+  let E := C0 * dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+  let S := a * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+      + (2 / dx) * (D0 * dxDiff dx (fun i : ℕ => φ ((i : ℝ) * dx)) 0
+          - (φ 0 - B) / Rt)
+  let E0 := C0 * deriv ψ ((k : ℝ) * dt)
+  let S0 := a * deriv φ 0
+      + (2 / dx) * (D0 * deriv φ 0 - (φ 0 - B) / Rt)
+  have htri : |E - S - (E0 - S0)|
+      ≤ |C0 * (dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+          - deriv ψ ((k : ℝ) * dt))| + |S - S0| := by
+    have heq : E - S - (E0 - S0)
+        = C0 * (dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+            - deriv ψ ((k : ℝ) * dt)) - (S - S0) := by
+      dsimp [E, E0]
+      ring
+    rw [heq]
+    rw [sub_eq_add_neg]
+    simpa [abs_sub_comm] using abs_add_le
+      (C0 * (dtDiff dt (fun m (_ : ℕ) => ψ ((m : ℝ) * dt)) k 0
+        - deriv ψ ((k : ℝ) * dt))) (-(S - S0))
+  have hS : |S - S0| ≤ |a| * (M2 * dx / 2) + |D0| * M2 := hs
+  dsimp [E, S, E0, S0] at htri htC hS ⊢
+  linarith [htri, htC, hS]
+
 end FVMNew

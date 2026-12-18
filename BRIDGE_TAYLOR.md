@@ -37,6 +37,9 @@ This note indexes the Taylor-consistency results built in
   `hTb0/hTbM` and `hCab0/hCabM`, with the same Taylor error.
 * `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le`: the negative right-
   boundary diffusion sign in `hWbM`.
+* `abs_boundary_T_zero_residual_le`: left-boundary time-difference plus
+  convection-diffusion-Robin residual prototype (excluding the algebraic
+  coupling/source terms).
 
 ## 3. Second-order central difference
 

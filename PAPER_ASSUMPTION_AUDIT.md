@@ -652,6 +652,10 @@ negative right-boundary diffusion sign of `hWbM`.
 Round 137 re-runs the nine-endpoint audit after the boundary Taylor
 prototypes (854 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 138 adds `abs_boundary_T_zero_residual_le`: the left-boundary
+time-difference plus convection-diffusion-Robin residual prototype
+(excluding the algebraic `exactGamCE/GamSExact` coupling terms).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

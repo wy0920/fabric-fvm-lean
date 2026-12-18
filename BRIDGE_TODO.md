@@ -209,6 +209,8 @@ They fall into three groups:
    from `hTb0/hTbM` and `hCab0/hCabM`.
    `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le` covers the negative
    right-boundary diffusion sign of `hWbM`.
+   `abs_boundary_T_zero_residual_le` combines the arbitrary-layer time
+   difference with the left T boundary convection-diffusion-Robin term.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
