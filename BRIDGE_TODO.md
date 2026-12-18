@@ -98,6 +98,7 @@ They fall into three groups:
    `dtDiff_eq_zero_all_of_hD2b_D2_zero` extends this to every time layer
    `k`: under `D2 = 0` the exact `Tex,Caex,Wex` sequences are
    time-independent on the whole grid.
+   `D2_zero_necessary_conditions` packages both conclusions.
 
 ## Practical next work
 

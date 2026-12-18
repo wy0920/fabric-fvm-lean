@@ -389,4 +389,34 @@ theorem dtDiff_eq_zero_all_of_hD2b_D2_zero
   have h3 := eq_zero_of_l2sq_eq_zero hdx hL.2.2 j hj
   simpa only [] using ⟨h1, h2, h3⟩
 
+/-- Combined necessary conditions in the `D2 = 0` branch: coefficient
+agreement everywhere and time-independence of the exact sequences at all
+layers. -/
+theorem D2_zero_necessary_conditions
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    {hfam : ∀ k, ExactInteriorData p M N dx dt co k}
+    {eps c1 c2 c3 CD D2 K1s K2s K3s : ℝ}
+    (hM2 : 2 ≤ M) (heps : 0 < eps) (hdx : 0 < dx) (hD2 : D2 = 0)
+    (hD2b : ∀ k,
+      (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Tex k) k)
+        + c2 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Caex k) k)
+        + c3 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Wex k) k))
+      + dx * ((K1s + K2s + K3s) / (4 * epsScale5 eps)
+          * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ))) ≤ CD * D2)
+    (hdKe6 : ∀ k j, j ∈ Finset.range M → (dKeT (hfam k) j) ^ 2 ≤ K1s)
+    (hdD6 : ∀ k j, j ∈ Finset.range M → (dDCa (hfam k) j) ^ 2 ≤ K2s)
+    (hdDw6 : ∀ k j, j ∈ Finset.range M → (dDwW (hfam k) j) ^ 2 ≤ K3s)
+    (hc1 : c1 ≠ 0) (hc2 : c2 ≠ 0) (hc3 : c3 ≠ 0) :
+    (∀ k j, j ∈ Finset.range M →
+      dKeT (hfam k) j = 0 ∧ dDCa (hfam k) j = 0 ∧ dDwW (hfam k) j = 0) ∧
+    (∀ k j, j ≤ M →
+      dtDiff dt (hfam k).Tex k j = 0 ∧
+      dtDiff dt (hfam k).Caex k j = 0 ∧
+      dtDiff dt (hfam k).Wex k j = 0) := by
+  constructor
+  · exact coeff_diff_eq_zero_of_hD2b_D2_zero hM2 heps hdx hD2 (hD2b 0)
+      hdKe6 hdD6 hdDw6
+  · exact dtDiff_eq_zero_all_of_hD2b_D2_zero hM2 heps hdx hD2 hD2b
+      hdKe6 hdD6 hdDw6 hc1 hc2 hc3
+
 end FVMNew

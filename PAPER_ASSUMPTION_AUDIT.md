@@ -375,6 +375,10 @@ Round 70 re-runs the full endpoint audit after the M=1 additions:
 786 theorems, 18686 jobs; all endpoint binder counts and `#print axioms`
 checks pass, and `VERIFICATION.md` is updated.
 
+Round 71 adds the combined `D2_zero_necessary_conditions` theorem, packaging
+coefficient agreement on `range M` and all-layer time-independence of the
+exact sequences for the open `D2 = 0` branch.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

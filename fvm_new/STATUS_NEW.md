@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 212 / 786 theorems）
+# Theorem 1 形式化进度盘点（round 213 / 787 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -587,6 +587,11 @@ M=1 分支基本事实（round 211，新 goal round 69）：
 当前审计刷新（round 212，新 goal round 70）：
 在 M=1 分支文件后重新完整运行 `verify_endpoints.ps1`（build + 7 端点 +
 axioms），结果 `OK`；`VERIFICATION.md` 更新为 786 theorems / 18686 jobs。
+
+D2=0 必要条件汇总定理（round 213，新 goal round 71）：
+新增 `D2_zero_necessary_conditions`：把 `coeff_diff_eq_zero` 与
+`dtDiff_eq_zero_all` 合并为一条定理（∀k,j∈range M 三个系数差为0，
+且 ∀k,j≤M 三个时间差为0）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
