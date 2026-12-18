@@ -246,3 +246,5 @@ is kept in [fvm_new/STATUS_NEW.md](fvm_new/STATUS_NEW.md).
 The current exact list of all 96 explicit hypothesis binders of
 `theorem1_endpoint` (Unicode-aware count) is [THEOREM1_BINDERS.txt](THEOREM1_BINDERS.txt).
 Recount with `pwsh scripts/audit_binder_count.ps1 <wrapper-file>`.
+The current frontier and blocked reduction attempts are recorded in
+[NEXT_STEPS.md](NEXT_STEPS.md).

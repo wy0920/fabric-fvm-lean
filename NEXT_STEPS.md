@@ -1,0 +1,91 @@
+# Theorem 1 formalization: current frontier and blockers
+
+State after goal round 29 / endpoint `red36`:
+
+- `FVMNew.theorem1_endpoint` is the alias of
+  `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
+- Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
+  `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
+  A = 7, B = 0, C = 16, D = 3, E = 70.
+- `lake build` succeeds (18662 jobs), 727 `theorem`s, 0 `sorry`, 0 custom
+  `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
+  `[propext, Classical.choice, Quot.sound]`.
+- Exact current binder list: `THEOREM1_BINDERS.txt`.
+
+## What is still an input
+
+### A. paper premise / discretization setup (7)
+
+`hfam, hs, hlN, hdx, hdt, hM, hTe_succ`.
+
+These are the interface between the abstract array theorem and the paper:
+`hfam` bundles one `ExactInteriorData` per layer, `hs` is the discrete scheme,
+the rest are mesh/time setup.  `hdx,hdt,hM` came from real `FVM.Params`
+positivity fields only at an earlier abstraction level; they are not derivable
+inside the array statement alone.
+
+### D. bookkeeping equalities still left (3)
+
+`hTex, hCaex, hWex : ∀ k, (hfam k).Tex/Caex/Wex = Tex/Caex/Wex`.
+
+Warning: these are **not pointwise** sequence equalities.  In this Lean model
+`(hfam k).Tex : ℕ → ℕ → ℝ` is already the whole space-time array, not the
+k-th time slice.  A naive substitution `Tex := fun k => (hfam k).Tex` produces
+type errors and was abandoned (round 21).  They must be discharged by a
+different interface design (e.g. define one common exact array and prove each
+`hfam k` uses it, or weaken/replace `hfam`).
+
+### C. proof-choice constants / smallness (16)
+
+`hc01, heps, heps32, hΔt, hCG1, hCGt, hAC, hBC, hD2pos, hKmax0,
+hsmall, hCnn, hEc, hKCa, hKW, hKD`.
+
+Current status of attempts:
+
+- Removed by pointwise/truncation arguments: `hc0` (from `heps,heps32`),
+  `hCb` (`hRb21 0` when `S²+D² ≠ 0`; `Cb := 0` branch when `S²+D² = 0`),
+  `hA0,hB0` (replace `A,B` by `max A 0,max B 0` inside the `h5` call),
+  `hc1,hc2,hc3` (from `hCv5,heps2b,hrho5` at `(0,0)`), `hvT,hvC,hvW,
+  hvbT0,hvbTM,hvbC0,hvbCM` (from the `hδ*1` bounds at `k=0,i=0`),
+  `hA0,hB0`, and all the definition/equality reductions listed in
+  `PAPER_ASSUMPTION_AUDIT.md`.
+- `hKCa,hKW,hKD` still block: their bounds `hDivD3,hDivW3,hdD4,hdDw4`
+  quantify over `Finset.Ico 1 M`, which is empty when `M = 1`; `hM` only
+  gives `1 ≤ M`.  A separate `M = 1` branch/special proof is needed.
+- `hCnn,hEc,hD2pos,hCG1,hCGt,hAC,hBC,hΔt,hKmax0,hsmall,hc01,
+  heps,heps32` have no evident pointwise forcing in the current interface:
+  their sign/order is either compatible with negative values and zero
+  errors, or changing them changes the conclusion or the absorbing
+  coefficients.  They are candidates for the H1–H3 bridge.
+
+### E. consequences still to derive from H1–H3 (70)
+
+See `PAPER_ASSUMPTION_AUDIT.md` §5.  These include the 7 variation bounds
+`hδT1,hδC1,hδW1,hδbT01,hδbTM1,hδbC01,hδbCM1` (these were the Unicode-named
+binders omitted by earlier ASCII counts), plus coefficient lower/upper bounds,
+Taylor remainder bounds and the radial/Robin inputs.
+
+## The bridge gap
+
+`FVMNew` does not import or use `FVM.H1`, `FVM.H2`, `FVM.H3` or
+`FVM.Assumptions` anywhere.  The current endpoint is a conditional weighted
+energy theorem.  A complete Theorem 1 still needs:
+
+1. a sampling map from the continuous exact solution / continuous coefficients
+   to the discrete arrays used by `hfam` and `co`;
+2. proofs that these satisfy the 96 inputs above (including the still-open
+   70 E consequences and C constants);
+3. the final norm/step-size assembly (H1 norm estimates, `E0`, `Δt0`, `κ`,
+   final step-size conditions) — `MainAssembly.lean` and
+   `MainTheoremScheme.lean` contain pieces of the norm assembly but are not
+   connected to H1–H3 either.
+
+## Recommended next moves
+
+1. Attack the `M = 1` degenerate branch for `hKCa,hKW,hKD`.
+2. Try to remove `hD2pos` by a sign-flip branch on `D2 < 0` (the conclusion
+   contains `D2` only through `hCM2 ... * D2`, which is sign-invariant when
+   `D2 ≠ 0`); the `D2 = 0` case needs a separate argument.
+3. Begin the H1–H3 bridge at the level of definitions (sampling of `T,Ca,W`,
+   and the exact discrete equations carried by `ExactInteriorData`) rather
+   than adding further small hypothesis-reduction wrappers.
