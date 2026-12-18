@@ -139,6 +139,9 @@ They fall into three groups:
    `abs_fluxDiv_variable_sub_const_deriv_le` combines this with the `DeltaX`
    Taylor bound to give the variable-coefficient flux consistency residual
    `|K_j|*M3*dx²/6 + LK*|avg v(j-1)|`.
+   `abs_avg_le` and `abs_fluxDiv_variable_sub_const_deriv_le_pointwise`
+   replace that average by the explicit sample bound
+   `(|φ((j-1)dx)|+|φ(jdx)|)/2`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

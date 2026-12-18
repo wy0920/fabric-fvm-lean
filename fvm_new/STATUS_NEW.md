@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 246 / 818 theorems）
+# Theorem 1 形式化进度盘点（round 247 / 820 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -784,6 +784,12 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 在变系数扩散/对流 Taylor 桥接后重跑 `verify_endpoints.ps1 -SkipBuild`，
 输出 `OK`（9 端点、9 alias axioms、818 theorems、0 sorry、0 custom axiom）；
 `VERIFICATION.md` 更新到 round 104。
+
+平均项三角界与逐点 flux 界（round 247，新 goal round 105）：
+新增 `abs_avg_le`：`|avg v j| ≤ (|v j|+|v(j+1)|)/2`；
+及 `abs_fluxDiv_variable_sub_const_deriv_le_pointwise`：
+把 `LK*|avg v(j-1)|` 显式展开为
+`LK*(|φ((j-1)dx)|+|φ(jdx)|)/2`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

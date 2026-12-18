@@ -285,4 +285,40 @@ theorem abs_fluxDiv_variable_sub_const_deriv_le
   rw [heq]
   linarith [hsum, hc, hcorr]
 
+theorem abs_avg_le (v : Grid) (j : ℕ) :
+    |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by
+  unfold avg
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+
+/-- Pointwise (explicit-sample) form of
+`abs_fluxDiv_variable_sub_const_deriv_le`, replacing the average by its
+triangle bound. -/
+theorem abs_fluxDiv_variable_sub_const_deriv_le_pointwise
+    {φ : ℝ → ℝ} {K : Grid} {dx M3 LK : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + LK * (|φ (((j - 1 : ℕ) : ℝ) * dx)|
+            + |φ ((j : ℝ) * dx)|) / 2 := by
+  have h := abs_fluxDiv_variable_sub_const_deriv_le
+    (φ := φ) (K := K) (dx := dx) (M3 := M3) (LK := LK) hdx hφ hM hj hKdiff
+  have havg := abs_avg_le (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+  have hjm : j - 1 + 1 = j := by omega
+  rw [hjm] at havg
+  have hK0 : 0 ≤ LK := by
+    by_contra hneg
+    push_neg at hneg
+    have : LK * dx < 0 := mul_neg_of_neg_of_pos hneg hdx
+    linarith [abs_nonneg (K j - K (j - 1)), hKdiff]
+  have hmul : LK * |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+      ≤ LK * (|φ (((j - 1 : ℕ) : ℝ) * dx)| + |φ ((j : ℝ) * dx)|) / 2 := by
+    have := mul_le_mul_of_nonneg_left havg hK0
+    linarith [this]
+  linarith [h, hmul]
+
 end FVMNew

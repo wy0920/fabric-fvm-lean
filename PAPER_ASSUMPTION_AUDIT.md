@@ -527,6 +527,11 @@ against `K_j*φ'` is at most `|K_j|*M3*dx²/6 + LK*|avg v(j-1)|`.
 Round 104 re-runs the nine-endpoint audit after the variable-coefficient
 bridge additions (818 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 105 adds `abs_avg_le` (`|avg v j| ≤ (|v j|+|v(j+1)|)/2`) and the
+pointwise variable-flux bound
+`abs_fluxDiv_variable_sub_const_deriv_le_pointwise`, replacing the average
+by its explicit sample triangle bound.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
