@@ -310,6 +310,11 @@ The D2≠0 family endpoint no longer has the `hD2ne` explicit binder and drops
 to **74 explicit binders**; in the negative branch it uses
 `{hG2F with hD2nz := …}` for the flipped parameter `-D2`.
 
+Round 58 adds `ENDPOINT_MATRIX.md`, documenting the seven endpoints and
+their explicit-binder counts (96/93/93/96/85/75/74), the fields of the
+structured interfaces, and the caveat that these counts are not a net
+reduction of unrolled assumptions.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

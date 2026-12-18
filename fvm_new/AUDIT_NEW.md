@@ -399,6 +399,7 @@ These points are also stated in `README.md`, Section 4.
 | **family 端点加入 `M≥2` (75 binders)**：`SampledG2Family` 增 `hM2 : 2≤M` 字段（11 字段）；由 `hDivD3,hDivW3,hdD4` 在 `1∈Ico 1 M` 推出 `hKCa,hKW,hKD` 并删除三个 binder | 同上 | `Theorem1SampledG2Family` | proved (conditional) |
 | **family 端点 `D2≠0` 版本 (75 binders)**：把 `hD2pos` 换成 `hD2ne : D2≠0`，用 `D2>0/D2<0` 符号翻转分支 | `theorem1_of_exactFamily_red36_sampledG2Family_D2_ne_zero`, alias `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` | `Theorem1SampledG2FamilyD2ne` | proved (conditional) |
 | **`hD2nz` 去 binder 化 (74 binders)**：`SampledG2Family` 增 `D2` 参数与 `hD2nz` 字段（12 字段）；D2ne family 端点删 `hD2ne` binder，负分支用 `{hG2F with hD2nz := …}` 翻转 | 同上 | `BridgeG2Family`, `Theorem1SampledG2FamilyD2ne` | proved (conditional) |
+| **端点矩阵汇总**：`ENDPOINT_MATRIX.md` 列出 7 个端点、显式 binders、结构化接口字段及 honesty note | — | `ENDPOINT_MATRIX.md` | documentation |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

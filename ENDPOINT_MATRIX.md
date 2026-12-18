@@ -1,0 +1,56 @@
+# Theorem 1 endpoint matrix (after goal round 58)
+
+All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
+checked by `scripts/verify_endpoints.ps1`.
+
+| endpoint alias | file | explicit binders | status |
+|---|---|---:|---|
+| `theorem1_endpoint` (main) | `Theorem1Endpoint.lean` → `Red36` | 96 | proved |
+| `theorem1_endpoint_of_two_le` | `Theorem1TwoLe.lean` | 93 | conditional `2 ≤ M` |
+| `theorem1_endpoint_of_two_le_D2_ne_zero` | `Theorem1TwoLeD2ne.lean` | 93 | conditional `2 ≤ M`, `D2 ≠ 0` |
+| `theorem1_endpoint_D2_ne_zero` | `Theorem1Red36D2ne.lean` | 96 | main replaced `hD2pos` by `D2 ≠ 0` |
+| `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2.lean` | 85 | conditional on `SampledG2` (22 fields) |
+| `theorem1_endpoint_of_sampledG2Family` | `Theorem1SampledG2Family.lean` | 75 | conditional on `SampledG2Family` (11 own fields) + `2 ≤ M` |
+| `theorem1_endpoint_of_sampledG2Family_D2_ne_zero` | `Theorem1SampledG2FamilyD2ne.lean` | 74 | same family interface, `D2 ≠ 0` field |
+
+## Structured conditional interfaces
+
+### `SampledG2` (BridgeG2.lean, 22 fields)
+
+Bundles:
+
+* `hlN`-independent grid data: `R`, `Wtot`, `Wtilde`, `H2`, `hdx`, `hdt`, `hM`;
+* sampling identifications `co.Cv = sampledCv`, `co.eps = sampledEps`,
+  `co.Dw = sampledDw`, `co.epsH = sampledEps`, `co.u = sampledU`;
+* constant alignments `CminT = h2.Cmin`, `epsMinT = FVM.epsMin p R`,
+  `vW = h2.LDw * h2.LW`, `AmaxT = eps0*u_max*Cva`, `AmaxC = eps0*u_max`;
+* range/time/space conditions for the sampled coefficients.
+
+It discharges the nine explicit E binders
+`hCvT, hepslowT, hWepsT, hδW1, hwW, hCminT, hepsMinT, hAT3, hAC3`
+plus `hdx, hdt, hM` (shown by `SampledG2.CvT/epsLowT/epsUpperT/δW1/WW/AT3/AC3`).
+
+### `SampledG2Family` (BridgeG2Family.lean, 11 own fields + nested `SampledG2`)
+
+Adds `toG2`, `hM2 : 2 ≤ M`, `hfam : ∀ k, ExactInteriorData …`,
+`hTex/hCaex/hWex`, the `hfam.CvE/epsE` sampling identifications, and
+`hc1,hc2,hc3 : 0 ≤ c1,c2,c3`.
+
+It discharges additionally `hfam`, `hTex,hCaex,hWex,hCv5,heps2b,hrho5`
+and (via `hM2`) `hKCa,hKW,hKD`.
+
+### `SampledG2Family` with `D2` parameter (12 own fields)
+
+The D2≠0 version also carries `D2` and `hD2nz : D2 ≠ 0`, replacing the
+explicit `hD2ne` binder.  In the negative branch the record update
+`{hG2F with hD2nz := …}` gives the `-D2` instance.
+
+## Honesty note
+
+The reductions from 96 to 85 / 75 / 74 are **explicit-binder counts under
+structured conditional interfaces**; the structures carry many fields and
+so this is not a net reduction of unrolled mathematical assumptions.  The
+main unconditional-interface endpoint remains the 96-binder `red36`
+endpoint.  Full end-to-end Theorem 1 still requires constructing the
+sampled exact family and proving the remaining analytic inputs (H1–H3
+bridge), plus the `M = 1` and `D2 = 0` degenerate branches.

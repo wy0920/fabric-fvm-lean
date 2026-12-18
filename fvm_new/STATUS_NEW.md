@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 199 / 772 theorems）
+# Theorem 1 形式化进度盘点（round 200 / 772 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -514,6 +514,12 @@ family 端点的 `D2≠0` 版本（round 198，新 goal round 56）：
 `SampledG2Family` 增 `D2` 参数与 `hD2nz : D2≠0` 字段（现 12 字段）；
 D2ne family 端点删除 `hD2ne` binder，负分支以 `{hG2F with hD2nz := …}`
 翻转到 `-D2`，75→**74 binders**。
+
+端点矩阵汇总（round 200，新 goal round 58）：
+新增 `ENDPOINT_MATRIX.md`，列出 7 个 endpoint 的文件、别名、显式 binder
+数（96/93/93/96/85/75/74）以及 `SampledG2`/`SampledG2Family` 的结构化
+字段与已条件性消去的 E 假设；明确声明这些是 conditional-interface
+口径，不是展开后假设总数的净减少。端点审计脚本 7 项全部通过。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
