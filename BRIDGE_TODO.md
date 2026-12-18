@@ -274,6 +274,11 @@ They fall into three groups:
    coefficient bounds via `G.CvT/epsLowT/epsUpperT/WW/AT3/AC3`.  Audit
    covers twelve endpoints; FVMNew theorem count 875→876, all-Lean
    1097→1098; build 18728 jobs.
+   Round 321 (goal round 15) adds `FVMNew/Theorem1SampledG2D2ne.lean`
+   and alias `theorem1_endpoint_of_sampledG2_D2_ne_zero` (85 binders):
+   `SampledG2` endpoint with `hD2pos` replaced by `D2≠0`.  Audit covers
+   thirteen endpoints; FVMNew theorem count 876→877, all-Lean
+   1098→1099; build 18730 jobs.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

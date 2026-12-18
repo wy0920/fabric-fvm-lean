@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (updated at goal round 14 / repository round 320)
+# Theorem 1 endpoint matrix (updated at goal round 15 / repository round 321)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
@@ -11,6 +11,7 @@ checked by `scripts/verify_endpoints.ps1`.
 | `theorem1_endpoint_of_eq_one` | `Theorem1OneLe.lean` | 89 | conditional `M = 1`; `KCa=KW=KD=0`, four vacuous `Ico 1 M` bounds removed |
 | `theorem1_endpoint_of_eq_one_D2_ne_zero` | `Theorem1OneLeD2ne.lean` | 89 | conditional `M = 1`, replaces `hD2pos` by `D2 ≠ 0` |
 | `theorem1_endpoint_of_eq_one_sampledG2` | `Theorem1OneSampledG2.lean` | 79 | conditional `M = 1` on `SampledG2` |
+| `theorem1_endpoint_of_sampledG2_D2_ne_zero` | `Theorem1SampledG2D2ne.lean` | 85 | `SampledG2`, replaces `hD2pos` by `D2 ≠ 0` |
 | `theorem1_endpoint_D2_ne_zero` | `Theorem1Red36D2ne.lean` | 96 | main replaced `hD2pos` by `D2 ≠ 0` |
 | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2.lean` | 85 | conditional on `SampledG2` (22 fields) |
 | `theorem1_endpoint_of_sampledG2Family` | `Theorem1SampledG2Family.lean` | 75 | conditional on `SampledG2Family` (11 own fields) + `2 ≤ M` |
@@ -95,3 +96,5 @@ Round 319 adds `D2ZeroTimeIndependent.lean`: vanishing `dtDiff` yields
 time independence of the common `Tex/Caex/Wex` arrays for both `M=1`
 and `2≤M`; still a necessary condition, not the `D2=0` endpoint.
 Round 320 adds the `79`-binder `SampledG2` version of the `M=1` endpoint.
+Round 321 adds its `D2≠0` companion `Theorem1SampledG2D2ne.lean` (85
+binders).

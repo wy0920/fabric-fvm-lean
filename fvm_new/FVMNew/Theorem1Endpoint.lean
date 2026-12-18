@@ -4,6 +4,7 @@ import FVMNew.Theorem1TwoLeD2ne
 import FVMNew.Theorem1OneLe
 import FVMNew.Theorem1OneLeD2ne
 import FVMNew.Theorem1OneSampledG2
+import FVMNew.Theorem1SampledG2D2ne
 import FVMNew.Theorem1Red36D2ne
 import FVMNew.Theorem1SampledG2
 import FVMNew.Theorem1SampledG2Family
@@ -45,6 +46,10 @@ alias theorem1_endpoint_of_eq_one_D2_ne_zero :=
 (79 binders). -/
 alias theorem1_endpoint_of_eq_one_sampledG2 :=
   theorem1_of_exactFamily_red36_sampledG2_of_eq_one
+
+/-- `SampledG2` endpoint with `hD2pos` replaced by `D2 ≠ 0` (85 binders). -/
+alias theorem1_endpoint_of_sampledG2_D2_ne_zero :=
+  theorem1_of_exactFamily_red36_sampledG2_D2_ne_zero
 
 /-- Main-endpoint variant: replaces `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0` (96 binders). -/
 alias theorem1_endpoint_D2_ne_zero :=
