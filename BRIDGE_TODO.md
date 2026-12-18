@@ -147,6 +147,8 @@ They fall into three groups:
    against `K_j*φ' + D_j*φ''`.
    `abs_avg_sample_sub_point_le` bounds the sampled `avg` at `j-1` relative
    to the node value `φ(j*dx)` by half the one-step Taylor remainder.
+   `abs_fluxDiv_variable_sub_const_deriv_le_centered` uses this to rewrite
+   the variable-coefficient flux residual around `φ(j*dx)`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 249 / 822 theorems）
+# Theorem 1 形式化进度盘点（round 250 / 823 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -801,6 +801,11 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 新增 `abs_avg_sample_sub_point_le`：
 `|avg (i↦φ(i*dx)) (j-1) - φ(j*dx)| ≤ (dx|φ'((j-1)dx)| + M2 dx²/2)/2`；
 用 `abs_sampled_shift_diff_le` 给出平均项相对节点值的二阶 Taylor 界。
+
+中心化变系数 flux 界（round 250，新 goal round 109）：
+新增 `abs_fluxDiv_variable_sub_const_deriv_le_centered`：
+把 `LK*|avg v(j-1)|` 改写为关于 φ(jdx) 的
+`LK*(|φ(jdx)| + (dx|φ'((j-1)dx)|+M2 dx²/2)/2)`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

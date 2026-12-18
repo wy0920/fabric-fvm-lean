@@ -316,6 +316,51 @@ theorem abs_avg_sample_sub_point_le
   rw [heq, abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   linarith [hshift]
 
+/-- Centered form of the variable-coefficient `fluxDiv` estimate: the
+`avg` residue is written around the node value `φ(j*dx)` using
+`abs_avg_sample_sub_point_le`. -/
+theorem abs_fluxDiv_variable_sub_const_deriv_le_centered
+    {φ : ℝ → ℝ} {K : Grid} {dx M2 M3 LK : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx) :
+    |fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - K j * deriv φ ((j : ℝ) * dx)|
+      ≤ |K j| * (M3 * dx ^ 2 / 6)
+        + LK * (|φ ((j : ℝ) * dx)|
+            + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2) := by
+  have h := abs_fluxDiv_variable_sub_const_deriv_le
+    (φ := φ) (K := K) (dx := dx) (M3 := M3) (LK := LK) hdx hφ hM3 hj hKdiff
+  have hφ2 : ContDiff ℝ 2 φ := hφ.of_le (by norm_num)
+  have havg := abs_avg_sample_sub_point_le
+    (φ := φ) (dx := dx) (M2 := M2) hdx hφ2 hM2 hj
+  have hK0 : 0 ≤ LK := by
+    by_contra hneg
+    push_neg at hneg
+    have : LK * dx < 0 := mul_neg_of_neg_of_pos hneg hdx
+    linarith [abs_nonneg (K j - K (j - 1)), hKdiff]
+  have hbound_avg :
+      |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+        ≤ |φ ((j : ℝ) * dx)|
+          + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2 := by
+    have heq : avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)
+        = φ ((j : ℝ) * dx)
+          + (avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1) - φ ((j : ℝ) * dx)) := by ring
+    rw [heq]
+    calc
+      |φ ((j : ℝ) * dx)
+          + (avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1) - φ ((j : ℝ) * dx))|
+          ≤ |φ ((j : ℝ) * dx)|
+            + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1) - φ ((j : ℝ) * dx)| :=
+              abs_add_le _ _
+      _ ≤ |φ ((j : ℝ) * dx)|
+          + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2 := by
+            linarith [havg]
+  have hmul := mul_le_mul_of_nonneg_left hbound_avg hK0
+  linarith [h, hmul]
+
 /-- Pointwise (explicit-sample) form of
 `abs_fluxDiv_variable_sub_const_deriv_le`, replacing the average by its
 triangle bound. -/

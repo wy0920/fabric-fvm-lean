@@ -541,6 +541,10 @@ Round 108 adds `abs_avg_sample_sub_point_le`: the sampled average at
 `j-1` differs from the node value `φ(j*dx)` by at most half of
 `dx|φ'((j-1)dx)| + M2*dx²/2`.
 
+Round 109 adds `abs_fluxDiv_variable_sub_const_deriv_le_centered`: the
+variable-coefficient `fluxDiv` residual is rewritten around `φ(j*dx)`,
+using `abs_avg_sample_sub_point_le` in the coefficient-variation term.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
