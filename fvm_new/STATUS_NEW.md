@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 122 / 680 theorems）
+# Theorem 1 形式化进度盘点（round 124 / 681 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **680** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **681** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -130,3 +130,8 @@ Wrapper 强化（round 120）：`theorem1_of_exactFamily_allSlots` 已把
 
 Wrapper 再强化（round 121）：`hD2 : 0 ≤ D2` 也已从
 `theorem1_of_exactFamily_allSlots` 的签名中删除，改由更强的 `hD2pos : 0 < D2` 推出。
+
+Wrapper 去 `h7`（round 124）：`FVMNew/Theorem1AllSlotsNoH7.lean` 的
+`theorem1_of_exactFamily_allSlots_no_h7` 用 `h7_of_J7_le_const_l_te` 替换了 `h7` 假设；
+新增 `hJ7b : ∀k≤l, |J7 k| ≤ c7(Δx²+Δt)`、`hT2nn : ∀m≤l, 0≤ΔtΣ T2 k`、
+`hTe_succ : (l+1)Δt≤Te`，证明中用 `hJ7` 等式把 `J7` 序列改写为 `FVMNew.J7` 函数。

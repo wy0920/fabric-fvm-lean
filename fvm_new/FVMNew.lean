@@ -121,6 +121,7 @@ import FVMNew.LedgerReductions
 import FVMNew.HLedgerReduction
 import FVMNew.HCFullSlots
 import FVMNew.Theorem1AllSlots
+import FVMNew.Theorem1AllSlotsNoH7
 import FVMNew.NoDcorrBudget
 import FVMNew.TimeSumLedger
 import FVMNew.AvgBound
