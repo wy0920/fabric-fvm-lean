@@ -36,7 +36,12 @@ Round 156 adds the boundary pieces `W_boundary_left_nonpos` and
 `W_boundary_right_nonpos`: at a local maximum the W boundary fluxes
 `(2/dx)*K0*dxDiff 0` and `-((2/dx)*K*dxDiff (M-1))` are nonpositive when
 the boundary diffusion coefficients are nonnegative.
-The full W maximum-principle/one-step zero theorem is not yet assembled.
+Round 157 assembles this into `W_step_nonpos` and `W_step_zero`
+(`WOp_neg` gives oddness): if `a j > 0`, `K j ≥ 0`, and the homogeneous
+one-step W equations hold (zero old layer), then every node of the new
+layer is zero.  This covers the W component of the single-step kernel;
+constructing the finite-dimensional W step operator and the T/Ca analogue
+remain open.
 
 ## Proved: reduction of G1 to the coupled scheme
 

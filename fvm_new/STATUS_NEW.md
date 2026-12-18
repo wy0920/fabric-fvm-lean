@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 297 / 858 FVMNew theorems + 29 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 298 / 858 FVMNew theorems + 32 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1064,6 +1064,13 @@ W 边界通量局部最大值符号（round 297，新 goal round 156）：
 `W_boundary_right_nonpos`（`Kl≥0`、`v(M−1)≤vM`、`M≥1` ⇒
 `-((2/dx)*Kl*dxDiff v (M−1))≤0`）。这是 W 单步最大值原理的边界部分。
 全 Lean `^theorem` 计数 1043，FVMNew 仍 858。
+
+W 单步齐次归零（round 298，新 goal round 157）：
+在 `FVM/Model/Solvability.lean` 新增 `W_step_nonpos`（一般最大值原理：
+`a>0`、`K≥0`、齐次 W 内点/边界方程 ⇒ 全节点非正）、`WOp_neg`
+（W 扩散算子奇性）与 `W_step_zero`（齐次 W 单步零旧层/边界通量 ⇒
+全节点为 0）。这是 W 单步可逆性论证的核心一步。
+全 Lean `^theorem` 计数 1046，FVMNew 仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

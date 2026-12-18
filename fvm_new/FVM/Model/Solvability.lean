@@ -347,4 +347,100 @@ theorem W_boundary_right_nonpos {dx : ℝ} (hdx : 0 < dx) {Kl : ℝ} (hK : 0 ≤
     exact mul_nonneg hcoef (div_nonneg (by linarith) hdx.le)
   exact neg_nonpos.mpr hnonneg
 
+/-- Homogeneous one-step W maximum principle: nonpositive time coefficient
+`a`, nonnegative diffusion `K`, and the homogeneous interior/left/right
+equations force every node `0..M` to be nonpositive. -/
+theorem W_step_nonpos {M : ℕ} (hM : 1 ≤ M) {dx dt : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {a K v : Grid}
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j)
+    (hint : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      a j * (v j / dt) = diffDiv dx K v j - divX dx K j * DeltaX dx v j)
+    (hleft : a 0 * (v 0 / dt) = (2 / dx) * K 0 * dxDiff dx v 0)
+    (hright : a M * (v M / dt)
+      = -((2 / dx) * K (M - 1) * dxDiff dx v (M - 1))) :
+    ∀ j, j ≤ M → v j ≤ 0 := by
+  intro j hj
+  by_contra hnot
+  push_neg at hnot
+  have hne : (Finset.range (M + 1)).Nonempty := ⟨0, by simp⟩
+  obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image (Finset.range (M + 1)) v hne
+  have hi_le : i ≤ M := by simpa using hi
+  have hmax_mem : ∀ k, k ≤ M → v k ≤ v i := by
+    intro k hk
+    exact hmax k (by simpa using hk)
+  have hposi : 0 < v i := lt_of_lt_of_le hnot (hmax_mem j hj)
+  have hleftpos : 0 < a i * (v i / dt) := mul_pos (ha i) (div_pos hposi hdt)
+  by_cases hiM : i = M
+  · subst i
+    have hR := W_boundary_right_nonpos (dx := dx) hdx (hK (M - 1)) hM
+      (hmax_mem (M - 1) (by omega))
+    linarith
+  · by_cases hi0 : i = 0
+    · subst hi0
+      have hR := W_boundary_left_nonpos (dx := dx) hdx (hK 0)
+        (hmax_mem 1 (by omega))
+      linarith
+    · have hi1 : 1 ≤ i := by omega
+      have hle : i ≤ M - 1 := by omega
+      have hL := hint i hi1 hle
+      have hKsum : 0 ≤ K i + K (i - 1) := by
+        have := hK i
+        have := hK (i - 1)
+        linarith
+      have hR := WOp_nonpos_of_local_max (dx := dx) hdx (K := K) (v := v)
+        hi1 hKsum (hmax_mem (i + 1) (by omega)) (hmax_mem (i - 1) (by omega))
+      linarith
+
+/-- The W diffusion operator is odd. -/
+theorem WOp_neg {dx : ℝ} (hdx : dx ≠ 0) (K v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    diffDiv dx K (fun k : ℕ => -v k) j
+        - divX dx K j * DeltaX dx (fun k : ℕ => -v k) j
+      = -(diffDiv dx K v j - divX dx K j * DeltaX dx v j) := by
+  rw [diffDiv_sub_divX_mul_DeltaX hdx K (fun k : ℕ => -v k) hj,
+    diffDiv_sub_divX_mul_DeltaX hdx K v hj]
+  ring
+
+/-- Homogeneous one-step W problem with zero old layer has only the zero
+new layer (under the positivity assumptions of `W_step_nonpos`). -/
+theorem W_step_zero {M : ℕ} (hM : 1 ≤ M) {dx dt : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt) {a K v : Grid}
+    (ha : ∀ j, 0 < a j) (hK : ∀ j, 0 ≤ K j)
+    (hint : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      a j * (v j / dt) = diffDiv dx K v j - divX dx K j * DeltaX dx v j)
+    (hleft : a 0 * (v 0 / dt) = (2 / dx) * K 0 * dxDiff dx v 0)
+    (hright : a M * (v M / dt)
+      = -((2 / dx) * K (M - 1) * dxDiff dx v (M - 1))) :
+    ∀ j, j ≤ M → v j = 0 := by
+  have hnonpos := W_step_nonpos hM hdx hdt ha hK hint hleft hright
+  have hintn : ∀ j, 1 ≤ j → j ≤ M - 1 →
+      a j * ((fun k : ℕ => -v k) j / dt)
+        = diffDiv dx K (fun k : ℕ => -v k) j
+          - divX dx K j * DeltaX dx (fun k : ℕ => -v k) j := by
+    intro j hj hle
+    have h := hint j hj hle
+    have ho := WOp_neg (ne_of_gt hdx) K v hj
+    have hneg : a j * ((fun k : ℕ => -v k) j / dt)
+        = -(a j * (v j / dt)) := by ring
+    rw [hneg, h, ho]
+  have hleftn : a 0 * ((fun k : ℕ => -v k) 0 / dt)
+      = (2 / dx) * K 0 * dxDiff dx (fun k : ℕ => -v k) 0 := by
+    have hneg : a 0 * ((fun k : ℕ => -v k) 0 / dt)
+        = -(a 0 * (v 0 / dt)) := by ring
+    rw [hneg, hleft]
+    unfold dxDiff
+    ring
+  have hrightn : a M * ((fun k : ℕ => -v k) M / dt)
+      = -((2 / dx) * K (M - 1)
+          * dxDiff dx (fun k : ℕ => -v k) (M - 1)) := by
+    have hneg : a M * ((fun k : ℕ => -v k) M / dt)
+        = -(a M * (v M / dt)) := by ring
+    rw [hneg, hright]
+    unfold dxDiff
+    ring
+  have hnonneg := W_step_nonpos hM hdx hdt ha hK hintn hleftn hrightn
+  intro j hj
+  have h1 : v j ≤ 0 := hnonpos j hj
+  have h2 : -v j ≤ 0 := hnonneg j hj
+  linarith
+
 end FVM

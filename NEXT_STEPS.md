@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 156 / endpoint `red36`:
+State after goal round 157 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -309,6 +309,9 @@ all-Lean 1041, all checks `OK`) and refreshes `VERIFICATION.md`.
 Round 156 adds W boundary-flux local maximum signs
 `W_boundary_left_nonpos` and `W_boundary_right_nonpos`
 (all-Lean count 1043; FVMNew 858).
+Round 157 adds `W_step_nonpos`, `WOp_neg` and `W_step_zero`: the
+homogeneous one-step W problem has only the zero grid (all-Lean count
+1046; FVMNew 858).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

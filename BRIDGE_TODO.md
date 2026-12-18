@@ -151,6 +151,10 @@ They fall into three groups:
    `WOp_nonpos_of_local_max` when `K j + K (j-1) ≥ 0`.
    Round 156 adds `W_boundary_left_nonpos` and `W_boundary_right_nonpos`
    (boundary-flux local maximum signs for the W equation).
+   Round 157 assembles the W maximum principle into `W_step_nonpos`,
+   `WOp_neg` and `W_step_zero`: the homogeneous one-step W problem with
+   `a j > 0`, `K j ≥ 0` has only the zero grid.  The finite-dimensional
+   W step operator and the T/Ca max principles remain open.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
