@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 163 / endpoint `red36`:
+State after goal round 164 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -326,6 +326,8 @@ Round 162 adds the unique-solvability form `WStep_existsUnique_solution`
 (all-Lean 1056).
 Round 163 re-runs the nine-endpoint audit (FVMNew 858, all-Lean 1056,
 all checks `OK`) and refreshes `VERIFICATION.md`.
+Round 164 refreshes `PROGRESS_CN.md` with the radial/W G1 progress and
+the all-Lean count 1056 (documentation only).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

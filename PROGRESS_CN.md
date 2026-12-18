@@ -10,6 +10,7 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 |---|---|
 | `lake build` | 成功（18702 jobs） |
 | `FVMNew` 定理数 | 858 |
+| 全 Lean 定理数（FVM+FVMNew） | 1056 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |
@@ -78,8 +79,14 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    `2≤M,D2≠0,c_i≥0,` 公共数组都可补全成 `SampledG2Family`。
 3. 为 `co : DiscCoeffs` 的连续公式（`D_node, D_half, GamS, Gam0, Tin, ...` 无连续公式）；
    `DiscCoeffs`/`NewCoeffs` 的非空性已由 `nonempty_discCoeffs`/`nonempty_newCoeffs` 给出。
-4. G1（离散解存在唯一性）仍缺；G4 的 Taylor 一致性机器已在 `FVM.Consistency`
-   （`time_taylor_data` 等），缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
+4. G1（离散解存在唯一性）：径向格式一般 `Mr` 的存在唯一性已证
+   （`RadialExistence.lean`），且 `NumericalSolution` 的非空性已等价归约到
+   耦合 T/Ca/W 解存在性（`nonempty_numericalSolution_iff_coupled`）。
+   W 单步有限维线性算子已构造并证明在 `a j>0`、`K j≥0` 下对任意右端
+   唯一可解（`WExistence.lean`、`WStep_existsUnique_solution`）。
+   剩余：T/Ca 单步方程、实际系数阈值 `Δt_sol` 对齐、完整耦合递推；
+   G4 的 Taylor 一致性机器已在 `FVM.Consistency`（`time_taylor_data` 等），
+   缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。
 6. 主端点的 `M=1`、`D2=0` 分支。
 

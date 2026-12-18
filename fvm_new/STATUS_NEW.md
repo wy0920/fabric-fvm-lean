@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 304 / 858 FVMNew theorems + 42 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 305 / 858 FVMNew theorems + 42 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1106,6 +1106,12 @@ W 单步唯一可解形式（round 303，新 goal round 162）：
 审计刷新（round 304，新 goal round 163）：
 重跑 `verify_endpoints.ps1 -SkipBuild` 输出 `OK`（FVMNew 858 定理、9 端点、
 9 alias axioms）；全 Lean 计数 1056；`VERIFICATION.md` 更新到 round 163。
+
+中文总报告 G1 状态刷新（round 305，新 goal round 164）：
+`PROGRESS_CN.md` 更新全 Lean 计数 1056，并把 G1 第 4 条改为：
+径向格式一般 Mr 存在唯一性已证、`NumericalSolution` 等价归约到耦合
+T/Ca/W 解存在性、W 单步线性算子唯一可解已证；T/Ca、阈值与耦合递推仍缺。
+无 Lean 代码变化。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

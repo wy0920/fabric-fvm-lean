@@ -755,6 +755,9 @@ Round 162 adds `WStep_existsUnique_solution`: unique solvability
 Round 163 re-runs the nine-endpoint audit after these G1 results
 (FVMNew 858, all-Lean 1056, all checks `OK`).
 
+Round 164 refreshes the Chinese progress summary with the radial and W
+G1 status and the all-Lean count 1056 (documentation only).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
