@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 184 / 756 theorems）
+# Theorem 1 形式化进度盘点（round 185 / 758 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -425,6 +425,15 @@ H2 时间 Lipschitz 采样（round 183，新 goal round 41）：
 `H2.sample_eps_step_lip`：由时间 Lipschitz 界与 `hdt` 得
 `|f(k+1)-f(k)| ≤ L*dt`。注意这仍是对**精确采样系数**的界；论文缺口的离散
 系数时间差（G2）需要 `co.Cv` 等与采样值的额外联系，尚未桥接。
+
+首批 E 假设的条件性桥接（round 185，新 goal round 43）：
+新增 `BridgeDischarge.lean`：
+* `H2.hWepsT_of_sampled_eps`：若 `co.eps = sampledEps p Wtilde dx dt` 且
+  采样 `Wtilde ≥ 0`，则得主端点的 `hWepsT : ∀k j, co.eps k j ≤ p.eps0`；
+* `H2.hδW1_of_sampled_Dw`：若 `co.Dw = sampledDw p Wtilde dx dt`、
+  采样值 ∈ `Ω_W`、全局时间界 `(k+1)dt≤Te`、空间界成立，则得
+  `hδW1`（取 `vW := h2.LDw * h2.LW`）。
+这两条仍以 `co` 与采样值对齐（G2）为前提，尚未从主端点 binder 删除。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

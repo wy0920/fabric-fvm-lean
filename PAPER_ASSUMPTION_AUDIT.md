@@ -220,6 +220,14 @@ sampled exact coefficients; the G2 gap (time variation of the discrete
 `co.Cv` arrays) remains explicit and needs a relation between `co` and the
 samples.
 
+Round 43 adds first conditional discharges in `FVMNew/BridgeDischarge.lean`:
+`H2.hWepsT_of_sampled_eps` derives `∀k j, co.eps k j ≤ p.eps0` from
+`co.eps = sampledEps …` and sampled `Wtilde ≥ 0`;
+`H2.hδW1_of_sampled_Dw` derives the `hδW1` bound with
+`vW := h2.LDw * h2.LW` from `co.Dw = sampledDw …`, `Ω_W` membership, the
+global horizon bound `(k+1)dt ≤ Te` and spatial bounds.  Both still assume
+the G2 identification `co = sampled …`, so no binder has been removed yet.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
