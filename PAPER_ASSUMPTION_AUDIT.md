@@ -195,6 +195,10 @@ Round 36 adds the sampled Lipschitz transfers
 `H2.sample_Cv_lip`, `H2.sample_Ke_lip`, `H2.sample_Dw_lip`,
 `H3.sample_Weq_lip`, `H3.sample_Gamma_lip`.
 
+Round 37 adds the remaining sampled H3 transfers:
+`H3.sample_Weq_bound`, `H3.sample_H_ge`, `H3.sample_Gamma_affine`,
+`H3.sample_dT_lip`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -141,4 +141,38 @@ theorem H3.sample_Gamma_lip {p : Params} {R : PhysRange}
         + h3.LceCa * |sample2 Ca dx dt k1 j1 - sample2 Ca dx dt k2 j2| :=
   h3.Gamma_lip _ _ _ _ hmem1 hmem2
 
+/-- H3 bound `|W_eq| ≤ W_eq,max` at a sampled `(T,Ca)` pair. -/
+theorem H3.sample_Weq_bound {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k j : ℕ}
+    (hmem : (sample2 T dx dt k j, sample2 Ca dx dt k j) ∈ FVM.OmegaTCa R) :
+    |p.Weq (sample2 T dx dt k j) (sample2 Ca dx dt k j)| ≤ h3.Weq_max :=
+  h3.Weq_bound _ _ hmem
+
+/-- H3 lower bound `Hmin ≤ H(T)` at a sampled `T` value. -/
+theorem H3.sample_H_ge {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T : ℝ → ℝ → ℝ} {dx dt : ℝ} {k j : ℕ}
+    (hlo : R.T_min - FVM.delta R ≤ sample2 T dx dt k j)
+    (hhi : sample2 T dx dt k j ≤ R.T_max + FVM.delta R) :
+    h3.Hmin ≤ p.H (sample2 T dx dt k j) :=
+  h3.H_ge _ hlo hhi
+
+/-- Affine decomposition of Γ_ce at a sampled `(T,Ca)` pair. -/
+theorem H3.sample_Gamma_affine {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k j : ℕ} :
+    p.Gamma_ce (sample2 T dx dt k j) (sample2 Ca dx dt k j)
+      = p.Gamma0 (sample2 T dx dt k j)
+        + p.H (sample2 T dx dt k j) * sample2 Ca dx dt k j :=
+  h3.Gamma_affine _ _
+
+/-- H3 Lipschitz bound for `∂_T Γ_ce` at two sampled `(T,Ca)` pairs. -/
+theorem H3.sample_dT_lip {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hmem1 : (sample2 T dx dt k1 j1, sample2 Ca dx dt k1 j1) ∈ FVM.OmegaTCa R)
+    (hmem2 : (sample2 T dx dt k2 j2, sample2 Ca dx dt k2 j2) ∈ FVM.OmegaTCa R) :
+    |p.dT_Gamma_ce (sample2 T dx dt k1 j1) (sample2 Ca dx dt k1 j1)
+        - p.dT_Gamma_ce (sample2 T dx dt k2 j2) (sample2 Ca dx dt k2 j2)|
+      ≤ h3.LceTT * |sample2 T dx dt k1 j1 - sample2 T dx dt k2 j2|
+        + h3.LceTCa * |sample2 Ca dx dt k1 j1 - sample2 Ca dx dt k2 j2| :=
+  h3.dT_lip _ _ _ _ hmem1 hmem2
+
 end FVMNew

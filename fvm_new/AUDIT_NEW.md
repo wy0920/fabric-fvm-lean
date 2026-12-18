@@ -376,6 +376,7 @@ These points are also stated in `README.md`, Section 4.
 | **H1–H3 桥接采样接口**：定义 `sample2 u dx dt k j = u (j*dx) (k*dt)`，证 `sub2_sample2/dtDiff_sample2` 及 `FVM.H1.sample_T_mem/sample_Ca_mem/sample_Wtilde_mem` | `sample2`, `H1.sample_*_mem` | `BridgeSampling` | proved (bridge start; not yet connected to endpoint) |
 | **H2 系数下界采样转移**：新增 `sample1` 与 `H2.sample_Cv_ge/sample_Ke_ge/sample_Dw_ge`（在采样 Wtot/Wtilde 满足范围/Ω_W 条件时） | `sample1`, `H2.sample_*_ge` | `BridgeSampling` | proved (bridge) |
 | **H2/H3 采样 Lipschitz 转移**：新增 `H2.sample_Cv_lip/sample_Ke_lip/sample_Dw_lip`, `H3.sample_Weq_lip/sample_Gamma_lip` | `H2.sample_*_lip`, `H3.sample_*_lip` | `BridgeSampling` | proved (bridge) |
+| **H3 采样界补充**：新增 `H3.sample_Weq_bound/sample_H_ge/sample_Gamma_affine/sample_dT_lip` | `H3.sample_*` | `BridgeSampling` | proved (bridge) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -412,7 +413,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 743 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 747 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
