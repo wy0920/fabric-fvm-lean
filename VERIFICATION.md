@@ -1,4 +1,4 @@
-# Verification record (goal round 16 / repository round 322)
+# Verification record (goal round 17 / repository round 323)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 322:
+performs all checks below.  On repository round 323:
 
-* `lake build` completed with `Build completed successfully (18732 jobs)`;
+* `lake build` completed with `Build completed successfully (18734 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for fourteen endpoints).
 
-The round-321 snapshot was 18730 jobs and all-Lean count 1099.
+The round-322 snapshot was 18732 jobs and all-Lean count 1100.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18732 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 878 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1100 |
+| `lake build` | `Build completed successfully (18734 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 879 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1101 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -177,3 +177,12 @@ Round 322 adds `FVMNew/Theorem1OneSampledG2D2ne.lean` and alias
 the `M=1` `SampledG2` endpoint with `D2≠0`.  Audit covers fourteen
 endpoints; build reports 18732 jobs and `OK`; counts become FVMNew 878 /
 all-Lean 1100.
+
+Round 323 adds `FVMNew/G1NewTriangular.lean` with
+`coupledSchemeNew_exists_of_kappa_zero_H_zero`: under uniform bounds on
+`frozenOldCoeffs co nc`, `kappa=0`, `H=0`, and matched boundary
+diffusivities, arbitrary `co.dTGam` is allowed for existence of a
+`CoupledSchemeNew` solution.  This is a genuine extension of the frozen
+bridge; uniqueness of this triangular case is not yet proved.  Build
+reports 18734 jobs; audit `OK`; counts become FVMNew 879 / all-Lean
+1101.

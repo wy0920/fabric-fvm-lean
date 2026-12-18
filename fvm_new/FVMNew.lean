@@ -119,6 +119,7 @@ import FVMNew.ExactInterior
 import FVMNew.G1NewBridge
 import FVMNew.G1Nonvacuous
 import FVMNew.G1Sampled
+import FVMNew.G1NewTriangular
 import FVMNew.ExactBudget
 import FVMNew.ExactBudgetCW
 import FVMNew.ExactBudgetFull

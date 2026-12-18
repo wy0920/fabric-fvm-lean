@@ -1,4 +1,4 @@
-# G1 status (after goal round 16 / repository round 322)
+# G1 status (after goal round 17 / repository round 323)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -291,3 +291,23 @@ with `D2 ≠ 0` (`85 binders`).
 
 Round 322 also makes no change to G1.  It adds the `M=1` `SampledG2`
 endpoint with `D2 ≠ 0` (`79 binders`).
+
+## Round 323: triangular existence beyond the frozen bridge
+
+`FVMNew/G1NewTriangular.lean` proves
+`coupledSchemeNew_exists_of_kappa_zero_H_zero`.  Starting from
+`CoupledUniformBounds p dx dt (frozenOldCoeffs co nc)`, `nc.kappa=0`,
+`co.H=0`, and matched boundary diffusivities `D_half=D_node` at `0` and
+`M`, it now allows **arbitrary `co.dTGam`** and constructs a solution of
+`CoupledSchemeNew`:
+
+* the temperature sequence is `tSeq` for `frozenOldCoeffs co nc`;
+* after that temperature sequence is chosen, the `Ca` and `W` equations
+  are old-scheme rows for synthetic coefficient records whose `Gam0`
+  and `Gam` contain the known term
+  `co.dTGam k j * (T (k+1) j - T k j)`;
+* `caSeq` and `wSeq` for those records close the new `Ca` and `W` rows.
+
+This is strictly beyond round 311's `dTGam=0` bridge and does not use a
+pre-existing old-scheme solution.  Limit: only existence is proved here;
+uniqueness, `co.H ≠ 0`, and `nc.kappa ≠ 0` remain open.

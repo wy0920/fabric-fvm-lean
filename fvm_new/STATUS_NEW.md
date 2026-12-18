@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 322 / 878 FVMNew theorems / 全 Lean 1100 定理）
+# Theorem 1 形式化进度盘点（round 323 / 879 FVMNew theorems / 全 Lean 1101 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1307,6 +1307,19 @@ FVMNew 定理 875→876，全 Lean 1097→1098；完整构建 18728 jobs；
 `theorem1_of_exactFamily_red36_sampledG2_D2_ne_zero`。仍为 **79 binders**；
 端点审计扩为 **14 个端点**；FVMNew 定理 877→878，全 Lean 1099→1100；
 完整构建 18732 jobs；新别名 axioms 仅标准三公理。
+
+`CoupledSchemeNew` 的三角存在性推广（round 323，新 goal round 17）：
+新增 `FVMNew/G1NewTriangular.lean`，证明
+`coupledSchemeNew_exists_of_kappa_zero_H_zero`：在
+`hb : CoupledUniformBounds p dx dt (frozenOldCoeffs co nc)`、
+`nc.kappa=0`、`co.H=0` 以及边界 `D_half=D_node`（在 0、M）下，
+**允许任意 `co.dTGam`** 并构造出 `CoupledSchemeNew` 的一个解。做法：
+先用 `tSeq` 解温度行；再以该已知温度序列定义含
+`dTGam*(T(k+1)-T(k))` 的合成系数，分别用 `caSeq`、`wSeq` 解新格式的
+Ca、W 行。这严格超出 round 311 的 `dTGam=0` 冻结桥，且不依赖已有旧解；
+仅证存在性，未证唯一性，也未覆盖 `H≠0` 或 `kappa≠0`。
+FVMNew 定理 878→879，全 Lean 1100→1101；完整构建 18734 jobs；
+端点审计仍 `OK`（14 端点）；新定理 axioms 仅标准三公理。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

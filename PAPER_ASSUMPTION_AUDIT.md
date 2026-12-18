@@ -901,6 +901,15 @@ Round 322 (goal round 16) adds `FVMNew/Theorem1OneSampledG2D2ne.lean` /
 audit; FVMNew theorem count 877→878, all-Lean 1099→1100; build 18732
 jobs.
 
+Round 323 (goal round 17) adds `FVMNew/G1NewTriangular.lean`:
+`coupledSchemeNew_exists_of_kappa_zero_H_zero` gives existence for
+`CoupledSchemeNew` under uniform bounds on `frozenOldCoeffs co nc`,
+`kappa=0`, `H=0`, matched boundary diffusivities, while allowing
+arbitrary `co.dTGam`.  It constructs the temperature sequence first and
+then solves `Ca` and `W` old-scheme rows with synthetic `Gam0`/`Gam`
+containing the known `dTGam` term.  Only existence is proved.  FVMNew
+theorem count 878→879, all-Lean 1100→1101; build 18734 jobs; audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

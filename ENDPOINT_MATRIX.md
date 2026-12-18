@@ -1,4 +1,4 @@
-# Theorem 1 endpoint matrix (updated at goal round 16 / repository round 322)
+# Theorem 1 endpoint matrix (updated at goal round 17 / repository round 323)
 
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.

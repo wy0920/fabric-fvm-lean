@@ -284,6 +284,14 @@ They fall into three groups:
    (79 binders): `M=1` `SampledG2` endpoint with `D2≠0`.  Audit covers
    fourteen endpoints; FVMNew theorem count 877→878, all-Lean
    1099→1100; build 18732 jobs.
+   Round 323 (goal round 17) adds `FVMNew/G1NewTriangular.lean` and
+   proves `coupledSchemeNew_exists_of_kappa_zero_H_zero`: with
+   `CoupledUniformBounds p dx dt (frozenOldCoeffs co nc)`, `kappa=0`,
+   `H=0`, and matched boundary diffusivities, arbitrary `co.dTGam` is
+   allowed and a `CoupledSchemeNew` solution is constructed via
+   `tSeq`/`caSeq`/`wSeq`.  This extends the frozen bridge but is only
+   existence (no uniqueness yet).  FVMNew theorem count 878→879,
+   all-Lean 1100→1101; build 18734 jobs; audit `OK`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
