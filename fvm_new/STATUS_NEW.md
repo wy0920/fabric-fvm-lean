@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 158 / 713 theorems）
+# Theorem 1 形式化进度盘点（round 159 / 714 theorems）
 
 ## 已闭合的主链
 
@@ -281,6 +281,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red22` 用 `hC1def..hC7def` 的右端 lambda 全局替换 `C1..C7`，
 删除七个定义等式并相应调整 `hC'` 与 `h1'..h7'` 的 `simpa`；
 显式 binders 降到 **125**。
+
+内联 `CE', Csum', M2'` 的定义（round 159，新 goal round 15）：
+`..._var_red23` 用 `hCCE`, `hCCsum`, `hCM2` 表达式替换 `CE',Csum',M2'`，
+删除 `hCEdef,hCSdef,hM2def` 并调整 `hCsum_nn/hM0pos/hM2_nn/hCE0/hC'` 证明；
+同时本文件重新命名能量缩写为 `Eseq23` 以避免重复定义；
+显式 binders 降到 **122**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
