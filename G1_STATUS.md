@@ -1,4 +1,4 @@
-# G1 status (after goal round 24 / repository round 329)
+# G1 status (after goal round 27 / repository round 332)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -344,3 +344,8 @@ uniform-bounds witness.
 Round 329 exports `gamCE_eq_of_H_zero`:
 `gamCE co k j T Ca = co.Gam k j + co.dTGam k j*(T(k+1)j-Tkj)` when
 `co.H k j = 0`, the simplification used in the triangular proof.
+
+Rounds 330–332 (goal rounds 25–27) added no new Lean results.  The
+verified state remains 887 FVMNew / 1109 all-Lean theorems, 0 sorry,
+0 custom axioms, build 18736 jobs, and the triangular-case uniqueness
+gap is still open.

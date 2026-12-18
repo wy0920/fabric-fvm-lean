@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 329 / 887 FVMNew theorems / 全 Lean 1109 定理）
+# Theorem 1 形式化进度盘点（round 332 / 887 FVMNew theorems / 全 Lean 1109 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1359,6 +1359,9 @@ FVMNew 定理 885→886，全 Lean 1107→1108；完整构建 18736 jobs。
 `gamCE_eq_of_H_zero`：`H=0` 时 `gamCE` 退化为
 `Gam + dTGam*(T(k+1)-T(k))`。FVMNew 定理 886→887，全 Lean 1108→1109；
 完整构建 18736 jobs。它是三角证明所用的显式代数恒等式，不新增唯一性结论。
+
+Rounds 330–332（goal rounds 25–27）没有新增 Lean 定理；状态与 round 329
+相同。三角情形唯一性等缺口仍开放。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
