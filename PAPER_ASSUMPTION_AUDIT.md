@@ -549,6 +549,10 @@ Round 110 adds `abs_spatial_variable_operator_sub_le_centered`: the combined
 node-centered variable-coefficient advection-diffusion spatial residual
 bound (using the centered flux estimate).
 
+Round 111 adds `abs_time_plus_spatial_residual_le`: the time Taylor bound
+(`abs_dtDiff_sub_deriv_le` at `t=0`) combined with the centered spatial
+residual into a single semidiscrete residual prototype.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

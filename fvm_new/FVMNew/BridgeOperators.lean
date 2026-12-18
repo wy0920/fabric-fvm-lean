@@ -9,6 +9,7 @@ when comparing the discrete operators with continuous counterparts.
 
 namespace FVMNew
 
+open Set
 open FVM
 
 theorem divX_const (dx a : ℝ) (j : ℕ) :
@@ -479,5 +480,85 @@ theorem abs_spatial_variable_operator_sub_le_centered
     rw [heq]
     exact abs_add_le _ _
   linarith [htri, hA, hB]
+
+/-- Time-space separable prototype of the semidiscrete residual: the time
+Taylor bound, the centered variable-coefficient flux bound and the
+variable-coefficient diffusion bound are combined into one residual estimate. -/
+theorem abs_time_plus_spatial_residual_le
+    {ψ φ : ℝ → ℝ} {K D : Grid} {dx dt Mtt M2 M3 LK LD : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt)
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc 0 dt))
+    (hψM : ∀ s ∈ uIoo 0 dt, |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2 : ∀ y, |iteratedDeriv 2 φ y| ≤ M2)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j)
+    (hKdiff : |K j - K (j - 1)| ≤ LK * dx)
+    (hDdiff : |D j - D (j - 1)| ≤ LD * dx) :
+    |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+        + fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (deriv ψ 0 + K j * deriv φ ((j : ℝ) * dx)
+            + D j * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ Mtt * dt / 2
+        + (|K j| * (M3 * dx ^ 2 / 6)
+          + LK * (|φ ((j : ℝ) * dx)|
+              + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2)
+          + |D j| * (M3 * dx / 3)
+          + LD * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2)) := by
+  have hψc' : ContDiffOn ℝ 2 ψ (uIcc 0 (0 + dt)) := by simpa using hψc
+  have hψM' : ∀ s ∈ uIoo 0 (0 + dt), |iteratedDeriv 2 ψ s| ≤ Mtt := by
+    simpa using hψM
+  have ht0 := abs_dtDiff_sub_deriv_le
+    (ψ := ψ) (t := 0) (dt := dt) (Mtt := Mtt) hdt hψ1 hψc' hψM'
+  have htj : dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+      = dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 0 := rfl
+  have ht : |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j - deriv ψ 0|
+      ≤ Mtt * dt / 2 := by
+    rw [htj]
+    simpa using ht0
+  have hs := abs_spatial_variable_operator_sub_le_centered
+    (φ := φ) (K := K) (D := D) (dx := dx) (M2 := M2) (M3 := M3)
+    (LK := LK) (LD := LD) hdx hφ hM2 hM3 hj hKdiff hDdiff
+  let A := dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+  let B := fluxDiv dx K (fun i : ℕ => φ ((i : ℝ) * dx)) j
+  let C := diffDiv dx D (fun i : ℕ => φ ((i : ℝ) * dx)) j
+  let A0 := deriv ψ 0
+  let B0 := K j * deriv φ ((j : ℝ) * dx)
+  let C0 := D j * iteratedDeriv 2 φ ((j : ℝ) * dx)
+  have htri : |A + B + C - (A0 + B0 + C0)|
+      ≤ |A - A0| + |B - B0| + |C - C0| := by
+    have heq : A + B + C - (A0 + B0 + C0) = (A - A0) + (B - B0) + (C - C0) := by ring
+    rw [heq]
+    calc
+      |(A - A0) + (B - B0) + (C - C0)|
+          ≤ |(A - A0) + (B - B0)| + |C - C0| := abs_add_le _ _
+      _ ≤ (|A - A0| + |B - B0|) + |C - C0| := by
+        have := abs_add_le (A - A0) (B - B0)
+        linarith
+      _ = |A - A0| + |B - B0| + |C - C0| := by ring
+  have hB : |B - B0| ≤ |K j| * (M3 * dx ^ 2 / 6)
+      + LK * (|φ ((j : ℝ) * dx)|
+          + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2) := by
+    simpa [B, B0] using
+      (abs_fluxDiv_variable_sub_const_deriv_le_centered
+        (φ := φ) (K := K) (dx := dx) (M2 := M2) (M3 := M3) (LK := LK)
+        hdx hφ hM2 hM3 hj hKdiff).trans_eq rfl
+  have hC : |C - C0| ≤ |D j| * (M3 * dx / 3)
+      + LD * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2) := by
+    simpa [C, C0] using
+      (abs_diffDiv_variable_sub_const_second_le_of_smooth
+        (φ := φ) (K := D) (dx := dx) (M2 := M2) (M3 := M3) (LK := LD)
+        hdx hφ hM2 hM3 hj hDdiff)
+  have hsum : |A - A0| + |B - B0| + |C - C0|
+      ≤ Mtt * dt / 2
+        + (|K j| * (M3 * dx ^ 2 / 6)
+          + LK * (|φ ((j : ℝ) * dx)|
+              + (dx * |deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx ^ 2 / 2) / 2)
+          + |D j| * (M3 * dx / 3)
+          + LD * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2)) := by
+    linarith [ht, hB, hC]
+  exact htri.trans hsum
 
 end FVMNew

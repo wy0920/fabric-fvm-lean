@@ -151,6 +151,8 @@ They fall into three groups:
    the variable-coefficient flux residual around `φ(j*dx)`.
    `abs_spatial_variable_operator_sub_le_centered` uses the centered flux
    bound in the combined advection-diffusion spatial residual estimate.
+   `abs_time_plus_spatial_residual_le` combines the time Taylor bound with
+   this spatial residual as a first semidiscrete-residual prototype.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
