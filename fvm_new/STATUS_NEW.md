@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 143 / 698 theorems）
+# Theorem 1 形式化进度盘点（round 145 / 698 theorems）
 
 ## 已闭合的主链
 
@@ -218,3 +218,6 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `alias theorem1_endpoint := theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7`
 提供稳定的最终定理入口名。`hT2k_nn` 不能由 `hT2nn` 推出（部分和为正不推出单项为正），
 因此保留为输入。
+
+`#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
+`[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

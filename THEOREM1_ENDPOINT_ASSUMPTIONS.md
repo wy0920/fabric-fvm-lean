@@ -68,7 +68,7 @@ reading the theorem statement; the binder count was extracted at round 144.)
 ## Status
 
 No `sorry`, no custom `axiom`, `lake build` succeeds (18604 jobs at round 143;
-698 `theorem`s).  `#print axioms` for the main wrapper chain depends only on
-`[propext, Classical.choice, Quot.sound]`.
+698 `theorem`s).  `#print axioms FVMNew.theorem1_endpoint` depends only on
+`[propext, Classical.choice, Quot.sound]` (checked at round 145).
 
 No Lean proof failure or disagreement with the paper has been encountered.
