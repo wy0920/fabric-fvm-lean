@@ -1,5 +1,6 @@
 import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36
 import FVMNew.Theorem1TwoLe
+import FVMNew.Theorem1TwoLeD2ne
 
 /-!
 # Theorem 1 endpoint
@@ -18,5 +19,9 @@ alias theorem1_endpoint :=
 /-- Conditional `M ≥ 2` endpoint: removes `hKCa,hKW,hKD` (93 binders). -/
 alias theorem1_endpoint_of_two_le :=
   theorem1_of_exactFamily_red36_of_two_le
+
+/-- Conditional `M ≥ 2` and `D2 ≠ 0` endpoint: replaces `hD2pos` by nonvanishing (93 binders). -/
+alias theorem1_endpoint_of_two_le_D2_ne_zero :=
+  theorem1_of_exactFamily_red36_of_two_le_D2_ne_zero
 
 end FVMNew

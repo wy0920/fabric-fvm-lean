@@ -15,6 +15,9 @@ State after goal round 31 / endpoint `red36`:
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
 `hKCa,hKW,hKD` by evaluating `hDivD3,hDivW3,hdD4` at `j=1 ∈ Ico 1 M`.
+`FVMNew.theorem1_endpoint_of_two_le_D2_ne_zero` in `FVMNew/Theorem1TwoLeD2ne.lean`
+(also 93 binders) additionally replaces `hD2pos : 0 < D2` by
+`hD2ne : D2 ≠ 0` via the `D2 < 0` sign-flip branch (`CD := -CD, D2 := -D2`).
 
 ## What is still an input
 
@@ -88,9 +91,10 @@ energy theorem.  A complete Theorem 1 still needs:
 
 1. Attack the `M = 1` degenerate branch for `hKCa,hKW,hKD` (the `M ≥ 2`
    branch is now discharged in `theorem1_endpoint_of_two_le`).
-2. Try to remove `hD2pos` by a sign-flip branch on `D2 < 0` (the conclusion
-   contains `D2` only through `hCM2 ... * D2`, which is sign-invariant when
-   `D2 ≠ 0`); the `D2 = 0` case needs a separate argument.
+2. Try to eliminate `hD2ne`/`hD2pos`: the `D2 < 0` sign-flip branch is now
+   formalized in `theorem1_endpoint_of_two_le_D2_ne_zero` (93 binders, replacing
+   `hD2pos` by `hD2ne`).  Only the `D2 = 0` case remains for a further
+   reduction.
 3. Begin the H1–H3 bridge at the level of definitions (sampling of `T,Ca,W`,
    and the exact discrete equations carried by `ExactInteriorData`) rather
    than adding further small hypothesis-reduction wrappers.

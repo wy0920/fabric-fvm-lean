@@ -371,6 +371,7 @@ These points are also stated in `README.md`, Section 4.
 | **由 `heps`+`heps32` 推出 `hc0`**：`0 < eps ≤ c0/32` ⇒ `0<c0`；删去 binder 改局部 `have`；该文件能量缩写为 `Eseq35`；绑定数 90→89 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red35` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed35` | proved |
 | **分支消去 `hCb`**：`S²+D²>0` 时由 `hRb21 0` 与平方非负得 `0≤Cb`；`S²+D²=0` 时 `C1const` 与 `Cb` 无关，以 `Cb:=0` 调用 `red35`；实际绑定数 97→96（修正后口径） | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36` | proved |
 | **条件 `M≥2` 端点消去 `hKCa,hKW,hKD`**：由 `hDivD3,hDivW3,hdD4` 在 `j=1∈Ico 1 M` 处与平方非负推出三者非负，再调用 red36；93 binders | `theorem1_of_exactFamily_red36_of_two_le` | `Theorem1TwoLe` | proved (conditional) |
+| **条件 `M≥2, D2≠0` 端点**：用 `hD2ne : D2≠0` 取代 `hD2pos`；`D2<0` 时翻转 `CD,D2` 为 `-CD,-D2`，由 `hD2b` 乘积不变、`hCM2*D2` 经 `field_simp` 化回原结论；93 binders | `theorem1_of_exactFamily_red36_of_two_le_D2_ne_zero` | `Theorem1TwoLeD2ne` | proved (conditional) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -407,7 +408,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 728 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 729 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

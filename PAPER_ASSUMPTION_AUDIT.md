@@ -169,6 +169,12 @@ nonnegativity gives `0 ≤ KCa,0 ≤ KW,0 ≤ KD`; those three binders are
 removed.  The main endpoint remains `red36` (96 binders) until the `M = 1`
 branch is closed.
 
+Round 32 adds `theorem1_endpoint_of_two_le_D2_ne_zero` (93 binders), which
+replaces `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0`.  For `D2 < 0` it uses the
+sign-flip branch `CD := -CD, D2 := -D2`; `hD2b` is invariant because its
+RHS is the product `CD * D2`, and the conclusion factor `hCM2 * D2` is
+invariant after clearing the denominator with `field_simp [hD2ne]`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

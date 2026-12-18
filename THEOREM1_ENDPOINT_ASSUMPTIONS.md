@@ -34,6 +34,17 @@ by `hM2 : 2 ≤ M` and derives `hKCa,hKW,hKD` from `hDivD3,hDivW3,hdD4`
 evaluated at `j = 1 ∈ Finset.Ico 1 M`.  The main endpoint remains the
 96-binder `red36` endpoint because the `M = 1` branch is still open.
 
+Also in `Theorem1TwoLeD2ne.lean`:
+
+```lean
+FVMNew.theorem1_endpoint_of_two_le_D2_ne_zero
+```
+
+(93 binders) replaces `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0`.
+For `D2 > 0` it invokes the previous conditional endpoint; for `D2 < 0`
+it calls it with `CD := -CD, D2 := -D2` (the `hD2b` product and the
+`hCM2 * D2` factor of the conclusion are sign-invariant).
+
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
