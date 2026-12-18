@@ -2,9 +2,9 @@
 
 See also [PAPER_ASSUMPTION_AUDIT.md](PAPER_ASSUMPTION_AUDIT.md) for the
 comparison against (H1)–(H3) in `JSC261208_NEW.tex` and the
-provenance/priority classification of all 159 binders.
+provenance/priority classification of all 157 binders.
 
-At goal round 144 the most reduced Theorem-1 endpoint is
+At round 146 the most reduced Theorem-1 endpoint is
 
 ```lean
 FVMNew.theorem1_endpoint
@@ -13,12 +13,12 @@ FVMNew.theorem1_endpoint
 defined in `fvm_new/FVMNew/Theorem1Endpoint.lean` as an alias for
 
 ```lean
-FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7
+FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red8
 ```
 
-in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed7.lean`.
+in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed8.lean`.
 
-The theorem statement has **159 explicit hypothesis binders** (counted by the
+The theorem statement has **157 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
 
@@ -31,13 +31,15 @@ hypotheses have been eliminated from this endpoint:
 * `hH2` — derived from `hH2_of_perLayer`.
 * `hTseq` — derived from `hTseq_of_coeff_bounds_rad`.
 * `hvar` — derived from `hvar_of_coeff_time_bounds`.
-* `hT2le` — derived from the pointwise `hT2pw` via `hT2le_of_pointwise_le`.
+* `hT2le` — in `red8` the equality `hT2eq : T2 = Tseq` (i.e. taking
+  `T2 := Tseq`) makes `hT2pw`, `hT2k_nn` and `hT2nn` local, and `hT2le`
+  follows via `hT2le_of_pointwise_le`.
 * also eliminated as derivable/nonnegative: `hM2'`, `hCsum'`, `hD2`, `hTe`,
   `hCvar`, `hH0`, `hCG`, `hK`, `hT1nn`, `hc7`, `hCD`, and many slot
   nonnegativity hypotheses (`hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`,
   `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`).
 
-## What remains (159 binders)
+## What remains (157 binders)
 
 The remaining binders are *inputs* rather than theorem-level estimates.  In
 broad groups they are:
@@ -54,7 +56,7 @@ broad groups they are:
    `hdDw6,hdD06,hdDM6`;
    `hA0,hB0,hAC,hBC,hCG1,hCGt,heps1,hc1,hc2,hc3,hEtaSqN,hG5,hlam5,hCv5,`
    `heps2b,hrho5,hR1b,hR2b,hR3b,hD2b`;
-   `hT2pw,hT2k_nn`; `hqeq1,htR1,hq21,hRb21,hGerr1`;
+   `hqeq1,htR1,hq21,hRb21,hGerr1`;
    `hAT2,hAC2,hAW2,hcap2`.
 4. **hTseq coefficient bounds**: `hCminT,hmuTminT,hepsMinT,hmuCminT,hrhoT,`
    `heps0T,hc0cmacT,hCvT,hmuTlowT,hepslowT,hmuClowT,hWepsT,hradT`.
@@ -64,15 +66,15 @@ broad groups they are:
 6. **Slot / model bounds**: `hKCa,hKW,hKD,hmuT,hmu,hwT,hwC,hwW,hgradT,hgradC,`
    `hgradW,hbnd,hbnd0,hslopeT,hslopeC,hslopeW,hb0,hbM,hSa,hSw`.
 7. **Slot-definition equalities**: `hEdef,hC1def..hC7def,hCEdef,hCSdef,`
-   `hM2def,hKmax0,hKeq,h2layer`.
+   `hM2def,hKmax0,hKeq,h2layer`, plus the `T2` definition choice `hT2eq`.
 
 (The list above is a grouping of the exact signature, not a replacement for
 reading the theorem statement; the binder count was extracted at round 144.)
 
 ## Status
 
-No `sorry`, no custom `axiom`, `lake build` succeeds (18604 jobs at round 143;
-698 `theorem`s).  `#print axioms FVMNew.theorem1_endpoint` depends only on
+No `sorry`, no custom `axiom`, `lake build` succeeds (18606 jobs at round 146;
+699 `theorem`s).  `#print axioms FVMNew.theorem1_endpoint` depends only on
 `[propext, Classical.choice, Quot.sound]` (checked at round 145).
 
 No Lean proof failure or disagreement with the paper has been encountered.

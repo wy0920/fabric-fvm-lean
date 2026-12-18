@@ -52,7 +52,7 @@ paper↔Lean correspondence tables, including every assumption that is kept expl
 ```
 .
 ├── fvm_new/                the Lean 4 package (self-contained)
-│   ├── FVMNew/             698 theorems, 0 sorry, 0 axiom   ← Sections 2–4
+│   ├── FVMNew/             699 theorems, 0 sorry, 0 axiom   ← Sections 2–4
 │   ├── FVM/                23 modules: the small base layer
 │   │                       (grid, discrete operators, parameters) that FVMNew builds on;
 │   │                       vendored here so the repository has no external path dependency
@@ -100,7 +100,7 @@ Build completed successfully (18429 jobs).
 
 (or a number of the same order), and the two greps return nothing.
 Verified on Lean `v4.36.0` / Mathlib `v4.36.0`; the reference run reports
-**698 theorems, 0 `sorry`, 0 `axiom`**.
+**699 theorems, 0 `sorry`, 0 `axiom`**.
 
 To inspect a single result, open `fvm_new/FVMNew/<Module>.lean`; every theorem carries a
 docstring that names the corresponding paper label (e.g. `eq:est_J2`, `lm:Sobolev`(c)).
@@ -181,7 +181,8 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
      `hTseq`, `hvar`, `hT2le`; the remaining inputs are the exact-data family,
      the scheme and the model coefficient/regularity hypotheses.
      The short endpoint name is `FVMNew.theorem1_endpoint`; the explicit
-     remaining-hypothesis inventory is in `THEOREM1_ENDPOINT_ASSUMPTIONS.md`.
+     remaining-hypothesis inventory is in `THEOREM1_ENDPOINT_ASSUMPTIONS.md`
+     and the paper-provenance audit is in `PAPER_ASSUMPTION_AUDIT.md`.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows use the paper's
   `D_node` boundary coefficient. The legacy `Assembly.lean` still contains the earlier
