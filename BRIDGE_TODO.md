@@ -226,6 +226,16 @@ They fall into three groups:
    `kappa=0`, `dTGam=H=0`, and boundary `D_half=D_node≠0`; the original
    `Gam=Gam0` and pre-matched `GamS` assumptions are removed.  FVMNew
    theorem count 862→864, all-Lean 1084→1086; build 18716 jobs; audit `OK`.
+   Round 314 (goal round 8) adds `FVMNew/G1Sampled.lean`:
+   `SampledG2G1Bounds G` collects the remaining explicit bounds
+   (`lam*dTGam≤sigmaMax`, `dt*sigmaMax<h2.Cmin`, `H≥0`, `Ke≥Kmin>0`,
+   `AmaxT dx/2≤Kmin`, `D_half≥Dmin>0`, `AmaxC dx≤Dmin`, boundary
+   `D_node>0`).  `SampledG2G1Bounds.toUniformBounds` constructs
+   `CoupledUniformBounds` using `G.CvT/epsLowT/epsUpperT/AT3/AC3/WW`;
+   `coupledScheme_exists_and_unique_of_sampledG2G1` and
+   `nonempty_numericalSolution_of_sampledG2G1` give conditional old-scheme
+   G1 and `NumericalSolution` on the `SampledG2` interface.  FVMNew
+   theorem count 864→866, all-Lean 1086→1088; build 18718 jobs; audit `OK`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

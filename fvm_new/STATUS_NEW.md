@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 313 / 864 FVMNew theorems / 全 Lean 1086 定理）
+# Theorem 1 形式化进度盘点（round 314 / 866 FVMNew theorems / 全 Lean 1088 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1218,6 +1218,18 @@ FVMNew 定理 860→862，全 Lean 1082→1084；完整构建 18716 jobs；
 `coupledSchemeNew_exists_and_unique_frozenOldCoeffs` 已证明，
 `G1Nonvacuous.lean` 改用它。FVMNew 定理 862→864，全 Lean1084→1086；
 完整构建 18716 jobs；端点审计 `OK`；新定理 axioms 仅标准三公理。
+
+`SampledG2` 接口上的 G1 归约（round 314，新 goal round 8）：
+新增 `FVMNew/G1Sampled.lean`，定义 `SampledG2G1Bounds G` 收集剩余显式
+上界：`lam*dTGam≤sigmaMax` 且 `dt*sigmaMax<h2.Cmin`、`H≥0`、`Ke≥Kmin>0`、
+`AmaxT dx/2≤Kmin`、`D_half≥Dmin>0`、`AmaxC dx≤Dmin`、边界 `D_node>0`。
+`SampledG2G1Bounds.toUniformBounds`（def）用 `G.CvT/epsLowT/epsUpperT/
+AT3/AC3/WW` 构造 `CoupledUniformBounds`；两个新 theorem
+`coupledScheme_exists_and_unique_of_sampledG2G1`、
+`nonempty_numericalSolution_of_sampledG2G1` 直接给出旧格式存在唯一性与
+`NumericalSolution` 非空。FVMNew 定理 864→866，全 Lean 1086→1088；
+完整构建 18718 jobs；端点审计 `OK`；两条新定理 axioms 仅标准三公理。
+`SampledG2G1Bounds` 的剩余字段仍是显式解析输入，并非已从 (H1)–(H3) 推出。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

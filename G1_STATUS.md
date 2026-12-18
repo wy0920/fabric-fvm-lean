@@ -1,4 +1,4 @@
-# G1 status (after goal round 7 / repository round 313)
+# G1 status (after goal round 8 / repository round 314)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -239,3 +239,24 @@ constructed frozen record.  The wrapper
 `coupledSchemeNew_exists_and_unique_frozenOldCoeffs` transfers
 `CoupledUniformBounds` existence/uniqueness directly, and
 `G1Nonvacuous.lean` now uses this stronger wrapper.
+
+## Round 314: G1 bounds interface on top of `SampledG2`
+
+`FVMNew/G1Sampled.lean` connects the G1 uniform bounds to the structured
+sampled interface `SampledG2`.  The structure `SampledG2G1Bounds G`
+collects only the remaining explicit bounds:
+
+* `sigmaMax`, `co.lam*co.dTGam ≤ sigmaMax`, `dt*sigmaMax < G.h2.Cmin`;
+* `H ≥ 0`;
+* `Kmin > 0`, `Kmin ≤ co.Ke`, `AmaxT * dx / 2 ≤ Kmin`;
+* `Dmin > 0`, `Dmin ≤ co.D_half`, `AmaxC * dx ≤ Dmin`;
+* boundary `co.D_node k 0 > 0`, `co.D_node k M > 0`.
+
+`SampledG2G1Bounds.toUniformBounds` constructs `CoupledUniformBounds`
+using `G.CvT`, `G.epsLowT`, `G.epsUpperT`, `G.AT3`, `G.AC3`, and
+`G.WW` for the fields already supplied by `SampledG2`/H2.  The two
+theorem wrappers `coupledScheme_exists_and_unique_of_sampledG2G1` and
+`nonempty_numericalSolution_of_sampledG2G1` then yield conditional
+existence/uniqueness and a `NumericalSolution`.  The remaining fields of
+`SampledG2G1Bounds` are still analytic inputs, not consequences of
+(H1)–(H3) proved here.

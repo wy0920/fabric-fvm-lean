@@ -1,4 +1,4 @@
-# Verification record (goal round 7 / repository round 313)
+# Verification record (goal round 8 / repository round 314)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,19 +12,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 313:
+performs all checks below.  On repository round 314:
 
-* `lake build` completed with `Build completed successfully (18716 jobs)`;
+* `lake build` completed with `Build completed successfully (18718 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The round-312 snapshot was 18716 jobs and all-Lean count 1084.
+The round-313 snapshot was 18716 jobs and all-Lean count 1086.
 
 | check | result |
 |---|---|
-| `lake build` | `Build completed successfully (18716 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 864 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1086 |
+| `lake build` | `Build completed successfully (18718 jobs)` |
+| `FVMNew` theorems (`^theorem\s`) | 866 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1088 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -113,3 +113,11 @@ new theorems `coupledSchemeNew_iff_coupledScheme_frozenOldCoeffs` and
 preconditions `Gam=Gam0` and a pre-matched `GamS`.  The build remains
 18716 jobs and endpoint audit `OK`; theorem counts become
 FVMNew 864 / all-Lean 1086.
+
+Round 314 adds `FVMNew/G1Sampled.lean`: `SampledG2G1Bounds` collects the
+remaining explicit coefficient bounds, `SampledG2G1Bounds.toUniformBounds`
+constructs `CoupledUniformBounds` from `SampledG2`, and the wrappers
+`coupledScheme_exists_and_unique_of_sampledG2G1` and
+`nonempty_numericalSolution_of_sampledG2G1` give conditional G1 results
+on the `SampledG2` interface.  The build reports 18718 jobs and audit
+`OK`; theorem counts become FVMNew 866 / all-Lean 1088.

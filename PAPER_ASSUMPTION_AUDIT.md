@@ -829,6 +829,18 @@ require pre-existing `Gam=Gam0` or a matched `GamS`.  FVMNew theorem count
 862→864, all-Lean 1084→1086; build 18716 jobs; audit `OK`.  This remains
 the degenerate frozen-linearization case only.
 
+Round 314 (goal round 8) adds `FVMNew/G1Sampled.lean`: on the structured
+`SampledG2` interface, `SampledG2G1Bounds` collects the *remaining*
+explicit analytic bounds (`lam*dTGam≤sigmaMax` with
+`dt*sigmaMax<h2.Cmin`, `H≥0`, `Ke≥Kmin>0`, mesh inequalities,
+`D_half≥Dmin>0`, boundary `D_node>0`).  `toUniformBounds` constructs
+`CoupledUniformBounds` using `SampledG2`'s sampled-coefficient bounds
+(`CvT`, `epsLowT`, `epsUpperT`, `AT3`, `AC3`, `WW`); two wrappers yield
+conditional old-scheme existence/uniqueness and `NumericalSolution`
+nonemptiness.  These remaining fields are not yet derived from
+(H1)–(H3).  FVMNew theorem count 864→866, all-Lean 1086→1088; build
+18718 jobs; audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
