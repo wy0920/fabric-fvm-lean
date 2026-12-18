@@ -1,4 +1,4 @@
-# G1 status (after goal round 8 / repository round 314)
+# G1 status (after goal round 9 / repository round 315)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -260,3 +260,12 @@ theorem wrappers `coupledScheme_exists_and_unique_of_sampledG2G1` and
 existence/uniqueness and a `NumericalSolution`.  The remaining fields of
 `SampledG2G1Bounds` are still analytic inputs, not consequences of
 (H1)–(H3) proved here.
+
+Round 315 adds
+`coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen`: for the
+frozen-linearization case (`co.dTGam=0`, `co.H=0`, `nc.kappa=0`,
+boundary `D_half=D_node≠0`), the `SampledG2` interface plus
+`SampledG2G1Bounds` gives existence and node-wise uniqueness directly
+for `CoupledSchemeNew`.  It composes `SampledG2G1Bounds.toUniformBounds`
+with the strengthened `frozenOldCoeffs` bridge; it is still the frozen
+special case, not general `CoupledSchemeNew` G1.

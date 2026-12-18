@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 8 (repository round 314) / endpoint `red36`:
+State after goal round 9 (repository round 315) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18718 jobs), 866 `FVMNew` `theorem`s and 1088
+- `lake build` succeeds (18718 jobs), 867 `FVMNew` `theorem`s and 1089
   all-Lean theorems, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
@@ -400,6 +400,12 @@ Round 314 (new goal round 8) adds `FVMNew/G1Sampled.lean`:
 `nonempty_numericalSolution_of_sampledG2G1` yield conditional old-scheme
 G1 results on the `SampledG2` interface.  FVMNew theorem count 864→866,
 all-Lean 1086→1088; full build 18718 jobs; audit `OK`.
+Round 315 (new goal round 9) adds
+`coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen`, composing
+`SampledG2G1Bounds` with the strengthened frozen bridge to yield
+conditional `CoupledSchemeNew` existence/uniqueness on the `SampledG2`
+interface in the frozen-linearization case.  FVMNew theorem count
+866→867, all-Lean 1088→1089; full build 18718 jobs; audit `OK`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

@@ -1,4 +1,5 @@
 import FVMNew.BridgeG2
+import FVMNew.G1NewBridge
 import FVM.Model.G1Uniform
 
 /-!
@@ -134,5 +135,32 @@ theorem nonempty_numericalSolution_of_sampledG2G1
     (B : SampledG2G1Bounds G) :
     Nonempty (NumericalSolution p M N Mr dx dt dr co T0 Ca0 W0) :=
   nonempty_numericalSolution_of_uniform_bounds hMr hdr B.toUniformBounds
+
+/-- Frozen-linearization `CoupledSchemeNew` existence/uniqueness directly
+from the `SampledG2` interface and the remaining G1 bounds. -/
+theorem coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    {nc : NewCoeffs M N} {CminT epsMinT vW AmaxT AmaxC : ℝ}
+    {G : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC}
+    {T0 Ca0 W0 : Grid} (B : SampledG2G1Bounds G)
+    (hdT : ∀ k j, co.dTGam k j = 0)
+    (hH : ∀ k j, co.H k j = 0)
+    (hKappa : ∀ k j, nc.kappa k j = 0)
+    (hD0eq : ∀ k, co.D_half k 0 = co.D_node k 0)
+    (hDMeq : ∀ k, co.D_half k (M - 1) = co.D_node k M)
+    (hD0ne : ∀ k, co.D_node k 0 ≠ 0)
+    (hDMne : ∀ k, co.D_node k M ≠ 0) :
+    (∃ T Ca W, CoupledSchemeNew p M N dx dt co nc T Ca W ∧
+        CoupledInitial M T Ca W T0 Ca0 W0) ∧
+      ∀ T1 Ca1 W1 T2 Ca2 W2,
+        CoupledSchemeNew p M N dx dt co nc T1 Ca1 W1 →
+        CoupledSchemeNew p M N dx dt co nc T2 Ca2 W2 →
+        CoupledInitial M T1 Ca1 W1 T0 Ca0 W0 →
+        CoupledInitial M T2 Ca2 W2 T0 Ca0 W0 →
+        ∀ k, k ≤ N → ∀ j, j ≤ M →
+          T1 k j = T2 k j ∧ Ca1 k j = Ca2 k j ∧ W1 k j = W2 k j :=
+  coupledSchemeNew_exists_and_unique_frozenOldCoeffs
+    (T0 := T0) (Ca0 := Ca0) (W0 := W0) B.toUniformBounds
+    hdT hH hKappa hD0eq hDMeq hD0ne hDMne
 
 end FVMNew

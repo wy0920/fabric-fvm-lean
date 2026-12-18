@@ -841,6 +841,13 @@ nonemptiness.  These remaining fields are not yet derived from
 (H1)–(H3).  FVMNew theorem count 864→866, all-Lean 1086→1088; build
 18718 jobs; audit `OK`.
 
+Round 315 (goal round 9) adds
+`coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen`: composition
+of `SampledG2G1Bounds` with the frozen-linearization bridge gives
+conditional `CoupledSchemeNew` existence/uniqueness on the `SampledG2`
+interface in that special case.  FVMNew theorem count 866→867, all-Lean
+1088→1089; build 18718 jobs; audit `OK`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

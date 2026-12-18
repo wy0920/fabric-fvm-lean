@@ -236,6 +236,11 @@ They fall into three groups:
    `nonempty_numericalSolution_of_sampledG2G1` give conditional old-scheme
    G1 and `NumericalSolution` on the `SampledG2` interface.  FVMNew
    theorem count 864→866, all-Lean 1086→1088; build 18718 jobs; audit `OK`.
+   Round 315 (goal round 9) adds
+   `coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen`: the
+   `SampledG2` G1 bounds composed with the frozen-linearization bridge
+   yield conditional `CoupledSchemeNew` existence/uniqueness in that
+   special case.  FVMNew theorem count 866→867, all-Lean 1088→1089.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

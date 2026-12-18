@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 314 / 866 FVMNew theorems / 全 Lean 1088 定理）
+# Theorem 1 形式化进度盘点（round 315 / 867 FVMNew theorems / 全 Lean 1089 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1230,6 +1230,15 @@ AT3/AC3/WW` 构造 `CoupledUniformBounds`；两个新 theorem
 `NumericalSolution` 非空。FVMNew 定理 864→866，全 Lean 1086→1088；
 完整构建 18718 jobs；端点审计 `OK`；两条新定理 axioms 仅标准三公理。
 `SampledG2G1Bounds` 的剩余字段仍是显式解析输入，并非已从 (H1)–(H3) 推出。
+
+`SampledG2` 上的冻结 `CoupledSchemeNew` 包装（round 315，新 goal round 9）：
+在 `G1Sampled.lean` 新增
+`coupledSchemeNew_exists_and_unique_of_sampledG2G1_frozen`，把
+`SampledG2` + `SampledG2G1Bounds` 与 `frozenOldCoeffs` 桥接组合，在
+`dTGam=H=0`、`nc.kappa=0`、边界 `D_half=D_node≠0` 下直接得到
+`CoupledSchemeNew` 的条件存在与逐节点唯一性。FVMNew 定理 866→867，
+全 Lean 1088→1089；完整构建 18718 jobs；端点审计 `OK`；新定理 axioms
+仅标准三公理。该结果仍是冻结线性化特例。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
