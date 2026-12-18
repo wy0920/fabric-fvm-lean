@@ -270,4 +270,25 @@ theorem radialScheme_exists_and_unique {p : Params} {Mr : ℕ} {dr dt : ℝ}
     exact radialScheme_unique_on (p := p) (Mr := Mr) (dr := dr) (dt := dt)
       hMr hdf hdr hdt hC hC'
 
+/-- The radial part of `NumericalSolution` is now discharged by
+`radialScheme_exists`.  Hence existence of a numerical solution reduces to
+the existence of a coupled T/Ca/W scheme with the corresponding initial data. -/
+theorem nonempty_numericalSolution_of_coupled {p : Params} {M N Mr : ℕ}
+    {dx dt dr : ℝ} {co : DiscCoeffs M N} {T0 Ca0 W0 : ℕ → ℝ}
+    {T Ca W : ℕ → ℕ → ℝ}
+    (hMr : 1 ≤ Mr) (hdf : 0 < p.df) (hdr : 0 < dr) (hdt : 0 < dt)
+    (hcoupled : CoupledScheme p M N dx dt co T Ca W)
+    (hinitial : CoupledInitial M T Ca W T0 Ca0 W0) :
+    Nonempty (NumericalSolution p M N Mr dx dt dr co T0 Ca0 W0) := by
+  obtain ⟨C, hC⟩ := radialScheme_exists (p := p) (Mr := Mr) (dr := dr) (dt := dt)
+    hMr hdf hdr hdt
+  exact ⟨{
+    T := T
+    Ca := Ca
+    W := W
+    C := C
+    radial := hC
+    coupled := hcoupled
+    initial := hinitial }⟩
+
 end FVM

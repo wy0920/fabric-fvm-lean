@@ -703,6 +703,11 @@ zero-step theorem, hence surjectivity and the general existence theorem
 `radialScheme_exists`, combined with uniqueness in
 `radialScheme_exists_and_unique` (all-Lean count 1037; full build 18704 jobs).
 
+Round 151 adds `nonempty_numericalSolution_of_coupled`: given a
+`CoupledScheme` solution and matching `CoupledInitial`, the radial component
+of `NumericalSolution` is discharged by `radialScheme_exists`.  The
+coupled T/Ca/W existence is still open.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

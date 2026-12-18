@@ -136,6 +136,11 @@ They fall into three groups:
    `radialScheme_exists` and `radialScheme_exists_and_unique` (nodes
    `0..Mr`, under `p.df>0, dr>0, dt>0, Mr≥1`).
    The **coupled T/Ca/W system G1 and the threshold `Δt_sol` remain open**.
+   Round 151 adds `nonempty_numericalSolution_of_coupled`: any coupled
+   solution with its initial data, together with radial existence
+   (`p.df>0, dr>0, dt>0, Mr≥1`), yields a `NumericalSolution`; the radial
+   component is therefore discharged and only the coupled scheme exists
+   as a remaining part of G1.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in
