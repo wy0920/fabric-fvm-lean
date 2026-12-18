@@ -532,6 +532,11 @@ pointwise variable-flux bound
 `abs_fluxDiv_variable_sub_const_deriv_le_pointwise`, replacing the average
 by its explicit sample triangle bound.
 
+Round 106 adds `abs_spatial_variable_operator_sub_le`: the combined
+variable-coefficient advection + diffusion residual against
+`K_j*φ' + D_j*φ''` bounded by four explicit terms (two Taylor errors and
+two coefficient-variation terms).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

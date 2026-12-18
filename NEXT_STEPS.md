@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 105 / endpoint `red36`:
+State after goal round 106 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18702 jobs), 820 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18702 jobs), 821 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -195,6 +195,9 @@ Round 104 re-runs the nine-endpoint audit after the variable-coefficient
 bridges (818 theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
 Round 105 adds `abs_avg_le` and the pointwise variable-flux bound
 `abs_fluxDiv_variable_sub_const_deriv_le_pointwise`.
+Round 106 adds `abs_spatial_variable_operator_sub_le`: combined
+variable-coefficient advection + diffusion residual bound against
+`K_j*φ' + D_j*φ''`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

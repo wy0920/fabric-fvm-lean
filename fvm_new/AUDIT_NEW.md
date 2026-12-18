@@ -442,6 +442,7 @@ These points are also stated in `README.md`, Section 4.
 | **变系数 fluxDiv 分解**：`fluxDiv_variable_eq`（`K_j*DeltaX + (ΔK)*avg v(j-1)/dx`） | 同名定理 | `BridgeOperators` | proved |
 | **变系数 fluxDiv Taylor 界**：`abs_fluxDiv_variable_sub_const_deriv_le` | 同名定理 | `BridgeOperators` | proved |
 | **平均项三角界**：`abs_avg_le`；**逐点变系数 flux 界**：`..._deriv_le_pointwise` | 两个定理 | `BridgeOperators` | proved |
+| **空间变系数联合残差界**：`abs_spatial_variable_operator_sub_le`（对流+扩散四项和） | 同名定理 | `BridgeOperators` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -478,7 +479,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 820 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 821 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
