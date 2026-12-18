@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 185 / 758 theorems）
+# Theorem 1 形式化进度盘点（round 186 / 760 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -434,6 +434,12 @@ H2 时间 Lipschitz 采样（round 183，新 goal round 41）：
   采样值 ∈ `Ω_W`、全局时间界 `(k+1)dt≤Te`、空间界成立，则得
   `hδW1`（取 `vW := h2.LDw * h2.LW`）。
 这两条仍以 `co` 与采样值对齐（G2）为前提，尚未从主端点 binder 删除。
+
+更多条件性 E 桥接（round 186，新 goal round 44）：
+`BridgeDischarge.lean` 新增 `H2.hCvT_of_sampled_Cv`（`co.Cv=sampledCv`,
+`CminT=h2.Cmin`, `Wtot` 采样在 `[0,WtotTop]` ⇒ `hCvT`）与
+`H2.hepslowT_of_sampled_eps`（`co.eps=sampledEps`,
+`epsMinT=FVM.epsMin p R`, 采样 `Wtilde≤W_max+δ` ⇒ `hepslowT`）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

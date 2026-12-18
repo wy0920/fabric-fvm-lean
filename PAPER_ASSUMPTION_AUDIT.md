@@ -228,6 +228,12 @@ Round 43 adds first conditional discharges in `FVMNew/BridgeDischarge.lean`:
 global horizon bound `(k+1)dt ≤ Te` and spatial bounds.  Both still assume
 the G2 identification `co = sampled …`, so no binder has been removed yet.
 
+Round 44 adds two more conditional discharges in the same file:
+`H2.hCvT_of_sampled_Cv` (from `co.Cv = sampledCv`, `CminT = h2.Cmin`, and
+`Wtot` samples in `[0,WtotTop]`) and `H2.hepslowT_of_sampled_eps`
+(from `co.eps = sampledEps`, `epsMinT = FVM.epsMin p R`, and sampled
+`Wtilde ≤ W_max + δ`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -72,4 +72,35 @@ theorem H2.hδW1_of_sampled_Dw {p : Params} {R : PhysRange}
     _ ≤ h2.LDw * (h2.LW * dt) := mul_le_mul_of_nonneg_left hstep' h2.LDw_nonneg
     _ = dt * (h2.LDw * h2.LW) := by ring
 
+/-- `hCvT`-style lower bound (`CminT ≤ co.Cv k j`) from the sampled `Cv`
+identification.  Here `CminT` is identified with `h2.Cmin`. -/
+theorem H2.hCvT_of_sampled_Cv {p : Params} {R : PhysRange}
+    {Wtot Wtilde : ℝ → ℝ → ℝ} (h2 : FVM.H2 p R Wtot Wtilde)
+    {M N : ℕ} {co : DiscCoeffs M N} {dx dt CminT : ℝ}
+    (hcoCv : co.Cv = sampledCv p Wtot dx dt) (hCminT : CminT = h2.Cmin)
+    (hW : ∀ k j, 0 ≤ sample2 Wtot dx dt k j ∧ sample2 Wtot dx dt k j ≤ h2.WtotTop) :
+    ∀ k j, CminT ≤ co.Cv k j := by
+  intro k j
+  subst hCminT
+  have hcv := congrFun (congrFun hcoCv k) j
+  rw [hcv]
+  simp only [sampledCv]
+  exact H2.sample_Cv_ge h2 (hW k j).1 (hW k j).2
+
+/-- `hepslowT`-style lower bound (`epsMinT ≤ co.eps k j`) from the sampled
+`eps` identification, with `epsMinT := FVM.epsMin p R`. -/
+theorem H2.hepslowT_of_sampled_eps {p : Params} {R : PhysRange}
+    {Wtot Wtilde : ℝ → ℝ → ℝ} (h2 : FVM.H2 p R Wtot Wtilde)
+    {M N : ℕ} {co : DiscCoeffs M N} {dx dt epsMinT : ℝ}
+    (hcoEps : co.eps = sampledEps p Wtilde dx dt)
+    (hepsMinT : epsMinT = FVM.epsMin p R)
+    (hWle : ∀ k j, sample2 Wtilde dx dt k j ≤ R.W_max + FVM.delta R) :
+    ∀ k j, epsMinT ≤ co.eps k j := by
+  intro k j
+  subst hepsMinT
+  have heq := congrFun (congrFun hcoEps k) j
+  rw [heq]
+  simp only [sampledEps]
+  exact H2.sample_eps_ge h2 (hWle k j)
+
 end FVMNew
