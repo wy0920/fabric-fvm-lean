@@ -25,8 +25,15 @@ open FVM
 noncomputable def sample2 (u : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
   fun k j => u (j * dx) (k * dt)
 
+/-- Sample a one-dimensional continuous coefficient (e.g. `p.Cv`) at the nodes. -/
+noncomputable def sample1 (f : ℝ → ℝ) (dx : ℝ) : ℕ → ℝ :=
+  fun j => f (j * dx)
+
 @[simp] theorem sample2_apply (u : ℝ → ℝ → ℝ) (dx dt : ℝ) (k j : ℕ) :
     sample2 u dx dt k j = u (j * dx) (k * dt) := rfl
+
+@[simp] theorem sample1_apply (f : ℝ → ℝ) (dx : ℝ) (j : ℕ) :
+    sample1 f dx j = f (j * dx) := rfl
 
 /-- Difference of two sampled arrays is the sampling of the pointwise difference. -/
 theorem sub2_sample2 (u v : ℝ → ℝ → ℝ) (dx dt : ℝ) (k j : ℕ) :
@@ -61,5 +68,28 @@ theorem H1.sample_Wtilde_mem {p : Params} {R : PhysRange} {T Ca Wtilde : ℝ →
     (ht0 : 0 ≤ (k : ℝ) * dt) (htL : (k : ℝ) * dt ≤ p.Te) :
     R.W_min ≤ sample2 Wtilde dx dt k j ∧ sample2 Wtilde dx dt k j ≤ R.W_max :=
   h1.Wtilde_mem (j * dx) (k * dt) hx0 hxL ht0 htL
+
+/-- H2 lower bound for the sampled `C_v(Wtot)` array. -/
+theorem H2.sample_Cv_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hw0 : 0 ≤ sample2 Wtot dx dt k j)
+    (hwTop : sample2 Wtot dx dt k j ≤ h2.WtotTop) :
+    h2.Cmin ≤ p.Cv (sample2 Wtot dx dt k j) :=
+  h2.Cv_ge (sample2 Wtot dx dt k j) hw0 hwTop
+
+/-- H2 lower bound for the sampled `K_e(Wtot)` array. -/
+theorem H2.sample_Ke_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hw0 : 0 ≤ sample2 Wtot dx dt k j)
+    (hwTop : sample2 Wtot dx dt k j ≤ h2.WtotTop) :
+    h2.Kmin ≤ p.Ke (sample2 Wtot dx dt k j) :=
+  h2.Ke_ge (sample2 Wtot dx dt k j) hw0 hwTop
+
+/-- H2 lower bound for the sampled `D_w(Wtilde)` array. -/
+theorem H2.sample_Dw_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hW : sample2 Wtilde dx dt k j ∈ FVM.OmegaW R) :
+    h2.Dwmin ≤ p.Dw (sample2 Wtilde dx dt k j) :=
+  h2.Dw_ge (sample2 Wtilde dx dt k j) hW
 
 end FVMNew

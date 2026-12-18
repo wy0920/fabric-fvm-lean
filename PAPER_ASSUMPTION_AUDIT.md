@@ -185,6 +185,12 @@ sub2/dtDiff identities and transfers the pointwise H1 bounds for `T`, `Ca`,
 and `Wtilde` to sampled arrays (`FVM.H1.sample_T_mem` etc.).  The file is
 not yet connected to the endpoint's 96 inputs.
 
+Round 35 extends the sampling bridge with H2 lower bounds:
+`H2.sample_Cv_ge`, `H2.sample_Ke_ge`, `H2.sample_Dw_ge` transfer
+`Cmin ≤ p.Cv(Wtot)`, `Kmin ≤ p.Ke(Wtot)` and
+`Dwmin ≤ p.Dw(Wtilde)` to sampled arrays (with the corresponding
+membership/range hypotheses on the sampled `Wtot`/`Wtilde`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

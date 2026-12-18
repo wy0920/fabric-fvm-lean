@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 176 / 735 theorems）
+# Theorem 1 形式化进度盘点（round 177 / 738 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -389,6 +389,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `sub2_sample2`、`dtDiff_sample2` 以及
 `FVM.H1.sample_T_mem / sample_Ca_mem / sample_Wtilde_mem`（把 H1 的点态界
 转移到采样数组）。该文件尚未接入 `Theorem1Endpoint` 的 96 个输入。
+
+桥接采样接口加入 H2 系数下界（round 177，新 goal round 35）：
+`BridgeSampling.lean` 新增 `sample1`（一维采样）以及
+`H2.sample_Cv_ge / sample_Ke_ge / sample_Dw_ge`：在 `Wtot` 采样值位于
+`[0,WtotTop]`（或 `Wtilde` 采样值属于 `Ω_W`）时，把 H2 的系数下界转移到
+`p.Cv(Wtot)`, `p.Ke(Wtot)`, `p.Dw(Wtilde)` 的采样数组上。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
