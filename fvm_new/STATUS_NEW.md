@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 141 / 697 theorems）
+# Theorem 1 形式化进度盘点（round 142 / 698 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **697** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **698** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -210,3 +210,6 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 再消去 `hCD`（round 141）：`FVMNew/...VarRed6.lean` 的 `..._var_red6` 由
 `hD2b 0` 的左端非负（`l2sq_nonneg`、派生 `hK1s0..hK3s0`、`epsScale5≥0`）与
 `D2>0` 推出 `0≤CD`。
+
+再消去 `hT1nn`（round 142）：`FVMNew/...VarRed7.lean` 的 `..._var_red7` 由
+`Tseq_nonneg` 与 `hEta6` 推出 `∀k,0≤Tseq ... k`。

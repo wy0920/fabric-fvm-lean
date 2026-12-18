@@ -334,6 +334,7 @@ These points are also stated in `README.md`, Section 4.
 | **再消去 12 个非负性假设**：从 `hAT3/hAC3/hdA4/hdB4/hmuT/hmu/hlam5/hdKe6/hdD6/hdDw6/hdD06/hdDM6` 在 `k=0`（或 0 点）处推出 `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s` 非负 | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red4` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed4` | proved |
 | **再消去 `hc7`**：由 `hJ7b 0` 与 `dx²+dt>0` 推出 `0≤c7` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red5` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed5` | proved |
 | **再消去 `hCD`**：由 `hD2b 0` 的左端非负（`l2sq_nonneg`、`hK1s0..`、`epsScale5≥0` 等）与 `D2>0` 推出 `0≤CD` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red6` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed6` | proved |
+| **再消去 `hT1nn`**：由 `Tseq_nonneg` 与 `hEta6` 推出 `∀k,0≤Tseq ... k` | `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red7` | `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed7` | proved |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
 | Summed dissipation bound `c₀ΔtΣ𝓣 ≤ ΔtΣ(J₁+⋯+J₇)` from storage lower bound and summed master inequality | `summed_dissipation_le_Jsum` | `DissipationLink` | proved |
@@ -369,7 +370,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 697 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 698 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,
