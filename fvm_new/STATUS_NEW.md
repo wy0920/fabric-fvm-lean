@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 138 / 694 theorems）
+# Theorem 1 形式化进度盘点（round 139 / 695 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **694** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **695** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -199,3 +199,7 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 的 `..._var_red3` 不再假设 `hST,hSC,hSW,hSB0,hSBM,hSa_nn,hSw_nn`；
 它们在 `k=0≤l` 处由 `hslopeT/hslopeC/hslopeW/hb0/hbM/hSa/hSw` 与
 平方（或 `slopeSq`）非负性推出。
+
+再消去 12 个非负性假设（round 139）：`FVMNew/...VarRed4.lean` 的 `..._var_red4`
+不再假设 `hAmaxT,hAmaxC,hKA,hKB,hcTm,hcC,hcT,hK1s..hK5s`；它们由
+`hAT3/hAC3/hdA4/hdB4/hmuT/hmu/hlam5/hdKe6/hdD6/hdDw6/hdD06/hdDM6` 在 0 点取值推出。
