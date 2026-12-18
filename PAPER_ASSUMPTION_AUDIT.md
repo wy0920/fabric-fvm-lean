@@ -588,6 +588,11 @@ Round 121 adds `divX_eq_dxDiff_pred` (`divX dx v j = dxDiff dx v (j-1)`
 for `j ≥ 1`) and `abs_divX_sample_sub_deriv_le`: for `C²` `κ` with
 `|κ''| ≤ M2`, `|divX(sample κ) j − κ'((j-1)dx)| ≤ M2*dx/2`.
 
+Round 122 adds `abs_divX_sample_le`
+(`|divX(sample κ) j| ≤ |κ'((j-1)dx)| + M2*dx/2`) and
+`abs_fluxDiv_variable_sample_sub_const_deriv_le`, the sampled-smooth-
+coefficient derivative form of the variable flux estimate.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

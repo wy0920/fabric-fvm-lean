@@ -93,6 +93,30 @@ theorem abs_divX_sample_sub_deriv_le
     _ = M2 * dx / 2 := by
       field_simp [ne_of_gt hdx]
 
+/-- Absolute bound on a sampled coefficient's `divX` via its derivative and
+the one-sided Taylor error `M2*dx/2`. -/
+theorem abs_divX_sample_le
+    {κ : ℝ → ℝ} {dx M2 : ℝ} (hdx : 0 < dx)
+    (hκ : ContDiff ℝ 2 κ)
+    (hM2 : ∀ y, |iteratedDeriv 2 κ y| ≤ M2)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j|
+      ≤ |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2 := by
+  have h := abs_divX_sample_sub_deriv_le (κ := κ) (dx := dx) (M2 := M2) hdx hκ hM2 hj
+  have heq : divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j
+      = (divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j
+          - deriv κ (((j - 1 : ℕ) : ℝ) * dx)) + deriv κ (((j - 1 : ℕ) : ℝ) * dx) := by ring
+  rw [heq]
+  calc
+    |(divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j
+        - deriv κ (((j - 1 : ℕ) : ℝ) * dx))
+        + deriv κ (((j - 1 : ℕ) : ℝ) * dx)|
+        ≤ |divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j
+            - deriv κ (((j - 1 : ℕ) : ℝ) * dx)|
+          + |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| := abs_add_le _ _
+    _ ≤ M2 * dx / 2 + |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| := by linarith [h]
+    _ = |deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2 * dx / 2 := by ring
+
 /-- `DeltaX` is the average of the forward differences at `j` and `j-1`
 (for `j ≥ 1`). -/
 theorem DeltaX_eq_dxDiff_add {dx : ℝ} (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
@@ -426,6 +450,33 @@ theorem abs_fluxDiv_variable_sub_const_deriv_le_divX
   dsimp [v] at htri h1 h2 ⊢
   rw [h2] at htri
   exact le_trans htri (add_le_add h1 le_rfl)
+
+/-- Variable-coefficient flux estimate with a sampled smooth coefficient `κ`:
+the coefficient-variation term is written with `κ'((j-1)dx)` plus its
+`M2*dx/2` Taylor error. -/
+theorem abs_fluxDiv_variable_sample_sub_const_deriv_le
+    {φ κ : ℝ → ℝ} {dx M2κ M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    (hκ : ContDiff ℝ 2 κ)
+    (hM2κ : ∀ y, |iteratedDeriv 2 κ y| ≤ M2κ)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+        (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)|
+      ≤ |κ ((j : ℝ) * dx)| * (M3 * dx ^ 2 / 6)
+        + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+          * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2) := by
+  have h := abs_fluxDiv_variable_sub_const_deriv_le_divX
+    (φ := φ) (K := fun i : ℕ => κ ((i : ℝ) * dx)) (dx := dx) (M3 := M3)
+    hdx hφ hM3 hj
+  have hK := abs_divX_sample_le (κ := κ) (dx := dx) (M2 := M2κ) hdx hκ hM2κ hj
+  have hmul : |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+        * |divX dx (fun i : ℕ => κ ((i : ℝ) * dx)) j|
+      ≤ |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+        * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2) :=
+    mul_le_mul_of_nonneg_left hK (abs_nonneg _)
+  linarith [h, hmul]
 
 theorem abs_avg_le (v : Grid) (j : ℕ) :
     |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by

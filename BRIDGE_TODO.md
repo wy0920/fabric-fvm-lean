@@ -171,6 +171,9 @@ They fall into three groups:
    `divX_eq_dxDiff_pred` and `abs_divX_sample_sub_deriv_le` identify
    `divX` with `dxDiff` at `j-1` and bound the sampled coefficient
    derivative error by `M2*dx/2`.
+   `abs_divX_sample_le` and `abs_fluxDiv_variable_sample_sub_const_deriv_le`
+   substitute this into the variable flux estimate, giving its
+   coefficient-derivative form.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
