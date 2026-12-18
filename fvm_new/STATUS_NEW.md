@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 202 / 772 theorems）
+# Theorem 1 形式化进度盘点（round 203 / 775 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -531,6 +531,11 @@ D2ne family 端点删除 `hD2ne` binder，负分支以 `{hG2F with hD2nz := …}
 端点审计脚本扩展（round 202，新 goal round 60）：
 `scripts/verify_endpoints.ps1` 新增自动 `#print axioms` 检查（7 个 alias），
 确认全部仅依赖 `[propext, Classical.choice, Quot.sound]`；运行通过。
+
+SampledG2Family 放电引理命名化（round 203，新 goal round 61）：
+`BridgeG2Family.lean` 新增 `SampledG2Family.hCv5`, `.heps2b`, `.hrho5`
+三条可复用引理（由 family 的采样识别与 `hc1/hc2/hc3` 推出零差界）；
+定理总数 772→775。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

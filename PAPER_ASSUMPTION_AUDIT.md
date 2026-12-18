@@ -326,6 +326,10 @@ Round 60 extends `scripts/verify_endpoints.ps1` with an automated
 `#print axioms` check for all seven endpoint aliases; all report
 `[propext, Classical.choice, Quot.sound]`.
 
+Round 61 factors the three zero-difference discharges into reusable named
+lemmas `SampledG2Family.hCv5`, `SampledG2Family.heps2b`,
+`SampledG2Family.hrho5` (theorem count 772→775).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

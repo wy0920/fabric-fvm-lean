@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 60 / endpoint `red36`:
+State after goal round 61 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18682 jobs), 772 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18682 jobs), 775 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -86,6 +86,8 @@ Round 59 adds `BRIDGE_TODO.md`, the concrete missing-piece list for a true
 end-to-end proof; the structured-interface frontier is saturated.
 Round 60 extends `scripts/verify_endpoints.ps1` with automated
 `#print axioms` checks for all seven endpoint aliases.
+Round 61 factors the three zero-difference family discharges into named
+`SampledG2Family.hCv5`, `.heps2b`, `.hrho5` lemmas (theorem count 772→775).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
