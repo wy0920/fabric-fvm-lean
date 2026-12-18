@@ -33,10 +33,9 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
     (hdD06 : ∀ k, (dDnCa (hfam k) 0 - dDCa (hfam k) 0) ^ 2 ≤ K4s)
     (hdDM6 : ∀ k, (dDnCa (hfam k) M - dDCa (hfam k) (M - 1)) ^ 2 ≤ K5s)
     (hrad : ∀ k ≤ l, (fun k => 2 / p.Rf ^ 2 * dtEtaSq k) k ≤ tq k + tR k)
-    (hdx : 0 < dx) (hdt : 0 < dt) (hM : 1 ≤ M)
+    (hM : 1 ≤ M)
     (hc01 : c0 ≤ 1) (heps : 0 < eps)
     (heps32 : eps ≤ c0 / 32)
-    (hTe_succ : ((l : ℝ) + 1) * dt ≤ Te)
     (hsmall : (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * dt ≤ 1 / 4)
     (hdA4 : ∀ k, ∀ j ∈ Finset.range M, (dAT (hfam k) j) ^ 2 ≤ KA)
     (hdB4 : ∀ k, ∀ j ∈ Finset.range M, (dBCa (hfam k) j) ^ 2 ≤ KB)
@@ -151,6 +150,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
                 (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
           + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT))))))
               * (∑ k ∈ Finset.range m, ((Eseq35 M dx Tex T Caex Ca Wex W etaSq) (k + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) k)))
+    (hTe_succ : ((l : ℝ) + 1) * dt ≤ Te)
     (hG2 : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC)
     :
     Hglob p dx co nc Tex T Caex Ca Wex W (l + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) (l + 1)
@@ -159,6 +159,8 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
             (fun i => dtDiff dt (sub2 Caex Ca) i)
             (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
       ≤ 4 * (hCM2 D2 dt Te (C1const p.Rf Cb S D n1 n2) (C4K eps cTm cC KA KB KD KW ST SC Sa Sw) (C5K CD D2) (C6K eps dx cTm cC K1s K2s K3s K4s K5s ST SC SW SB0 SBM Te dt) (C7const c7 Te dx dt)) * Real.exp (8 * (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * Te) * D2 := by
+  have hdx : 0 < dx := hG2.hdx
+  have hdt : 0 < dt := hG2.hdt
   have hCminT : 0 ≤ CminT := by rw [hG2.hCminT]; exact hG2.h2.Cmin_pos.le
   have hepsMinT : 0 ≤ epsMinT := by rw [hG2.hepsMinT]; exact hG2.h2.epsmin_pos.le
   have hCvT := SampledG2.CvT hG2

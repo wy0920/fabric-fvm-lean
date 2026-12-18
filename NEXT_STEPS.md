@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 48 / endpoint `red36`:
+State after goal round 49 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -55,6 +55,9 @@ to **90 explicit binders**.
 Round 48 extends `SampledG2` (now 20 fields) with `co.epsH`/`co.u` sampling
 identifications and `AmaxT/AmaxC` equalities, derives `hAT3, hAC3`, and
 reduces the conditional endpoint to **88 explicit binders**.
+Round 49 adds `hdx, hdt` to `SampledG2` (22 fields), removes those two
+binders and reduces the conditional endpoint to **86 explicit binders**
+(`hTe_succ` remains because its `Te` is unrelated to `p.Te`).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

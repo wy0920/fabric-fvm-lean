@@ -260,6 +260,12 @@ Round 48 extends `SampledG2` with `hcoEpsH : co.epsH = sampledEps`,
 `H2.sample_u_bound` and `p.hCva`.  The sampled-G2 conditional endpoint now has
 **88 explicit binders** (the structure has 20 fields).
 
+Round 49 adds `hdx : 0 < dx` and `hdt : 0 < dt` as `SampledG2` fields (now
+22 fields), removes the corresponding two binders from the conditional
+endpoint and reads them from `hG2`.  (`hTe_succ` cannot be derived: its `Te`
+is an independent parameter, not `p.Te`.)  The sampled-G2 conditional endpoint
+now has **86 explicit binders**.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
