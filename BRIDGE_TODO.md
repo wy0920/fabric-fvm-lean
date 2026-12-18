@@ -112,6 +112,8 @@ They fall into three groups:
    `BridgeTaylor2.abs_centralSecondDiff_sub_iteratedDeriv_two_le` gives the
    second-order Taylor remainder `±M3*dx/3`, with the `diffDiv` sampled-grid
    corollary `abs_diffDiv_one_sample_second_deriv_le`.
+   `BridgeOperators.lean` adds the elementary identities `divX_const`,
+   `DeltaX_eq_dxDiff_add`, and `fluxDiv_const`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

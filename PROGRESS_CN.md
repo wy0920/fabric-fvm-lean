@@ -8,8 +8,8 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 
 | 项目 | 当前值 |
 |---|---|
-| `lake build` | 成功（18700 jobs） |
-| `FVMNew` 定理数 | 803 |
+| `lake build` | 成功（18702 jobs） |
+| `FVMNew` 定理数 | 806 |
 | `sorry` / 自定义 `axiom` | 0 / 0 |
 | 主端点 | `theorem1_endpoint`（red36），96 binders |
 | 结构化 sampledG2 端点 | 85 binders |

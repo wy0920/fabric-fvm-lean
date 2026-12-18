@@ -183,6 +183,7 @@ import FVMNew.M1Branch
 import FVMNew.ExactExistence
 import FVMNew.BridgeTaylor
 import FVMNew.BridgeTaylor2
+import FVMNew.BridgeOperators
 import FVMNew.DiscCoeffsExistence
 import FVMNew.SampledG2Core
 import FVMNew.Theorem1SampledG2Core

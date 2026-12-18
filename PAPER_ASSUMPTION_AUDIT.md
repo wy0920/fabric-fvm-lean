@@ -474,6 +474,11 @@ Round 92 adds `FVMNew/BridgeTaylor2.lean`:
 `abs_diffDiv_one_sample_second_deriv_le` (the `diffDiv` sampled-grid form
 for `j ≥ 1`).
 
+Round 93 adds `FVMNew/BridgeOperators.lean`: `divX_const` (constant
+coefficient), `DeltaX_eq_dxDiff_add` (`DeltaX` as average of neighbouring
+`dxDiff`s for `j ≥ 1`), and `fluxDiv_const` (`fluxDiv` with constant
+coefficient equals `a * DeltaX` for `j ≥ 1`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
