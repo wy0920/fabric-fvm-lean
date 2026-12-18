@@ -179,6 +179,12 @@ Round 33 extends the same sign-flip argument to the main 96-binder endpoint:
 `theorem1_endpoint_D2_ne_zero` replaces `hD2pos : 0 < D2` by
 `hD2ne : D2 ≠ 0` without changing the binder count.
 
+Round 34 begins the H1–H3 bridge: `FVMNew/BridgeSampling.lean` defines grid
+sampling `sample2 u dx dt k j = u (j*dx) (k*dt)`, proves the sampled
+sub2/dtDiff identities and transfers the pointwise H1 bounds for `T`, `Ca`,
+and `Wtilde` to sampled arrays (`FVM.H1.sample_T_mem` etc.).  The file is
+not yet connected to the endpoint's 96 inputs.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

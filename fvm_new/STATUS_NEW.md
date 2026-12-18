@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 175 / 730 theorems）
+# Theorem 1 形式化进度盘点（round 176 / 735 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -382,6 +382,13 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 新增 `Theorem1Red36D2ne.lean` / `theorem1_endpoint_D2_ne_zero`，
 在 `red36` 上做同样的 `D2>0 / D2<0` 分支，96 binders（binder 数不变，
 但把 `0<D2` 弱化为 `D2≠0`）。
+
+启动 H1–H3 桥接的采样接口（round 176，新 goal round 34）：
+新增 `FVMNew/BridgeSampling.lean`，定义
+`sample2 u dx dt k j = u (j*dx) (k*dt)`，并证明
+`sub2_sample2`、`dtDiff_sample2` 以及
+`FVM.H1.sample_T_mem / sample_Ca_mem / sample_Wtilde_mem`（把 H1 的点态界
+转移到采样数组）。该文件尚未接入 `Theorem1Endpoint` 的 96 个输入。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
