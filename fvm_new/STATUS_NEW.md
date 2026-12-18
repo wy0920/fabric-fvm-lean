@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 229 / 797 theorems）
+# Theorem 1 形式化进度盘点（round 230 / 798 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -683,6 +683,10 @@ G4 现状澄清（round 229，新 goal round 87）：
 （`Taylor1D`,`TaylorOrder1`,`InstantiateTime`,`RadialTrunc*`,`CoupledTrunc`，
 如 `time_taylor_data`）；真正缺口是尚未把这些余项界实例化到 `FVMNew`
 的残差假设 `hR1b..hD2b` 并连接完整连续解，而非 Taylor 机器完全不存在。
+
+Core 非空性（round 230，新 goal round 88）：
+`SampledG2Core.nonempty_of_sampledG2`：任意 `SampledG2` 加
+`2≤M,D2≠0,c1,c2,c3≥0` 即给出 `Nonempty SampledG2Core`（直接打包）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -452,6 +452,9 @@ consistency machinery (`Taylor1D`, `TaylorOrder1`, `InstantiateTime`,
 is instantiating those remainder bounds into the `FVMNew` residual
 hypotheses and the full continuous-solution bridge.
 
+Round 88 adds `SampledG2Core.nonempty_of_sampledG2`: any `SampledG2` with
+`2 ≤ M`, `D2 ≠ 0`, nonnegative `c1,c2,c3` yields a `SampledG2Core`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

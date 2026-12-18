@@ -425,6 +425,7 @@ These points are also stated in `README.md`, Section 4.
 | **Family→Core 投影**：`SampledG2Family.toCore`, `toCore_toG2` | `SampledG2Family.toCore` | `SampledG2Core` | proved |
 | **Section 性质**：`SampledG2Core.toCore_family`（`(C.family ...).toCore = C`）；`exists_of_sampledG2` 同时返回六个字段等式 | `SampledG2Core.toCore_family` | `SampledG2Core`, `ExactExistence` | proved |
 | **Core 外延性**：`@[ext] SampledG2Core.ext`（只需 toG2 相等） | `SampledG2Core.ext` | `SampledG2Core` | proved |
+| **Core 非空性**：`SampledG2Core.nonempty_of_sampledG2` | `SampledG2Core.nonempty_of_sampledG2` | `SampledG2Core` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -461,7 +462,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 797 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 798 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

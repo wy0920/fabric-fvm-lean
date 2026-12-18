@@ -88,4 +88,13 @@ theorem SampledG2Core.toCore_family {p : Params} {M N : ℕ} {dx dt : ℝ}
   unfold SampledG2Core.family
   rw [h1, h2, h3, h4, h5, h6]
 
+/-- Any `SampledG2` together with the five core scalar hypotheses yields a
+`SampledG2Core`. -/
+theorem SampledG2Core.nonempty_of_sampledG2 {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    (G2 : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC)
+    (hM2 : 2 ≤ M) (hD2nz : D2 ≠ 0) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3) :
+    Nonempty (SampledG2Core p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2) :=
+  ⟨⟨G2, hM2, hD2nz, hc1, hc2, hc3⟩⟩
+
 end FVMNew
