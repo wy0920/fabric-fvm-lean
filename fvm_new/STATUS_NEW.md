@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 309 / 858 FVMNew theorems / 全 Lean 1080 定理）
+# Theorem 1 形式化进度盘点（round 310 / 858 FVMNew theorems / 全 Lean 1080 定理）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1175,6 +1175,14 @@ G1 一致系数上界归约（round 309，新 goal round 3）：
 FVMNew 仍 858；完整构建 18712 jobs；端点审计 `OK`；三条新定理 axioms 仅
 `[propext, Classical.choice, Quot.sound]`。这些一致上界仍未从 (H1)–(H3)
 推出，网格 Peclet 条件与 `D_node>0` 仍是显式充分假设。
+
+温度对角正性的显式时间步阈值（round 310，新 goal round 4）：
+把 `CoupledUniformBounds` 中论文外的符号假设 `λ∂_TΓ_ce≤0` 删除，改为
+`σ := λ∂_TΓ_ce ≤ σ_max` 且 `dt * σ_max < c_min`。由
+`C_v/dt - σ ≥ c_min/dt - σ_max > 0` 直接得到 `tDiag>0`；原符号条件只是
+`σ_max=0` 的特例。字段 `hTsign` 改为 `sigmaMax`、`hSigma_le`、`hdtSigma`，
+三个包装定理的陈述不变。定理总数仍 1080，FVMNew 仍 858；完整构建
+18712 jobs；端点审计 `OK`；新定理 axioms 仍仅标准三公理。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

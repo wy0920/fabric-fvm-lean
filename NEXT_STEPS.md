@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 3 (repository round 309) / endpoint `red36`:
+State after goal round 4 (repository round 310) / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -363,6 +363,11 @@ Round 309 (new goal round 3) adds `FVM/Model/G1Uniform.lean`:
 the previous per-layer conditions; wrappers give existence/uniqueness
 and `NumericalSolution` nonemptiness directly (+3 theorems; all-Lean
 1080; full build 18712 jobs; endpoint audit `OK`).
+Round 310 (new goal round 4) replaces the external T sign assumption
+`λ∂_TΓ_ce≤0` by the explicit time-step threshold
+`σ := λ∂_TΓ_ce ≤ σ_max` and `dt * σ_max < c_min`, proving
+`C_v/dt - σ ≥ c_min/dt - σ_max > 0`.  All wrapper statements remain
+unchanged; theorem count stays 1080, full build 18712 jobs, audit `OK`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

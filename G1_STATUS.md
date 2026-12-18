@@ -1,4 +1,4 @@
-# G1 status (after goal round 3 / repository round 309)
+# G1 status (after goal round 4 / repository round 310)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -123,12 +123,15 @@ This closes G1 **conditional on `CoupledStepConditions`**.  These
 conditions are sufficient and still have to be derived from (H1)–(H3)
 and the step-size threshold; the file does not assert they are necessary.
 
-## Proved: reduction to uniform coefficient bounds (round 309)
+## Proved: reduction to uniform coefficient bounds (rounds 309–310)
 
 `fvm_new/FVM/Model/G1Uniform.lean` introduces `CoupledUniformBounds`, a
 layer-independent set of explicit sufficient bounds:
 
-* `C_v ≥ c_min > 0`, `λ ∂_TΓ_ce ≤ 0`;
+* `C_v ≥ c_min > 0`, `σ := λ ∂_TΓ_ce ≤ σ_max`, and
+  `Δt · σ_max < c_min` (an explicit time-step threshold replacing the
+  round-309 sign assumption `λ ∂_TΓ_ce ≤ 0`, which is the special case
+  `σ_max = 0`);
 * `ε ≥ ε_min > 0`, `ε < 1`, `H ≥ 0`;
 * `K_e ≥ K_min > 0` and `|ε_H u C_va| ≤ B_T` with
   `B_T Δx / 2 ≤ K_min`;
@@ -144,6 +147,12 @@ existence, node-wise uniqueness, and a `NumericalSolution` directly from
 the uniform bounds.  The bounds are still sufficient assumptions, not
 derived from (H1)–(H3); in particular the two mesh-Peclet inequalities
 and `D_node > 0` remain explicit.
+
+Round 310 updates `CoupledUniformBounds.toStepConditions`: instead of
+calling `tDiag_pos` with a nonpositive sign it proves
+`C_v / Δt − σ ≥ c_min / Δt − σ_max > 0` directly from
+`Δt · σ_max < c_min`.  The fields `hTsign` are now `sigmaMax`,
+`hSigma_le`, and `hdtSigma`; all wrapper theorem statements are unchanged.
 
 ## Proved: reduction of G1 to the coupled scheme
 

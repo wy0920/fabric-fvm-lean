@@ -793,6 +793,14 @@ endpoint `D_node > 0`, `D_w ≥ 0`.  These are sufficient assumptions;
 their derivation from the paper's hypotheses remains open.  All-Lean
 theorem count is 1080 (+3); full build 18712 jobs; endpoint audit `OK`.
 
+Round 310 (goal round 4) refines the T diagonal step: it removes the
+round-309 external sign assumption `λ∂_TΓ_ce ≤ 0` and instead assumes
+`σ := λ∂_TΓ_ce ≤ sigmaMax` with the explicit time-step inequality
+`dt * sigmaMax < cMin`.  Then `C_v/dt - σ ≥ cMin/dt - sigmaMax > 0`;
+the old sign condition is the special case `sigmaMax = 0`.  All wrapper
+statements, the theorem count (1080), and the build result (18712 jobs,
+audit `OK`) are unchanged.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

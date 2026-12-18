@@ -1,4 +1,4 @@
-# Verification record (goal round 3 / repository round 309)
+# Verification record (goal round 4 / repository round 310)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -12,13 +12,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1
 ```
 
 (run from the repository root, or run the script in a PowerShell session)
-performs all checks below.  On repository round 309:
+performs all checks below.  On repository round 310:
 
 * `lake build` completed with `Build completed successfully (18712 jobs)`;
 * `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_endpoints.ps1 -SkipBuild`
   printed `OK` (binder + axiom audit for nine endpoints).
 
-The round-308 snapshot was 18710 jobs and all-Lean count 1077.
+The round-309 snapshot was 18712 jobs and all-Lean count 1080.
 
 | check | result |
 |---|---|
@@ -86,3 +86,9 @@ Round 309 adds `FVM/Model/G1Uniform.lean` (3 theorems):
 conditions to uniform coefficient bounds and the mesh inequalities
 `B_T dx/2 ≤ K_min`, `B_C dx ≤ D_min`.  `#print axioms` on these three
 theorems reports only `[propext, Classical.choice, Quot.sound]`.
+
+Round 310 refines `G1Uniform.lean`: the T diagonal positivity now uses
+the explicit threshold `dt * sigmaMax < cMin` with
+`λ∂_TΓ_ce ≤ sigmaMax`, rather than assuming `λ∂_TΓ_ce ≤ 0`.  The full
+build and nine-endpoint audit remain `18712 jobs` and `OK`; theorem count
+is unchanged at 1080.

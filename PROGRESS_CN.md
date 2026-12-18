@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度报告（截至 goal round 3 / 仓库 round 309）
+# Theorem 1 形式化进度报告（截至 goal round 4 / 仓库 round 310）
 
 ## 1. 总体状态
 
@@ -93,8 +93,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
    （`coupledScheme_exists_and_unique_of_conditions`）以及
    `Nonempty NumericalSolution`（`nonempty_numericalSolution_of_conditions`）。
    `G1Uniform.lean` 将逐层条件归约到 `CoupledUniformBounds`（一致系数界与
-   网格 `B_T dx/2≤K_min`、`B_C dx≤D_min`）。剩余：从 (H1)–(H3)/`Δt_sol`
-   推出这些充分条件；
+   网格 `B_T dx/2≤K_min`、`B_C dx≤D_min`），并用显式阈值
+   `dt*sigmaMax<c_min`（`λ∂_TΓ_ce≤sigmaMax`）替代论文外的符号假设
+   `λ∂_TΓ_ce≤0`。剩余：从 (H1)–(H3)/`Δt_sol` 推出这些充分条件；
    G4 的 Taylor 一致性机器已在 `FVM.Consistency`（`time_taylor_data` 等），
    缺的是实例化到 `FVMNew` 残差界与完整连续解连接。
 5. 最终 H1 范数/步长装配。

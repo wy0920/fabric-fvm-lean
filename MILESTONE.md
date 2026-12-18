@@ -1,4 +1,4 @@
-# Milestone (volume snapshot updated at round 309 / goal round 3)
+# Milestone (volume snapshot updated at round 310 / goal round 4)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -19,7 +19,7 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 | end-to-end gap list | `BRIDGE_TODO.md` |
 | last synced commit | see repository HEAD |
 
-## Current frontier (round 309)
+## Current frontier (round 310)
 
 The endpoint reduction reached **96 explicit binders** for the main endpoint.
 The latest conditional reductions are documented in `ENDPOINT_MATRIX.md`:
@@ -41,7 +41,9 @@ conditional existence and node-wise uniqueness of the coupled solution
 mesh-Peclet inequalities from (H1)–(H3)/`Δt_sol` remains open.  The
 uniform-bound reduction in `G1Uniform.lean` (`CoupledUniformBounds`,
 `coupledScheme_exists_and_unique_of_uniform_bounds`) packages the same
-frontier using layer-independent coefficient bounds.
+frontier using layer-independent coefficient bounds.  Its T diagonal
+step now uses the explicit threshold `dt * sigmaMax < cMin` with
+`λ∂_TΓ_ce ≤ sigmaMax` instead of an external sign assumption.
 The sampling bridge lives in
 `BridgeSampling.lean`, `BridgeDischarge.lean`, `BridgeG2.lean`,
 `BridgeG2Family.lean`; the endpoint audits are in `scripts/`.

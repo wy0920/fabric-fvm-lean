@@ -190,7 +190,7 @@ They fall into three groups:
    (H1)–(H3) and the step-size threshold is the remaining G1 task.
    Round 309 (goal round 3) adds `FVM/Model/G1Uniform.lean`:
    `CoupledUniformBounds` collects uniform sufficient bounds
-   (`cMin`, the sign `λ∂_TΓ_ce ≤ 0`, `epsMin`, `eps < 1`, `H ≥ 0`,
+   (`cMin`, a bound on `λ∂_TΓ_ce`, `epsMin`, `eps < 1`, `H ≥ 0`,
    `Kmin`, `B_T` with `B_T dx/2 ≤ Kmin`, `Dmin`, `B_C` with
    `B_C dx ≤ Dmin`, endpoint `D_node > 0`, and `D_w ≥ 0`).
    `CoupledUniformBounds.toStepConditions` derives the per-layer
@@ -198,6 +198,12 @@ They fall into three groups:
    and `nonempty_numericalSolution_of_uniform_bounds` are conditional
    G1 wrappers.  These uniform bounds are still explicit sufficient
    hypotheses, not consequences of (H1)–(H3) established here.
+   Round 310 (goal round 4) replaces the round-309 sign assumption
+   `λ∂_TΓ_ce ≤ 0` by the time-step threshold
+   `σ := λ∂_TΓ_ce ≤ sigmaMax`, `dt * sigmaMax < cMin`, which directly
+   proves `C_v/dt − σ ≥ cMin/dt − sigmaMax > 0`.  This aligns the
+   diagonal step with an explicit `Δt_sol`-type condition rather than an
+   extra sign assumption.  The wrapper statements and counts are unchanged.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

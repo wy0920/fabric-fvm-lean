@@ -7,7 +7,9 @@ import FVM.Model.CoupledExistence
 sign and mesh-Peclet conditions.  This file reduces it to uniform bounds
 that are closer to the hypotheses used in the paper:
 
-* `C_v ≥ c_min > 0` and `λ ∂_TΓ_ce ≤ 0` imply `tDiag > 0`;
+* `C_v ≥ c_min > 0` and `Δt · σ_max < c_min`, where
+  `σ := λ ∂_TΓ_ce ≤ σ_max`, imply `tDiag > 0`.  This replaces the
+  sign assumption `λ ∂_TΓ_ce ≤ 0` by an explicit time-step threshold;
 * `ε ≥ ε_min > 0`, `H ≥ 0`, `ρ > 0`, and `ε < 1` imply `caDiag > 0`
   and `ρ(1−ε) > 0`;
 * `K_e ≥ K_min > 0`, `|ε_H u C_va| ≤ B_T`, and
@@ -35,7 +37,10 @@ structure CoupledUniformBounds {M N : ℕ} (p : Params) (dx dt : ℝ)
   cMin : ℝ
   hcMin_pos : 0 < cMin
   hCv_ge : ∀ k j, k < N → j ≤ M → cMin ≤ co.Cv k j
-  hTsign : ∀ k j, k < N → j ≤ M → co.lam k j * co.dTGam k j ≤ 0
+  sigmaMax : ℝ
+  hSigma_le : ∀ k j, k < N → j ≤ M →
+    co.lam k j * co.dTGam k j ≤ sigmaMax
+  hdtSigma : dt * sigmaMax < cMin
   epsMin : ℝ
   hepsMin_pos : 0 < epsMin
   heps_ge : ∀ k j, k < N → j ≤ M → epsMin ≤ co.eps k j
@@ -71,8 +76,17 @@ theorem CoupledUniformBounds.toStepConditions {M N : ℕ} {p : Params}
   hdt := hb.hdt
   hTdiag := by
     intro k j hk hj
-    exact tDiag_pos hb.hdt (lt_of_lt_of_le hb.hcMin_pos (hb.hCv_ge k j hk hj))
-      (hb.hTsign k j hk hj)
+    unfold tDiag
+    have hCvdiv : hb.cMin / dt ≤ co.Cv k j / dt :=
+      div_le_div_of_nonneg_right (hb.hCv_ge k j hk hj) hb.hdt.le
+    have hsig : co.lam k j * co.dTGam k j ≤ hb.sigmaMax :=
+      hb.hSigma_le k j hk hj
+    have hsiglt : co.lam k j * co.dTGam k j < hb.cMin / dt := by
+      have hmaxlt : hb.sigmaMax < hb.cMin / dt := by
+        rw [lt_div_iff₀ hb.hdt]
+        nlinarith [hb.hdtSigma]
+      linarith
+    linarith
   hTpeclet := by
     intro k i hk hi
     have hbnd := hb.hTadv_bound k i hk hi
