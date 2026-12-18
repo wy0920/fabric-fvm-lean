@@ -44,6 +44,11 @@ constructing the finite-dimensional W step operator and the T/Ca analogue
 remain open.
 Round 158 adds the W operator linearity lemmas `WOp_add`, `WOp_smul`, a
 preparation for packaging the W step as a finite-dimensional linear map.
+Round 159 adds `FVM/Model/WExistence.lean`: `WStepFun` on
+`Fin (M+1) → ℝ`, the additivity/homogeneity proofs `WStepFun_add/smul`,
+and the finite-dimensional real linear endomorphism `WStepLin`.
+Injectivity from `W_step_zero` and the resulting surjectivity/existence
+are the next step.
 
 ## Proved: reduction of G1 to the coupled scheme
 

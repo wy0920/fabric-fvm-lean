@@ -1,5 +1,6 @@
 import FVM.Discrete.SBPRadial
 import FVM.Model.RadialExistence
+import FVM.Model.WExistence
 import FVMNew.Section2
 import FVMNew.StaticCond
 import FVMNew.Flux

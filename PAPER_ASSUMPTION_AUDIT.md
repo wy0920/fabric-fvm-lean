@@ -737,6 +737,10 @@ Round 158 adds `WOp_add` and `WOp_smul`: linearity of the W diffusion
 operator `diffDiv dx K v j − divX dx K j * DeltaX dx v j`
 (all-Lean count 1048).
 
+Round 159 adds `FVM/Model/WExistence.lean`: the finite-vector W step
+`WStepFun`, its additivity/homogeneity and the linear endomorphism
+`WStepLin` (all-Lean 1052; full build 18706 jobs).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

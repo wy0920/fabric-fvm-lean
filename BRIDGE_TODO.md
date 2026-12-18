@@ -157,6 +157,8 @@ They fall into three groups:
    W step operator and the T/Ca max principles remain open.
    Round 158 adds `WOp_add` and `WOp_smul` (linearity of the W diffusion
    operator), preparing the finite-dimensional W step map.
+   Round 159 adds `FVM/Model/WExistence.lean` with `WStepFun`,
+   `WStepFun_add/smul` and the linear endomorphism `WStepLin`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

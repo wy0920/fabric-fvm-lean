@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 299 / 858 FVMNew theorems + 34 G1 lemmas）
+# Theorem 1 形式化进度盘点（round 300 / 858 FVMNew theorems + 38 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1077,6 +1077,13 @@ W 算子线性性（round 299，新 goal round 158）：
 `diffDiv dx K v j - divX dx K j * DeltaX dx v j` 对 v 可加、可数乘。
 这是把 W 单步方程组装为有限维线性算子、由 `W_step_zero` 推核为零的
 直接准备。全 Lean `^theorem` 计数 1048，FVMNew 仍 858。
+
+W 单步有限维线性算子（round 300，新 goal round 159）：
+新增 `FVM/Model/WExistence.lean`：`dxDiff_add'`/`dxDiff_smul'`、
+`WStepFun`（中心/内点/右边界三行）、`WStepFun_add`、`WStepFun_smul`
+与 `WStepLin`（有限维实线性自同态）。`FVMNew.lean` 导入该模块。
+下一步用 `W_step_zero` 证明 `WStepLin` 核为零并由有限维对偶性得满射。
+全 Lean `^theorem` 计数 1052，完整构建 18706 jobs，FVMNew 仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
