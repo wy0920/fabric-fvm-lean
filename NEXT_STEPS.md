@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 129 / endpoint `red36`:
+State after goal round 130 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -243,6 +243,8 @@ Round 128 adds the arbitrary-layer residual prototype
 `abs_time_plus_spatial_variable_sample_residual_at_le`.
 Round 129 adds `BRIDGE_TAYLOR.md` (Taylor consistency index) and re-runs
 the nine-endpoint audit (845 theorems, all checks `OK`).
+Round 130 aligns `BRIDGE_TODO.md` and `PROGRESS_CN.md` with the Taylor
+bridge index (no Lean changes).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

@@ -1,6 +1,6 @@
 # Theorem 1 bridge: what is still missing for end-to-end
 
-This is the honest gap list after goal round 77.  No Lean proof failure or
+This is the honest gap list after goal round 129.  No Lean proof failure or
 conflict with the paper has been found; the main theorem is a conditional
 weighted-energy result.
 
@@ -26,6 +26,15 @@ weighted-energy result.
 See `ENDPOINT_MATRIX.md` for the exact matrix and caveat: the structured
 endpoints are **conditional interfaces**, not a net unrolled-assumption
 reduction.
+
+## Taylor-consistency bridges already built (rounds 89–128)
+
+`BRIDGE_TAYLOR.md` indexes the proved generic semidiscrete consistency
+bounds for `dtDiff`, `dxDiff`, `DeltaX`, `diffDiv`, `fluxDiv`, sampled
+smooth coefficients, and the arbitrary-layer time-space residual prototype.
+They are not yet instantiated to the `FVMNew` residual arrays `R1,R2,R3`
+or to the endpoint assumptions `hR1b,hR2b,hR3b,hD2b`; this instantiation,
+the boundary/nonlinear terms and the continuous solution remain gaps below.
 
 ## What `SampledG2` / `SampledG2Family` already provide (as fields)
 

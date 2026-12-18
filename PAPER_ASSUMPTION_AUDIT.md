@@ -620,6 +620,9 @@ Round 129 adds `BRIDGE_TAYLOR.md`, an index of the Taylor-consistency
 bridges (rounds 89–128), and re-runs the nine-endpoint audit (845
 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 130 aligns `BRIDGE_TODO.md` and `PROGRESS_CN.md` with the Taylor
+bridge index (documentation only).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

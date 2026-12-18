@@ -43,6 +43,10 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 - `DiscCoeffsExistence.nonempty_discCoeffs`：`DiscCoeffs` 是 18 个自由函数的
   记录，对任意 M,N 非空（可取全 0）；缺口是其连续公式/采样识别，而非存在性。
   `nonempty_newCoeffs` 同理：`NewCoeffs` 是 5 个自由函数的记录。
+- Taylor 一致性桥接（rounds 89–128）：见 `BRIDGE_TAYLOR.md`，已给出
+  `dtDiff`/`dxDiff`/`DeltaX`/`diffDiv`/`fluxDiv` 的 Taylor 余项界、
+  变系数与采样光滑系数的导数形式，以及任意层 `(k,j)` 的时间-空间
+  半离散残差原型；尚未实例化到 `FVMNew` 的 `R1..R3`/`hR1b..hD2b`。
 
 ## 3. 退化分支进展
 
