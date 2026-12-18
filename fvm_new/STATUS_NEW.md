@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 156 / 711 theorems）
+# Theorem 1 形式化进度盘点（round 157 / 712 theorems）
 
 ## 已闭合的主链
 
@@ -271,6 +271,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `vT/1 + vC/1 + vW/1 + vbT0/cBT0 + vbTM/cBTM + vbC0/cBC0 + vbCM/cBCM`，
 `hCvareq` 变为自反等式并删除；`hCvar0` 改为直接证明该和为非负；
 显式 binders 降到 **133**。
+
+内联能量序列 `E`（round 157，新 goal round 13）：
+`..._var_red21` 定义 `Eseq M dx Tex T Caex Ca Wex W etaSq`（即 `E0` 的 lambda 形式），
+全局替换 `E` 并删除 `hEdef`；相关证明改为 `unfold Eseq E0` 或直接引用局部 `hEnn`；
+显式 binders 降到 **132**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
