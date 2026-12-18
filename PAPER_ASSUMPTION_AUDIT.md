@@ -415,6 +415,12 @@ defined), so the remaining binder types mention this canonical family; the
 core endpoints are a smaller-interface conditional statement, not a direct
 logical weakening of the arbitrary-`hfam` family endpoint.
 
+Round 79 adds `FVMNew/DiscCoeffsExistence.lean` (`nonempty_discCoeffs`):
+`DiscCoeffs M N` is a free record of 18 functions and is inhabited for all
+`M,N` (e.g. all zero).  The remaining gap is the continuous formula for
+those fields and its sampling identification, not the existence of a
+`DiscCoeffs`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

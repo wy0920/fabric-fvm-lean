@@ -1,13 +1,13 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 78 / endpoint `red36`:
+State after goal round 79 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18694 jobs), 792 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18696 jobs), 793 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
@@ -136,6 +136,9 @@ Round 78 adds an explicit honesty caveat to the docs: the constructed
 `hfam` is canonical, so the remaining binder types mention this canonical
 family; the core endpoints are not a direct logical weakening of the
 arbitrary-`hfam` family endpoints.
+Round 79 adds `DiscCoeffsExistence.nonempty_discCoeffs`: `DiscCoeffs` is a
+free 18-function record, hence inhabited (all zero); the real gap is its
+continuous formula/sampling identification.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

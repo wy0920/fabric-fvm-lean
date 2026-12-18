@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 220 / 792 theorems）
+# Theorem 1 形式化进度盘点（round 221 / 793 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -640,6 +640,11 @@ Core 端点诚实性说明（round 220，新 goal round 78）：
 `PROGRESS_CN.md` 中补充 caveat：`SampledG2Core.family` 的 canonical `hfam`
 （除 `CvE/epsE` 外精确系数取 0，残差由 ExactExistence 定义）使核心端点
 的 binder 类型改变；它不是 family 端点的直接弱化。
+
+DiscCoeffs 非空性说明（round 221，新 goal round 79）：
+新增 `DiscCoeffsExistence.lean` 的 `nonempty_discCoeffs`：`DiscCoeffs M N`
+只是 18 个自由函数的记录、无内部方程，对任意 M,N 非空（取全 0）。
+因此真正的缺口不是 `DiscCoeffs` 的存在性，而是其连续公式与采样识别。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

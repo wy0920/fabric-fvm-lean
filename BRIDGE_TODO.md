@@ -84,10 +84,13 @@ They fall into three groups:
    `SampledG2Family.exists_of_sampledG2` further shows that any `SampledG2`
    plus `2 ≤ M`, `D2 ≠ 0`, nonnegative `c1,c2,c3` and common arrays can be
    completed to a `SampledG2Family` (with the same `toG2`).
-2. **Discrete coefficient construction**: `co : DiscCoeffs` has fields
-   `D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv` for which
-   there is not yet a continuous formula/construction.  `SampledG2Family`
-   only identifies `Cv, eps, Dw, epsH, u` with samples.
+2. **Discrete coefficient construction**: `co : DiscCoeffs` is a free record
+   of 18 functions and is inhabited for every `M,N`
+   (`DiscCoeffsExistence.nonempty_discCoeffs`, e.g. all zeros).  The real gap
+   is the continuous formula identifying its fields
+   (`D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv`, ...)
+   with sampled continuous quantities.  `SampledG2Family` only identifies
+   `Cv, eps, Dw, epsH, u` with samples.
 3. **G2 coefficient identification**: the sampling bridge proves bounds for
    `sampledCv/sampledEps/...`, and `SampledG2Family` states
    `co.Cv = sampledCv`, etc.  It does not construct `co` with these equalities.
