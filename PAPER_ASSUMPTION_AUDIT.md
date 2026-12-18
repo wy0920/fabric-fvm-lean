@@ -606,6 +606,9 @@ Round 125 adds `abs_time_plus_spatial_variable_sample_residual_le`: the
 fully continuous-coefficient time-space semidiscrete residual prototype
 (time Taylor bound plus the sampled-smooth-coefficient spatial bound).
 
+Round 126 re-runs the nine-endpoint audit after that addition (843
+theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
