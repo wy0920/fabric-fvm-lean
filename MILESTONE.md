@@ -1,4 +1,4 @@
-# Milestone (round 100; verification snapshot updated at round 119)
+# Milestone (volume snapshot updated at round 135)
 
 Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 `fvm_new/` (Lean `v4.36.0`, Mathlib `v4.36.0`).
@@ -7,8 +7,8 @@ Lean 4 / Mathlib formalization of the FVM Theorem-1 pipeline in
 
 | item | value |
 |---|---|
-| `lake build` | `Build completed successfully (18566 jobs)` |
-| `FVMNew` theorems (`^theorem `) | 679 |
+| `lake build` | `Build completed successfully (18588 jobs)` |
+| `FVMNew` theorems (`^theorem `) | 691 |
 | `sorry` / custom `axiom` / `admit` (FVM + FVMNew) | 0 / 0 / 0 |
 | `#print axioms theorem1_of_exactFamily` / `theorem1_of_exactFamily_allSlots` | `[propext, Classical.choice, Quot.sound]` |
 | last synced commit | see repository HEAD |
@@ -84,13 +84,29 @@ The slot-by-slot map and the final assembly recipe are in
   feeds `hC_of_all_slots` into the `hC` argument of
   `theorem1_of_exactFamily` and recovers the full Theorem-1 conclusion.
 
+### Rounds 112–134: discharging the remaining `h1–h7` / `hH2` / `hTseq` / `hvar` inputs
+
+Successive wrapper variants remove theorem-level estimate hypotheses by
+appealing to the proved reductions:
+
+`theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var`
+
+(`FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2Var.lean`) no longer assumes
+`hC`, `h1–h7`, `hJ2`, `hH2`, `hTseq`, `hvar`, or `hT2le`; it derives them from
+`h7_of_J7_le_const_l_te`, `h6_of_J6_le_ledger_C6seq`, `h4_of_J4_le_ledger`,
+`h3_of_J3_le_ledger`, `h5_of_J5_le_est_assembled`, `h1_of_J1_le_est`,
+`h2_of_J2_le_j2form`, `hH2_of_perLayer`, `hTseq_of_coeff_bounds_rad`,
+`hvar_of_coeff_time_bounds`, and `hT2le_of_pointwise_le`, plus the all-slot
+`hC_of_all_slots` theorem.  The remaining hypotheses are the exact-data family,
+the scheme, compatibility equalities, and the paper's model coefficient /
+regularity inputs.
+
 ## Remaining work
 
-1. Connect `hC_of_all_slots` to the `hC` parameter of
-   `theorem1_of_exactFamily` (with `CE'=hCCE`, `Csum'=hCCsum`, `M2'=hCM2`).
-2. Discharge model coefficient bounds, coefficient time-variation bounds,
-   smallness conditions, regularity/Taylor-remainder hypotheses, and the
-   initial nonnegativity/`Hglob 0=0` inputs.
-3. Assemble the all-reduced wrapper around `theorem1_of_exactFamily`.
+1. Discharge the remaining model coefficient bounds, coefficient-variation
+   bounds, smallness conditions, regularity/Taylor-remainder hypotheses, and
+   the initial nonnegativity/`Hglob 0=0` inputs.
+2. Optionally eliminate the compatibility equalities `hEdef/hC1def..hC7def/
+   hCEdef/hCSdef/hM2def/hJ4/hJ6/hJ7` by inlining the sequence definitions.
 
 No Lean proof failure or disagreement with the paper has been encountered.

@@ -174,9 +174,12 @@ theorem takes "a discrete solution of the scheme" as a hypothesis and concludes 
      `hC_of_named_component_bounds_hvar`, `hC_of_named_component_bounds_hvar_C2expr`);
      `FVMNew/HCFullSlots.lean`'s `hC_of_all_slots` now instantiates all seven
      slots with `C1expr..C5expr`, `C6seq`, `C7seq` and the named constants
-     `C1const`, `C3K`–`C6K`, `C7const`.  The remaining step is to route these
-     inputs through the `theorem1_of_exactFamily` interface and discharge the
-     model coefficient/regularity inputs.
+     `C1const`, `C3K`–`C6K`, `C7const`.  The wrapper chain culminating in
+     `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var`
+     (`FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2Var.lean`) routes these
+     through `theorem1_of_exactFamily` and discharges `h1–h7`, `hJ2`, `hH2`,
+     `hTseq`, `hvar`, `hT2le`; the remaining inputs are the exact-data family,
+     the scheme and the model coefficient/regularity hypotheses.
 * The scheme is recorded in `CoupledSchemeNew` (`FVMNew/Model.lean`) in the unified-tangent
   form, with `gamCE` shared by all nine macro rows; the vapor boundary rows use the paper's
   `D_node` boundary coefficient. The legacy `Assembly.lean` still contains the earlier
