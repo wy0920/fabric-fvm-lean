@@ -47,6 +47,17 @@ lemma gamS_eq_of_kappa_zero {p : Params} {M N : ℕ} {co : DiscCoeffs M N}
   rw [hKappa]
   ring
 
+/-- When `H = 0`, `Γ_ce` is linearized only in temperature; the moisture
+difference term disappears. -/
+theorem gamCE_eq_of_H_zero {M N : ℕ} {co : DiscCoeffs M N}
+    {k j : ℕ} {T Ca : ℕ → ℕ → ℝ}
+    (hH : co.H k j = 0) :
+    gamCE co k j T Ca =
+      co.Gam k j + co.dTGam k j * (T (k + 1) j - T k j) := by
+  unfold gamCE
+  rw [hH]
+  ring
+
 private lemma boundary_left_flux_eq (dx D x y : ℝ) (hD : D ≠ 0) :
     (2 * D / dx) * (x - (1 / D) * y) = (2 / dx) * (D * x - y) := by
   field_simp [hD]

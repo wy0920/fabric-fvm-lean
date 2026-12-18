@@ -1,4 +1,4 @@
-# Verification record (goal round 22 / repository round 328)
+# Verification record (goal round 24 / repository round 329)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -23,8 +23,8 @@ The round-323 snapshot was 18734 jobs and all-Lean count 1101.
 | check | result |
 |---|---|
 | `lake build` | `Build completed successfully (18736 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 886 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1108 |
+| `FVMNew` theorems (`^theorem\s`) | 887 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1109 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -207,3 +207,6 @@ FVMNew 885 / all-Lean 1107.
 
 Round 328 adds `triDiscCoeffs_stepConditions`, giving FVMNew 886 /
 all-Lean 1108.
+
+Round 329 adds `gamCE_eq_of_H_zero` (exported algebraic identity for the
+triangular proof), giving FVMNew 887 / all-Lean 1109.

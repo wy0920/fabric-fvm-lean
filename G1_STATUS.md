@@ -1,4 +1,4 @@
-# G1 status (after goal round 22 / repository round 328)
+# G1 status (after goal round 24 / repository round 329)
 
 G1 is the existence/uniqueness of the discrete numerical solution, including
 the radial scheme and the coupled T/Ca/W scheme.  This note records what is
@@ -340,3 +340,7 @@ diffusion factors together.
 Round 328 derives `triDiscCoeffs_stepConditions : Nonempty
 (CoupledStepConditions p 1 (1/2) (triDiscCoeffs 1 1))` from the same
 uniform-bounds witness.
+
+Round 329 exports `gamCE_eq_of_H_zero`:
+`gamCE co k j T Ca = co.Gam k j + co.dTGam k j*(T(k+1)j-Tkj)` when
+`co.H k j = 0`, the simplification used in the triangular proof.
