@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 164 / 719 theorems）
+# Theorem 1 形式化进度盘点（round 165 / 720 theorems）
 
 ## 已闭合的主链
 
@@ -319,6 +319,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `fun k => dtDiff dt (hfam k).Caex k`、`fun k => dtDiff dt (hfam k).Wex k`；
 删除 `hCvE,hepsE,hrhosEx,hdTEx,hdCaEx,hdWEx` 六条等式；
 本文件能量缩写重命名为 `Eseq28`；显式 binders 降到 **107**。
+
+内联 `J2RHS` 的 `J2RHSOf` 表达式并删除 `hJ2eq`（round 165，新 goal round 21）：
+`..._var_red29` 用 `fun k => J2RHSOf ... k` 替换 `J2RHS`，`h1'` 直接由
+`le_rfl` 得，`h2'` 由 `h2_of_J2_le_j2form` 与 `C2expr` 化简直接得；
+本文件能量缩写重命名为 `Eseq29`；显式 binders 降到 **106**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
