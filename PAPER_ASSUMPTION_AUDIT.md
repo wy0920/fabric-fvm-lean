@@ -238,6 +238,15 @@ Round 45 adds `H2.hwW_of_sampled_Dw`: from `co.Dw = sampledDw`, the
 auxiliary bound `1 ≤ h2.Dwmin`, and `Ω_W` membership of sampled `Wtilde`,
 it derives `1 ≤ co.Dw k i` on `i ∈ range M`.
 
+Round 46 packages the G2 interface as `SampledG2` (BridgeG2.lean) and builds
+the conditional endpoint `theorem1_endpoint_of_sampledG2`
+(Theorem1SampledG2.lean): it removes the five E binders
+`hCvT, hepslowT, hWepsT, hδW1, hwW` and adds one structured `SampledG2`
+hypothesis (16 fields), giving **92 explicit binders**.  The structure bundles
+the `co.Cv/eps/Dw` sampling identifications and all range/time/space side
+conditions.  This is a conditional endpoint, not an unrolled assumption
+count reduction; the main endpoint stays `theorem1_endpoint` (96 binders).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

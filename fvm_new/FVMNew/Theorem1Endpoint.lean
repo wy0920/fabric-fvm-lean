@@ -2,6 +2,7 @@ import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36
 import FVMNew.Theorem1TwoLe
 import FVMNew.Theorem1TwoLeD2ne
 import FVMNew.Theorem1Red36D2ne
+import FVMNew.Theorem1SampledG2
 
 /-!
 # Theorem 1 endpoint
@@ -28,5 +29,10 @@ alias theorem1_endpoint_of_two_le_D2_ne_zero :=
 /-- Main-endpoint variant: replaces `hD2pos : 0 < D2` by `hD2ne : D2 ≠ 0` (96 binders). -/
 alias theorem1_endpoint_D2_ne_zero :=
   theorem1_of_exactFamily_red36_D2_ne_zero
+
+/-- Conditional sampled-G2 endpoint: removes `hCvT, hepslowT, hWepsT, hδW1, hwW`
+from the 96-binder endpoint in exchange for one `SampledG2` interface binder. -/
+alias theorem1_endpoint_of_sampledG2 :=
+  theorem1_of_exactFamily_red36_sampledG2
 
 end FVMNew

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 187 / 761 theorems）
+# Theorem 1 形式化进度盘点（round 188 / 767 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -444,6 +444,15 @@ H2 时间 Lipschitz 采样（round 183，新 goal round 41）：
 `hwW` 条件性桥接（round 187，新 goal round 45）：
 `BridgeDischarge.lean` 新增 `H2.hwW_of_sampled_Dw`（`co.Dw=sampledDw`,
 `1≤h2.Dwmin`, 采样 `Wtilde∈Ω_W` ⇒ `1≤co.Dw`）。
+
+条件性 sampled-G2 端点（round 188，新 goal round 46）：
+新增 `BridgeG2.lean`（结构 `SampledG2`，打包 `co.Cv/eps/Dw` 与采样系数
+识别以及所需的 `H2` 范围/时间/空间条件）和
+`Theorem1SampledG2.lean` 的 `theorem1_endpoint_of_sampledG2`：
+从 `red36` 的 96 个显式 binders 中删去 `hCvT, hepslowT, hWepsT, hδW1, hwW`
+（共 5 条），换成一个 `SampledG2` 结构前提，实际显式 binders **92**。
+注意：`SampledG2` 自身含 16 个字段；这是结构化条件端点，未把这些字段
+展开计入 binder 数，不是无条件假设总数下降。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

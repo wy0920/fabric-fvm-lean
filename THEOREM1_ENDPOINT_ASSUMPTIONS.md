@@ -55,6 +55,20 @@ FVMNew.theorem1_endpoint_D2_ne_zero
 This is the `red36` endpoint with `hD2pos : 0 < D2` replaced by
 `hD2ne : D2 ≠ 0` (still 96 binders; strictly weaker assumption).
 
+There is also a conditional sampled-G2 endpoint (round 46):
+
+```lean
+FVMNew.theorem1_endpoint_of_sampledG2
+```
+
+with **92 explicit binders**: it removes `hCvT, hepslowT, hWepsT, hδW1, hwW`
+in exchange for one `SampledG2` structure binder (`BridgeG2.lean`).  The
+structure has 16 fields (sampling identifications of `co.Cv/eps/Dw` with
+`sampledCv/sampledEps/sampledDw`, the matching lower-bound constants, and
+range/time/space/membership side conditions).  This is a structured
+conditional endpoint; the main unconditional interface remains `red36` with
+96 binders.
+
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:
