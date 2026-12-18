@@ -396,6 +396,12 @@ content lives in the residual bounds and sampling identifications.
 Round 75 strengthens `exists_exactInteriorData` to record equality of all 15
 non-residual exact array fields with the given parameters.
 
+Round 76 adds `SampledG2Family.exists_of_sampledG2`: from any `SampledG2`
+interface, `2 ≤ M`, `D2 ≠ 0`, nonnegative `c1,c2,c3` and chosen common
+arrays, `exists_exactInteriorData` builds a `SampledG2Family` with the same
+`toG2`.  Thus the sampled family interface is satisfiable for any sampled
+tuning basis; the remaining content is the analytic residual bounds.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

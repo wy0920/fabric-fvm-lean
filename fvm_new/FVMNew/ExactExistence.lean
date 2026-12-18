@@ -1,4 +1,5 @@
 import FVMNew.ExactInterior
+import FVMNew.BridgeG2Family
 
 /-!
 # Any chosen exact arrays extend to an `ExactInteriorData`
@@ -146,5 +147,52 @@ theorem exists_exactInteriorData
       simp only [R3, exactR3, hM0, if_false, if_true]
       ring
   }, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Any `SampledG2` interface (plus `2 ≤ M`, `D2 ≠ 0`, nonnegative `cᵢ` and
+chosen common arrays) can be completed to a `SampledG2Family` by
+`exists_exactInteriorData`, choosing `CvE := sampledCv` and
+`epsE := sampledEps`. -/
+theorem SampledG2Family.exists_of_sampledG2
+    {p : Params} {M N : ℕ} {dx dt : ℝ} {co : DiscCoeffs M N}
+    {CminT epsMinT vW AmaxT AmaxC c1 c2 c3 D2 : ℝ}
+    (G2 : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC)
+    (hM2 : 2 ≤ M) (hD2nz : D2 ≠ 0) (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (Tex Caex Wex : ℕ → ℕ → ℝ) :
+    ∃ F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3
+        D2 Tex Caex Wex,
+      F.toG2 = G2 := by
+  have hspec : ∀ k, ∃ h : ExactInteriorData p M N dx dt co k,
+      h.Tex = Tex ∧ h.Caex = Caex ∧ h.Wex = Wex ∧
+      h.CvE = (fun j => sampledCv p G2.Wtot dx dt k j) ∧
+      h.epsE = (fun j => sampledEps p G2.Wtilde dx dt k j) := by
+    intro k
+    obtain ⟨h, hT, hC, hW, hCv, hEp, _⟩ :=
+      exists_exactInteriorData (p := p) (M := M) (N := N) (dx := dx) (dt := dt)
+        (co := co) k hM2 Tex Caex Wex
+        (fun j => sampledCv p G2.Wtot dx dt k j)
+        (fun j => sampledEps p G2.Wtilde dx dt k j)
+        (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
+        (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
+        (fun _ => 0) (fun _ => 0)
+    exact ⟨h, hT, hC, hW, hCv, hEp⟩
+  choose hfam hprop using hspec
+  refine ⟨{
+    toG2 := G2
+    hM2 := hM2
+    hD2nz := hD2nz
+    hfam := hfam
+    hTex := fun k => (hprop k).1
+    hCaex := fun k => (hprop k).2.1
+    hWex := fun k => (hprop k).2.2.1
+    hfamCv := by
+      intro k j
+      rw [(hprop k).2.2.2.1]
+    hfamEps := by
+      intro k j
+      rw [(hprop k).2.2.2.2]
+    hc1 := hc1
+    hc2 := hc2
+    hc3 := hc3
+  }, rfl⟩
 
 end FVMNew

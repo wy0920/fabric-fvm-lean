@@ -71,6 +71,9 @@ They fall into three groups:
    is the continuous-solution definition and the analytic proof that its
    residuals satisfy the bound hypotheses (`hR1b,. ..,hD2b`) and the
    sampling identifications.
+   `SampledG2Family.exists_of_sampledG2` further shows that any `SampledG2`
+   plus `2 ≤ M`, `D2 ≠ 0`, nonnegative `c1,c2,c3` and common arrays can be
+   completed to a `SampledG2Family` (with the same `toG2`).
 2. **Discrete coefficient construction**: `co : DiscCoeffs` has fields
    `D_node, D_half, epsH, Gam, GamS, Gam0, Tin, Tenv, Cain, Caenv` for which
    there is not yet a continuous formula/construction.  `SampledG2Family`

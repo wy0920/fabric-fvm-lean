@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 217 / 788 theorems）
+# Theorem 1 形式化进度盘点（round 218 / 789 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -614,6 +614,13 @@ ExactExistence 加强（round 217，新 goal round 75）：
 `exists_exactInteriorData` 现在断言全部 15 个精确数组字段
 （`Tex,Caex,Wex,CvE,epsE,epsHE,uE,KeE,DHalfE,DwE,GamE,dTGamE,HE,GamSExact,DnodeE`）
 均与给定参数相等（此前只断言 8 个）。
+
+`SampledG2Family` 存在性（round 218，新 goal round 76）：
+新增 `SampledG2Family.exists_of_sampledG2`：给定任意 `SampledG2`、
+`2≤M`、`D2≠0`、`c1,c2,c3≥0` 和公共数组 `Tex,Caex,Wex`，可用
+`exists_exactInteriorData`（取 `CvE=sampledCv`, `epsE=sampledEps`，
+其余精确数组取 0）构造一个 `SampledG2Family`，其 `toG2` 等于原 `G2`。
+这说明 sampledG2Family 接口在任意采样基座上可满足。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
