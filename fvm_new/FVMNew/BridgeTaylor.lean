@@ -1,4 +1,5 @@
 import FVMNew.Lemma21
+import FVM.Consistency.RadialTrunc
 
 /-!
 # Taylor time-difference bridge
@@ -28,5 +29,24 @@ theorem abs_dtDiff_sub_deriv_le {ψ : ℝ → ℝ} {t dt Mtt : ℝ} (hdt : 0 < d
   have hsub0 : (fun k (_ : ℕ) => ψ (t + (k : ℝ) * dt)) 0 0 = ψ t := by
     simp
   simpa [dtDiff, hsub, hsub0] using h
+
+/-- Spatial one-sided Taylor remainder in `dxDiff` form on a sampled grid:
+`dxDiff dx (j ↦ ψ (j*dx)) j` differs from `deriv ψ (j*dx)` by at most
+`M2 * dx / 2`. -/
+theorem abs_dxDiff_sub_deriv_le {ψ : ℝ → ℝ} {dx M2 R : ℝ} (hdx : 0 < dx)
+    (hR : |R| ≤ M2 * dx ^ 2 / 2)
+    (h : ∀ x, ψ (x + dx) = ψ x + dx * deriv ψ x + R) (j : ℕ) :
+    |dxDiff dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j - deriv ψ ((j : ℝ) * dx)|
+      ≤ M2 * dx / 2 := by
+  have hj := time_diff_taylor (dt := dx) hdx (t := (j : ℝ) * dx) hR (h ((j : ℝ) * dx))
+  have hcast : ((j + 1 : ℕ) : ℝ) * dx = (j : ℝ) * dx + dx := by
+    push_cast
+    ring
+  have hdiff : dxDiff dx (fun i : ℕ => ψ ((i : ℝ) * dx)) j
+      = (ψ ((j : ℝ) * dx + dx) - ψ ((j : ℝ) * dx)) / dx := by
+    unfold dxDiff
+    simp only [hcast]
+  rw [hdiff]
+  exact hj
 
 end FVMNew

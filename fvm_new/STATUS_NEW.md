@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 231 / 799 theorems）
+# Theorem 1 形式化进度盘点（round 232 / 800 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -695,6 +695,13 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
 `(k,j) ↦ ψ (t + k*dt)`，有
 `|dtDiff dt ... 0 0 - deriv ψ t| ≤ Mtt*dt/2`（在 `ContDiffAt`/`ContDiffOn`
 与二阶导数界假设下）。这是 G4 Taylor 界进入 FVMNew 算子的第一步。
+
+空间 Taylor→dxDiff 桥接（round 232，新 goal round 90）：
+`BridgeTaylor.lean` 新增 `abs_dxDiff_sub_deriv_le`：在 `0<dx`、
+一阶展开 `ψ(x+dx)=ψ x+dx ψ'(x)+R`、`|R|≤M2 dx²/2` 下，对采样网格
+`i ↦ ψ(i*dx)` 有
+`|dxDiff dx ... j - deriv ψ (j*dx)| ≤ M2*dx/2`。与 `abs_dtDiff_sub_deriv_le`
+构成时间/空间一阶 Taylor 余项的 FVMNew 算子形式。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

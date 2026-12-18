@@ -460,6 +460,10 @@ existing time-Taylor bound (`time_part_bound` / `time_taylor_data`) is
 rewritten in the FVMNew `dtDiff` form on the sampled time table
 `(k,j) ↦ ψ(t + k*dt)`.
 
+Round 90 adds `abs_dxDiff_sub_deriv_le`: the spatial one-sided Taylor
+remainder bound in FVMNew `dxDiff` form on the sampled grid `i ↦ ψ(i*dx)`,
+with the same `M2*dx/2` coefficient.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
