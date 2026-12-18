@@ -276,6 +276,10 @@ binders unchanged at 85).  Also noted: `H1` cannot replace the all-`j`
 fields `hW0/hWle`, because H1 only bounds `Wtilde` on the grid range
 `0 ≤ j*dx ≤ p.L` and `0 ≤ k*dt ≤ p.Te`.
 
+Round 52 adds `scripts/verify_endpoints.ps1` (audit of the five wrapper
+binder counts 96/93/93/96/85, theorem count, `sorry` and custom axioms) and
+`SAMPLEDG2_BINDERS.txt` (the 85-binder sampled-G2 list).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

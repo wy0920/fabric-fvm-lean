@@ -1,0 +1,43 @@
+param([switch]$SkipBuild)
+
+# Endpoint audit helper for the FVMNew Theorem-1 formalization.
+# Run from anywhere:  pwsh scripts/verify_endpoints.ps1
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$fvm = Join-Path $root 'fvm_new'
+$audit = Join-Path $PSScriptRoot 'audit_binder_count.ps1'
+
+$wrappers = @(
+    @{ Name = 'red36 (main, 96)'; File = 'FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36.lean'; Expected = 96 },
+    @{ Name = 'M>=2 (93)'; File = 'FVMNew/Theorem1TwoLe.lean'; Expected = 93 },
+    @{ Name = 'M>=2,D2!=0 (93)'; File = 'FVMNew/Theorem1TwoLeD2ne.lean'; Expected = 93 },
+    @{ Name = 'D2!=0 main-like (96)'; File = 'FVMNew/Theorem1Red36D2ne.lean'; Expected = 96 },
+    @{ Name = 'sampledG2 conditional (85)'; File = 'FVMNew/Theorem1SampledG2.lean'; Expected = 85 }
+)
+
+foreach ($w in $wrappers) {
+    $path = Join-Path $fvm $w.File
+    Write-Output ("=== " + $w.Name + " :: " + $w.File)
+    $out = & $audit -File $path
+    $out | ForEach-Object { Write-Output $_ }
+    $count = [int](($out | Where-Object { $_ -match '^binder_count=' }) -replace '^binder_count=', '')
+    if ($count -ne $w.Expected) { Write-Output ("EXPECTED " + $w.Expected + " GOT " + $count); exit 2 }
+}
+
+$theoremCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '^theorem\s' | Measure-Object).Count
+$sorryCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '\bsorry\b' | Measure-Object).Count
+$axiomCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '^\s*axiom\s' | Measure-Object).Count
+Write-Output ("theorems=" + $theoremCount + " sorry=" + $sorryCount + " custom_axioms=" + $axiomCount)
+if ($sorryCount -ne 0 -or $axiomCount -ne 0) { exit 3 }
+
+if (-not $SkipBuild) {
+    Push-Location $fvm
+    try {
+        $log = Join-Path $fvm 'build_verify.log'
+        & (Join-Path $env:USERPROFILE '.elan\bin\lake.exe') build *> $log
+        if ($LASTEXITCODE -ne 0) { Write-Output 'LAKE_BUILD_FAILED'; exit 4 }
+        Get-Content $log -Tail 1
+    } finally { Pop-Location }
+}
+Write-Output 'OK'

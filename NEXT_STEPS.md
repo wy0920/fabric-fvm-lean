@@ -63,6 +63,8 @@ corresponding binder, reaching **85 explicit binders**.
 Round 51 derives `hx0` from `hdx` as `SampledG2.hx0` and removes that field
 (22 fields, 85 binders unchanged).  H1 integration was examined but cannot
 replace the all-`j` fields `hW0/hWle` (H1 only bounds the grid range).
+Round 52 adds `scripts/verify_endpoints.ps1` and `SAMPLEDG2_BINDERS.txt`;
+all five wrapper binder counts and the `sorry`/axiom checks pass.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

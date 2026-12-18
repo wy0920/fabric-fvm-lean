@@ -392,6 +392,7 @@ These points are also stated in `README.md`, Section 4.
 | **sampled-G2 端点降至 86 binders**：`SampledG2` 增 `hdx,hdt` 字段（22 字段），删端点 `hdx,hdt` binder；`hTe_succ` 的 `Te` 独立于 `p.Te`，仍保留 | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2` | proved (conditional) |
 | **sampled-G2 端点降至 85 binders**：`SampledG2` 增 `hM : 1≤M` 字段（23 字段），删端点 `hM` binder | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2` | proved (conditional) |
 | **`hx0` 去字段化**：由 `hdx` 推出 `SampledG2.hx0`，从 `SampledG2` 删除 `hx0` 字段（22 字段，binders 仍 85） | `SampledG2.hx0` | `BridgeG2` | proved |
+| **端点审计脚本与 sampledG2 binder 清单**：`scripts/verify_endpoints.ps1`（核对 5 个 wrapper 96/93/93/96/85、定理数、sorry/axiom）；`SAMPLEDG2_BINDERS.txt` | — | `scripts/`, `SAMPLEDG2_BINDERS.txt` | tooling |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
