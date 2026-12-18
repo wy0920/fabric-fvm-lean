@@ -92,4 +92,53 @@ theorem H2.sample_Dw_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ 
     h2.Dwmin ≤ p.Dw (sample2 Wtilde dx dt k j) :=
   h2.Dw_ge (sample2 Wtilde dx dt k j) hW
 
+/-- H2 Lipschitz bound for two sampled `C_v` values. -/
+theorem H2.sample_Cv_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hw1 : 0 ≤ sample2 Wtot dx dt k1 j1) (hw1' : sample2 Wtot dx dt k1 j1 ≤ h2.WtotTop)
+    (hw2 : 0 ≤ sample2 Wtot dx dt k2 j2) (hw2' : sample2 Wtot dx dt k2 j2 ≤ h2.WtotTop) :
+    |p.Cv (sample2 Wtot dx dt k1 j1) - p.Cv (sample2 Wtot dx dt k2 j2)|
+      ≤ h2.LCv * |sample2 Wtot dx dt k1 j1 - sample2 Wtot dx dt k2 j2| :=
+  h2.Cv_lip _ _ hw1 hw1' hw2 hw2'
+
+/-- H2 Lipschitz bound for two sampled `K_e` values. -/
+theorem H2.sample_Ke_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hw1 : 0 ≤ sample2 Wtot dx dt k1 j1) (hw1' : sample2 Wtot dx dt k1 j1 ≤ h2.WtotTop)
+    (hw2 : 0 ≤ sample2 Wtot dx dt k2 j2) (hw2' : sample2 Wtot dx dt k2 j2 ≤ h2.WtotTop) :
+    |p.Ke (sample2 Wtot dx dt k1 j1) - p.Ke (sample2 Wtot dx dt k2 j2)|
+      ≤ h2.LK * |sample2 Wtot dx dt k1 j1 - sample2 Wtot dx dt k2 j2| :=
+  h2.Ke_lip _ _ hw1 hw1' hw2 hw2'
+
+/-- H2 Lipschitz bound for two sampled `D_w` values (membership in `Ω_W`). -/
+theorem H2.sample_Dw_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hw1 : sample2 Wtilde dx dt k1 j1 ∈ FVM.OmegaW R)
+    (hw2 : sample2 Wtilde dx dt k2 j2 ∈ FVM.OmegaW R) :
+    |p.Dw (sample2 Wtilde dx dt k1 j1) - p.Dw (sample2 Wtilde dx dt k2 j2)|
+      ≤ h2.LDw * |sample2 Wtilde dx dt k1 j1 - sample2 Wtilde dx dt k2 j2| :=
+  h2.Dw_lip _ _ hw1 hw2
+
+/-- H3 Lipschitz bound for two sampled `W_eq` values. -/
+theorem H3.sample_Weq_lip {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hmem1 : (sample2 T dx dt k1 j1, sample2 Ca dx dt k1 j1) ∈ FVM.OmegaTCa R)
+    (hmem2 : (sample2 T dx dt k2 j2, sample2 Ca dx dt k2 j2) ∈ FVM.OmegaTCa R) :
+    |p.Weq (sample2 T dx dt k1 j1) (sample2 Ca dx dt k1 j1)
+        - p.Weq (sample2 T dx dt k2 j2) (sample2 Ca dx dt k2 j2)|
+      ≤ h3.LWeqT * |sample2 T dx dt k1 j1 - sample2 T dx dt k2 j2|
+        + h3.LWeqCa * |sample2 Ca dx dt k1 j1 - sample2 Ca dx dt k2 j2| :=
+  h3.Weq_lip _ _ _ _ hmem1 hmem2
+
+/-- H3 Lipschitz bound for two sampled `Γ_ce` values. -/
+theorem H3.sample_Gamma_lip {p : Params} {R : PhysRange}
+    (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
+    (hmem1 : (sample2 T dx dt k1 j1, sample2 Ca dx dt k1 j1) ∈ FVM.OmegaTCa R)
+    (hmem2 : (sample2 T dx dt k2 j2, sample2 Ca dx dt k2 j2) ∈ FVM.OmegaTCa R) :
+    |p.Gamma_ce (sample2 T dx dt k1 j1) (sample2 Ca dx dt k1 j1)
+        - p.Gamma_ce (sample2 T dx dt k2 j2) (sample2 Ca dx dt k2 j2)|
+      ≤ h3.LceT * |sample2 T dx dt k1 j1 - sample2 T dx dt k2 j2|
+        + h3.LceCa * |sample2 Ca dx dt k1 j1 - sample2 Ca dx dt k2 j2| :=
+  h3.Gamma_lip _ _ _ _ hmem1 hmem2
+
 end FVMNew

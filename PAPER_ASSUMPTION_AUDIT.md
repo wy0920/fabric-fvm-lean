@@ -191,6 +191,10 @@ Round 35 extends the sampling bridge with H2 lower bounds:
 `Dwmin ≤ p.Dw(Wtilde)` to sampled arrays (with the corresponding
 membership/range hypotheses on the sampled `Wtot`/`Wtilde`).
 
+Round 36 adds the sampled Lipschitz transfers
+`H2.sample_Cv_lip`, `H2.sample_Ke_lip`, `H2.sample_Dw_lip`,
+`H3.sample_Weq_lip`, `H3.sample_Gamma_lip`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
