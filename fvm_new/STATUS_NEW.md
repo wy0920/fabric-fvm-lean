@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 152 / 707 theorems）
+# Theorem 1 形式化进度盘点（round 153 / 708 theorems）
 
 ## 已闭合的主链
 
@@ -250,6 +250,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 由 `E0` 定义推出 `hEnn`（round 152，新 goal round 8）：
 `..._var_red16` 展开 `hEdef`/`E0`，由 `l2sq_nonneg` 与 `hEtaSqN` 得 `∀k,0≤E k`；
 `hEnn` 从输入端删除，显式 binders 降到 **137**。
+
+由梯度与边界项推出 `hHnn`（round 153，新 goal round 9）：
+`..._var_red17` 对任意 `k,m` 推出 `0≤gradT/gradC/gradW` 从而 `0≤Hgrad`，
+配合 `hbnd_any` 与 `Hbdy = Hgrad + Bnd`（`Hglob_zero/Hglob_succ`）得到
+`∀k,0≤Hglob … k`；`hHnn` 从输入端删除，显式 binders 降到 **136**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
