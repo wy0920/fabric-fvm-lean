@@ -393,6 +393,9 @@ expressions (boundary values at `j=0,M`, zero off-stencil).  Thus the `hfam`
 field is not an extra existence assumption on the exact arrays; the real
 content lives in the residual bounds and sampling identifications.
 
+Round 75 strengthens `exists_exactInteriorData` to record equality of all 15
+non-residual exact array fields with the given parameters.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

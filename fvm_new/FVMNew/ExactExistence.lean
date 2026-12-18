@@ -91,7 +91,9 @@ theorem exists_exactInteriorData
     (CvE epsE epsHE uE KeE DHalfE DwE GamE dTGamE HE GamSExact DnodeE : ℕ → ℝ) :
     ∃ h : ExactInteriorData p M N dx dt co k,
       h.Tex = Tex ∧ h.Caex = Caex ∧ h.Wex = Wex ∧ h.CvE = CvE ∧ h.epsE = epsE ∧
-      h.KeE = KeE ∧ h.DHalfE = DHalfE ∧ h.DwE = DwE := by
+      h.epsHE = epsHE ∧ h.uE = uE ∧ h.KeE = KeE ∧ h.DHalfE = DHalfE ∧ h.DwE = DwE ∧
+      h.GamE = GamE ∧ h.dTGamE = dTGamE ∧ h.HE = HE ∧ h.GamSExact = GamSExact ∧
+      h.DnodeE = DnodeE := by
   let R1 := exactR1 (M := M) (N := N) (dx := dx) (dt := dt) (co := co) p k
     Tex Caex Wex CvE epsHE uE KeE GamE dTGamE HE GamSExact
   let R2 := exactR2 (M := M) (N := N) (dx := dx) (dt := dt) (co := co) p k
@@ -143,6 +145,6 @@ theorem exists_exactInteriorData
       have hM0 : M ≠ 0 := by omega
       simp only [R3, exactR3, hM0, if_false, if_true]
       ring
-  }, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  }, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end FVMNew

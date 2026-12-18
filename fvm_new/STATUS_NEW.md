@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 216 / 788 theorems）
+# Theorem 1 形式化进度盘点（round 217 / 788 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -609,6 +609,11 @@ D2=0 必要条件汇总定理（round 213，新 goal round 71）：
 `ExactInteriorData p M N dx dt co k`，并保持八个指定字段相等。
 这说明 `hfam` 不是精确数组存在性的额外假设；真正内容是余项界
 （`hR1b,..,hD2b`）与采样识别。
+
+ExactExistence 加强（round 217，新 goal round 75）：
+`exists_exactInteriorData` 现在断言全部 15 个精确数组字段
+（`Tex,Caex,Wex,CvE,epsE,epsHE,uE,KeE,DHalfE,DwE,GamE,dTGamE,HE,GamSExact,DnodeE`）
+均与给定参数相等（此前只断言 8 个）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

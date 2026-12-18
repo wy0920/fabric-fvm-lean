@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 74 / endpoint `red36`:
+State after goal round 75 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -122,6 +122,8 @@ updates `ENDPOINT_MATRIX.md` with the latest D2=0 and M=1 branch findings.
 Round 74 adds `ExactExistence.lean` (`exists_exactInteriorData`): any chosen
 exact arrays can be extended to an `ExactInteriorData` by defining the free
 residual arrays `R1,R2,R3`; so `hfam` is not an extra existence assumption.
+Round 75 strengthens it to keep all 15 exact array fields equal to the given
+parameters.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
