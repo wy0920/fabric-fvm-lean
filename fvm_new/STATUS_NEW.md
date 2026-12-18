@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 128 / 685 theorems）
+# Theorem 1 形式化进度盘点（round 129 / 686 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **685** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **686** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -154,3 +154,8 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 再消去 `h3`（round 128）：`FVMNew/Theorem1AllSlotsNoH7H6T2H4H3.lean` 的
 `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3` 用 `h3_of_J3_le_ledger`
 从 `hAT3/hAC3/hDivD3/hDivW3` 推出 `h3`；`hEta6` 再次复用。
+
+再消去 `h5`（round 129）：`FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5.lean` 的
+`theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5` 用
+`h5_of_J5_le_est_assembled` 从 `J5` 各项逐层界（`hG5/hlam5/hCv5/heps2b/hrho5/hR1b/hR2b/hR3b/hD2b`
+及 `hΔt,hA0,hB0,hAC,hBC,hCG1,hCGt,heps1,hc1,hc2,hc3,hEtaSqN`）推出 `h5`。
