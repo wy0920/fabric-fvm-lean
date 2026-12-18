@@ -214,6 +214,12 @@ Round 41 adds the sampled H2 time-Lipschitz transfers
 `H2.sample_Cv_time_lip`, `H2.sample_Wtilde_time_lip`, and
 `H2.sample_eps_time_lip` (the last one derived from `FVM.eps_sub`).
 
+Round 42 adds their one-step forms `H2.sample_Cv_step_lip`,
+`H2.sample_Wtilde_step_lip`, `H2.sample_eps_step_lip`.  These concern the
+sampled exact coefficients; the G2 gap (time variation of the discrete
+`co.Cv` arrays) remains explicit and needs a relation between `co` and the
+samples.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

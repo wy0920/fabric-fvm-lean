@@ -230,6 +230,55 @@ theorem H2.sample_eps_time_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ �
     _ = (p.rho / p.rho_w) * (1 - p.eps0) * h2.LW
           * |(k1 : ℝ) * dt - (k2 : ℝ) * dt| := by ring
 
+/-- One-step time variation of the sampled `C_v(Wtot)` array. -/
+theorem H2.sample_Cv_step_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ} (hdt : 0 < dt)
+    (hkTe : ((k + 1 : ℕ) : ℝ) * dt ≤ p.Te) (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L) :
+    |sampledCv p Wtot dx dt (k + 1) j - sampledCv p Wtot dx dt k j| ≤ h2.LC * dt := by
+  have ht10 : 0 ≤ ((k + 1 : ℕ) : ℝ) * dt := by positivity
+  have ht20 : 0 ≤ (k : ℝ) * dt := by positivity
+  have ht2L : (k : ℝ) * dt ≤ p.Te := by
+    have hk : (k : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by norm_num
+    nlinarith [mul_le_mul_of_nonneg_right hk hdt.le]
+  have h := H2.sample_Cv_time_lip h2 (k1 := k + 1) (k2 := k) hx0 hxL ht10 hkTe ht20 ht2L
+  have habs : |((k : ℝ) + 1) * dt - (k : ℝ) * dt| = dt := by
+    have hcast : ((k : ℝ) + 1) * dt - (k : ℝ) * dt = dt := by ring
+    rw [hcast, abs_of_pos hdt]
+  simpa [habs] using h
+
+/-- One-step time variation of the sampled `Wtilde` array. -/
+theorem H2.sample_Wtilde_step_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ} (hdt : 0 < dt)
+    (hkTe : ((k + 1 : ℕ) : ℝ) * dt ≤ p.Te) (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L) :
+    |sample2 Wtilde dx dt (k + 1) j - sample2 Wtilde dx dt k j| ≤ h2.LW * dt := by
+  have ht10 : 0 ≤ ((k + 1 : ℕ) : ℝ) * dt := by positivity
+  have ht20 : 0 ≤ (k : ℝ) * dt := by positivity
+  have ht2L : (k : ℝ) * dt ≤ p.Te := by
+    have hk : (k : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by norm_num
+    nlinarith [mul_le_mul_of_nonneg_right hk hdt.le]
+  have h := H2.sample_Wtilde_time_lip h2 (k1 := k + 1) (k2 := k) hx0 hxL ht10 hkTe ht20 ht2L
+  have habs : |((k : ℝ) + 1) * dt - (k : ℝ) * dt| = dt := by
+    have hcast : ((k : ℝ) + 1) * dt - (k : ℝ) * dt = dt := by ring
+    rw [hcast, abs_of_pos hdt]
+  simpa [habs] using h
+
+/-- One-step time variation of the sampled `ε(Wtilde)` array. -/
+theorem H2.sample_eps_step_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ} (hdt : 0 < dt)
+    (hkTe : ((k + 1 : ℕ) : ℝ) * dt ≤ p.Te) (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L) :
+    |sampledEps p Wtilde dx dt (k + 1) j - sampledEps p Wtilde dx dt k j|
+      ≤ (p.rho / p.rho_w) * (1 - p.eps0) * h2.LW * dt := by
+  have ht10 : 0 ≤ ((k + 1 : ℕ) : ℝ) * dt := by positivity
+  have ht20 : 0 ≤ (k : ℝ) * dt := by positivity
+  have ht2L : (k : ℝ) * dt ≤ p.Te := by
+    have hk : (k : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by norm_num
+    nlinarith [mul_le_mul_of_nonneg_right hk hdt.le]
+  have h := H2.sample_eps_time_lip h2 (k1 := k + 1) (k2 := k) hx0 hxL ht10 hkTe ht20 ht2L
+  have habs : |((k : ℝ) + 1) * dt - (k : ℝ) * dt| = dt := by
+    have hcast : ((k : ℝ) + 1) * dt - (k : ℝ) * dt = dt := by ring
+    rw [hcast, abs_of_pos hdt]
+  simpa [habs] using h
+
 /-- H3 Lipschitz bound for two sampled `W_eq` values. -/
 theorem H3.sample_Weq_lip {p : Params} {R : PhysRange}
     (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}
