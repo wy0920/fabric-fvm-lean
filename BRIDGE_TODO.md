@@ -178,6 +178,9 @@ They fall into three groups:
    sampled-smooth-coefficient derivative form for the diffusion term.
    `abs_spatial_variable_sample_operator_sub_le` combines the two into a
    fully continuous-coefficient spatial residual bound.
+   `abs_time_plus_spatial_variable_sample_residual_le` adds the time
+   Taylor bound to form the fully continuous-coefficient time-space
+   semidiscrete residual prototype.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

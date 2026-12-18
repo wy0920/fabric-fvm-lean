@@ -602,6 +602,10 @@ the error against `δ(j*dx)*φ''(j*dx)` is bounded by
 Round 124 adds `abs_spatial_variable_sample_operator_sub_le`: the combined
 continuous-coefficient spatial residual bound using sampled smooth `κ,δ`.
 
+Round 125 adds `abs_time_plus_spatial_variable_sample_residual_le`: the
+fully continuous-coefficient time-space semidiscrete residual prototype
+(time Taylor bound plus the sampled-smooth-coefficient spatial bound).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
