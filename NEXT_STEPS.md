@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 136 / endpoint `red36`:
+State after goal round 137 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -259,6 +259,8 @@ Round 135 adds the boundary Robin-term combined prototypes
 `abs_boundary_robin_pred_sub_deriv_le`.
 Round 136 adds the right-boundary W negative diffusion-sign corollary
 `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le`.
+Round 137 re-runs the nine-endpoint audit after the boundary prototypes
+(854 theorems, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

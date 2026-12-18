@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 277 / 854 theorems）
+# Theorem 1 形式化进度盘点（round 278 / 854 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -938,6 +938,11 @@ Taylor 误差仍为 `|a|*(M2 dx/2)+|D0|*M2`。
 新增 `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le`：对应 `hWbM`
 中的 `-(2/dx)*DwE(M−1)*dxDiff ... (M−1)`，与
 `-(2/dx)*DwE(M−1)*W'((M−1)dx)` 的误差仍为 `|D0|*M2`。
+
+审计刷新（round 278，新 goal round 137）：
+在边界 Taylor 原型各条加入后重跑 `verify_endpoints.ps1 -SkipBuild`，
+输出 `OK`（9 端点、9 alias axioms、854 theorems、0 sorry、0 custom axiom）；
+`VERIFICATION.md` 更新到 round 137。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

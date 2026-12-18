@@ -649,6 +649,9 @@ Taylor error bounds.
 Round 136 adds `abs_boundary_diffusion_flux_pred_neg_sub_deriv_le` for the
 negative right-boundary diffusion sign of `hWbM`.
 
+Round 137 re-runs the nine-endpoint audit after the boundary Taylor
+prototypes (854 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
