@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 77 / endpoint `red36`:
+State after goal round 78 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -132,6 +132,10 @@ Round 77 adds the 6-field `SampledG2Core` and derives
 `theorem1_endpoint_of_sampledG2Core_D2_ne_zero` (74); `hfam` and the five
 array-identification fields are no longer structure assumptions because
 `SampledG2Core.family` constructs them.
+Round 78 adds an explicit honesty caveat to the docs: the constructed
+`hfam` is canonical, so the remaining binder types mention this canonical
+family; the core endpoints are not a direct logical weakening of the
+arbitrary-`hfam` family endpoints.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

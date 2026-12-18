@@ -409,6 +409,11 @@ explicit binder counts equal the previous family endpoints, but the
 structure assumption drops from 12 fields to 6: `hfam`, `hTex`,
 `hCaex`, `hWex`, `hfamCv`, `hfamEps` are no longer assumed; `hfam` is
 constructed by `SampledG2Core.family` via `exists_of_sampledG2`.
+Caveat: the constructed family is canonical (`CvE=sampledCv`,
+`epsE=sampledEps`, all other exact coefficient arrays `0`, residuals
+defined), so the remaining binder types mention this canonical family; the
+core endpoints are a smaller-interface conditional statement, not a direct
+logical weakening of the arbitrary-`hfam` family endpoint.
 
 ### 5.1 h3 coefficient bounds (4)
 

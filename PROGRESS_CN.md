@@ -37,6 +37,9 @@ H1–H3 → Theorem 1 端到端证明还有真实桥接缺口。没有发现 Lea
 - `SampledG2Core` 用 `exists_exactInteriorData`/`exists_of_sampledG2` 把
   `hfam` 及 5 个数组识别字段改为构造，核心结构仅剩 6 字段；对应端点仍为
   75 / 74 binders。
+  注意：构造出的 `hfam` 是 canonical 的（其余精确系数取 0、残差由
+  ExactExistence 定义），故剩余 binder 类型随之改变；这是更小接口的条件命题，
+  不是原 arbitrary-`hfam` family 端点的直接逻辑弱化。
 
 ## 3. 退化分支进展
 

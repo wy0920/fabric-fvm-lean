@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 219 / 792 theorems）
+# Theorem 1 形式化进度盘点（round 220 / 792 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -631,6 +631,15 @@ SampledG2Core 端点（round 219，新 goal round 77）：
 - `theorem1_endpoint_of_sampledG2Core_D2_ne_zero`（74 binders，6 字段结构）。
 显式 binder 数不变，但结构假设从 12 字段降为 6 字段，`hfam/hTex/hCaex/
 hWex/hfamCv/hfamEps` 不再作为字段假设（`hfam` 由构造给出）。
+注意：`SampledG2Core.family` 选的是 canonical family（其余精确系数数组取 0，
+残差由 ExactExistence 定义）；核心端点中的 binder 类型随之变化，因此它是
+一个不同（更小接口）的条件命题，不是原任意 `hfam` 端点的直接逻辑弱化。
+
+Core 端点诚实性说明（round 220，新 goal round 78）：
+在 `ENDPOINT_MATRIX.md`, `BRIDGE_TODO.md`, `PAPER_ASSUMPTION_AUDIT.md`,
+`PROGRESS_CN.md` 中补充 caveat：`SampledG2Core.family` 的 canonical `hfam`
+（除 `CvE/epsE` 外精确系数取 0，残差由 ExactExistence 定义）使核心端点
+的 binder 类型改变；它不是 family 端点的直接弱化。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

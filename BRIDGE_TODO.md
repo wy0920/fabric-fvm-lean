@@ -17,6 +17,11 @@ weighted-energy result.
   `theorem1_endpoint_of_sampledG2Core_D2_ne_zero` — 74.  Same binder counts
   as the family endpoints but `hfam,hTex,hCaex,hWex,hfamCv,hfamEps` are
   constructed (not assumed) via `SampledG2Core.family`.
+  Caveat: the constructed family is canonical (`CvE=sampledCv`,
+  `epsE=sampledEps`, other exact coefficient arrays `0`, residuals defined),
+  so the remaining binder types mention this canonical family; these are a
+  smaller-interface conditional statement, not a direct weakening of the
+  arbitrary-`hfam` family endpoint.
 
 See `ENDPOINT_MATRIX.md` for the exact matrix and caveat: the structured
 endpoints are **conditional interfaces**, not a net unrolled-assumption

@@ -25,6 +25,13 @@ identifications `hTex,hCaex,hWex,hfamCv,hfamEps` are no longer fields:
 The two core endpoints therefore keep 75 / 74 explicit binders while
 removing six structure fields relative to `SampledG2Family`.
 
+**Caveat:** `SampledG2Core.family` picks a canonical family (`CvE := sampledCv`,
+`epsE := sampledEps`, all other exact coefficient arrays `0`, residuals
+defined by `ExactExistence`).  Hence the remaining binder types mention this
+canonical `hfam`; the core endpoints are a different (smaller-interface)
+conditional statement, not a direct logical weakening of the arbitrary-`hfam`
+family endpoint.
+
 ## Structured conditional interfaces
 
 ### `SampledG2` (BridgeG2.lean, 22 fields)
