@@ -356,6 +356,12 @@ turn `l2sq = 0` into pointwise zero for `j ≤ M`) and
 `dtDiff dt (hfam 0).Tex 0 j = 0`, and the analogous `Caex,Wex` statements,
 for every `j ≤ M` under the same `D2 = 0`, `c1,c2,c3 ≠ 0` hypotheses.
 
+Round 67 parameterizes this to every time layer (`l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero`)
+and proves `dtDiff_eq_zero_all_of_hD2b_D2_zero`: if `hD2b k` holds for all
+`k`, then `dtDiff dt (hfam k).Tex k j = 0` and the `Caex,Wex` analogues for
+all `k` and `j ≤ M`.  Thus `D2 = 0` forces the exact sequences to be time
+independent at every layer.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

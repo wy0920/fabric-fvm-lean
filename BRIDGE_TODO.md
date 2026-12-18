@@ -92,6 +92,9 @@ They fall into three groups:
    the three `k = 0` time-difference `l2sq` terms vanish.
    `dtDiff_eq_zero_of_hD2b_D2_zero` upgrades this to pointwise
    `dtDiff dt (hfam 0).Tex/Caex/Wex 0 j = 0` for all `j ≤ M`.
+   `dtDiff_eq_zero_all_of_hD2b_D2_zero` extends this to every time layer
+   `k`: under `D2 = 0` the exact `Tex,Caex,Wex` sequences are
+   time-independent on the whole grid.
 
 ## Practical next work
 

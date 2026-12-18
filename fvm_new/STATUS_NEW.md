@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 208 / 780 theorems）
+# Theorem 1 形式化进度盘点（round 209 / 782 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -565,6 +565,13 @@ D2=0 时间差 `l2sq` 消失（round 207，新 goal round 65）：
 `l2sq=0` ⇒ 对 `j≤M` 逐点为 0）以及
 `dtDiff_eq_zero_of_hD2b_D2_zero`（D2=0 且 `c1,c2,c3≠0` 时，
 `dtDiff dt (hfam 0).Tex/Caex/Wex 0 j = 0` 对所有 `j≤M`）。
+
+全时间层 D2=0 时间差消失（round 209，新 goal round 67）：
+新增参数化 `l2sq_dtDiff_eq_zero_at_of_hD2b_D2_zero`（对任意 k）与
+`dtDiff_eq_zero_all_of_hD2b_D2_zero`：若对**所有 k** 都有 `hD2b k`、
+`D2=0`、`2≤M`、`c1,c2,c3≠0` 且 `hdKe6/hdD6/hdDw6`，则
+`dtDiff dt (hfam k).Tex k j = 0`（及 Caex/Wex）对所有 `k`、`j≤M` 成立。
+即 D2=0 会迫使精确解在全部时间层的时间差为零（精确解时间常数）。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
