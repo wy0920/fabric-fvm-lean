@@ -166,6 +166,8 @@ They fall into three groups:
    constant coefficient `d`: `|d|*M3*dx/3`.
    `abs_spatial_const_operator_sub_le` combines the constant-coefficient
    advection and diffusion Taylor bounds into one spatial residual.
+   `abs_time_plus_spatial_const_residual_le` adds the time Taylor bound to
+   this constant-coefficient spatial residual.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

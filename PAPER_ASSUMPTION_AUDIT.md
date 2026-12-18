@@ -580,6 +580,10 @@ Round 119 adds `abs_spatial_const_operator_sub_le`: the constant-coefficient
 spatial advection+diffusion residual bound
 `|a|*M3*dx²/6 + |d|*M3*dx/3`.
 
+Round 120 adds `abs_time_plus_spatial_const_residual_le`: the constant-
+coefficient time-space semidiscrete residual prototype with bound
+`Mtt*dt/2 + |a|*M3*dx²/6 + |d|*M3*dx/3`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

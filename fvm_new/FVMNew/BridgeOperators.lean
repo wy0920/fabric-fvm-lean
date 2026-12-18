@@ -733,4 +733,59 @@ theorem abs_time_plus_spatial_residual_le
     linarith [ht, hB, hC]
   exact htri.trans hsum
 
+/-- Constant-coefficient time-space semidiscrete residual prototype:
+`|dtDiff + a*Δx + d*δxx − (ψ' + a φ' + d φ'')|` bounded by
+`Mtt*dt/2 + |a|*M3*dx²/6 + |d|*M3*dx/3`. -/
+theorem abs_time_plus_spatial_const_residual_le
+    {ψ φ : ℝ → ℝ} {a d dx dt Mtt M3 : ℝ}
+    (hdx : 0 < dx) (hdt : 0 < dt)
+    (hψ1 : ∀ s, ContDiffAt ℝ 1 ψ s)
+    (hψc : ContDiffOn ℝ 2 ψ (uIcc 0 dt))
+    (hψM : ∀ s ∈ uIoo 0 dt, |iteratedDeriv 2 ψ s| ≤ Mtt)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+        + fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (deriv ψ 0 + a * deriv φ ((j : ℝ) * dx)
+            + d * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ Mtt * dt / 2 + |a| * (M3 * dx ^ 2 / 6) + |d| * (M3 * dx / 3) := by
+  have hψc' : ContDiffOn ℝ 2 ψ (uIcc 0 (0 + dt)) := by simpa using hψc
+  have hψM' : ∀ s ∈ uIoo 0 (0 + dt), |iteratedDeriv 2 ψ s| ≤ Mtt := by
+    simpa using hψM
+  have ht0 := abs_dtDiff_sub_deriv_le
+    (ψ := ψ) (t := 0) (dt := dt) (Mtt := Mtt) hdt hψ1 hψc' hψM'
+  have htj : dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+      = dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 0 := rfl
+  have ht : |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j - deriv ψ 0|
+      ≤ Mtt * dt / 2 := by
+    rw [htj]
+    simpa using ht0
+  have hs := abs_spatial_const_operator_sub_le
+    (φ := φ) (a := a) (d := d) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have htri : |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+        + fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (deriv ψ 0 + a * deriv φ ((j : ℝ) * dx)
+            + d * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j - deriv ψ 0|
+        + |fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - (a * deriv φ ((j : ℝ) * dx)
+                + d * iteratedDeriv 2 φ ((j : ℝ) * dx))| := by
+    have heq : dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j
+          + fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - (deriv ψ 0 + a * deriv φ ((j : ℝ) * dx)
+              + d * iteratedDeriv 2 φ ((j : ℝ) * dx))
+        = (dtDiff dt (fun k (_ : ℕ) => ψ ((k : ℝ) * dt)) 0 j - deriv ψ 0)
+          + (fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+              + diffDiv dx (fun _ : ℕ => d) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+              - (a * deriv φ ((j : ℝ) * dx)
+                  + d * iteratedDeriv 2 φ ((j : ℝ) * dx))) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, ht, hs]
+
 end FVMNew

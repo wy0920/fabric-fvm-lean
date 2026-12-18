@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 260 / 833 theorems）
+# Theorem 1 形式化进度盘点（round 261 / 834 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -849,6 +849,10 @@ flux 界与无 Lipschitz 的 diffDiv 分解界合并，系数变差项保持显�
 常系数空间联合残差界（round 260，新 goal round 119）：
 新增 `abs_spatial_const_operator_sub_le`：
 `|fluxDiv(const a)+diffDiv(const d) - (a φ'+d φ'')| ≤ |a|M3dx²/6 + |d|M3dx/3`。
+
+常系数时间-空间联合残差（round 261，新 goal round 120）：
+新增 `abs_time_plus_spatial_const_residual_le`：把常系数空间界与时间
+Taylor 界合并，`≤ Mtt dt/2 + |a| M3 dx²/6 + |d| M3 dx/3`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
