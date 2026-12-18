@@ -242,10 +242,16 @@ Round 46 packages the G2 interface as `SampledG2` (BridgeG2.lean) and builds
 the conditional endpoint `theorem1_endpoint_of_sampledG2`
 (Theorem1SampledG2.lean): it removes the five E binders
 `hCvT, hepslowT, hWepsT, hδW1, hwW` and adds one structured `SampledG2`
-hypothesis (16 fields), giving **92 explicit binders**.  The structure bundles
+hypothesis (16 fields), giving 92 explicit binders.  The structure bundles
 the `co.Cv/eps/Dw` sampling identifications and all range/time/space side
 conditions.  This is a conditional endpoint, not an unrolled assumption
 count reduction; the main endpoint stays `theorem1_endpoint` (96 binders).
+
+Round 47 removes two more binders from that conditional endpoint by deriving
+`hCminT : 0 ≤ CminT` from `CminT = h2.Cmin` and `h2.Cmin_pos`, and
+`hepsMinT : 0 ≤ epsMinT` from `epsMinT = FVM.epsMin p R` and
+`h2.epsmin_pos`.  The conditional endpoint now has **90 explicit binders**
+(still the same 16-field `SampledG2` structure).
 
 ### 5.1 h3 coefficient bounds (4)
 

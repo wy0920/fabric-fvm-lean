@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 188 / 767 theorems）
+# Theorem 1 形式化进度盘点（round 189 / 767 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -453,6 +453,11 @@ H2 时间 Lipschitz 采样（round 183，新 goal round 41）：
 （共 5 条），换成一个 `SampledG2` 结构前提，实际显式 binders **92**。
 注意：`SampledG2` 自身含 16 个字段；这是结构化条件端点，未把这些字段
 展开计入 binder 数，不是无条件假设总数下降。
+
+sampled-G2 端点进一步降至 90 binders（round 189，新 goal round 47）：
+由 `hG2.hCminT : CminT=h2.Cmin` 与 `h2.Cmin_pos` 推出 `hCminT : 0≤CminT`，
+由 `hG2.hepsMinT : epsMinT=epsMin p R` 与 `h2.epsmin_pos` 推出
+`hepsMinT : 0≤epsMinT`；从 `Theorem1SampledG2.lean` 中删除这两个 binder。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

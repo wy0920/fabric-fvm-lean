@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 46 / endpoint `red36`:
+State after goal round 47 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -44,11 +44,14 @@ Round 44 adds `H2.hCvT_of_sampled_Cv` and
 Round 45 adds `H2.hwW_of_sampled_Dw` (conditional on
 `co.Dw = sampledDw`, `1 ≤ h2.Dwmin`, and sampled `Wtilde ∈ Ω_W`).
 Round 46 adds the structured `SampledG2` interface and the conditional
-92-binder endpoint `theorem1_endpoint_of_sampledG2`, which removes the five
+endpoint `theorem1_endpoint_of_sampledG2`, which removes the five
 E hypotheses `hCvT, hepslowT, hWepsT, hδW1, hwW` in exchange for one
 `SampledG2` structure binder (16 fields).  This is a structured conditional
 endpoint, not a net unrolled-assumption reduction; the main 96-binder endpoint
 remains `theorem1_endpoint`.
+Round 47 additionally derives `hCminT` and `hepsMinT` from the `SampledG2`
+field equalities and positivity fields, reducing the conditional endpoint
+to **90 explicit binders**.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

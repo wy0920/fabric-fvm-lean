@@ -104,8 +104,8 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
               (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k + (Tseq M dx p.Rf (fun i => dtDiff dt (sub2 Tex T) i) (fun i => dtDiff dt (sub2 Caex Ca) i) (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq) k)
             + C * (Hgrad dx co nc Tex T Caex Ca Wex W k (k + 1)
                 + Hgrad dx co nc Tex T Caex Ca Wex W k k))
-    (hCminT : 0 ≤ CminT) (hmuTminT : 0 ≤ muTminT)
-    (hepsMinT : 0 ≤ epsMinT) (hmuCminT : 0 ≤ muCminT)
+    (hmuTminT : 0 ≤ muTminT)
+    (hmuCminT : 0 ≤ muCminT)
     (hc0cmacT : c0 ≤ cmac CminT muTminT epsMinT muCminT p.rho p.eps0)
     (hmuTlowT : ∀ k j, muTminT ≤ muT co nc k j)
     (hmuClowT : ∀ k j, muCminT ≤ muC co nc k j)
@@ -162,6 +162,8 @@ theorem theorem1_of_exactFamily_red36_sampledG2 {M N : ℕ} {p : Params} {dx dt 
             (fun i => dtDiff dt (sub2 Caex Ca) i)
             (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
       ≤ 4 * (hCM2 D2 dt Te (C1const p.Rf Cb S D n1 n2) (C4K eps cTm cC KA KB KD KW ST SC Sa Sw) (C5K CD D2) (C6K eps dx cTm cC K1s K2s K3s K4s K5s ST SC SW SB0 SBM Te dt) (C7const c7 Te dx dt)) * Real.exp (8 * (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * Te) * D2 := by
+  have hCminT : 0 ≤ CminT := by rw [hG2.hCminT]; exact hG2.h2.Cmin_pos.le
+  have hepsMinT : 0 ≤ epsMinT := by rw [hG2.hepsMinT]; exact hG2.h2.epsmin_pos.le
   have hCvT := SampledG2.CvT hG2
   have hepslowT := SampledG2.epsLowT hG2
   have hWepsT := SampledG2.epsUpperT hG2
