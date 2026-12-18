@@ -281,12 +281,19 @@ binder counts 96/93/93/96/85, theorem count, `sorry` and custom axioms) and
 `SAMPLEDG2_BINDERS.txt` (the 85-binder sampled-G2 list).
 
 Round 53 adds `SampledG2Family` (`BridgeG2Family.lean`) and the conditional
-endpoint `theorem1_endpoint_of_sampledG2Family` (79 explicit binders).  It
+endpoint `theorem1_endpoint_of_sampledG2Family` (79 explicit binders at
+introduction).  It
 removes `hTex,hCaex,hWex,hCv5,heps2b,hrho5` using the family's common-array
 equalities, the `hfam.CvE/epsE` sampling identifications, and
 `hc1,hc2,hc3 : 0 ≤ c1,c2,c3`; `hCv5, heps2b, hrho5` follow because the
 corresponding differences are zero.  This is again a structured conditional
 endpoint, not a net unrolled-assumption reduction.
+
+Round 54 moves `hfam` itself into the `SampledG2Family` structure as a field
+(the structure now has 10 fields on top of the nested `SampledG2`).  The
+signature uses the structure binder early and writes `(hG2F.hfam k)` in the
+later binder types.  The family conditional endpoint now has **78 explicit
+binders**.
 
 ### 5.1 h3 coefficient bounds (4)
 

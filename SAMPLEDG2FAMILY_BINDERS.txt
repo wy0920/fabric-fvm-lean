@@ -1,5 +1,5 @@
-theorem1_endpoint_of_sampledG2Family explicit hypothesis binders (actual Unicode-aware count = 79) 
-hfam
+theorem1_endpoint_of_sampledG2Family explicit hypothesis binders (actual Unicode-aware count = 78) 
+hG2F
 hs
 hlN
 hJ7b
@@ -77,4 +77,3 @@ hSw
 hKmax0
 h2layer
 hTe_succ
-hG2F

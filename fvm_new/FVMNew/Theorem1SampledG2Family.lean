@@ -20,24 +20,24 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
     {Δt A B c1 c2 c3 : ℝ} {q Rb : ℕ → ℝ}
     {CminT muTminT epsMinT muCminT Kmax : ℝ}
     {vT vC vW vbT0 vbTM vbC0 vbCM cBT0 cBTM cBC0 cBCM : ℝ}
-    (hfam : ∀ k, ExactInteriorData p M N dx dt co k)
+    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 Tex Caex Wex)
     (hs : CoupledSchemeNew p M N dx dt co nc T Ca W)
     (hlN : l < N)
-    (hJ7b : ∀ k ≤ l, |(fun k => FVMNew.J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := (hfam k).Tex) (Caex := (hfam k).Caex) (Wex := (hfam k).Wex) k (dx / 2 * (hfam k).R1 0) (dx / 2 * (hfam k).R1 M) (dx / 2 * (hfam k).R2 0) (dx / 2 * (hfam k).R2 M) (dx / 2 * (hfam k).R3 0) (dx / 2 * (hfam k).R3 M)) k| ≤ c7 * (dx ^ 2 + dt))
+    (hJ7b : ∀ k ≤ l, |(fun k => FVMNew.J7 dt M co nc (T := T) (Ca := Ca) (W := W) (Tex := (hG2F.hfam k).Tex) (Caex := (hG2F.hfam k).Caex) (Wex := (hG2F.hfam k).Wex) k (dx / 2 * (hG2F.hfam k).R1 0) (dx / 2 * (hG2F.hfam k).R1 M) (dx / 2 * (hG2F.hfam k).R2 0) (dx / 2 * (hG2F.hfam k).R2 M) (dx / 2 * (hG2F.hfam k).R3 0) (dx / 2 * (hG2F.hfam k).R3 M)) k| ≤ c7 * (dx ^ 2 + dt))
     (hEta6 : ∀ k, 0 ≤ 2 / p.Rf ^ 2 * dtEtaSq k)
-    (hdKe6 : ∀ k, ∀ j ∈ Finset.range M, (dKeT (hfam k) j) ^ 2 ≤ K1s)
-    (hdD6 : ∀ k, ∀ j ∈ Finset.range M, (dDCa (hfam k) j) ^ 2 ≤ K2s)
-    (hdDw6 : ∀ k, ∀ j ∈ Finset.range M, (dDwW (hfam k) j) ^ 2 ≤ K3s)
-    (hdD06 : ∀ k, (dDnCa (hfam k) 0 - dDCa (hfam k) 0) ^ 2 ≤ K4s)
-    (hdDM6 : ∀ k, (dDnCa (hfam k) M - dDCa (hfam k) (M - 1)) ^ 2 ≤ K5s)
+    (hdKe6 : ∀ k, ∀ j ∈ Finset.range M, (dKeT (hG2F.hfam k) j) ^ 2 ≤ K1s)
+    (hdD6 : ∀ k, ∀ j ∈ Finset.range M, (dDCa (hG2F.hfam k) j) ^ 2 ≤ K2s)
+    (hdDw6 : ∀ k, ∀ j ∈ Finset.range M, (dDwW (hG2F.hfam k) j) ^ 2 ≤ K3s)
+    (hdD06 : ∀ k, (dDnCa (hG2F.hfam k) 0 - dDCa (hG2F.hfam k) 0) ^ 2 ≤ K4s)
+    (hdDM6 : ∀ k, (dDnCa (hG2F.hfam k) M - dDCa (hG2F.hfam k) (M - 1)) ^ 2 ≤ K5s)
     (hrad : ∀ k ≤ l, (fun k => 2 / p.Rf ^ 2 * dtEtaSq k) k ≤ tq k + tR k)
     (hc01 : c0 ≤ 1) (heps : 0 < eps)
     (heps32 : eps ≤ c0 / 32)
     (hsmall : (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * dt ≤ 1 / 4)
-    (hdA4 : ∀ k, ∀ j ∈ Finset.range M, (dAT (hfam k) j) ^ 2 ≤ KA)
-    (hdB4 : ∀ k, ∀ j ∈ Finset.range M, (dBCa (hfam k) j) ^ 2 ≤ KB)
-    (hdD4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDCa (hfam k)) j) ^ 2 ≤ KD)
-    (hdDw4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDwW (hfam k)) j) ^ 2 ≤ KW)
+    (hdA4 : ∀ k, ∀ j ∈ Finset.range M, (dAT (hG2F.hfam k) j) ^ 2 ≤ KA)
+    (hdB4 : ∀ k, ∀ j ∈ Finset.range M, (dBCa (hG2F.hfam k) j) ^ 2 ≤ KB)
+    (hdD4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDCa (hG2F.hfam k)) j) ^ 2 ≤ KD)
+    (hdDw4 : ∀ k, ∀ j ∈ Finset.Ico 1 M, (divX dx (dDwW (hG2F.hfam k)) j) ^ 2 ≤ KW)
     (hDivD3 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
       (divX dx (fun i => co.D_half k i) j) ^ 2 ≤ KCa)
     (hDivW3 : ∀ k, ∀ j ∈ Finset.Ico 1 M,
@@ -45,19 +45,19 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
     (hΔt : 0 ≤ Δt) (hAC : A ≤ CG) (hBC : B ≤ CG)
     (hCG1 : 1 ≤ CG) (hCGt : CG * Δt ≤ eps / 3)
     (hEtaSqN : ∀ k, 0 ≤ etaSq k)
-    (hG5 : ∀ k j, |dGamCE co k (fun j => (fun k => (hfam k).GamE) k j) (fun j => (fun k => (hfam k).dTGamE) k j) (fun j => (fun k => (hfam k).HE) k j) Tex T Caex Ca j|
+    (hG5 : ∀ k j, |dGamCE co k (fun j => (fun k => (hG2F.hfam k).GamE) k j) (fun j => (fun k => (hG2F.hfam k).dTGamE) k j) (fun j => (fun k => (hG2F.hfam k).HE) k j) Tex T Caex Ca j|
       ≤ Ec * (|sub2 Tex T k j| + |sub2 Caex Ca k j| + |sub2 Wex W k j|)
         + Δt * (A * |dtDiff dt (sub2 Tex T) k j|
           + B * |dtDiff dt (sub2 Caex Ca) k j|))
     (hlam5 : ∀ k j, |co.lam k j * muT co nc k j| ≤ cT)
     (hR1b : ∀ k, ∀ j ∈ Finset.Ico 1 M,
-      ((fun k => (hfam k).R1) k j * muT co nc k j) ^ 2 ≤ K1s)
+      ((fun k => (hG2F.hfam k).R1) k j * muT co nc k j) ^ 2 ≤ K1s)
     (hR2b : ∀ k, ∀ j ∈ Finset.Ico 1 M,
-      ((fun k => (hfam k).R2) k j * muC co nc k j) ^ 2 ≤ K2s)
-    (hR3b : ∀ k, ∀ j ∈ Finset.Ico 1 M, ((fun k => (hfam k).R3) k j) ^ 2 ≤ K3s)
+      ((fun k => (hG2F.hfam k).R2) k j * muC co nc k j) ^ 2 ≤ K2s)
+    (hR3b : ∀ k, ∀ j ∈ Finset.Ico 1 M, ((fun k => (hG2F.hfam k).R3) k j) ^ 2 ≤ K3s)
     (hD2b : ∀ k,
-      (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Tex k) k) + c2 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Caex k) k)
-              + c3 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hfam k).Wex k) k))
+      (epsScale5 eps / 2) * (c1 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Tex k) k) + c2 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Caex k) k)
+              + c3 ^ 2 * l2sq M dx ((fun k => dtDiff dt (hG2F.hfam k).Wex k) k))
             + dx * ((K1s + K2s + K3s) / (4 * epsScale5 eps)
                 * (∑ j ∈ Finset.Ico 1 M, (1 : ℝ)))
           ≤ CD * D2)
@@ -68,8 +68,8 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
     (hRb21 : ∀ k ≤ l, (Rb k) ^ 2 ≤ Cb * (S ^ 2 + D ^ 2))
     (hGerr1 : ∀ k ≤ l,
       l2sq M dx (fun j => co.lam k j
-          * dGamS p co nc k (fun j => (fun k => (hfam k).GamSExact) k j) Tex T Caex Ca j)
-        + l2sq M dx (fun j => dGamS p co nc k (fun j => (fun k => (hfam k).GamSExact) k j) Tex T Caex Ca j)
+          * dGamS p co nc k (fun j => (fun k => (hG2F.hfam k).GamSExact) k j) Tex T Caex Ca j)
+        + l2sq M dx (fun j => dGamS p co nc k (fun j => (fun k => (hG2F.hfam k).GamSExact) k j) Tex T Caex Ca j)
       ≤ CG * (l2sq M dx (sub2 Tex T (k + 1))
           + l2sq M dx (sub2 Caex Ca (k + 1))
           + l2sq M dx (sub2 Tex T k) + l2sq M dx (sub2 Caex Ca k)))
@@ -145,7 +145,6 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
           + Kmax * (dt / (2 * (c0 / (16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT))))))
               * (∑ k ∈ Finset.range m, ((Eseq35 M dx Tex T Caex Ca Wex W etaSq) (k + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) k)))
     (hTe_succ : ((l : ℝ) + 1) * dt ≤ Te)
-    (hG2F : SampledG2Family p M N dx dt co CminT epsMinT vW AmaxT AmaxC c1 c2 c3 Tex Caex Wex hfam)
     :
     Hglob p dx co nc Tex T Caex Ca Wex W (l + 1) + (Eseq35 M dx Tex T Caex Ca Wex W etaSq) (l + 1)
         + c0 * dt * (∑ k ∈ Finset.range (l + 1), Tseq M dx p.Rf
@@ -153,6 +152,7 @@ theorem theorem1_of_exactFamily_red36_sampledG2Family {M N : ℕ} {p : Params} {
             (fun i => dtDiff dt (sub2 Caex Ca) i)
             (fun i => dtDiff dt (sub2 Wex W) i) dtEtaSq k)
       ≤ 4 * (hCM2 D2 dt Te (C1const p.Rf Cb S D n1 n2) (C4K eps cTm cC KA KB KD KW ST SC Sa Sw) (C5K CD D2) (C6K eps dx cTm cC K1s K2s K3s K4s K5s ST SC SW SB0 SBM Te dt) (C7const c7 Te dx dt)) * Real.exp (8 * (((max (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM) 0) + (hCCsum eps CG cTm cC dt Ec cT (C3K eps cTm cC AmaxT AmaxC KCa KW) C (vT / 1 + vC / 1 + vW / 1 + vbT0 / cBT0 + vbTM / cBTM + vbC0 / cBC0 + vbCM / cBCM))) + (Kmax * 16 * (1 / 2 + (hCCE eps CG cTm cC dt Ec cT)) ^ 2 / c0)) * Te) * D2 := by
+  let hfam := hG2F.hfam
   let hG2 := hG2F.toG2
   have hTex := hG2F.hTex
   have hCaex := hG2F.hCaex

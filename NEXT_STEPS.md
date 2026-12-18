@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 53 / endpoint `red36`:
+State after goal round 54 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -69,6 +69,9 @@ Round 53 adds `SampledG2Family` and the 79-binder conditional endpoint
 `theorem1_endpoint_of_sampledG2Family`, discharging
 `hTex,hCaex,hWex,hCv5,heps2b,hrho5` through the sampled exact-family
 interface (structured, not a net unrolled assumption reduction).
+Round 54 folds `hfam` itself into `SampledG2Family` (10 fields) and rewrites
+the later binder types to `(hG2F.hfam k)`, reducing the family conditional
+endpoint to **78 explicit binders**.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

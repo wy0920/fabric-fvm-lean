@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 195 / 771 theorems）
+# Theorem 1 形式化进度盘点（round 196 / 771 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -492,6 +492,11 @@ sampled-G2 family 端点（round 195，新 goal round 53）：
 `theorem1_endpoint_of_sampledG2Family`（79 binders）：从 85-binder 端点
 删去 `hTex,hCaex,hWex,hCv5,heps2b,hrho5` 6 条；`hCv5/heps2b/hrho5`
 由 `co.Cv=sampledCv`、`hfam.CvE=sampledCv`（类似 eps）直接推出。
+
+`hfam` 去 binder 化（round 196，新 goal round 54）：
+`SampledG2Family` 现把 `hfam` 作为字段（10 字段），wrapper 在签名最前使用
+`hG2F`，把后续 binder 类型中的 `(hfam k)` 写成 `(hG2F.hfam k)`，证明中
+`let hfam := hG2F.hfam`；family 端点从 79 降到 **78 显式 binders**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

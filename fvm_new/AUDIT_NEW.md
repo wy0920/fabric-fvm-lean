@@ -395,6 +395,7 @@ These points are also stated in `README.md`, Section 4.
 | **端点审计脚本与 sampledG2 binder 清单**：`scripts/verify_endpoints.ps1`（核对 5 个 wrapper 96/93/93/96/85、定理数、sorry/axiom）；`SAMPLEDG2_BINDERS.txt` | — | `scripts/`, `SAMPLEDG2_BINDERS.txt` | tooling |
 | **sampled-G2 family 结构**：`SampledG2Family`（保留 hfam 参数；字段 toG2、hTex/hCaex/hWex、hfam.CvE/epsE 采样识别、hc1/hc2/hc3） | `SampledG2Family` | `BridgeG2Family` | structure |
 | **sampled-G2 family 条件端点 (79 binders)**：删 `hTex,hCaex,hWex,hCv5,heps2b,hrho5`，由 family 字段推出（0 差） | `theorem1_of_exactFamily_red36_sampledG2Family`, alias `theorem1_endpoint_of_sampledG2Family` | `Theorem1SampledG2Family` | proved (conditional) |
+| **`hfam` 去 binder 化 (78 binders)**：`hfam` 作为 `SampledG2Family` 字段（10 字段），后续 binder 类型写 `(hG2F.hfam k)`；删 `hfam` binder，79→78 | 同上 | `BridgeG2Family`, `Theorem1SampledG2Family` | proved (conditional) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

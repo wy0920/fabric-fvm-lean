@@ -82,10 +82,11 @@ Round 53 adds the stronger conditional endpoint
 FVMNew.theorem1_endpoint_of_sampledG2Family
 ```
 
-with **79 explicit binders**: it keeps `hfam` as a binder but removes
-`hTex, hCaex, hWex, hCv5, heps2b, hrho5`.  The new `SampledG2Family` structure
-(`BridgeG2Family.lean`, 9 fields on top of the nested `SampledG2`) supplies
-the common exact arrays, the sampling identifications of `hfam.CvE/epsE`, and
+with **78 explicit binders**: it removes `hTex, hCaex, hWex, hCv5, heps2b,
+hrho5` and (round 54) also `hfam`, which is now a field of the
+`SampledG2Family` structure.  The structure (`BridgeG2Family.lean`, 10 fields
+on top of the nested `SampledG2`) supplies the exact family, the common-exact
+array equalities, the sampling identifications of `hfam.CvE/epsE`, and
 `hc1,hc2,hc3 : 0 ≤ c1,c2,c3`; from these `hCv5, heps2b, hrho5` follow by
 zero-difference.  As before this is a structured conditional endpoint, not a
 net unrolled-assumption reduction.

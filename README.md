@@ -249,7 +249,7 @@ Recount with `pwsh scripts/audit_binder_count.ps1 <wrapper-file>`.
 The 85 binders of the conditional `theorem1_endpoint_of_sampledG2` are in
 [SAMPLEDG2_BINDERS.txt](SAMPLEDG2_BINDERS.txt); `scripts/verify_endpoints.ps1`
 checks all wrapper binder counts, theorem count, and `sorry`/custom-axiom counts.
-The 79 binders of the conditional `theorem1_endpoint_of_sampledG2Family` are in
+The 78 binders of the conditional `theorem1_endpoint_of_sampledG2Family` are in
 [SAMPLEDG2FAMILY_BINDERS.txt](SAMPLEDG2FAMILY_BINDERS.txt).
 The current frontier and blocked reduction attempts are recorded in
 [NEXT_STEPS.md](NEXT_STEPS.md).
