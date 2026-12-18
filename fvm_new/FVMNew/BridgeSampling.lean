@@ -29,6 +29,22 @@ noncomputable def sample2 (u : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ 
 noncomputable def sample1 (f : ℝ → ℝ) (dx : ℝ) : ℕ → ℝ :=
   fun j => f (j * dx)
 
+/-- Sampled `C_v(Wtot)` coefficient array. -/
+noncomputable def sampledCv (p : Params) (Wtot : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.Cv (sample2 Wtot dx dt k j)
+
+/-- Sampled `K_e(Wtot)` coefficient array. -/
+noncomputable def sampledKe (p : Params) (Wtot : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.Ke (sample2 Wtot dx dt k j)
+
+/-- Sampled `D_w(Wtilde)` coefficient array. -/
+noncomputable def sampledDw (p : Params) (Wtilde : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => p.Dw (sample2 Wtilde dx dt k j)
+
+/-- Sampled `ε(Wtilde)` coefficient array. -/
+noncomputable def sampledEps (p : Params) (Wtilde : ℝ → ℝ → ℝ) (dx dt : ℝ) : ℕ → ℕ → ℝ :=
+  fun k j => FVM.eps p (sample2 Wtilde dx dt k j)
+
 @[simp] theorem sample2_apply (u : ℝ → ℝ → ℝ) (dx dt : ℝ) (k j : ℕ) :
     sample2 u dx dt k j = u (j * dx) (k * dt) := rfl
 
@@ -118,6 +134,13 @@ theorem H2.sample_Dw_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ
     |p.Dw (sample2 Wtilde dx dt k1 j1) - p.Dw (sample2 Wtilde dx dt k2 j2)|
       ≤ h2.LDw * |sample2 Wtilde dx dt k1 j1 - sample2 Wtilde dx dt k2 j2| :=
   h2.Dw_lip _ _ hw1 hw2
+
+/-- H2 lower bound on the sampled `ε(Wtilde)` array. -/
+theorem H2.sample_eps_ge {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k j : ℕ}
+    (hw : sample2 Wtilde dx dt k j ≤ R.W_max + FVM.delta R) :
+    FVM.epsMin p R ≤ FVM.eps p (sample2 Wtilde dx dt k j) :=
+  h2.eps_ge hw
 
 /-- H3 Lipschitz bound for two sampled `W_eq` values. -/
 theorem H3.sample_Weq_lip {p : Params} {R : PhysRange}

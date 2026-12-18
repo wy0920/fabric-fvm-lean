@@ -199,6 +199,10 @@ Round 37 adds the remaining sampled H3 transfers:
 `H3.sample_Weq_bound`, `H3.sample_H_ge`, `H3.sample_Gamma_affine`,
 `H3.sample_dT_lip`.
 
+Round 38 adds sampled coefficient array definitions `sampledCv`, `sampledKe`,
+`sampledDw`, `sampledEps` and the sampled epsilon lower bound
+`H2.sample_eps_ge`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
