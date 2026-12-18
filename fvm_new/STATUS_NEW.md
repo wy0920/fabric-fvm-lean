@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 125 / 682 theorems）
+# Theorem 1 形式化进度盘点（round 126 / 683 theorems）
 
 ## 已闭合的主链
 
@@ -50,7 +50,7 @@
 
 ## 构建状态
 
-`lake build` 成功；`FVMNew` 共 **682** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
+`lake build` 成功；`FVMNew` 共 **683** 条 `theorem`，0 `sorry`，0 自定义 `axiom`。
 同次审计：`FVM`（23 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`；
 `FVMNew`（132 个 lean 文件）0 `sorry` / 0 `axiom` / 0 `admit`。
 `#print axioms` 检查：`theorem1_of_exactFamily`、`hC_of_component_bounds`、
@@ -140,3 +140,8 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `theorem1_of_exactFamily_allSlots_no_h7_h6` 进一步用 `h6_of_J6_le_ledger_C6seq`
 替换 `h6` 假设；新增 `hEta6 : ∀k, 0≤2/Rf²·dtEtaSq k` 与
 `dKeT/dDCa/dDwW/dDnCa` 的逐层平方界（`hdKe6, hdD6, hdDw6, hdD06, hdDM6`）。
+
+`hT2le` 点态化（round 126）：`FVMNew/Theorem1AllSlotsNoH7H6T2.lean` 的
+`theorem1_of_exactFamily_allSlots_no_h7_h6_t2` 用点态界
+`hT2pw : ∀k, T2 k ≤ Tseq ... k` 经 `hT2le_of_pointwise_le` 推出 `hT2le`，
+从而去掉汇总假设 `hT2le`。
