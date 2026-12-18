@@ -85,6 +85,9 @@ They fall into three groups:
    `0 < D2` (the `D2 = 0` branch is open; the `D2 ≠ 0` endpoint excludes it).
    `D2ZeroBranch.lean` (`Ksum_eq_zero_of_hD2b_D2_zero`) records a necessary
    condition for `D2 = 0`: for `2 ≤ M`, `hD2b` forces `K1s = K2s = K3s = 0`.
+   Its corollary `coeff_diff_eq_zero_of_hD2b_D2_zero` further gives
+   `dKeT = dDCa = dDwW = 0` on `range M` (exact and discrete coefficients
+   agree).
 
 ## Practical next work
 

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 205 / 776 theorems）
+# Theorem 1 形式化进度盘点（round 206 / 777 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -547,6 +547,12 @@ D2=0 分支必要条件（round 205，新 goal round 63）：
 `Ksum_eq_zero_of_hD2b_D2_zero`：若 `2≤M`, `D2=0`, `hD2b` 且
 `K1s,K2s,K3s,A≥0`，则 `Ico 1 M` 的和严格正并推出
 `K1s=K2s=K3s=0`。给出 D2=0 退化分支的一个必要条件（尚未证明该分支）。
+
+D2=0 系数差推论（round 206，新 goal round 64）：
+`D2ZeroBranch.lean` 新增 `coeff_diff_eq_zero_of_hD2b_D2_zero`：在
+`D2=0`、`2≤M` 与 `hD2b` 下，由已证的 `K1s=K2s=K3s=0` 及
+`hdKe6,hdD6,hdDw6` 得 `dKeT=dDCa=dDwW=0`（所有 `j∈range M`），
+即精确系数与离散系数在网格点一致。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

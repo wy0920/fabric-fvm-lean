@@ -340,6 +340,11 @@ nonnegative `K1s,K2s,K3s,A`, the `hD2b` inequality has strictly positive
 `Ico 1 M` contribution and hence forces `K1s = K2s = K3s = 0`.  This is a
 necessary condition for the still-open `D2 = 0` branch, not a proof of it.
 
+Round 64 adds `coeff_diff_eq_zero_of_hD2b_D2_zero`: under the same `D2 = 0`,
+`2 ≤ M` and `hD2b` conditions, using `hdKe6,hdD6,hdDw6` it derives
+`dKeT = dDCa = dDwW = 0` for every `j ∈ range M`, i.e. exact and discrete
+coefficients agree pointwise on the grid.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
