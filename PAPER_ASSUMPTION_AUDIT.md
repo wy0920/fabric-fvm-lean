@@ -162,6 +162,13 @@ Round 28 (red36) omits `hCb`: when `S²+D² ≠ 0`, `hRb21 0` and
 `(Rb 0)² ≥ 0` give `0 ≤ Cb`; when `S²+D² = 0`, the `C1const` term involving
 `Cb` vanishes and the theorem is instantiated with `Cb := 0`.
 
+Round 31 adds a conditional `M ≥ 2` endpoint
+`theorem1_endpoint_of_two_le` (93 binders): under `2 ≤ M` the three bound
+inputs `hDivD3,hDivW3,hdD4` contain `1 ∈ Finset.Ico 1 M`, so square
+nonnegativity gives `0 ≤ KCa,0 ≤ KW,0 ≤ KD`; those three binders are
+removed.  The main endpoint remains `red36` (96 binders) until the `M = 1`
+branch is closed.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

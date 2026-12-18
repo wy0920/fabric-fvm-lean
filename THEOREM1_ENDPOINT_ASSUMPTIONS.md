@@ -23,6 +23,17 @@ FVMNew.theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_r
 
 in `fvm_new/FVMNew/Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36.lean`.
 
+There is also a conditional `M ≥ 2` endpoint,
+
+```lean
+FVMNew.theorem1_endpoint_of_two_le
+```
+
+in `fvm_new/FVMNew/Theorem1TwoLe.lean` (93 binders).  It replaces `hM : 1 ≤ M`
+by `hM2 : 2 ≤ M` and derives `hKCa,hKW,hKD` from `hDivD3,hDivW3,hdD4`
+evaluated at `j = 1 ∈ Finset.Ico 1 M`.  The main endpoint remains the
+96-binder `red36` endpoint because the `M = 1` branch is still open.
+
 The theorem statement has **96 explicit hypothesis binders** (counted by the
 `(h… :` patterns in the signature).  All of the paper's *proof-level* estimate
 hypotheses have been eliminated from this endpoint:

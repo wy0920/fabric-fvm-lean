@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 172 / 727 theorems）
+# Theorem 1 形式化进度盘点（round 173 / 728 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -364,6 +364,12 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 `..._var_red36` 删除 `hCb` binder；由 `hRb21 0` 与平方非负得 `0≤Cb`（当 `S²+D²>0`），
 退化分支中 `C1const` 与 `Cb` 无关，直接以 `Cb:=0` 调用 `red35`；
 本文件复用 `Eseq35`；实际 binders 从 **97** 降到 **96**（修正计数口径）。
+
+条件性 `M≥2` 端点消去 `hKCa,hKW,hKD`（round 173，新 goal round 31）：
+新增 `Theorem1TwoLe.lean` / `theorem1_endpoint_of_two_le`：在 `hM2 : 2 ≤ M`
+下由 `hDivD3 0 1`、`hDivW3 0 1`、`hdD4 0 1`（`1 ∈ Ico 1 M`）与平方非负
+推出 `0≤KCa,0≤KW,0≤KD`，再调用 `red36`。该条件端点实际 binders **93**；
+主端点 `theorem1_endpoint` 仍为 `red36`（96 binders），因为 `M=1` 分支未证。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

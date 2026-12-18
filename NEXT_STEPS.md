@@ -1,16 +1,20 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 29 / endpoint `red36`:
+State after goal round 31 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
 - Actual explicit hypothesis binders: **96**, counted by the Unicode-aware
   `scripts/audit_binder_count.ps1` (not an ASCII-only regex):
   A = 7, B = 0, C = 16, D = 3, E = 70.
-- `lake build` succeeds (18662 jobs), 727 `theorem`s, 0 `sorry`, 0 custom
+- `lake build` succeeds (18664 jobs), 728 `theorem`s, 0 `sorry`, 0 custom
   `axiom`; `#print axioms FVMNew.theorem1_endpoint` gives
   `[propext, Classical.choice, Quot.sound]`.
 - Exact current binder list: `THEOREM1_BINDERS.txt`.
+
+Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
+`FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
+`hKCa,hKW,hKD` by evaluating `hDivD3,hDivW3,hdD4` at `j=1 ∈ Ico 1 M`.
 
 ## What is still an input
 
@@ -82,7 +86,8 @@ energy theorem.  A complete Theorem 1 still needs:
 
 ## Recommended next moves
 
-1. Attack the `M = 1` degenerate branch for `hKCa,hKW,hKD`.
+1. Attack the `M = 1` degenerate branch for `hKCa,hKW,hKD` (the `M ≥ 2`
+   branch is now discharged in `theorem1_endpoint_of_two_le`).
 2. Try to remove `hD2pos` by a sign-flip branch on `D2 < 0` (the conclusion
    contains `D2` only through `hCM2 ... * D2`, which is sign-invariant when
    `D2 ≠ 0`); the `D2 = 0` case needs a separate argument.
