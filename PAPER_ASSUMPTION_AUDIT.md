@@ -722,6 +722,9 @@ Round 154 adds `diffDiv_sub_divX_mul_DeltaX` (the W diffusion operator
 difference) and its local maximum principle `WOp_nonpos_of_local_max`
 (all-Lean count 1041).
 
+Round 155 re-runs the nine-endpoint audit after these G1 lemmas
+(FVMNew 858, all-Lean 1041, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

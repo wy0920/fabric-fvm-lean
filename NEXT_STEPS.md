@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 154 / endpoint `red36`:
+State after goal round 155 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -304,6 +304,8 @@ Round 154 adds `diffDiv_sub_divX_mul_DeltaX` and
 `WOp_nonpos_of_local_max` (W diffusion operator as a symmetric
 mean-coefficient second difference and its local maximum principle;
 all-Lean count 1041; FVMNew 858).
+Round 155 re-runs the nine-endpoint audit after these lemmas (FVMNew 858,
+all-Lean 1041, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

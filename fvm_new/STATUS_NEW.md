@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 295 / 858 FVMNew theorems + 25 G1 radial lemmas）
+# Theorem 1 形式化进度盘点（round 296 / 858 FVMNew theorems + 27 G1 lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1052,6 +1052,11 @@ W 扩散算子的对称形式与局部最大值原理（round 295，新 goal rou
 以及 `WOp_nonpos_of_local_max`（局部最大处该算子 ≤0，只需
 `K j + K (j-1) ≥0`）。这是耦合 W 方程 G1 的第一步。
 全 Lean `^theorem` 计数 1041，FVMNew 仍 858。
+
+审计刷新（round 296，新 goal round 155）：
+在 W 扩散算子两条新引理后重跑 `verify_endpoints.ps1 -SkipBuild`，
+输出 `OK`（FVMNew 858 定理、9 端点、9 alias axioms）；全 Lean 计数 1041；
+`VERIFICATION.md` 更新到 round 155。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
