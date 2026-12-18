@@ -380,6 +380,7 @@ These points are also stated in `README.md`, Section 4.
 | **采样系数数组与 ε 下界**：定义 `sampledCv/sampledKe/sampledDw/sampledEps`，证 `H2.sample_eps_ge` | `sampled*`, `H2.sample_eps_ge` | `BridgeSampling` | proved (bridge) |
 | **H2 采样 `u`/`λ` 界**：新增 `H2.sample_u_bound`, `H2.sample_lam_bound` | `H2.sample_u_bound`, `H2.sample_lam_bound` | `BridgeSampling` | proved (bridge) |
 | **更多采样系数数组定义**：新增 `sampledU/sampledLam/sampledGamma/sampledDTGamma/sampledH/sampledWeq`（仅定义，theorem 总数不变） | `sampledU` 等 | `BridgeSampling` | definitions |
+| **H2 时间 Lipschitz 采样转移**：新增 `H2.sample_Cv_time_lip/sample_Wtilde_time_lip/sample_eps_time_lip`（末者由 `FVM.eps_sub` 推出） | `H2.sample_*_time_lip` | `BridgeSampling` | proved (bridge) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -416,7 +417,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 750 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 753 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

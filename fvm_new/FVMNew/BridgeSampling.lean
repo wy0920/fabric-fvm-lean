@@ -182,6 +182,54 @@ theorem H2.sample_lam_bound {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → 
     |p.lam (j * dx) (k * dt)| ≤ h2.lam_max :=
   h2.lam_bound (j * dx) (k * dt) hx0 hxL ht0 htL
 
+/-- H2 time-Lipschitz bound for the sampled `C_v(Wtot)` array at one node. -/
+theorem H2.sample_Cv_time_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 k2 j : ℕ}
+    (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L)
+    (ht10 : 0 ≤ k1 * dt) (ht1L : k1 * dt ≤ p.Te)
+    (ht20 : 0 ≤ k2 * dt) (ht2L : k2 * dt ≤ p.Te) :
+    |sampledCv p Wtot dx dt k1 j - sampledCv p Wtot dx dt k2 j|
+      ≤ h2.LC * |(k1 : ℝ) * dt - (k2 : ℝ) * dt| :=
+  h2.Cv_time_lip (j * dx) (k1 * dt) (k2 * dt) hx0 hxL ht10 ht1L ht20 ht2L
+
+/-- H2 time-Lipschitz bound for the sampled `Wtilde` array at one node. -/
+theorem H2.sample_Wtilde_time_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 k2 j : ℕ}
+    (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L)
+    (ht10 : 0 ≤ k1 * dt) (ht1L : k1 * dt ≤ p.Te)
+    (ht20 : 0 ≤ k2 * dt) (ht2L : k2 * dt ≤ p.Te) :
+    |sample2 Wtilde dx dt k1 j - sample2 Wtilde dx dt k2 j|
+      ≤ h2.LW * |(k1 : ℝ) * dt - (k2 : ℝ) * dt| :=
+  h2.Wtilde_time_lip (j * dx) (k1 * dt) (k2 * dt) hx0 hxL ht10 ht1L ht20 ht2L
+
+/-- Time-Lipschitz bound for the sampled `ε(Wtilde)` array, derived from
+`FVM.eps_sub` and the `Wtilde` time-Lipschitz bound. -/
+theorem H2.sample_eps_time_lip {p : Params} {R : PhysRange} {Wtot Wtilde : ℝ → ℝ → ℝ}
+    (h2 : FVM.H2 p R Wtot Wtilde) {dx dt : ℝ} {k1 k2 j : ℕ}
+    (hx0 : 0 ≤ j * dx) (hxL : j * dx ≤ p.L)
+    (ht10 : 0 ≤ k1 * dt) (ht1L : k1 * dt ≤ p.Te)
+    (ht20 : 0 ≤ k2 * dt) (ht2L : k2 * dt ≤ p.Te) :
+    |sampledEps p Wtilde dx dt k1 j - sampledEps p Wtilde dx dt k2 j|
+      ≤ (p.rho / p.rho_w) * (1 - p.eps0) * h2.LW
+          * |(k1 : ℝ) * dt - (k2 : ℝ) * dt| := by
+  have hc : 0 ≤ (p.rho / p.rho_w) * (1 - p.eps0) := FVM.eps_c_nonneg p
+  have hw := h2.Wtilde_time_lip (j * dx) (k1 * dt) (k2 * dt) hx0 hxL ht10 ht1L ht20 ht2L
+  have hsub :
+      sampledEps p Wtilde dx dt k1 j - sampledEps p Wtilde dx dt k2 j
+        = -((p.rho / p.rho_w) * (1 - p.eps0))
+            * (sample2 Wtilde dx dt k1 j - sample2 Wtilde dx dt k2 j) := by
+    simp only [sampledEps, sample2]
+    rw [FVM.eps_sub p (Wtilde (j * dx) ((k1 : ℝ) * dt)) (Wtilde (j * dx) ((k2 : ℝ) * dt))]
+    ring
+  rw [hsub, abs_mul, abs_neg, abs_of_nonneg hc]
+  calc (p.rho / p.rho_w) * (1 - p.eps0)
+        * |sample2 Wtilde dx dt k1 j - sample2 Wtilde dx dt k2 j|
+      ≤ (p.rho / p.rho_w) * (1 - p.eps0)
+          * (h2.LW * |(k1 : ℝ) * dt - (k2 : ℝ) * dt|) :=
+        mul_le_mul_of_nonneg_left hw hc
+    _ = (p.rho / p.rho_w) * (1 - p.eps0) * h2.LW
+          * |(k1 : ℝ) * dt - (k2 : ℝ) * dt| := by ring
+
 /-- H3 Lipschitz bound for two sampled `W_eq` values. -/
 theorem H3.sample_Weq_lip {p : Params} {R : PhysRange}
     (h3 : FVM.H3 p R) {T Ca : ℝ → ℝ → ℝ} {dx dt : ℝ} {k1 j1 k2 j2 : ℕ}

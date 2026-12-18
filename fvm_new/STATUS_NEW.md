@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 182 / 750 theorems）
+# Theorem 1 形式化进度盘点（round 183 / 753 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -415,6 +415,10 @@ H2 采样 `u`/`λ` 界（round 181，新 goal round 39）：
 采样系数数组补充（round 182，新 goal round 40）：
 `BridgeSampling.lean` 新增 `sampledU`, `sampledLam`, `sampledGamma`,
 `sampledDTGamma`, `sampledH`, `sampledWeq` 六个定义（沿用 round 181 的 750 theorems）。
+
+H2 时间 Lipschitz 采样（round 183，新 goal round 41）：
+`BridgeSampling.lean` 新增 `H2.sample_Cv_time_lip`, `H2.sample_Wtilde_time_lip`
+以及由 `FVM.eps_sub` 推出的 `H2.sample_eps_time_lip`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

@@ -210,6 +210,10 @@ Round 40 adds sampled array definitions `sampledU`, `sampledLam`,
 `sampledGamma`, `sampledDTGamma`, `sampledH`, `sampledWeq`
 (the theorem count does not change; these are definitions).
 
+Round 41 adds the sampled H2 time-Lipschitz transfers
+`H2.sample_Cv_time_lip`, `H2.sample_Wtilde_time_lip`, and
+`H2.sample_eps_time_lip` (the last one derived from `FVM.eps_sub`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
