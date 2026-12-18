@@ -599,6 +599,9 @@ the error against `δ(j*dx)*φ''(j*dx)` is bounded by
 `|δ(j*dx)|*M3*dx/3 + (|δ'|+M2δ*dx/2)*(|φ'|+M2φ*dx/2)`, with the two
 `dxDiff(j-1)` derivative corollaries.
 
+Round 124 adds `abs_spatial_variable_sample_operator_sub_le`: the combined
+continuous-coefficient spatial residual bound using sampled smooth `κ,δ`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

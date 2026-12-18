@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 264 / 841 theorems）
+# Theorem 1 形式化进度盘点（round 265 / 842 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -869,6 +869,10 @@ Taylor 界合并，`≤ Mtt dt/2 + |a| M3 dx²/6 + |d| M3 dx/3`。
 （dxDiff(j-1) 的导数 Taylor 界）与
 `abs_diffDiv_variable_sample_sub_const_second_le`：若 `D i=δ(i*dx)`，
 误差界为 `|δ(jdx)|*M3dx/3 + (|δ'|+M2δ dx/2)*(|φ'|+M2φ dx/2)`。
+
+连续系数形式的空间联合残差界（round 265，新 goal round 124）：
+新增 `abs_spatial_variable_sample_operator_sub_le`：把采样系数导数形式的
+flux 与 diffusion 界合并为只含 `κ,κ',δ,δ',φ',φ'',φ'''` 的联合界。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

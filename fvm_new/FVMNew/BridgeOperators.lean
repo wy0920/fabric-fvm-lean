@@ -951,4 +951,64 @@ theorem abs_time_plus_spatial_const_residual_le
     exact abs_add_le _ _
   linarith [htri, ht, hs]
 
+/-- Combined continuous-coefficient spatial residual bound: both advection
+and diffusion use sampled smooth coefficients `κ` and `δ`, with all
+coefficient-variation terms expressed via their derivatives and
+`M2*dx/2` Taylor errors. -/
+theorem abs_spatial_variable_sample_operator_sub_le
+    {φ κ δ : ℝ → ℝ} {dx M2φ M2κ M2δ M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM2φ : ∀ y, |iteratedDeriv 2 φ y| ≤ M2φ)
+    (hM3 : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    (hκ : ContDiff ℝ 2 κ)
+    (hM2κ : ∀ y, |iteratedDeriv 2 κ y| ≤ M2κ)
+    (hδ : ContDiff ℝ 2 δ)
+    (hM2δ : ∀ y, |iteratedDeriv 2 δ y| ≤ M2δ)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+          (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+          (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)
+            + δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |κ ((j : ℝ) * dx)| * (M3 * dx ^ 2 / 6)
+        + |avg (fun i : ℕ => φ ((i : ℝ) * dx)) (j - 1)|
+          * (|deriv κ (((j - 1 : ℕ) : ℝ) * dx)| + M2κ * dx / 2)
+        + |δ ((j : ℝ) * dx)| * (M3 * dx / 3)
+        + (|deriv δ (((j - 1 : ℕ) : ℝ) * dx)| + M2δ * dx / 2)
+          * (|deriv φ (((j - 1 : ℕ) : ℝ) * dx)| + M2φ * dx / 2) := by
+  have hA := abs_fluxDiv_variable_sample_sub_const_deriv_le
+    (φ := φ) (κ := κ) (dx := dx) (M2κ := M2κ) (M3 := M3)
+    hdx hφ hM3 hκ hM2κ hj
+  have hB := abs_diffDiv_variable_sample_sub_const_second_le
+    (φ := φ) (δ := δ) (dx := dx) (M2φ := M2φ) (M2δ := M2δ) (M3 := M3)
+    hdx hφ hM2φ hM3 hδ hM2δ hj
+  have htri : |fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+          (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        + diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+          (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - (κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)
+            + δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx))|
+      ≤ |fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)|
+        + |diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx)| := by
+    have heq : fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          + diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+            (fun i : ℕ => φ ((i : ℝ) * dx)) j
+          - (κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx)
+              + δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx))
+        = (fluxDiv dx (fun i : ℕ => κ ((i : ℝ) * dx))
+              (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - κ ((j : ℝ) * dx) * deriv φ ((j : ℝ) * dx))
+          + (diffDiv dx (fun i : ℕ => δ ((i : ℝ) * dx))
+              (fun i : ℕ => φ ((i : ℝ) * dx)) j
+            - δ ((j : ℝ) * dx) * iteratedDeriv 2 φ ((j : ℝ) * dx)) := by ring
+    rw [heq]
+    exact abs_add_le _ _
+  linarith [htri, hA, hB]
+
 end FVMNew
