@@ -469,6 +469,7 @@ These points are also stated in `README.md`, Section 4.
 | **边界 Robin 组合原型**：`abs_boundary_robin_zero_sub_deriv_le`, `abs_boundary_robin_pred_sub_deriv_le` | 两个定理 | `BridgeOperators` | proved |
 | **右边界 W 负号扩散通量**：`abs_boundary_diffusion_flux_pred_neg_sub_deriv_le` | 同名定理 | `BridgeOperators` | proved |
 | **左边界 T 时间-空间残差原型**：`abs_boundary_T_zero_residual_le` | 同名定理 | `BridgeOperators` | proved |
+| **右边界 T/C 时间-空间残差原型**：`abs_boundary_T_pred_residual_le` | 同名定理 | `BridgeOperators` | proved |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |
@@ -505,7 +506,7 @@ These points are also stated in `README.md`, Section 4.
 | Alignment of `Henergy` with the manuscript's H^{k+1} | `HeqDefMac_eq_Henergy`, `gradTerm_eq_slopeSq` | `HEngAlign`, `HEngStep` | proved |
 | **Remaining** | the generic `hC` ledger and its seven-slot instantiation are proved (`hC_of_component_bounds` → `hC_of_named_component_bounds_hvar` → `hC_of_all_slots`), and `theorem1_of_exactFamily_allSlots` feeds the result into `theorem1_of_exactFamily`; still to do: discharge the remaining `h1–h7` inputs, `hH2/hTseq/hvar/hT2le`, coefficient-variation/lower-bound modeling inputs and reduced J-estimate side conditions | — | partial |
 
-**Total**: 855 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
+**Total**: 856 theorems, 0 `sorry`, 0 `axiom` (all theorems of Sections 2–4 plus the
 Theorem-1 pipeline above). The exact-family route
 (`masterErrorEqsFull_of_exactInterior`, `masterErrorEqsFull_all_of_exactFamily`,
 `budget_eq_of_exactInterior`, `hbudget_of_exactInterior`, `hbudget_all_of_exactFamily`,

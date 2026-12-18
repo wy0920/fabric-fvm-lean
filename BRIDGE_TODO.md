@@ -211,6 +211,8 @@ They fall into three groups:
    right-boundary diffusion sign of `hWbM`.
    `abs_boundary_T_zero_residual_le` combines the arbitrary-layer time
    difference with the left T boundary convection-diffusion-Robin term.
+   `abs_boundary_T_pred_residual_le` gives its right-boundary `dxDiff (j-1)`
+   counterpart matching `hTbM`/`hCabM`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the

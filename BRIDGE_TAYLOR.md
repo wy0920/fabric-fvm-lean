@@ -40,6 +40,8 @@ This note indexes the Taylor-consistency results built in
 * `abs_boundary_T_zero_residual_le`: left-boundary time-difference plus
   convection-diffusion-Robin residual prototype (excluding the algebraic
   coupling/source terms).
+* `abs_boundary_T_pred_residual_le`: the right-boundary `dxDiff (j-1)`
+  version of the same time-space prototype.
 
 ## 3. Second-order central difference
 

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 279 / 855 theorems）
+# Theorem 1 形式化进度盘点（round 280 / 856 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -948,6 +948,12 @@ Taylor 误差仍为 `|a|*(M2 dx/2)+|D0|*M2`。
 新增 `abs_boundary_T_zero_residual_le`：把任意层 dtDiff 的 Taylor 界与
 左边界对流-扩散+Robin 界组合，给出 `hTb0` 形式（不含 γ 代数项）
 的边界时间-空间残差上界
+`|C0|*(Mtt dt/2)+|a|*(M2 dx/2)+|D0|*M2`。
+
+右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
+新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
+对流-扩散+Robin（`dxDiff (j-1)`）组合，对应 `hTbM`/`hCabM`
+（不含 γ 代数项），上界同为
 `|C0|*(Mtt dt/2)+|a|*(M2 dx/2)+|D0|*M2`。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
