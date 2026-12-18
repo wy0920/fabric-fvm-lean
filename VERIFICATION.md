@@ -1,4 +1,4 @@
-# Verification record (goal round 20 / repository round 326)
+# Verification record (goal round 21 / repository round 327)
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -23,8 +23,8 @@ The round-323 snapshot was 18734 jobs and all-Lean count 1101.
 | check | result |
 |---|---|
 | `lake build` | `Build completed successfully (18736 jobs)` |
-| `FVMNew` theorems (`^theorem\s`) | 884 |
-| all Lean theorems (`FVM` + `FVMNew`) | 1106 |
+| `FVMNew` theorems (`^theorem\s`) | 885 |
+| all Lean theorems (`FVM` + `FVMNew`) | 1107 |
 | `sorry` in `FVMNew/*.lean` | 0 |
 | custom `axiom` in `FVMNew/*.lean` | 0 |
 | binder count `red36` (main) | 96 |
@@ -201,3 +201,6 @@ become FVMNew 883 / all-Lean 1105; build remains 18736 jobs; audit `OK`.
 
 Round 326 adds `triDiscCoeffs_dTGam_zero_zero` (a concrete evaluation
 of the witness's `dTGam`), giving FVMNew 884 / all-Lean 1106.
+
+Round 327 adds `triDiscCoeffs_satisfies_triangular_hypotheses`, giving
+FVMNew 885 / all-Lean 1107.

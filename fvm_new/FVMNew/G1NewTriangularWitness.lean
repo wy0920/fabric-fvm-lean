@@ -101,4 +101,14 @@ theorem triDiscCoeffs_dTGam_zero_zero :
     (triDiscCoeffs 1 1).dTGam 0 0 = 1 := by
   simp [triDiscCoeffs, goodDiscCoeffs]
 
+/-- The witness concretely satisfies all the structural hypotheses of
+`coupledSchemeNew_exists_of_kappa_zero_H_zero`. -/
+theorem triDiscCoeffs_satisfies_triangular_hypotheses :
+    (triDiscCoeffs 1 1).dTGam 0 0 = 1 ∧
+    (triDiscCoeffs 1 1).H 0 0 = 0 ∧
+    (zeroNewCoeffs 1 1).kappa 0 0 = 0 ∧
+    (triDiscCoeffs 1 1).D_half 0 0 = (triDiscCoeffs 1 1).D_node 0 0 ∧
+    (triDiscCoeffs 1 1).D_half 0 (1 - 1) = (triDiscCoeffs 1 1).D_node 0 1 := by
+  simp [triDiscCoeffs, goodDiscCoeffs, zeroNewCoeffs]
+
 end FVMNew
