@@ -266,6 +266,10 @@ endpoint and reads them from `hG2`.  (`hTe_succ` cannot be derived: its `Te`
 is an independent parameter, not `p.Te`.)  The sampled-G2 conditional endpoint
 now has **86 explicit binders**.
 
+Round 50 folds `hM : 1 ≤ M` into `SampledG2` as a field (now 23 fields) and
+removes the corresponding binder from the conditional endpoint.  The
+sampled-G2 conditional endpoint now has **85 explicit binders**.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

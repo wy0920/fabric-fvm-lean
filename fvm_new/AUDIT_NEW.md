@@ -390,6 +390,7 @@ These points are also stated in `README.md`, Section 4.
 | **sampled-G2 端点进一步降至 90 binders**：由 `hG2.hCminT` + `h2.Cmin_pos` 推 `hCminT`，由 `hG2.hepsMinT` + `h2.epsmin_pos` 推 `hepsMinT`，删除这两个 binder | 同上 | `Theorem1SampledG2` | proved (conditional) |
 | **sampled-G2 端点降至 88 binders**：`SampledG2` 扩为 20 字段，加入 `hcoEpsH/hcoU/hAmaxT/hAmaxC`；证 `SampledG2.AT3/AC3` 并删除 `hAT3,hAC3` binder | `SampledG2.AT3`, `SampledG2.AC3`, `theorem1_endpoint_of_sampledG2` | `BridgeG2`, `Theorem1SampledG2` | proved (conditional) |
 | **sampled-G2 端点降至 86 binders**：`SampledG2` 增 `hdx,hdt` 字段（22 字段），删端点 `hdx,hdt` binder；`hTe_succ` 的 `Te` 独立于 `p.Te`，仍保留 | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2` | proved (conditional) |
+| **sampled-G2 端点降至 85 binders**：`SampledG2` 增 `hM : 1≤M` 字段（23 字段），删端点 `hM` binder | `theorem1_endpoint_of_sampledG2` | `Theorem1SampledG2` | proved (conditional) |
 | **最终 endpoint 短名**：`theorem1_endpoint` 是上述最简 wrapper 的 `alias` | `theorem1_endpoint` | `Theorem1Endpoint` | alias |
 | Summed master tested inequality (`k = 0,…,m`) from per-layer budget | `master_tested_summed_of_budget` | `MasterRows` | proved |
 | Dissipation lower bound `c₀𝓣^{k+1/2} ≤ storageMac + (2/R_f²)δ_tη` | `Tseq_le_storage_add_rad` | `DissipationLink` | proved |

@@ -61,13 +61,14 @@ There is also a conditional sampled-G2 endpoint (round 46):
 FVMNew.theorem1_endpoint_of_sampledG2
 ```
 
-with **86 explicit binders**: it removes `hCvT, hepslowT, hWepsT, hδW1, hwW`
+with **85 explicit binders**: it removes `hCvT, hepslowT, hWepsT, hδW1, hwW`
 (since round 47 also `hCminT, hepsMinT`, derived from the `SampledG2`
 fields `CminT = h2.Cmin` and `epsMinT = FVM.epsMin p R`; since round 48 also
 `hAT3, hAC3`, derived from `co.epsH = sampledEps`, `co.u = sampledU` and the
 `AmaxT/AmaxC` identifications; since round 49 also `hdx, hdt`, read from the
-new `SampledG2` fields) in exchange for one `SampledG2` structure
-binder (`BridgeG2.lean`).  The structure has 22 fields
+new `SampledG2` fields; since round 50 also `hM`, read from `hG2.hM`) in
+exchange for one `SampledG2` structure binder (`BridgeG2.lean`).  The
+structure has 23 fields
 (sampling identifications of `co.Cv/eps/Dw` with
 `sampledCv/sampledEps/sampledDw`, the matching lower-bound constants, and
 range/time/space/membership side conditions).  This is a structured

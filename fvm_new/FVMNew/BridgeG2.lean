@@ -25,6 +25,7 @@ structure SampledG2 (p : Params) (M N : ℕ) (dx dt : ℝ)
   h2 : FVM.H2 p R Wtot Wtilde
   hdx : 0 < dx
   hdt : 0 < dt
+  hM : 1 ≤ M
   hcoCv : co.Cv = sampledCv p Wtot dx dt
   hcoEps : co.eps = sampledEps p Wtilde dx dt
   hcoDw : co.Dw = sampledDw p Wtilde dx dt
