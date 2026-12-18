@@ -553,6 +553,9 @@ Round 111 adds `abs_time_plus_spatial_residual_le`: the time Taylor bound
 (`abs_dtDiff_sub_deriv_le` at `t=0`) combined with the centered spatial
 residual into a single semidiscrete residual prototype.
 
+Round 112 re-runs the nine-endpoint audit after the residual prototype
+addition (825 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
