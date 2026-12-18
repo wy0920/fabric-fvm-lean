@@ -270,6 +270,12 @@ Round 50 folds `hM : 1 ≤ M` into `SampledG2` as a field (now 23 fields) and
 removes the corresponding binder from the conditional endpoint.  The
 sampled-G2 conditional endpoint now has **85 explicit binders**.
 
+Round 51 removes the `hx0` field from `SampledG2`: it is derivable from
+`hdx` via `SampledG2.hx0`.  The structure now has 22 fields (explicit
+binders unchanged at 85).  Also noted: `H1` cannot replace the all-`j`
+fields `hW0/hWle`, because H1 only bounds `Wtilde` on the grid range
+`0 ≤ j*dx ≤ p.L` and `0 ≤ k*dt ≤ p.Te`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

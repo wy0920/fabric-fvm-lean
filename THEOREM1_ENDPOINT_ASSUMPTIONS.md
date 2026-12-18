@@ -68,7 +68,8 @@ fields `CminT = h2.Cmin` and `epsMinT = FVM.epsMin p R`; since round 48 also
 `AmaxT/AmaxC` identifications; since round 49 also `hdx, hdt`, read from the
 new `SampledG2` fields; since round 50 also `hM`, read from `hG2.hM`) in
 exchange for one `SampledG2` structure binder (`BridgeG2.lean`).  The
-structure has 23 fields
+structure has 22 fields (round 51 derives `hx0` from `hdx` as a lemma, so
+`hx0` is no longer a field)
 (sampling identifications of `co.Cv/eps/Dw` with
 `sampledCv/sampledEps/sampledDw`, the matching lower-bound constants, and
 range/time/space/membership side conditions).  This is a structured

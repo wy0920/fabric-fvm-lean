@@ -42,8 +42,15 @@ structure SampledG2 (p : Params) (M N : ℕ) (dx dt : ℝ)
   hWmem : ∀ k i, i ∈ Finset.range M → sample2 Wtilde dx dt k i ∈ FVM.OmegaW R
   hDwmin1 : 1 ≤ h2.Dwmin
   hTe : ∀ k, ((k + 1 : ℕ) : ℝ) * dt ≤ p.Te
-  hx0 : ∀ i ∈ Finset.range M, 0 ≤ (i : ℝ) * dx
   hxL : ∀ i ∈ Finset.range M, (i : ℝ) * dx ≤ p.L
+
+/-- `hx0` is derivable from `hdx` (and the natural-number cast). -/
+theorem SampledG2.hx0 {p : Params} {M N : ℕ} {dx dt : ℝ}
+    {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC : ℝ}
+    (G : SampledG2 p M N dx dt co CminT epsMinT vW AmaxT AmaxC) :
+    ∀ i ∈ Finset.range M, 0 ≤ (i : ℝ) * dx := by
+  intro i _
+  exact mul_nonneg (Nat.cast_nonneg i) G.hdx.le
 
 theorem SampledG2.CvT {p : Params} {M N : ℕ} {dx dt : ℝ}
     {co : DiscCoeffs M N} {CminT epsMinT vW AmaxT AmaxC : ℝ}

@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 192 / 769 theorems）
+# Theorem 1 形式化进度盘点（round 193 / 770 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -474,6 +474,11 @@ sampled-G2 端点降至 86 binders（round 191，新 goal round 49）：
 sampled-G2 端点降至 85 binders（round 192，新 goal round 50）：
 `SampledG2` 增 `hM : 1≤M` 字段（现 23 字段）；从端点删除 `hM` binder，
 证明中由 `hG2.hM` 提供。
+
+`SampledG2.hx0` 去字段化（round 193，新 goal round 51）：
+删除 `SampledG2` 的 `hx0` 字段（由 `hdx` 直接推出引理 `SampledG2.hx0`），
+结构收紧为 22 字段；显式 binders 仍 85。另记录：`H1` 只给出网格范围内
+`Wtilde` 的界，无法替换 `hW0/hWle` 这两个对全部 `k,j` 量化的字段。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
