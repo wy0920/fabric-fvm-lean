@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 148 / endpoint `red36`:
+State after goal round 149 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -286,6 +286,8 @@ Round 147 re-runs the nine-endpoint audit after the G1 lemmas (FVMNew
 858 theorems, all-Lean 1025, all checks `OK`) and refreshes `VERIFICATION.md`.
 Round 148 adds `radialScheme_exists_one`: existence of the radial scheme
 in the special case `Mr = 1` (all-Lean count 1026; general `Mr` remains open).
+Round 149 re-runs the nine-endpoint audit after that existence theorem
+(FVMNew 858, all-Lean 1026, all checks `OK`) and refreshes `VERIFICATION.md`.
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes
