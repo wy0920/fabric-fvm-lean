@@ -668,6 +668,10 @@ prototypes (time difference + boundary diffusion flux), matching
 Round 141 re-runs the nine-endpoint audit after these prototypes (858
 theorems, 0 `sorry`, 0 custom axiom, all checks `OK`).
 
+Round 142 records in `BRIDGE_TODO.md` the explicit diagonal conditions in
+`FVM/Model/Solvability.lean` for G1 (including the T sign condition
+`λ ∂_TΓ_ce ≤ 0`, which is not among (H1)–(H3)).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

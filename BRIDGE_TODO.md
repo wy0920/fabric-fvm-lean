@@ -112,6 +112,11 @@ They fall into three groups:
    `time_taylor_data`; what is still missing is the instantiation of these
    remainder bounds into the `FVMNew` residual hypotheses (`hR1b,. ..,hD2b`)
    and the connection to the full continuous solution.
+   `FVM/Model/Solvability.lean` records sufficient diagonal conditions
+   (`λ ∂_TΓ_ce ≤ 0` for T, `H ≥ 0` for Ca, `ρ(1−ε)/Δt > 0` for W); the
+   T condition `λ ∂_TΓ_ce ≤ 0` is not among (H1)–(H3) and would be needed
+   for the base M-matrix existence argument.  This is already recorded in
+   that file as a missing hypothesis, not a Lean proof failure.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

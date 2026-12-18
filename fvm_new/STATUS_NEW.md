@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 282 / 858 theorems）
+# Theorem 1 形式化进度盘点（round 283 / 858 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -960,6 +960,12 @@ Robin 项，得到 `hWb0`/`hWbM` 的时间差 + 边界扩散通量原型，
 在 W 边界时间-空间原型加入后重跑 `verify_endpoints.ps1 -SkipBuild`，
 输出 `OK`（9 端点、9 alias axioms、858 theorems、0 sorry、0 custom axiom）；
 `VERIFICATION.md` 更新到 round 141。
+
+G1 现状注记（round 283，新 goal round 142）：
+在 `BRIDGE_TODO.md` 的 G1 缺口说明中记录：
+`FVM/Model/Solvability.lean` 的对角充分条件（T 需 `λ∂_TΓ_ce≤0`，
+Ca 需 `H≥0`，W 需 `ρ(1−ε)/Δt>0`）；其中 T 的符号条件不在 (H1)–(H3) 中，
+是基础 M 矩阵存在性论证所需的附加假设（原文件已记录，非 Lean 失败）。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界
