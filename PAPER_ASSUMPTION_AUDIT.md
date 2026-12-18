@@ -7,7 +7,9 @@ Audited against `C:\Users\Administrator\Downloads\JSC261208_NEW.tex`
 produced by an ASCII-only regex and omitted eight Unicode-named hypotheses
 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`.  The current
 actual binder count is **96**; historical round counts in this file are
-ASCII-only figures and should be read with **+8**.
+ASCII-only figures and should be read with **+8**.  Counts from now on are
+checked with the Unicode-aware helper
+`scripts/audit_binder_count.ps1 <wrapper-file>`.
 
 ## 1. What the paper actually assumes
 
