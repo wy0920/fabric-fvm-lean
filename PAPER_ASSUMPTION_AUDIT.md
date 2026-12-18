@@ -468,6 +468,12 @@ Round 91 adds `BridgeTaylor.diffDiv_const`: for `j ≥ 1`,
 `diffDiv dx (fun _ => K) v j = K * (v(j+1) - 2*v j + v(j-1)) / dx^2`,
 the exact three-point central second-difference identity.
 
+Round 92 adds `FVMNew/BridgeTaylor2.lean`:
+`abs_centralSecondDiff_sub_iteratedDeriv_two_le` (for `C^3` `φ` with
+`|φ'''| ≤ M3`, `|centralSecondDiff − φ''| ≤ M3*dx/3`) and
+`abs_diffDiv_one_sample_second_deriv_le` (the `diffDiv` sampled-grid form
+for `j ≥ 1`).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`
