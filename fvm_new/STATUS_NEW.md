@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 237 / 810 theorems）
+# Theorem 1 形式化进度盘点（round 238 / 811 theorems）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -734,6 +734,12 @@ Taylor→dtDiff 桥接（round 231，新 goal round 89）：
   `|(φ(x+dx)-φ(x-dx))/(2dx) - deriv φ x| ≤ M3*dx²/6`；
 - `abs_DeltaX_sample_sub_deriv_le`：采样网格上的 `DeltaX` 版本（j≥1）。
 并把 `dxDiff_sample/DeltaX_sample` 移到 `BridgeTaylor.lean` 以便两处复用。
+
+常系数 fluxDiv 相容性界（round 238，新 goal round 96）：
+`BridgeOperators.lean` 新增 `abs_fluxDiv_const_sample_sub_deriv_le`：
+对 `j≥1`、`φ` 为 C³ 且 `|φ'''|≤M3`，
+`|fluxDiv dx (fun _=>a) (fun i=>φ(i*dx)) j - a*deriv φ(j*dx)| ≤ |a|*(M3*dx²/6)`。
+由 `fluxDiv_const`、`abs_DeltaX_sample_sub_deriv_le` 与 `abs_mul` 得到。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。

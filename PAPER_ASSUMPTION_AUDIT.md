@@ -488,6 +488,10 @@ Round 95 adds `abs_centralDiff_sub_deriv_le`: for `C^3` `φ` with
 `M3 * dx^2 / 6`; `abs_DeltaX_sample_sub_deriv_le` is its `DeltaX`
 sampled-grid corollary (`j ≥ 1`).
 
+Round 96 adds `abs_fluxDiv_const_sample_sub_deriv_le`: for `C^3` `φ` with
+`|φ'''| ≤ M3`, `j ≥ 1`, the constant-coefficient `fluxDiv` sampled on
+`i ↦ φ(i*dx)` approximates `a * φ'` with error at most `|a|*M3*dx^2/6`.
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

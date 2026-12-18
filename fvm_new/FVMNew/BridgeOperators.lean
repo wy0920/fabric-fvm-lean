@@ -35,4 +35,22 @@ theorem fluxDiv_const {dx a : ℝ} (hdx : dx ≠ 0) (v : Grid) {j : ℕ} (hj : 1
   field_simp [hdx]
   ring
 
+/-- Constant-coefficient `fluxDiv` consistency: on a sampled `C^3` grid it
+approximates `a * φ'` to `|a| * M3 * dx^2 / 6`. -/
+theorem abs_fluxDiv_const_sample_sub_deriv_le
+    {φ : ℝ → ℝ} {dx a M3 : ℝ} (hdx : 0 < dx)
+    (hφ : ContDiff ℝ 3 φ)
+    (hM : ∀ y, |iteratedDeriv 3 φ y| ≤ M3)
+    {j : ℕ} (hj : 1 ≤ j) :
+    |fluxDiv dx (fun _ : ℕ => a) (fun i : ℕ => φ ((i : ℝ) * dx)) j
+        - a * deriv φ ((j : ℝ) * dx)| ≤ |a| * (M3 * dx ^ 2 / 6) := by
+  rw [fluxDiv_const (ne_of_gt hdx) (fun i : ℕ => φ ((i : ℝ) * dx)) hj]
+  have hd := abs_DeltaX_sample_sub_deriv_le (φ := φ) (dx := dx) (M3 := M3) hdx hφ hM hj
+  have hfac : a * DeltaX dx (fun i : ℕ => φ ((i : ℝ) * dx)) j
+      - a * deriv φ ((j : ℝ) * dx)
+      = a * (DeltaX dx (fun i : ℕ => φ ((i : ℝ) * dx)) j - deriv φ ((j : ℝ) * dx)) := by
+    ring
+  rw [hfac, abs_mul]
+  exact mul_le_mul_of_nonneg_left hd (abs_nonneg a)
+
 end FVMNew

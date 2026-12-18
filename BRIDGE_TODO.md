@@ -119,6 +119,9 @@ They fall into three groups:
    `BridgeTaylor2.abs_centralDiff_sub_deriv_le` gives the symmetric
    difference quotient first-derivative bound `±M3*dx²/6`, with the
    `DeltaX` sampled-grid corollary `abs_DeltaX_sample_sub_deriv_le`.
+   `BridgeOperators.abs_fluxDiv_const_sample_sub_deriv_le` combines this
+   with `fluxDiv_const` to bound the constant-coefficient `fluxDiv`
+   consistency error by `|a|*M3*dx²/6`.
 5. **Final norm/step-size assembly** (`H1` norm estimates, `E0`, `Δt0`, `κ`,
    step-size conditions) is not connected to the weighted-energy endpoint.
 6. **Degenerate branches**: main endpoint still assumes `1 ≤ M` (the
