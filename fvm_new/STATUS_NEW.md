@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 166 / 721 theorems）
+# Theorem 1 形式化进度盘点（round 167 / 722 theorems）
 
 ## 已闭合的主链
 
@@ -330,6 +330,11 @@ Wrapper 去 `h6`（round 125）：`FVMNew/Theorem1AllSlotsNoH7H6.lean` 的
 局部 `hJ4eq/hJ6eq/hJ7eq` 由 `simp [hTex k,hCaex k,hWex k]` 直接证明，
 最终调用处用局部 `rfl` 等式提供 `hJ4/hJ6/hJ7`；
 本文件能量缩写重命名为 `Eseq30`；显式 binders 降到 **103**。
+
+由 `heps32` 与 `hc01` 推出 `heps6`（round 167，新 goal round 23）：
+`..._var_red31` 中 `eps ≤ c0/32 ≤ 1/32 ≤ 1/6`，删去 binder `heps6`，
+并改为局部 `have heps6`；本文件能量缩写重命名为 `Eseq31`；
+显式 binders 降到 **102**。
 
 `#print axioms FVMNew.theorem1_endpoint`（round 145）：仅依赖
 `[propext, Classical.choice, Quot.sound]`，无自定义 axiom。
