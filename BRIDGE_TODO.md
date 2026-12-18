@@ -141,6 +141,10 @@ They fall into three groups:
    (`p.df>0, dr>0, dt>0, Mr≥1`), yields a `NumericalSolution`; the radial
    component is therefore discharged and only the coupled scheme exists
    as a remaining part of G1.
+   Round 152 makes this an exact iff
+   (`nonempty_numericalSolution_iff_coupled`): G1 is now reduced exactly to
+   the existence of `T,Ca,W` satisfying `CoupledScheme` and
+   `CoupledInitial`.
    `BridgeTaylor.abs_dtDiff_sub_deriv_le` now rewrites the time-Taylor
    bound in the FVMNew `dtDiff` form on a sampled time table.
    `BridgeTaylor.abs_dxDiff_sub_deriv_le` gives the spatial counterpart in

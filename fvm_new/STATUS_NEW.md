@@ -1,4 +1,4 @@
-# Theorem 1 形式化进度盘点（round 292 / 858 FVMNew theorems + 24 G1 radial lemmas）
+# Theorem 1 形式化进度盘点（round 293 / 858 FVMNew theorems + 25 G1 radial lemmas）
 
 > **计数更正（round 28）**：此前 binder 计数使用了 ASCII-only 正则，漏掉
 > 8 条 Unicode 命名假设 `hΔt, hδT1, hδC1, hδW1, hδbT01, hδbTM1, hδbC01, hδbCM1`。
@@ -1030,6 +1030,13 @@ G1 径向分量放电（round 292，新 goal round 151）：
 `radialScheme_exists` 选出的径向解 `C` 构造 `NumericalSolution`。
 因此 G1 的径向分量已放电，剩余为耦合 T/Ca/W 格式解的存在性。
 全 Lean `^theorem` 计数 1038；FVMNew 计数仍 858。
+
+G1 等价归约（round 293，新 goal round 152）：
+在 `RadialExistence.lean` 新增 `nonempty_numericalSolution_iff_coupled`：
+在 `Mr≥1`、`p.df>0`、`dr>0`、`dt>0` 下，
+`Nonempty NumericalSolution` 当且仅当存在 `T,Ca,W` 满足
+`CoupledScheme` 与 `CoupledInitial`。从而 G1 被精确归约为
+耦合 T/Ca/W 格式解的存在性；全 Lean 计数 1039，FVMNew 仍 858。
 
 右边界 T/C 时间-空间残差原型（round 280，新 goal round 139）：
 新增 `abs_boundary_T_pred_residual_le`：把任意层 dtDiff 界与右边界

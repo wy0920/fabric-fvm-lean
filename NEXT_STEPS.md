@@ -1,6 +1,6 @@
 # Theorem 1 formalization: current frontier and blockers
 
-State after goal round 151 / endpoint `red36`:
+State after goal round 152 / endpoint `red36`:
 
 - `FVMNew.theorem1_endpoint` is the alias of
   `theorem1_of_exactFamily_allSlots_no_h7_h6_t2_h4_h3_h5_h1_h2_tseq_h2_var_red36`.
@@ -295,6 +295,9 @@ and `radialScheme_exists_and_unique` (all-Lean count 1037; full build
 Round 151 adds `nonempty_numericalSolution_of_coupled`: radial existence
 constructs the radial component of `NumericalSolution`, discharging it
 (all-Lean count 1038; FVMNew 858).
+Round 152 adds `nonempty_numericalSolution_iff_coupled`: under the radial
+positivity hypotheses, G1 is equivalent to coupled T/Ca/W scheme existence
+(all-Lean count 1039; FVMNew 858).
 
 Conditional result: `FVMNew.theorem1_endpoint_of_two_le` in
 `FVMNew/Theorem1TwoLe.lean` (`M ≥ 2` version, **93 binders**) removes

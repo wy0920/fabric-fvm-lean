@@ -708,6 +708,11 @@ Round 151 adds `nonempty_numericalSolution_of_coupled`: given a
 of `NumericalSolution` is discharged by `radialScheme_exists`.  The
 coupled T/Ca/W existence is still open.
 
+Round 152 adds `nonempty_numericalSolution_iff_coupled`: under the radial
+positivity hypotheses, `Nonempty NumericalSolution` is equivalent to the
+existence of T,Ca,W satisfying `CoupledScheme` and `CoupledInitial`
+(all-Lean count 1039).
+
 ### 5.1 h3 coefficient bounds (4)
 
 `hAT3, hAC3, hDivD3, hDivW3`

@@ -291,4 +291,22 @@ theorem nonempty_numericalSolution_of_coupled {p : Params} {M N Mr : ℕ}
     coupled := hcoupled
     initial := hinitial }⟩
 
+/-- Exact reduction of G1 to the existence of a coupled T/Ca/W solution:
+under the radial positivity hypotheses, `NumericalSolution` is nonempty iff
+there is a `CoupledScheme` solution with the prescribed initial data. -/
+theorem nonempty_numericalSolution_iff_coupled {p : Params} {M N Mr : ℕ}
+    {dx dt dr : ℝ} {co : DiscCoeffs M N} {T0 Ca0 W0 : ℕ → ℝ}
+    (hMr : 1 ≤ Mr) (hdf : 0 < p.df) (hdr : 0 < dr) (hdt : 0 < dt) :
+    Nonempty (NumericalSolution p M N Mr dx dt dr co T0 Ca0 W0) ↔
+      ∃ T Ca W : ℕ → ℕ → ℝ,
+        CoupledScheme p M N dx dt co T Ca W ∧
+          CoupledInitial M T Ca W T0 Ca0 W0 := by
+  constructor
+  · rintro ⟨S⟩
+    exact ⟨S.T, S.Ca, S.W, S.coupled, S.initial⟩
+  · rintro ⟨T, Ca, W, hcoupled, hinitial⟩
+    exact nonempty_numericalSolution_of_coupled (p := p) (M := M) (N := N)
+      (Mr := Mr) (dx := dx) (dt := dt) (dr := dr) (co := co)
+      (T0 := T0) (Ca0 := Ca0) (W0 := W0) hMr hdf hdr hdt hcoupled hinitial
+
 end FVM
