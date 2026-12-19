@@ -6101,5 +6101,132 @@ theorem sum_avg_young_le (A u : ℕ → ℝ) (hA : ∀ j, 0 ≤ A j) {eps : ℝ}
   linarith [hpart1, hs]
 
 
+noncomputable def J4convAY (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  J4CoeffBound hyp ex S k j * reg.ET
+    * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+
+noncomputable def J4convBC (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  J4BCoeffBound hyp ex S k j * reg.ECa
+    * (hyp.alphaCaMax / (1 - pm.eps0))
+
+noncomputable def J4convYoungConst (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  (m.dx / 4) * ∑ j ∈ Finset.range m.M,
+    (J4convAY hyp ex S reg k j ^ 2 + J4convBC hyp ex S reg k j ^ 2)
+
+theorem J4convAY_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    0 ≤ J4convAY hyp ex S reg k j := by
+  unfold J4convAY
+  have hTmax : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+    · exact mul_nonneg (le_of_lt hyp.lamMin_pos) (by linarith [hyp.eps0_lt_one])
+  exact mul_nonneg (mul_nonneg (J4CoeffBound_nonneg hyp ex S k j) reg.ET_nonneg) hTmax
+
+theorem J4convBC_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    0 ≤ J4convBC hyp ex S reg k j := by
+  unfold J4convBC
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    · linarith [hyp.eps0_lt_one]
+  exact mul_nonneg (mul_nonneg (J4BCoeffBound_nonneg hyp ex S k j) reg.ECa_nonneg) hCmax
+
+theorem J4convTimeBound_eq_sums (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    J4convTimeBound hyp ex S reg k
+      = m.dx * ((∑ j ∈ Finset.range m.M,
+            J4convAY hyp ex S reg k j
+              * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2)
+          + (∑ j ∈ Finset.range m.M,
+            J4convBC hyp ex S reg k j
+              * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2)) := by
+  unfold J4convTimeBound
+  dsimp only [J4convAY, J4convBC]
+  rw [Finset.sum_add_distrib]
+  congr 1
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  · apply Finset.sum_congr rfl
+    intro j hj
+    ring
+
+theorem J4convTimeBound_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ)
+    {eps : ℝ} (heps : 0 < eps) :
+    J4convTimeBound hyp ex S reg k
+      ≤ 2 * eps * (normL2Sq m (dtErrT m ex S k)
+          + normL2Sq m (dtErrCa m ex S k))
+        + J4convYoungConst hyp ex S reg k / eps := by
+  let A := J4convAY hyp ex S reg k
+  let B := J4convBC hyp ex S reg k
+  let t : ℕ → ℝ := fun j => |dtErrT m ex S k j|
+  let c : ℕ → ℝ := fun j => |dtErrCa m ex S k j|
+  have hA := sum_avg_young_le A t (fun j => J4convAY_nonneg hyp ex S reg k j) heps m.M
+  have hB := sum_avg_young_le B c (fun j => J4convBC_nonneg hyp ex S reg k j) heps m.M
+  have hA' : (∑ j ∈ Finset.range m.M, A j * (t j + t (j + 1)) / 2)
+      ≤ eps * ∑ i ∈ Finset.range (m.M + 1), t i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, A j ^ 2 := by
+    simpa [A, t, abs_abs] using hA
+  have hB' : (∑ j ∈ Finset.range m.M, B j * (c j + c (j + 1)) / 2)
+      ≤ eps * ∑ i ∈ Finset.range (m.M + 1), c i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, B j ^ 2 := by
+    simpa [B, c, abs_abs] using hB
+  have hEq := J4convTimeBound_eq_sums hyp ex S reg k
+  change J4convTimeBound hyp ex S reg k ≤ _ at *
+  rw [hEq]
+  have hs := add_le_add hA' hB'
+  have hm := mul_le_mul_of_nonneg_left hs (le_of_lt m.dx_pos)
+  have hnormT := dx_sum_sq_le_two_norm m (dtErrT m ex S k)
+  have hnormC := dx_sum_sq_le_two_norm m (dtErrCa m ex S k)
+  have h1 : m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), (t i) ^ 2)
+      ≤ 2 * eps * normL2Sq m (dtErrT m ex S k) := by
+    calc m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), (t i) ^ 2)
+        = eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1), (t i) ^ 2) := by ring
+      _ ≤ eps * (2 * normL2Sq m (dtErrT m ex S k)) :=
+          mul_le_mul_of_nonneg_left (by simpa [t] using hnormT) (le_of_lt heps)
+      _ = 2 * eps * normL2Sq m (dtErrT m ex S k) := by ring
+  have h2 : m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), (c i) ^ 2)
+      ≤ 2 * eps * normL2Sq m (dtErrCa m ex S k) := by
+    calc m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), (c i) ^ 2)
+        = eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1), (c i) ^ 2) := by ring
+      _ ≤ eps * (2 * normL2Sq m (dtErrCa m ex S k)) :=
+          mul_le_mul_of_nonneg_left (by simpa [c] using hnormC) (le_of_lt heps)
+      _ = 2 * eps * normL2Sq m (dtErrCa m ex S k) := by ring
+  have hconst : m.dx * ((1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, A j ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, B j ^ 2)
+      = J4convYoungConst hyp ex S reg k / eps := by
+    unfold J4convYoungConst
+    have hscalar : (1 / (4 * eps)) = (1 / 4 : ℝ) / eps := by
+      field_simp [ne_of_gt heps]
+    dsimp only [A, B]
+    rw [hscalar]
+    rw [Finset.sum_add_distrib]
+    ring
+  have hm' : m.dx * ((∑ j ∈ Finset.range m.M, A j * (t j + t (j + 1)) / 2)
+        + (∑ j ∈ Finset.range m.M, B j * (c j + c (j + 1)) / 2))
+      ≤ m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), t i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, A j ^ 2
+        + (eps * ∑ i ∈ Finset.range (m.M + 1), c i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, B j ^ 2)) := hm
+  have hrw : m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), t i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, A j ^ 2
+        + (eps * ∑ i ∈ Finset.range (m.M + 1), c i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, B j ^ 2))
+      = m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), t i ^ 2)
+        + m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1), c i ^ 2)
+        + m.dx * ((1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, A j ^ 2
+          + (1 / (4 * eps)) * ∑ j ∈ Finset.range m.M, B j ^ 2) := by ring
+  rw [hrw] at hm'
+  have hc := hconst
+  linarith [hm', h1, h2, hc]
+
+
 end E2E
 end FVMNew
