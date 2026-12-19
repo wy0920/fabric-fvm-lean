@@ -88,5 +88,57 @@ theorem sum_J7_abs_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   have hkN : k < m.N := by omega
   exact abs_J7_le_sqrt hyp ex S k hkN (hbox k hk) hres (ht0 k hkr) (htTe k hkr)
 
+/-- Summed, Young-absorbed boundary estimate `est_J7_sum`. -/
+theorem sum_J7_abs_le_absorb (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
+    (hres : BoundaryResidualBounds m pm ex)
+    (hbox : ∀ k < r + 1, LayerInExpanded m pm hyp S k)
+    (ht0 : ∀ k ≤ r, 0 ≤ (k : ℝ) * m.dt)
+    (htTe : ∀ k ≤ r, (k : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    (∑ k ∈ Finset.range (r + 1), |J7 m pm ex S k|)
+      ≤ ε * ∑ k ∈ Finset.range (r + 1),
+          (normL2Sq m (dtErrT m ex S k)
+            + normL2Sq m (dtErrCa m ex S k)
+            + normL2Sq m (dtErrW m ex S k))
+        + ((r + 1 : ℕ) : ℝ) *
+          (((m.dx / 2 * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+                * (hres.r1L + hres.r1R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+                * (hres.r2L + hres.r2R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hres.r3L + hres.r3R)
+                * Real.sqrt (2 / m.dx)) ^ 2) / (4 * ε)) := by
+  have hsum := Finset.sum_le_sum (fun k hkrange => by
+    have hk : k < r + 1 := Finset.mem_range.mp hkrange
+    have hkr : k ≤ r := by omega
+    have hkN : k < m.N := by omega
+    exact abs_J7_le_absorb hyp ex S k hkN (hbox k hk) hres
+      (ht0 k hkr) (htTe k hkr) hε)
+  have hleft : (∑ k ∈ Finset.range (r + 1),
+      (ε * (normL2Sq m (dtErrT m ex S k)
+          + normL2Sq m (dtErrCa m ex S k)
+          + normL2Sq m (dtErrW m ex S k))
+        + ((m.dx / 2 * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+                * (hres.r1L + hres.r1R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+                * (hres.r2L + hres.r2R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hres.r3L + hres.r3R)
+                * Real.sqrt (2 / m.dx)) ^ 2) / (4 * ε)))
+      = ε * ∑ k ∈ Finset.range (r + 1),
+          (normL2Sq m (dtErrT m ex S k)
+            + normL2Sq m (dtErrCa m ex S k)
+            + normL2Sq m (dtErrW m ex S k))
+        + ((r + 1 : ℕ) : ℝ) *
+          (((m.dx / 2 * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+                * (hres.r1L + hres.r1R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+                * (hres.r2L + hres.r2R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hres.r3L + hres.r3R)
+                * Real.sqrt (2 / m.dx)) ^ 2) / (4 * ε)) := by
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+    congr 1
+    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  rwa [hleft] at hsum
+
 end E2E
 end FVMNew
