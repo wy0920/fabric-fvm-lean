@@ -5984,5 +5984,70 @@ theorem abs_J4_le_timeBounds (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   exact (abs_J4_le m pm ex S k).trans (add_le_add h1 h2)
 
 
+theorem J4convTimeBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    0 ≤ J4convTimeBound hyp ex S reg k := by
+  unfold J4convTimeBound
+  apply mul_nonneg (le_of_lt m.dx_pos)
+  apply Finset.sum_nonneg
+  intro j hj
+  apply add_nonneg
+  · have hTmax : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+      apply div_nonneg
+      · exact le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+      · exact mul_nonneg (le_of_lt hyp.lamMin_pos) (by linarith [hyp.eps0_lt_one])
+    have havg : 0 ≤ (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2 := by
+      positivity
+    exact mul_nonneg (mul_nonneg (mul_nonneg
+      (J4CoeffBound_nonneg hyp ex S k j) reg.ET_nonneg) hTmax) havg
+  · have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+      apply div_nonneg
+      · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+      · linarith [hyp.eps0_lt_one]
+    have havg : 0 ≤ (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2 := by
+      positivity
+    exact mul_nonneg (mul_nonneg (mul_nonneg
+      (J4BCoeffBound_nonneg hyp ex S k j) reg.ECa_nonneg) hCmax) havg
+
+theorem J4diffTimeBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    0 ≤ J4diffTimeBound hyp ex S reg k := by
+  unfold J4diffTimeBound
+  apply mul_nonneg (le_of_lt m.dx_pos)
+  apply Finset.sum_nonneg
+  intro j hj
+  apply add_nonneg
+  · have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+      apply div_nonneg
+      · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+      · linarith [hyp.eps0_lt_one]
+    have hcoef : 0 ≤ (hyp.alphaCaMax / (1 - pm.eps0)) := hCmax
+    have havg : 0 ≤ avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1) := by
+      unfold avg
+      positivity
+    have hdiv : 0 ≤ (pm.Da / pm.tau) * hyp.epsLip
+        * (avg (fun i => |errW ex S k i|) j
+          + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+      apply div_nonneg
+      · apply mul_nonneg
+        · exact mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+            hyp.epsLip_nonneg
+        · exact havg
+      · exact le_of_lt m.dx_pos
+    exact mul_nonneg (mul_nonneg (mul_nonneg hdiv reg.ECa_nonneg) hCmax) (abs_nonneg _)
+  · have havg : 0 ≤ avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1) := by
+      unfold avg
+      positivity
+    have hdiv : 0 ≤ hyp.DwLip
+        * (avg (fun i => |errW ex S k i|) j
+          + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+      apply div_nonneg
+      · exact mul_nonneg hyp.DwLip_nonneg havg
+      · exact le_of_lt m.dx_pos
+    exact mul_nonneg (mul_nonneg hdiv reg.EW_nonneg) (abs_nonneg _)
+
+
 end E2E
 end FVMNew
