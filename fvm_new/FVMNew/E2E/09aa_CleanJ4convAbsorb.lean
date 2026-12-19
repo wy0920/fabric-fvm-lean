@@ -167,7 +167,12 @@ theorem dx_mul_j4convErrMajorant_sq_sum_le (hyp : H1H2H3 m pm)
 
 /-- `J4conv` after cancelling `dx` in its coefficient bound: the remaining
 right side is an unweighted correlation of the layer-`k` error majorant with
-the two time-difference averages.  It has no negative power of `dx`. -/
+the two time-difference averages.  It has no negative power of `dx`.
+
+**Open scale gap:** the two sums are unweighted, whereas `Tdiss` and `E0`
+are `dx`-weighted squared norms.  A direct Cauchy–Schwarz estimate would give
+`sqrt(E0*Tdiss)/dx`, so this correlation form is not yet absorbed into
+`eta*Tdiss + C*E0`. -/
 theorem abs_J4conv_le_err_correlation (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)

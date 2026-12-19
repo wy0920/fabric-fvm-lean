@@ -2,7 +2,7 @@
 
 当前分支 `e2e-blueprint`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
-> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr、J2 边界权重和体积权重速率已有干净替代估计；`J2_clean_step_final` 已把 `J2` 的全部扩散项吸收成只依赖当前层 `MainH1Bound ... (k+1)` 的清洁单步，`sum_J2_J3_clean` 已给出 `J2+J3` 的统一时间求和账本。J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界，且 `09t` 已用 `apriori_Linf_all` 把 `d0` 代入为 `deltaA*sqrt(dx)`（仍依赖显式 `DwC2Local` 的 `M1,M2,P2,DP` 解析来源）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）。剩余问题已收敛为其余 `J` 项、J4 的局部 `C²` 解析桥、J7 残差解析桥与主恒等式装配。
+> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr、J2 边界权重和体积权重速率已有干净替代估计；`J2_clean_step_final` 已把 `J2` 的全部扩散项吸收成只依赖当前层 `MainH1Bound ... (k+1)` 的清洁单步，`sum_J2_J3_clean` 已给出 `J2+J3` 的统一时间求和账本。J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界，且 `09t` 已用 `apriori_Linf_all` 把 `d0` 代入为 `deltaA*sqrt(dx)`（仍依赖显式 `DwC2Local` 的 `M1,M2,P2,DP` 解析来源）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）。**J4conv 仍未闭合**：已把 `J4CoeffBound` 的 `1/dx` 约去并得到无显式网格负幂的未加权误差–时间差相关和，但该和到 `dx` 加权 `Tdiss`/`E0` 的直接 Cauchy 会产生 `1/dx` 量级，尚需进一步离散结构/小量抵消。剩余问题为其余 `J` 项（尤其 `J1/J5/J6`）、`J4conv` 与 `J4` 局部 `C²` 解析桥、`J7` 残差解析桥、主恒等式装配和最终 Theorem 1 归纳。
 >
 > **已在源文件实际修复并验证**：
 > - `bd83b49`：`01_ModelData.lean` 的 `eps_affine` 符号改为 `pm.eps W1 - pm.eps W2 = -epsSlope * (W1-W2)`；
