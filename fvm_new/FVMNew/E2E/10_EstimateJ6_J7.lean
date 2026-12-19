@@ -3010,6 +3010,54 @@ theorem abs_avgMuT_keFace_diff_le (hyp : H1H2H3 m pm)
       - keFace m pm S.W S.Cfp k j)) hTboundNonneg
   exact add_le_add h1 h2
 
+/-- Time increment of the averaged vapor coefficient `avg(μ_C) * Dface`. -/
+theorem abs_avgMuC_Dface_diff_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |avg (fun i => muC m pm S (k + 1) i) j * Dface pm S.W (k + 1) j
+        - avg (fun i => muC m pm S k i) j * Dface pm S.W k j|
+      ≤
+        ((muCTimeBound hyp ex S reg k j
+              + muCTimeBound hyp ex S reg k (j + 1)) / 2)
+          * (pm.Da / pm.tau * hyp.epsMax)
+        + (hyp.alphaCaMax / (1 - pm.eps0))
+          * ((pm.Da / pm.tau) * hyp.epsLip * m.dt
+              * (reg.EWt
+                + (|dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) / 2)) := by
+  have hprod := abs_mul_sub_mul_le
+    (avg (fun i => muC m pm S (k + 1) i) j) (Dface pm S.W (k + 1) j)
+    (avg (fun i => muC m pm S k i) j) (Dface pm S.W k j)
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hμ := abs_avg_muC_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  have hμb : |avg (fun i => muC m pm S (k + 1) i) j
+        - avg (fun i => muC m pm S k i) j|
+      ≤ (muCTimeBound hyp ex S reg k j
+          + muCTimeBound hyp ex S reg k (j + 1)) / 2 := by
+    dsimp only [muCTimeBound]
+    convert hμ using 2 <;> ring
+  have hD1 := abs_Dface_le (m := m) (pm := pm) hyp S (k + 1) j
+    (hbox1.W_low j hj0) (hbox1.W_high j hj0)
+    (hbox1.W_low (j+1) hjn) (hbox1.W_high (j+1) hjn)
+  have hC0 := abs_avg_muC_le_max hyp S k hbox0 hj
+  have hDdiff := abs_Dface_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  refine hprod.trans ?_
+  have hDmax : 0 ≤ pm.Da / pm.tau * hyp.epsMax :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    have hmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    exact div_nonneg hmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hnormDiff : 0 ≤ |avg (fun i => muC m pm S (k + 1) i) j
+      - avg (fun i => muC m pm S k i) j| := abs_nonneg _
+  have h1a := mul_le_mul_of_nonneg_left hD1 hnormDiff
+  have h1 := h1a.trans (mul_le_mul_of_nonneg_right hμb hDmax)
+  have h2 := mul_le_mul hC0 hDdiff
+    (abs_nonneg (Dface pm S.W (k + 1) j - Dface pm S.W k j)) hCmax
+  exact add_le_add h1 h2
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
