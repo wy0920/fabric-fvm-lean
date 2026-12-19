@@ -284,6 +284,7 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
   ETxt : ℝ
   ECaxt : ℝ
   EWxt : ℝ
+  ECradt : ℝ
   ET_nonneg : 0 ≤ ET
   ECa_nonneg : 0 ≤ ECa
   EW_nonneg : 0 ≤ EW
@@ -294,6 +295,7 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
   ETxt_nonneg : 0 ≤ ETxt
   ECaxt_nonneg : 0 ≤ ECaxt
   EWxt_nonneg : 0 ≤ EWxt
+  ECradt_nonneg : 0 ≤ ECradt
   T_slope : ∀ k ≤ m.N, ∀ j < m.M,
     |dxDiff m.dx (ex.Tex k) j| ≤ ET
   Ca_slope : ∀ k ≤ m.N, ∀ j < m.M,
@@ -317,6 +319,8 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
   W_slope_time : ∀ k < m.N, ∀ j < m.M,
     |dxDiff m.dx (ex.Wex (k + 1)) j - dxDiff m.dx (ex.Wex k) j|
       ≤ m.dt * EWxt
+  Cf_rad_time : ∀ k < m.N, ∀ j ≤ m.M, ∀ i ≤ m.Mr,
+    |ex.Cfex (k + 1) j i - ex.Cfex k j i| ≤ m.dt * ECradt
 
 theorem delta_mul_sqrt_le_delta (m : MeshSpec) {hyp : H1H2H3 m pm}
     (hdx1 : m.dx ≤ 1) :
