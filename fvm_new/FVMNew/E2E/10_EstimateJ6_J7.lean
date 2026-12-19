@@ -5755,5 +5755,49 @@ theorem abs_DeltaX_le (m : MeshSpec) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
   exact div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
 
 
+noncomputable def J4CoeffBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  |pm.Cva| *
+    (epsFaceDiffBound hyp ex S k j * uDiscBoundAbs m pm hyp
+      + hyp.epsMax * uDiscDiffBound hyp ex S k j)
+
+theorem epsFaceDiffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : 0 ≤ epsFaceDiffBound hyp ex S k j := by
+  unfold epsFaceDiffBound
+  apply mul_nonneg hyp.epsLip_nonneg
+  unfold avg
+  positivity
+
+theorem uDiscBoundAbs_nonneg (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) :
+    0 ≤ uDiscBoundAbs m pm hyp := by
+  unfold uDiscBoundAbs
+  apply mul_nonneg (abs_nonneg _)
+  apply div_nonneg
+  · exact mul_nonneg (mul_nonneg (by norm_num) (CaBoundAbs_nonneg hyp))
+      (TBoundAbs_nonneg hyp)
+  · exact le_of_lt m.dx_pos
+
+theorem uDiscDiffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : 0 ≤ uDiscDiffBound hyp ex S k j := by
+  unfold uDiscDiffBound
+  apply mul_nonneg (abs_nonneg _)
+  apply div_nonneg
+  · apply add_nonneg
+    · apply mul_nonneg (TBoundAbs_nonneg hyp)
+      exact add_nonneg (abs_nonneg _) (abs_nonneg _)
+    · apply mul_nonneg (CaBoundAbs_nonneg hyp)
+      exact add_nonneg (abs_nonneg _) (abs_nonneg _)
+  · exact le_of_lt m.dx_pos
+
+theorem J4CoeffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : 0 ≤ J4CoeffBound hyp ex S k j := by
+  unfold J4CoeffBound
+  apply mul_nonneg (abs_nonneg _)
+  apply add_nonneg
+  · exact mul_nonneg (epsFaceDiffBound_nonneg hyp ex S k j)
+      (uDiscBoundAbs_nonneg m pm hyp)
+  · exact mul_nonneg (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+      (uDiscDiffBound_nonneg hyp ex S k j)
+
 end E2E
 end FVMNew
