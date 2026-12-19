@@ -6051,5 +6051,55 @@ theorem J4diffTimeBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     exact mul_nonneg (mul_nonneg hdiv reg.EW_nonneg) (abs_nonneg _)
 
 
+theorem sum_pair_sq_le_two_sum (u : ℕ → ℝ) (M : ℕ) :
+    (∑ j ∈ Finset.range M, (u j ^ 2 + u (j + 1) ^ 2))
+      ≤ 2 * ∑ i ∈ Finset.range (M + 1), u i ^ 2 := by
+  have hle : (∑ j ∈ Finset.range M, u j ^ 2)
+      ≤ ∑ i ∈ Finset.range (M + 1), u i ^ 2 := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi; simp only [Finset.mem_range] at hi ⊢; omega
+    · intro i hi _; exact sq_nonneg _
+  have hle2 : (∑ j ∈ Finset.range M, u (j + 1) ^ 2)
+      ≤ ∑ i ∈ Finset.range (M + 1), u i ^ 2 := by
+    rw [Finset.sum_range_succ' (fun i => u i ^ 2) M, add_comm]
+    nlinarith [sq_nonneg (u 0)]
+  rw [Finset.sum_add_distrib]
+  linarith
+
+theorem sum_avg_young_le (A u : ℕ → ℝ) (hA : ∀ j, 0 ≤ A j) {eps : ℝ} (heps : 0 < eps) (M : ℕ) :
+    (∑ j ∈ Finset.range M, A j * (|u j| + |u (j + 1)|) / 2)
+      ≤ eps * ∑ i ∈ Finset.range (M + 1), u i ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ Finset.range M, A j ^ 2 := by
+  have hpt : ∀ j ∈ Finset.range M,
+      A j * (|u j| + |u (j + 1)|) / 2
+        ≤ eps * (u j ^ 2 + u (j + 1) ^ 2) / 2 + A j ^ 2 / (4 * eps) := by
+    intro j hj
+    have y1 := young_abs_le (eps := eps) heps (a := u j) (b := A j)
+    have y2 := young_abs_le (eps := eps) heps (a := u (j + 1)) (b := A j)
+    have y1' : |u j| * A j ≤ eps * u j ^ 2 + A j ^ 2 / (4 * eps) := by
+      simpa [abs_mul, abs_of_nonneg (hA j), abs_abs] using y1
+    have y2' : |u (j + 1)| * A j ≤ eps * u (j + 1) ^ 2 + A j ^ 2 / (4 * eps) := by
+      simpa [abs_mul, abs_of_nonneg (hA j), abs_abs] using y2
+    have hEq : A j * (|u j| + |u (j + 1)|) / 2
+        = (|u j| * A j + |u (j + 1)| * A j) / 2 := by ring
+    rw [hEq]
+    linarith
+  have hs := Finset.sum_le_sum hpt
+  rw [Finset.sum_add_distrib] at hs
+  have hpart1 : (∑ j ∈ Finset.range M, eps * (u j ^ 2 + u (j + 1) ^ 2) / 2)
+      ≤ eps * ∑ i ∈ Finset.range (M + 1), u i ^ 2 := by
+    calc (∑ j ∈ Finset.range M, eps * (u j ^ 2 + u (j + 1) ^ 2) / 2)
+        = (eps / 2) * (∑ j ∈ Finset.range M, (u j ^ 2 + u (j + 1) ^ 2)) := by
+          rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j hj; ring
+      _ ≤ (eps / 2) * (2 * ∑ i ∈ Finset.range (M + 1), u i ^ 2) :=
+          mul_le_mul_of_nonneg_left (sum_pair_sq_le_two_sum u M) (by positivity)
+      _ = eps * ∑ i ∈ Finset.range (M + 1), u i ^ 2 := by ring
+  have hpart2 : (∑ j ∈ Finset.range M, A j ^ 2 / (4 * eps))
+      = (1 / (4 * eps)) * ∑ j ∈ Finset.range M, A j ^ 2 := by
+    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j hj; ring
+  rw [hpart2] at hs
+  linarith [hpart1, hs]
+
+
 end E2E
 end FVMNew
