@@ -153,10 +153,10 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
   Camin_pos : 0 < Camin
   Wmin_pos : 0 < Wmin
   Cfmin_pos : 0 < Cfmin
-  Tmin_le : Tmin - delta ≤ Tmax + delta
-  Camin_le : Camin - delta ≤ Camax + delta
-  Wmin_le : Wmin - delta ≤ Wmax + delta
-  Cfmin_le : Cfmin - deltaF ≤ Cfmax + deltaF
+  Tmin_le : Tmin ≤ Tmax
+  Camin_le : Camin ≤ Camax
+  Wmin_le : Wmin ≤ Wmax
+  Cfmin_le : Cfmin ≤ Cfmax
   Wgap : Wmax < pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0))
   /-- Expanded domain margins `δ` and `δ_f`. -/
   delta : ℝ

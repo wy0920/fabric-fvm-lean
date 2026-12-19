@@ -139,5 +139,23 @@ def zeroHomogeneousMacro (S : FourVarSolution m pm) (l : ℕ) :
     simp only [hatGam, hatGamS, hatQ, fluxDiv, avg, dxDiff, divX, diffDiv, DeltaX, radDiff,
       Pi.zero_apply, zero_div, zero_mul, mul_zero, add_zero, sub_zero, neg_zero, zero_add]
 
+/-- The homogeneous macro and radial problems packaged together. -/
+structure HomogeneousFull (m : MeshSpec) (pm : PhysModel)
+    (S : FourVarSolution m pm) (l : ℕ) where
+  radial : HomogeneousRadial m pm S l
+  mac : HomogeneousMacro m pm S l
+
+theorem homogeneousFull_zero_exists (S : FourVarSolution m pm) (l : ℕ) :
+    ∃ Z : HomogeneousFull m pm S l,
+      (∀ j ≤ m.M, Z.radial.dT j = 0 ∧ Z.radial.dCa j = 0
+        ∧ Z.radial.dW j = 0 ∧ Z.mac.dT j = 0
+        ∧ Z.mac.dCa j = 0 ∧ Z.mac.dW j = 0)
+      ∧ (∀ j ≤ m.M, Z.radial.dCfp j m.Mr = 0) := by
+  refine ⟨⟨zeroHomogeneousRadial S l, zeroHomogeneousMacro S l⟩, ?_, ?_⟩
+  · intro j hj
+    simp [zeroHomogeneousRadial, zeroHomogeneousMacro]
+  · intro j hj
+    simp [zeroHomogeneousRadial]
+
 end E2E
 end FVMNew
