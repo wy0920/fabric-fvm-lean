@@ -873,6 +873,111 @@ theorem radial_error_test_sum (S : FourVarSolution m pm)
   dsimp only [a, u]
   ring
 
+/-- The full radial time-difference energy inequality `eq:radial_dt_eng`. -/
+theorem lemma3_radial_dt_eng (S : FourVarSolution m pm)
+    (hyp : H1H2H3 m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    (2 / m.Rf ^ 2) *
+        normRadSq m (dtErrEta m ex S k j)
+      + (pm.df / (m.Rf ^ 2 * m.dt)) *
+        (normDrRadSq m (errEta ex S (k + 1) j)
+          - normDrRadSq m (errEta ex S k j))
+      ≤ qEta m pm ex S k j * dtErrEta m ex S k j m.Mr
+        + (2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range m.Mr,
+            e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i) := by
+  let a : Grid := dtErrEta m ex S k j
+  let u : Grid := errEta ex S (k + 1) j
+  let v : Grid := errEta ex S k j
+  let G : ℝ := radGradBilin m u u
+  let H : ℝ := radGradBilin m v v
+  let C : ℝ := radGradBilin m a u
+  let Sint : ℝ := ∑ i ∈ Finset.range m.Mr, e2eRadW m i * a i ^ 2
+  let Rsum : ℝ := ∑ i ∈ Finset.range m.Mr,
+    e2eRadW m i * R4exInt m pm ex k j i * a i
+  have hsum := radial_error_test_sum S hs ex hk hj
+  have hnormSplit : normRadSq m a =
+      Sint + e2eRadW m m.Mr * a m.Mr ^ 2 := by
+    unfold normRadSq
+    rw [Finset.sum_range_succ]
+  have hq : qEta m pm ex S k j
+      = (2 / m.Rf ^ 2) *
+          (pm.df * (((m.Mr : ℝ) - 1 / 2) * (u m.Mr - u (m.Mr - 1)))
+            + e2eRadW m m.Mr * a m.Mr) := by
+    rw [qEta_eq_qHat_errEta ex S k j]
+    unfold qHat radDiff
+    dsimp only [a, u, v, errEta, dtErrEta]
+    field_simp [ne_of_gt m.dt_pos]
+    have hidx : (m.Mr - 1) + 1 = m.Mr := by
+      have := m.hMr
+      omega
+    rw [hidx]
+    field_simp [ne_of_gt m.dr_pos]
+  have hgradScaled : m.dt * C = G - radGradBilin m u v := by
+    have ha : a = fun i => m.dt⁻¹ * (u i - v i) := by
+      funext i
+      dsimp only [a, u, v, dtErrEta, errEta]
+      ring
+    dsimp only [C, G]
+    rw [ha, radGradBilin_smul_left, radGradBilin_sub_left]
+    field_simp [ne_of_gt m.dt_pos]
+    rw [radGradBilin_comm m v u]
+  have hcrossNonneg : 0 ≤ G - 2 * radGradBilin m u v + H := by
+    have hnn := radGradBilin_self_nonneg m (fun i => u i - v i)
+    have hexpand : radGradBilin m (fun i => u i - v i) (fun i => u i - v i)
+        = G - 2 * radGradBilin m u v + H := by
+      dsimp only [G, H]
+      rw [radGradBilin_sub_left, radGradBilin_sub_right,
+        radGradBilin_sub_right]
+      have hc := radGradBilin_comm m v u
+      linarith
+    linarith
+  have hgradIneq : (2 * pm.df / m.Rf ^ 2) * C
+      ≥ (pm.df / (m.Rf ^ 2 * m.dt)) * (G - H) := by
+    have hdt : 0 < m.dt := m.dt_pos
+    have hRf : 0 < m.Rf ^ 2 := sq_pos_of_ne_zero (ne_of_gt m.hRf)
+    have hdf : 0 ≤ pm.df := le_of_lt hyp.df_pos
+    have h2 : 2 * (m.dt * C) ≥ G - H := by
+      dsimp only [G, H, C] at *
+      linarith [hcrossNonneg, hgradScaled]
+    have hgoal : pm.df * (G - H) ≤ 2 * pm.df * (m.dt * C) := by
+      nlinarith [h2, hdf]
+    have hL : (2 * pm.df / m.Rf ^ 2) * C
+        = (2 * pm.df * (m.dt * C)) / (m.Rf ^ 2 * m.dt) := by
+      field_simp [ne_of_gt hdt, ne_of_gt hRf]
+    have hR : (pm.df / (m.Rf ^ 2 * m.dt)) * (G - H)
+        = (pm.df * (G - H)) / (m.Rf ^ 2 * m.dt) := by
+      ring
+    rw [hL, hR]
+    exact div_le_div_of_nonneg_right hgoal (le_of_lt (mul_pos hRf hdt))
+  have hbase : Sint = pm.df * ((m.Mr : ℝ) - 1 / 2) *
+        (u m.Mr - u (m.Mr - 1)) * a m.Mr - pm.df * C + Rsum := by
+    simpa [Sint, Rsum, C, a, u, v] using hsum
+  have hqmul : qEta m pm ex S k j * a m.Mr
+      = (2 / m.Rf ^ 2) * (pm.df * (((m.Mr : ℝ) - 1 / 2) *
+          (u m.Mr - u (m.Mr - 1))) * a m.Mr
+        + e2eRadW m m.Mr * a m.Mr ^ 2) := by
+    rw [hq]
+    ring
+  dsimp only [Sint, Rsum, C, G, H, a, u, v] at hbase hgradIneq hqmul hnormSplit
+  rw [hnormSplit, hbase, hqmul]
+  have hmain : (2 / m.Rf ^ 2) * (-pm.df * C)
+      + (pm.df / (m.Rf ^ 2 * m.dt)) * (G - H) ≤ 0 := by
+    have h := hgradIneq
+    have heq : (2 / m.Rf ^ 2) * (-pm.df * C)
+        = -((2 * pm.df / m.Rf ^ 2) * C) := by ring
+    linarith [h, heq]
+  dsimp only [C, G, H] at hmain
+  rw [normDrRadSq_eq_radGradBilin m (errEta ex S (k + 1) j),
+    normDrRadSq_eq_radGradBilin m (errEta ex S k j)]
+  ring_nf at hmain
+  rw [inv_pow] at hmain
+  dsimp only [a, u, v] at hmain
+  ring_nf at hmain
+  ring_nf
+  linarith [hmain]
+
 
 end E2E
 end FVMNew
