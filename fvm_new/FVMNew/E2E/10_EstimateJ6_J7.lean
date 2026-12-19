@@ -577,6 +577,15 @@ theorem abs_avg_muC_le_max (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
       div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
     _ = hyp.alphaCaMax / (1 - pm.eps0) := by ring
 
+/-- Product-difference identity with absolute values. -/
+theorem abs_mul_sub_mul_le (a b c d : ℝ) :
+    |a * b - c * d| ≤ |a - c| * |b| + |c| * |b - d| := by
+  have hEq : a * b - c * d = (a - c) * b + c * (b - d) := by ring
+  rw [hEq]
+  calc |(a - c) * b + c * (b - d)|
+      ≤ |(a - c) * b| + |c * (b - d)| := abs_add_le _ _
+    _ = |a - c| * |b| + |c| * |b - d| := by rw [abs_mul, abs_mul]
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
