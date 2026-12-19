@@ -1385,6 +1385,64 @@ theorem abs_Ca_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
       exact add_le_add ht (le_refl _)
     _ = m.dt * (reg.ECat + |dtErrCa m ex S k j|) := by ring
 
+theorem abs_alphaT_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |pm.alphaT (S.T (k + 1) j) (S.Ca (k + 1) j)
+        - pm.alphaT (S.T k j) (S.Ca k j)|
+      ≤ hyp.Cg3 * m.dt
+          * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|) := by
+  have hl := hyp.alphaT_lip (S.T (k + 1) j) (S.Ca (k + 1) j) (S.T k j) (S.Ca k j)
+    (hbox1.T_low j hj) (hbox1.T_high j hj)
+    (hbox1.Ca_low j hj) (hbox1.Ca_high j hj)
+    (hbox0.T_low j hj) (hbox0.T_high j hj)
+    (hbox0.Ca_low j hj) (hbox0.Ca_high j hj)
+  have hT := abs_T_time_step_le m ex S reg hk hj
+  have hC := abs_Ca_time_step_le m ex S reg hk hj
+  have hsum := add_le_add hT hC
+  have hsum' : |S.T (k + 1) j - S.T k j| + |S.Ca (k + 1) j - S.Ca k j|
+      ≤ m.dt * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|) := by
+    nlinarith
+  calc |pm.alphaT (S.T (k + 1) j) (S.Ca (k + 1) j)
+          - pm.alphaT (S.T k j) (S.Ca k j)|
+      ≤ hyp.Cg3 * (|S.T (k + 1) j - S.T k j|
+          + |S.Ca (k + 1) j - S.Ca k j|) := hl
+    _ ≤ hyp.Cg3 * (m.dt * (reg.ETt + reg.ECat
+          + |dtErrT m ex S k j| + |dtErrCa m ex S k j|)) :=
+      mul_le_mul_of_nonneg_left hsum' hyp.Cg3_nonneg
+    _ = _ := by ring
+
+theorem abs_alphaCa_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |pm.alphaCa (S.T (k + 1) j) (S.Ca (k + 1) j)
+        - pm.alphaCa (S.T k j) (S.Ca k j)|
+      ≤ hyp.Cg3 * m.dt
+          * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|) := by
+  have hl := hyp.alphaCa_lip (S.T (k + 1) j) (S.Ca (k + 1) j) (S.T k j) (S.Ca k j)
+    (hbox1.T_low j hj) (hbox1.T_high j hj)
+    (hbox1.Ca_low j hj) (hbox1.Ca_high j hj)
+    (hbox0.T_low j hj) (hbox0.T_high j hj)
+    (hbox0.Ca_low j hj) (hbox0.Ca_high j hj)
+  have hT := abs_T_time_step_le m ex S reg hk hj
+  have hC := abs_Ca_time_step_le m ex S reg hk hj
+  have hsum := add_le_add hT hC
+  have hsum' : |S.T (k + 1) j - S.T k j| + |S.Ca (k + 1) j - S.Ca k j|
+      ≤ m.dt * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|) := by
+    nlinarith
+  calc |pm.alphaCa (S.T (k + 1) j) (S.Ca (k + 1) j)
+          - pm.alphaCa (S.T k j) (S.Ca k j)|
+      ≤ hyp.Cg3 * (|S.T (k + 1) j - S.T k j|
+          + |S.Ca (k + 1) j - S.Ca k j|) := hl
+    _ ≤ hyp.Cg3 * (m.dt * (reg.ETt + reg.ECat
+          + |dtErrT m ex S k j| + |dtErrCa m ex S k j|)) :=
+      mul_le_mul_of_nonneg_left hsum' hyp.Cg3_nonneg
+    _ = _ := by ring
+
 /-- Time increment of porosity at a fixed node. -/
 theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
