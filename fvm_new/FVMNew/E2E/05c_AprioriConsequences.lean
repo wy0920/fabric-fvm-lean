@@ -328,5 +328,79 @@ theorem apriori_domain_W (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   have herr := abs_le.mp (h'.trans hle)
   constructor <;> linarith
 
+/-- A single-grid radial average with the paper weights. -/
+def radAvgGrid (m : MeshSpec) (u : Grid) : ℝ :=
+  (2 / m.Rf ^ 2) * ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * u i
+
+theorem cfAvg_eq_radAvgGrid_err (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    cfAvg m (fun l j i => errEta ex S l j i) k j
+      = radAvgGrid m (errEta ex S k j) := by
+  unfold cfAvg radAvgGrid errEta
+  rfl
+
+theorem radAvgGrid_abs_le (m : MeshSpec) (u : Grid) :
+    |radAvgGrid m u| ≤ Real.sqrt 2 / m.Rf * Real.sqrt (normRadSq m u) := by
+  have hw : ∀ i ∈ Finset.range (m.Mr + 1), 0 ≤ e2eRadW m i := by
+    intro i hi
+    exact e2eRadW_nonneg m (by
+      have := Finset.mem_range.mp hi
+      omega)
+  have hW_nn : 0 ≤ ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i := by
+    apply Finset.sum_nonneg
+    intro i hi
+    exact hw i hi
+  have hA_nn : 0 ≤ ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * u i ^ 2 := by
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (hw i hi) (sq_nonneg _)
+  have hcs := weighted_cs_abs (Finset.range (m.Mr + 1)) (fun i => e2eRadW m i) u hw hW_nn hA_nn
+  have hsumW : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i) = m.Rf ^ 2 / 2 :=
+    e2eRadW_sum m
+  have hcoef : 0 ≤ 2 / m.Rf ^ 2 := by positivity
+  have hQ : (2 / m.Rf ^ 2) * Real.sqrt (m.Rf ^ 2 / 2) = Real.sqrt 2 / m.Rf :=
+    q_coeff_sqrt2 m
+  unfold radAvgGrid
+  rw [abs_mul, abs_of_nonneg hcoef]
+  have hmul := mul_le_mul_of_nonneg_left hcs hcoef
+  rw [hsumW] at hmul
+  rw [← mul_assoc, hQ] at hmul
+  simpa [normRadSq] using hmul
+
+theorem normRadSq_le_of_normXRSq (m : MeshSpec) (U : ℕ → Grid) (j : ℕ) (hj : j ≤ m.M) :
+    normRadSq m (U j) ≤ 2 / m.dx * normXRSq m U := by
+  unfold normXRSq
+  have hdx := m.dx_pos
+  have hterm : FVM.trapW m.M j * normRadSq m (U j)
+      ≤ FVM.trapW m.M j * normRadSq m (U j) := le_rfl
+  have hhalf := FVM.trapW_ge_half m.M j
+  have hhalf' : (1 / 2 : ℝ) ≤ FVM.trapW m.M j := by simpa using hhalf
+  have hnonneg : ∀ k ∈ Finset.range (m.M + 1),
+      0 ≤ FVM.trapW m.M k * normRadSq m (U k) := by
+    intro k _
+    exact mul_nonneg (FVM.trapW_nonneg m.M k) (normRadSq_nonneg m (U k))
+  have hmem : j ∈ Finset.range (m.M + 1) := by
+    rw [Finset.mem_range]
+    omega
+  have hsingle : FVM.trapW m.M j * normRadSq m (U j)
+      ≤ ∑ k ∈ Finset.range (m.M + 1), FVM.trapW m.M k * normRadSq m (U k) :=
+    Finset.single_le_sum hnonneg hmem
+  have hsum : (1 / 2) * normRadSq m (U j)
+      ≤ ∑ k ∈ Finset.range (m.M + 1), FVM.trapW m.M k * normRadSq m (U k) := by
+    apply le_trans ?_ hsingle
+    exact mul_le_mul_of_nonneg_right hhalf' (normRadSq_nonneg m (U j))
+  have hsum' := mul_le_mul_of_nonneg_left hsum (le_of_lt hdx)
+  have hhalfN : (1 / 2) * normRadSq m (U j)
+      ≤ ∑ k ∈ Finset.range (m.M + 1), FVM.trapW m.M k * normRadSq m (U k) := by
+    nlinarith [hsum', hdx]
+  have htwice : normRadSq m (U j)
+      ≤ 2 * ∑ k ∈ Finset.range (m.M + 1), FVM.trapW m.M k * normRadSq m (U k) := by
+    linarith
+  rw [show (2 / m.dx) * (m.dx * ∑ k ∈ Finset.range (m.M + 1),
+      FVM.trapW m.M k * normRadSq m (U k))
+      = 2 * ∑ k ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M k * normRadSq m (U k) by field_simp [ne_of_gt hdx]]
+  exact htwice
+
 end E2E
 end FVMNew
