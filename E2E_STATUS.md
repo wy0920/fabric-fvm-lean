@@ -1,8 +1,16 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `10c13b9`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`，最新 Lean 提交 `d91ebd2`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
-## 已完成且已编译的部分
+> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J4 相关估计等须按审计重写，不能作为最终闭合依据。
+>
+> **已在源文件实际修复并验证**：
+> - `bd83b49`：`01_ModelData.lean` 的 `eps_affine` 符号改为 `pm.eps W1 - pm.eps W2 = -epsSlope * (W1-W2)`；
+> - `d91ebd2`：`06a_TanRemainder.lean` 的 `lemma3_tan_dt_bound_zero` 改用 `g_tan2 + InitialMatch`，恢复 `O(Δt)`：`|Rtan 0 j| ≤ Cg2 * dt * (ETt + ECat)^2`。
+>
+> 审计中的其他问题尚未修复；下面历史条目仅表示曾编译通过。
+
+## 已编译但部分经审计判定不可用于最终闭合的部分
 
 - E2E 数据、四变量离散格式、误差范数、误差方程（模块 01–06）。
 - 主存储恒等式、`LayerInExpanded` 的若干场估计、J3 的完整吸收估计、J7 的残差定义及逐层/时间求和估计。
