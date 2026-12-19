@@ -39,6 +39,58 @@ theorem young_abs_le {eps a b : ℝ} (he : 0 < eps) :
   rw [abs_le]
   constructor <;> nlinarith [hnonneg, hnonneg2]
 
+/-- Weighted `ℓ¹`-`ℓ²` Young bound for the macro time-difference arrays. -/
+theorem dx_sum_abs_le_young (m : MeshSpec) {v : Grid} {eps : ℝ} (he : 0 < eps) :
+    m.dx * (∑ j ∈ Finset.range m.M, |v j|)
+      ≤ eps * normL2Sq m v
+        + (m.L * Real.sqrt (2 / m.dx)) ^ 2 / (4 * eps) := by
+  let N : ℝ := normL2Sq m v
+  have hN : 0 ≤ N := normL2Sq_nonneg m v
+  have hpt : ∀ j < m.M, |v j|
+      ≤ (Real.sqrt (2 / m.dx)) * Real.sqrt N := by
+    intro j hj
+    have h := FVMNew.sobolev_linf (M := m.M) m.dx_pos (v := v) (j := j) (le_of_lt hj)
+    rw [← normL2Sq_eq_l2sq m v] at h
+    have hle : v j ^ 2 ≤ (2 / m.dx) * (Real.sqrt N) ^ 2 := by
+      rw [Real.sq_sqrt hN]
+      exact h
+    exact abs_le_sqrt_mul_of_sq_le
+      (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt m.dx_pos))
+      (Real.sqrt_nonneg N) hle
+  have hsum : (∑ j ∈ Finset.range m.M, |v j|)
+      ≤ (m.M : ℝ) * ((Real.sqrt (2 / m.dx)) * Real.sqrt N) := by
+    calc ∑ j ∈ Finset.range m.M, |v j|
+        ≤ ∑ j ∈ Finset.range m.M,
+            (Real.sqrt (2 / m.dx)) * Real.sqrt N := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact hpt j (Finset.mem_range.mp hj)
+      _ = (m.M : ℝ) * ((Real.sqrt (2 / m.dx)) * Real.sqrt N) := by simp
+  have hMpos : (0 : ℝ) < (m.M : ℝ) := by
+    exact_mod_cast (by have := m.hM; omega : 0 < m.M)
+  have hdxM : m.dx * (m.M : ℝ) = m.L := by
+    unfold MeshSpec.dx
+    field_simp [ne_of_gt hMpos]
+  have hscaled := mul_le_mul_of_nonneg_left hsum (le_of_lt m.dx_pos)
+  have hleft : m.dx * ((m.M : ℝ) * ((Real.sqrt (2 / m.dx)) * Real.sqrt N))
+      = m.L * Real.sqrt (2 / m.dx) * Real.sqrt N := by
+    calc _ = (m.dx * (m.M : ℝ)) * (Real.sqrt (2 / m.dx) * Real.sqrt N) := by ring
+      _ = m.L * Real.sqrt (2 / m.dx) * Real.sqrt N := by rw [hdxM]; ring
+  rw [hleft] at hscaled
+  let C : ℝ := m.L * Real.sqrt (2 / m.dx)
+  have hC : 0 ≤ C := mul_nonneg (le_of_lt m.hL) (Real.sqrt_nonneg _)
+  have hy := young_abs_le he (a := Real.sqrt N) (b := C)
+  have hp : |Real.sqrt N * C| = Real.sqrt N * C := by
+    rw [abs_of_nonneg]; positivity
+  rw [hp] at hy
+  rw [Real.sq_sqrt hN] at hy
+  calc m.dx * (∑ j ∈ Finset.range m.M, |v j|)
+      ≤ C * Real.sqrt N := by simpa [C, mul_comm, mul_left_comm, mul_assoc] using hscaled
+    _ = Real.sqrt N * C := by ring
+    _ ≤ eps * N + C ^ 2 / (4 * eps) := hy
+    _ = eps * normL2Sq m v
+        + (m.L * Real.sqrt (2 / m.dx)) ^ 2 / (4 * eps) := rfl
+
 /-- A face average is controlled by the two adjacent nodal values. -/
 theorem abs_avg_le (v : Grid) (j : ℕ) :
     |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by
