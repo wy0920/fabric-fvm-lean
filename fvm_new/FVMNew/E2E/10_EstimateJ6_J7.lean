@@ -5683,5 +5683,63 @@ theorem abs_DeltaDwFace_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   convert hhalf using 1 <;> ring
 
 
+theorem abs_divX_le (m : MeshSpec) (a : ℕ → ℝ) {j : ℕ} (hj : 1 ≤ j) :
+    |divX m.dx a j| ≤ (|a j| + |a (j - 1)|) / m.dx := by
+  unfold divX
+  rw [abs_div, abs_of_pos m.dx_pos]
+  apply div_le_div_of_nonneg_right _ (le_of_lt m.dx_pos)
+  exact abs_sub _ _
+
+theorem abs_divX_DeltaDface_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) (hbox : LayerInExpanded m pm hyp S k)
+    {j : ℕ} (hj : j ∈ Finset.Icc 1 (m.M - 1)) :
+    |divX m.dx (fun i => DeltaDface m pm ex S k i) j|
+      ≤ (pm.Da / pm.tau) * hyp.epsLip
+          * (avg (fun i => |errW ex S k i|) j
+            + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+  have hjlo : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+  have hjhi : j ≤ m.M - 1 := (Finset.mem_Icc.mp hj).2
+  have hjM : j < m.M := by omega
+  have hjm : j - 1 < m.M := by omega
+  have hdx := abs_divX_le m (fun i => DeltaDface m pm ex S k i) hjlo
+  have h0 := abs_DeltaDface_le hyp ex S hrange hk hjM hbox
+  have h1 := abs_DeltaDface_le hyp ex S hrange hk hjm hbox
+  have hs := add_le_add h0 h1
+  have hdiv := div_le_div_of_nonneg_right hs (le_of_lt m.dx_pos)
+  have heq : ((pm.Da / pm.tau) * hyp.epsLip
+          * avg (fun i => |errW ex S k i|) j
+        + (pm.Da / pm.tau) * hyp.epsLip
+          * avg (fun i => |errW ex S k i|) (j - 1)) / m.dx
+      = (pm.Da / pm.tau) * hyp.epsLip
+          * (avg (fun i => |errW ex S k i|) j
+            + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by ring
+  exact hdx.trans (hdiv.trans (le_of_eq heq))
+
+theorem abs_divX_DeltaDwFace_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) (hbox : LayerInExpanded m pm hyp S k)
+    {j : ℕ} (hj : j ∈ Finset.Icc 1 (m.M - 1)) :
+    |divX m.dx (fun i => DeltaDwFace m pm ex S k i) j|
+      ≤ hyp.DwLip
+          * (avg (fun i => |errW ex S k i|) j
+            + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+  have hjlo : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+  have hjhi : j ≤ m.M - 1 := (Finset.mem_Icc.mp hj).2
+  have hjM : j < m.M := by omega
+  have hjm : j - 1 < m.M := by omega
+  have hdx := abs_divX_le m (fun i => DeltaDwFace m pm ex S k i) hjlo
+  have h0 := abs_DeltaDwFace_le hyp ex S hrange hk hjM hbox
+  have h1 := abs_DeltaDwFace_le hyp ex S hrange hk hjm hbox
+  have hs := add_le_add h0 h1
+  have hdiv := div_le_div_of_nonneg_right hs (le_of_lt m.dx_pos)
+  have heq : (hyp.DwLip * avg (fun i => |errW ex S k i|) j
+        + hyp.DwLip * avg (fun i => |errW ex S k i|) (j - 1)) / m.dx
+      = hyp.DwLip
+          * (avg (fun i => |errW ex S k i|) j
+            + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by ring
+  exact hdx.trans (hdiv.trans (le_of_eq heq))
+
+
 end E2E
 end FVMNew
