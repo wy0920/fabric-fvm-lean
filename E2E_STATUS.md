@@ -19,6 +19,8 @@
 > - `09g_CleanJ2Step.lean`：`J2_clean_step` 组装 `J2_full_decomposition`、`J2main_robin_le_energy_of_expanded`、`abs_J2weight_clean_eps`、`abs_J2corr_clean_tdiss`，给出
 >   `J2^k ≤ -(HmacroNext k - HmacroPrevCur k)/dt + η*Tdiss^k + (j2StepC/η)*HmacroNext k`，其中 `j2StepC` 是与时间层无关的显式常数，并已证 `j2StepC_nonneg`。该定理**只使用**第 `k` 层 `MainH1Bound ... k`，没有 `MainH1Bound (k+1)`/`(k+2)`；尚未消除的是当前权重能量 `HmacroPrevCur k` 的时间望远镜权重差。
 >   另有两个望远镜接口：`J2_clean_step_telescoped` 允许代入任意权重差上界 `W`，得到标准 `-(HmacroNext(k+1)-HmacroNext k)/dt + W/dt + ...`；`J2_clean_step_macroWeight` 用 `macroWeightDiffBound k` 消去 `W`，并且只使用第 `k+1` 层（正被估计层）的 `MainH1Bound ... (k+1)`，不再需要旧的 `(k+2)` 前提。
+> - `09h_CleanJ2WeightStep.lean`：`J2_clean_step_volWeight` 将 `09f` 的干净边界权重差吸收进望远镜 `J2` 单步，消去 `bndWeightDiffBound` 的退化尺度，得到
+>   `J2^(k+1) ≤ -ΔHmacroNext/dt + volWeightDiffBound k/dt + ηb*Tdiss^k + Cb*dx + η*Tdiss^(k+1) + (j2StepC/η)*HmacroNext^(k+1)`。尚未处理的是显式保留的体积权重项 `volWeightDiffBound k/dt`。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -42,6 +44,8 @@
 - `09g_CleanJ2Step.lean`：`j2StepC` / `j2StepC_nonneg` 与 `J2_clean_step`（只依赖第 `k` 层 `MainH1Bound` 的完整单步 `J2` 能量吸收界，使用统一显式常数 `j2StepC`；
   当前权重能量 `HmacroPrevCur k` 仍显式保留）；以及 `J2_clean_step_telescoped`、`J2_clean_step_macroWeight`
   （把当前权重能量换成标准 `HmacroNext` 逐层差 + 显式权重差上界，且 `macroWeight` 版只需当前层 `k+1` 的归纳假设）。
+- `09h_CleanJ2WeightStep.lean`：`J2_clean_step_volWeight`（把干净的边界权重差吸收进望远镜 `J2` 单步；
+  体积权重项 `volWeightDiffBound` 仍显式保留）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
