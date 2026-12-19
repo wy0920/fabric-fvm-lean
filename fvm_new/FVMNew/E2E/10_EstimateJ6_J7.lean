@@ -5741,5 +5741,19 @@ theorem abs_divX_DeltaDwFace_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm
   exact hdx.trans (hdiv.trans (le_of_eq heq))
 
 
+theorem abs_DeltaX_le (m : MeshSpec) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    |DeltaX m.dx v j|
+      ≤ (|dxDiff m.dx v j| + |dxDiff m.dx v (j - 1)|) / 2 := by
+  have hEq : DeltaX m.dx v j
+      = (dxDiff m.dx v j + dxDiff m.dx v (j - 1)) / 2 := by
+    unfold DeltaX dxDiff
+    field_simp [ne_of_gt m.dx_pos]
+    have hsub : j - 1 + 1 = j := by omega
+    rw [hsub]
+    ring
+  rw [hEq, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+
+
 end E2E
 end FVMNew
