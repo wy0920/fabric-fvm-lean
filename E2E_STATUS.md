@@ -1,6 +1,6 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `92e5384`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`，最新 Lean 提交 `f841da9`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
 ## 已完成且已编译的部分
 
@@ -31,6 +31,7 @@
 - `FVMNew/E2E/11_GronwallStep.lean`：Gronwall、零初值吸收、常数账本 `c0E2E`/`epsE2E`、
   `E0_nonneg`、`Tdiss_nonneg_e2e`、`Y_succ_nonneg`、`Y_zero_of_initialMatch`、
   `Hnext_le_Y_succ`。
+- 模块 10 已导入 `FVMNew.C2Diff`、`FVMNew.J5V2`，可按蓝图复用 `c2_diff_quotient` 与 `five_halves`。
 - E2E 账本接口：`preAbsorb_e2e`（`MasterSummed → PreAbsorb`，蓝图常数）、
   `Hshift`（`Hshift 0 = 0`，`Hshift(k+1)=Hnext k`）、`Y_eq_Hshift_add_E0`、
   `Hshift_succ_nonneg`、`Hshift_le_Y`，用于接入 `sumStep_of_preAbsorb`。
