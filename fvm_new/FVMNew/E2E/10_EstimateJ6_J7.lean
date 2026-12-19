@@ -1831,6 +1831,44 @@ theorem abs_cfAvg_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
         mul_le_mul_of_nonneg_left hbound hfac
     _ = _ := by ring
 
+/-- Time increment of the node effective conductivity. -/
+theorem abs_keN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {i : ℕ} (hi : i ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |keN m pm S.W S.Cfp (k + 1) i - keN m pm S.W S.Cfp k i|
+      ≤ hyp.KeLip * m.dt *
+          (reg.EWt + |dtErrW m ex S k i|
+            + (2 / m.Rf ^ 2) * ∑ r ∈ Finset.range (m.Mr + 1),
+                e2eRadW m r * (reg.ECradt + |dtErrEta m ex S k i r|)) := by
+  have hl := hyp.Ke_lip (S.W (k + 1) i) (cfAvg m S.Cfp (k + 1) i)
+    (S.W k i) (cfAvg m S.Cfp k i)
+    (hbox1.W_low i hi) (hbox1.W_high i hi)
+    (hbox1.Cf_low i hi) (hbox1.Cf_high i hi)
+    (hbox0.W_low i hi) (hbox0.W_high i hi)
+    (hbox0.Cf_low i hi) (hbox0.Cf_high i hi)
+  have hW := abs_W_time_step_le m ex S reg hk hi
+  have hCf := abs_cfAvg_time_step_le m ex S reg hk hi
+  have hsum : |S.W (k + 1) i - S.W k i|
+        + |cfAvg m S.Cfp (k + 1) i - cfAvg m S.Cfp k i|
+      ≤ m.dt * (reg.EWt + |dtErrW m ex S k i|)
+        + (2 / m.Rf ^ 2) * m.dt *
+          ∑ r ∈ Finset.range (m.Mr + 1),
+            e2eRadW m r * (reg.ECradt + |dtErrEta m ex S k i r|) :=
+    add_le_add hW hCf
+  calc |keN m pm S.W S.Cfp (k + 1) i - keN m pm S.W S.Cfp k i|
+      ≤ hyp.KeLip * (|S.W (k + 1) i - S.W k i|
+          + |cfAvg m S.Cfp (k + 1) i - cfAvg m S.Cfp k i|) := by
+        unfold keN
+        exact hl
+    _ ≤ hyp.KeLip * (m.dt * (reg.EWt + |dtErrW m ex S k i|)
+        + (2 / m.Rf ^ 2) * m.dt *
+          ∑ r ∈ Finset.range (m.Mr + 1),
+            e2eRadW m r * (reg.ECradt + |dtErrEta m ex S k i r|)) :=
+      mul_le_mul_of_nonneg_left hsum hyp.KeLip_nonneg
+    _ = _ := by ring
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
