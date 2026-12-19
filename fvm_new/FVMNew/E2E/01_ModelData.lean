@@ -362,7 +362,7 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
   eps_affine : ∀ W1 W2,
     Wmin - delta ≤ W1 → W1 ≤ Wmax + delta →
     Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
-      pm.eps W1 - pm.eps W2 = epsSlope * (W1 - W2)
+      pm.eps W1 - pm.eps W2 = -epsSlope * (W1 - W2)
 
 end E2E
 end FVMNew
