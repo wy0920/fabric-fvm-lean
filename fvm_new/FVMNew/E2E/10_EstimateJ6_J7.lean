@@ -3058,6 +3058,36 @@ theorem abs_avgMuC_Dface_diff_le (hyp : H1H2H3 m pm)
     (abs_nonneg (Dface pm S.W (k + 1) j - Dface pm S.W k j)) hCmax
   exact add_le_add h1 h2
 
+/-- Explicit face-diffusivity time-increment expression. -/
+noncomputable def dFaceTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  (pm.Da / pm.tau) * hyp.epsLip * m.dt
+    * (reg.EWt + (|dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) / 2)
+
+/-- Explicit liquid-diffusivity face time-increment expression. -/
+noncomputable def dwFaceTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  hyp.DwLip * m.dt
+    * (reg.EWt + (|dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) / 2)
+
+theorem abs_Dface_time_step_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |Dface pm S.W (k + 1) j - Dface pm S.W k j|
+      ≤ dFaceTimeBound hyp ex S reg k j := by
+  simpa [dFaceTimeBound] using abs_Dface_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
+theorem abs_dwFace_time_step_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |dwFace pm S.W (k + 1) j - dwFace pm S.W k j|
+      ≤ dwFaceTimeBound hyp ex S reg k j := by
+  simpa [dwFaceTimeBound] using abs_dwFace_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
