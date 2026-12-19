@@ -2100,5 +2100,71 @@ theorem sum_HmacroNext_difference (m : MeshSpec) (pm : PhysModel)
       = HmacroNext m pm ex S r - HmacroNext m pm ex S 0 := by
   exact Finset.sum_range_sub (fun k => HmacroNext m pm ex S k) r
 
+/-- The previous-layer energy evaluated with the current weights is
+nonnegative. -/
+theorem HmacroPrevCur_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ HmacroPrevCur m pm ex S k := by
+  have hvolnn : 0 ≤ HmacroVolPrevCur m pm ex S k := by
+    unfold HmacroVolPrevCur
+    have hw := J2main_weight_nonneg hyp ex S k hbox hx0 hxL ht0 htTe
+    have hdx2 : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+    refine mul_nonneg hdx2 ?_
+    apply Finset.sum_nonneg
+    intro j hj
+    have hjM : j < m.M := Finset.mem_range.mp hj
+    have h1 := mul_nonneg (hw.1 j hjM) (sq_nonneg (dxDiff m.dx (errT ex S k) j))
+    have h2 := mul_nonneg (hw.2.1 j hjM) (sq_nonneg (dxDiff m.dx (errCa ex S k) j))
+    have h3 := mul_nonneg (hw.2.2 j hjM) (sq_nonneg (dxDiff m.dx (errW ex S k) j))
+    linarith
+  have hbndnn : 0 ≤ HmacroBndPrevCur m pm ex S k := by
+    unfold HmacroBndPrevCur
+    have h0M : (0 : ℕ) ≤ m.M := Nat.zero_le _
+    have hmx0 : 0 ≤ ((0 : ℕ) : ℝ) * m.dx := by simp
+    have hmxL0 : ((0 : ℕ) : ℝ) * m.dx ≤ m.L := by simpa using le_of_lt m.hL
+    have hmxM : 0 ≤ (m.M : ℝ) * m.dx := by rw [mesh_dx_mul_M]; exact le_of_lt m.hL
+    have hmxLM : (m.M : ℝ) * m.dx ≤ m.L := le_of_eq (mesh_dx_mul_M m)
+    have hT0 := (muT_pos (m := m) (pm := pm) hyp S k 0
+      (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+      (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+      (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)
+      hmx0 hmxL0 ht0 htTe).le
+    have hTM := (muT_pos (m := m) (pm := pm) hyp S k m.M
+      (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+      (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+      (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+      hmxM hmxLM ht0 htTe).le
+    have hC0 := (muC_pos (m := m) (pm := pm) hyp S k 0
+      (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+      (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+      (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)).le
+    have hCM := (muC_pos (m := m) (pm := pm) hyp S k m.M
+      (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+      (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+      (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)).le
+    have hRtR : 0 < pm.Rt1 + 1 / pm.ht :=
+      add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos)
+    have hRdR : 0 < pm.Rd1 + 1 / pm.hc :=
+      add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos)
+    have hRt0nn : 0 ≤ 2 * pm.Rt0 :=
+      mul_nonneg (by norm_num) (le_of_lt hyp.Rt0_pos)
+    have hRtRnn : 0 ≤ 2 * (pm.Rt1 + 1 / pm.ht) :=
+      mul_nonneg (by norm_num) (le_of_lt hRtR)
+    have hRd0nn : 0 ≤ 2 * pm.Rd0 :=
+      mul_nonneg (by norm_num) (le_of_lt hyp.Rd0_pos)
+    have hRdRnn : 0 ≤ 2 * (pm.Rd1 + 1 / pm.hc) :=
+      mul_nonneg (by norm_num) (le_of_lt hRdR)
+    have h1 := mul_nonneg (div_nonneg hT0 hRt0nn) (sq_nonneg (errT ex S k 0))
+    have h2 := mul_nonneg (div_nonneg hTM hRtRnn) (sq_nonneg (errT ex S k m.M))
+    have h3 := mul_nonneg (div_nonneg hC0 hRd0nn) (sq_nonneg (errCa ex S k 0))
+    have h4 := mul_nonneg (div_nonneg hCM hRdRnn) (sq_nonneg (errCa ex S k m.M))
+    linarith
+  unfold HmacroPrevCur
+  linarith
+
 end E2E
 end FVMNew
