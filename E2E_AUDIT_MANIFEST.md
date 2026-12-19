@@ -64,7 +64,12 @@ be cited as a proof of that bound.
    residuals (including time-difference of the six boundary coefficient
    sequences). The finite-sum uniform bounds for the old six residuals are
    automatic (`09ah_BoundaryResidualBoundsExists.lean`), but this does not
-   supply the time-difference estimates or the `BoundarySBPData` package.
+   supply the time-difference estimates. `09ai_BoundarySBPDataExists.lean`
+   shows every finite prefix admits *some* `BoundarySBPData` by taking
+   `c = SA/ρ + SD/(dt*ρ)` from finite sums. The unresolved analytic content is
+   the uniform bound `c = O(1)` (equivalently the boundary residual time
+   difference estimates explicit in the paper); the bare existence of `c` is
+   not a convergence estimate.
 3. Closing the `J4conv` weighted/unweighted scale gap, or replacing this
    route by a direct clean `J4` estimate.
 4. E2E definitions and clean quantitative estimates for `J1`, `J5`, `J6`

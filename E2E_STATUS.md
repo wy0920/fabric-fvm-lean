@@ -57,6 +57,7 @@
 > - `09af_DwC2LocalConstruction.lean`：`dwMeanUpper`、`dwMeanUpper_nonneg`、`abs_dwMean_le` 给出平均导数在扩展区间的显式上界；**`dwC2Local_of_smooth` 构造出 `DwC2Local`**：给定 `hrange`、`hE0`、`hmain k`、`hcond`、`m.dx < 1`、`k+1 < m.N`，取 `P2 i = dwMean (S.W k (i+1)) (ex.Wex k (i+1))`、`DP i = P2 i - dwMean (S.W k i) (ex.Wex k i)`，并证 `P2` 与 `DP` 的界。因而先前的 `DwC2Local` **显式数据包假设可由 `Dw_smooth` + apriori 在 `dx<1` 时推出**；注意这仍依赖 `hmain k`/`hcond` 等逐层归纳假设，且尚未在旧 `sum_J2_J3_J7_J4diff_clean` 主定理中广义替换掉 `data` 参数。
 > - `09ag_CleanJ4NoData.lean`：`sum_J2_J3_J7_J4diff_clean_single_of_smooth` 在 `09y` 单系数联合账本中**删去 `data : ∀k∈Icc 1 r, DwC2Local ... k` 假设**，改用 `hrange`、`m.dx < 1` 与 `dwC2Local_of_smooth` 逐层构造数据。该定理仍显式条件于 `BoundarySBPData`、逐层 `MainH1Bound`/box/时间界及 `hcond`，但 `DwC2Local` 已不再作为外部数据包出现。
 > - `09ah_BoundaryResidualBoundsExists.lean`：`boundaryResidualBoundsOf` 用六个有限和 `∑_{j<N}|R_i^j|` 显式构造 `BoundaryResidualBounds`，故 `BoundaryResidualBounds.exists` 无须假设。注意这只处理旧 J7 的**一致幅度界**，不含 `BoundarySBPData` 所需的时间差分界，不能当作 J7 残差解析桥完成。
+> - `09ai_BoundarySBPDataExists.lean`：`finite_sequence_sbp_constants` 与 `boundarySBPDataOf` 说明任意有限前缀的六个边界系数序列都满足某个 `BoundarySBPData`；`boundarySBPData_exists` 给出无条件 `Nonempty (BoundarySBPData ... r)`。**关键警告**：构造的 `c = SA/ρ + SD/(dt·ρ)` 是随网格/前缀变化的有限比值，尚未证明 `c=O(1)`（即论文所需的统一解析界）；因此这只把“存在性数据包”变成“有界性未证”，不能当作 J7 解析桥或 Theorem1 闭合。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
