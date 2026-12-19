@@ -82,6 +82,10 @@ theorem sum_wMac_mesh (m : MeshSpec) :
 def edgeAbsSum (M : ℕ) (v : Grid) : ℝ :=
   ∑ i ∈ Finset.range M, |v (i + 1) ^ 2 - v i ^ 2|
 
+theorem edgeAbsSum_nonneg (M : ℕ) (v : Grid) : 0 ≤ edgeAbsSum M v := by
+  unfold edgeAbsSum
+  exact Finset.sum_nonneg (fun i _ => abs_nonneg _)
+
 theorem abs_sq_sub_le_edgeAbsSum (M : ℕ) (v : Grid) {j k : ℕ}
     (hj : j ≤ M) (hk : k ≤ M) :
     |v j ^ 2 - v k ^ 2| ≤ edgeAbsSum M v := by
