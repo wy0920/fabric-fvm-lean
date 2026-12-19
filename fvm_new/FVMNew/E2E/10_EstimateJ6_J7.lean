@@ -719,6 +719,46 @@ theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
     linarith
   exact hdtT
 
+theorem normL2Sq_dtErrT_le_Tdiss (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    normL2Sq m (dtErrT m ex S k) ≤ Tdiss m ex S k := by
+  unfold Tdiss
+  have hC := normL2Sq_nonneg m (dtErrCa m ex S k)
+  have hW := normL2Sq_nonneg m (dtErrW m ex S k)
+  have hη := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+  have hfac : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  nlinarith [mul_nonneg hfac hη]
+
+theorem normL2Sq_dtErrCa_le_Tdiss (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    normL2Sq m (dtErrCa m ex S k) ≤ Tdiss m ex S k := by
+  unfold Tdiss
+  have hT := normL2Sq_nonneg m (dtErrT m ex S k)
+  have hW := normL2Sq_nonneg m (dtErrW m ex S k)
+  have hη := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+  have hfac : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  nlinarith [mul_nonneg hfac hη]
+
+theorem normL2Sq_dtErrW_le_Tdiss (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    normL2Sq m (dtErrW m ex S k) ≤ Tdiss m ex S k := by
+  unfold Tdiss
+  have hT := normL2Sq_nonneg m (dtErrT m ex S k)
+  have hC := normL2Sq_nonneg m (dtErrCa m ex S k)
+  have hη := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+  have hfac : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  nlinarith [mul_nonneg hfac hη]
+
+theorem radial_dtErr_le_Tdiss (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    (2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+      ≤ Tdiss m ex S k := by
+  unfold Tdiss
+  have hT := normL2Sq_nonneg m (dtErrT m ex S k)
+  have hC := normL2Sq_nonneg m (dtErrCa m ex S k)
+  have hW := normL2Sq_nonneg m (dtErrW m ex S k)
+  nlinarith
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
