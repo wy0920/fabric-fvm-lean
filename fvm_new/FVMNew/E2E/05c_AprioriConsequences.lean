@@ -118,5 +118,84 @@ theorem linf_sq_of_mainH1Sq_le (m : MeshSpec) {v : Grid} {E0 : ℝ}
   rw [s0_sq_eq_mainRHS m hE0]
   exact linf_sq_of_normH1Sq_le m hv hj
 
+/-- Taking square roots in the sharp `L^infty` energy bound. -/
+theorem abs_le_sqrt_mul_of_sq_le {c s x : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s)
+    (h : x ^ 2 ≤ c * s ^ 2) :
+    |x| ≤ Real.sqrt c * s := by
+  calc |x| = Real.sqrt (x ^ 2) := (Real.sqrt_sq_eq_abs x).symm
+    _ ≤ Real.sqrt (c * s ^ 2) := Real.sqrt_le_sqrt h
+    _ = Real.sqrt c * Real.sqrt (s ^ 2) := Real.sqrt_mul hc _
+    _ = Real.sqrt c * s := by rw [Real.sqrt_sq hs]
+
+/-- Multiplying the apriori condition by `sqrt(1+1/L) sqrt(dx)`. -/
+theorem apriori_Linf_scale (hyp : H1H2H3 m pm) {E0 : ℝ}
+    (tb : TruncationBounds) (hE0 : 0 ≤ E0)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    Real.sqrt (1 + 1 / m.L) * s0 m E0
+      ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+  have hcpos : 0 < 1 + 1 / m.L := by
+    have : 0 < 1 / m.L := one_div_pos.mpr m.hL
+    linarith
+  let c : ℝ := 1 + 1 / m.L
+  have hdxpos : 0 < Real.sqrt m.dx := Real.sqrt_pos.mpr m.dx_pos
+  have hcsqrt : 0 < Real.sqrt c := Real.sqrt_pos.mpr hcpos
+  have h1 : s0 m E0 / Real.sqrt m.dx
+      ≤ deltaA m pm hyp / Real.sqrt c := by
+    dsimp only [c]
+    exact le_trans hcond.1 (min_le_left _ _)
+  have hmul := mul_le_mul_of_nonneg_right h1
+    (mul_nonneg (le_of_lt hcsqrt) (le_of_lt hdxpos))
+  have hleft : (s0 m E0 / Real.sqrt m.dx) * (Real.sqrt c * Real.sqrt m.dx)
+      = Real.sqrt c * s0 m E0 := by
+    field_simp [ne_of_gt hdxpos, ne_of_gt hcsqrt]
+  have hright : (deltaA m pm hyp / Real.sqrt c) *
+        (Real.sqrt c * Real.sqrt m.dx)
+      = deltaA m pm hyp * Real.sqrt m.dx := by
+    field_simp [ne_of_gt hcsqrt]
+  rw [hleft, hright] at hmul
+  simpa [c] using hmul
+
+theorem abs_errT_le_delta (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    |errT ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+  have hc : 0 ≤ 1 + 1 / m.L := by
+    have hL : 0 < m.L := m.hL
+    have : 0 < 1 / m.L := one_div_pos.mpr hL
+    linarith
+  have hsq := linf_sq_of_mainH1Sq_le m hE0 (MainH1Bound_errT ex S hmain) hj
+  have habs := abs_le_sqrt_mul_of_sq_le hc (s0_nonneg m hE0) hsq
+  exact habs.trans (apriori_Linf_scale hyp tb hE0 hcond)
+
+theorem abs_errCa_le_delta (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    |errCa ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+  have hc : 0 ≤ 1 + 1 / m.L := by
+    have hL : 0 < m.L := m.hL
+    have : 0 < 1 / m.L := one_div_pos.mpr hL
+    linarith
+  have hsq := linf_sq_of_mainH1Sq_le m hE0 (MainH1Bound_errCa ex S hmain) hj
+  have habs := abs_le_sqrt_mul_of_sq_le hc (s0_nonneg m hE0) hsq
+  exact habs.trans (apriori_Linf_scale hyp tb hE0 hcond)
+
+theorem abs_errW_le_delta (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    |errW ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+  have hc : 0 ≤ 1 + 1 / m.L := by
+    have hL : 0 < m.L := m.hL
+    have : 0 < 1 / m.L := one_div_pos.mpr hL
+    linarith
+  have hsq := linf_sq_of_mainH1Sq_le m hE0 (MainH1Bound_errW ex S hmain) hj
+  have habs := abs_le_sqrt_mul_of_sq_le hc (s0_nonneg m hE0) hsq
+  exact habs.trans (apriori_Linf_scale hyp tb hE0 hcond)
+
 end E2E
 end FVMNew
