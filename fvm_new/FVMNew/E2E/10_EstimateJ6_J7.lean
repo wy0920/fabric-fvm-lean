@@ -413,6 +413,69 @@ theorem abs_J2corr_le_slope (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   refine hbase.trans ?_
   simpa [mul_assoc] using h
 
+/-- Young-absorbed boundary correction estimate for `J2corr`. -/
+theorem abs_J2corr_le_absorb (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k) {ε : ℝ} (hε : 0 < ε) :
+    |J2corr m pm ex S k|
+      ≤ ε * normL2Sq m (dtErrCa m ex S k)
+        + ((pm.Da / pm.tau) * (hyp.epsLip / 2)
+              * (hyp.alphaCaMax / (1 - pm.eps0))
+              * (m.dx * (reg.EW + 1))
+              * Real.sqrt (2 / m.dx)) ^ 2 / ε := by
+  let C : ℝ := (pm.Da / pm.tau) * (hyp.epsLip / 2)
+      * (hyp.alphaCaMax / (1 - pm.eps0))
+      * (m.dx * (reg.EW + 1))
+  let N : ℝ := normL2Sq m (dtErrCa m ex S k)
+  have hbase := abs_J2corr_le_slope hyp tb ex S reg hE0 hmain hmainNext hcond hk hbox
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    have hmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    exact div_nonneg hmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hG : 0 ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2) :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (div_nonneg hyp.epsLip_nonneg (by norm_num))
+  have hEW1 : 0 ≤ reg.EW + 1 := by linarith [reg.EW_nonneg]
+  have hC : 0 ≤ C := by
+    dsimp only [C]
+    exact mul_nonneg (mul_nonneg hG hCmax)
+      (mul_nonneg (le_of_lt m.dx_pos) hEW1)
+  have hN : 0 ≤ N := normL2Sq_nonneg m _
+  let s2 := Real.sqrt (2 / m.dx)
+  have hs2 : 0 ≤ s2 := Real.sqrt_nonneg _
+  have hb0 := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrCa m ex S k) (j := 0) (Nat.zero_le _)
+  have hbM := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrCa m ex S k) (j := m.M) le_rfl
+  have hsumBound : |dtErrCa m ex S k 0| + |dtErrCa m ex S k m.M|
+      ≤ 2 * s2 * Real.sqrt N := by
+    dsimp only [s2, N]
+    nlinarith [hb0, hbM]
+  have hmulti : |J2corr m pm ex S k|
+      ≤ C * (|dtErrCa m ex S k 0| + |dtErrCa m ex S k m.M|) := by
+    refine hbase.trans (le_of_eq ?_)
+    dsimp only [C]
+    ring
+  have hmul := mul_le_mul_of_nonneg_left hsumBound hC
+  have hcombined : |J2corr m pm ex S k|
+      ≤ C * (2 * s2 * Real.sqrt N) := hmulti.trans hmul
+  have hy := young_abs_le hε (a := Real.sqrt N) (b := 2 * C * s2)
+  have hp : |Real.sqrt N * (2 * C * s2)| = Real.sqrt N * (2 * C * s2) := by
+    rw [abs_of_nonneg]; positivity
+  rw [hp] at hy
+  rw [Real.sq_sqrt hN] at hy
+  have hrewrite : Real.sqrt N * (2 * C * s2) = C * (2 * s2 * Real.sqrt N) := by ring
+  rw [hrewrite] at hy
+  have hsq : (2 * C * s2) ^ 2 / (4 * ε) = (C * s2) ^ 2 / ε := by
+    field_simp [ne_of_gt hε]
+    ring
+  rw [hsq] at hy
+  refine hcombined.trans ?_
+  simpa [C, s2] using hy
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
