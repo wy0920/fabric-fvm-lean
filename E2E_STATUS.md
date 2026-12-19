@@ -59,6 +59,7 @@
 > - `09ah_BoundaryResidualBoundsExists.lean`：`boundaryResidualBoundsOf` 用六个有限和 `∑_{j<N}|R_i^j|` 显式构造 `BoundaryResidualBounds`，故 `BoundaryResidualBounds.exists` 无须假设。注意这只处理旧 J7 的**一致幅度界**，不含 `BoundarySBPData` 所需的时间差分界，不能当作 J7 残差解析桥完成。
 > - `09ai_BoundarySBPDataExists.lean`：`finite_sequence_sbp_constants` 与 `boundarySBPDataOf` 说明任意有限前缀的六个边界系数序列都满足某个 `BoundarySBPData`；`boundarySBPData_exists` 给出无条件 `Nonempty (BoundarySBPData ... r)`。**关键警告**：构造的 `c = SA/ρ + SD/(dt·ρ)` 是随网格/前缀变化的有限比值，尚未证明 `c=O(1)`（即论文所需的统一解析界）；因此这只把“存在性数据包”变成“有界性未证”，不能当作 J7 解析桥或 Theorem1 闭合。
 > - `09aj_CleanJ237J4NoPackages.lean`：`sum_J2_J3_J7_J4diff_clean_single_no_packages` 将 `09ai` 构造的 `boundarySBPDataOf` 代入 `09ag` 的无 `DwC2Local` 账本，从而**同时删去 `DwC2Local` 与 `BoundarySBPData` 两个显式数据包参数**；右端边界项含显式 `(boundarySBPDataOf ...).c`，其统一 `O(1)` 界仍完全未证。故形式上的包依赖减少了，但闭合所需的解析估计并未因此完成。
+> - `09ak_BoundaryConstantInterface.lean`：`sum_J2_J3_J7_J4diff_clean_single_of_c_bound` 把边界项唯一剩余假设隔离为一个标量不等式 `(boundarySBPDataOf ...).c ≤ C0`，并将右端边界项写成 `6*((C0*(dx²+dt))²*(1+Te)/(4α))`。**该 `C0` 界仍未证**；这只是将剩余解析缺口浓缩为单一显式假设。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 

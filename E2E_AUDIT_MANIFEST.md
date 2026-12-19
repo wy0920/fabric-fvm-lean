@@ -32,11 +32,13 @@ the principal theorems have only `[propext, Classical.choice, Quot.sound]` in
 * **Combined clean ledger** --- `09s`, `09v`, `09y`, `09ag`, `09aj`:
   `sum_J2_J3_clean`, `sum_J2_J3_J7_clean`, and the single-coefficient form
   `sum_J2_J3_J7_J4diff_clean_single`.
-  `sum_J2_J3_J7_J4diff_clean_single_no_packages` substitutes the analytic
-  `DwC2Local` constructor and the finite-prefix `BoundarySBPData`
-  constructor. It still has explicit layerwise `MainH1Bound`/box/apriori
-  hypotheses, and its boundary coefficient is the explicit finite ratio
-  `(boundarySBPDataOf ...).c`, not a proved uniform constant.
+   `sum_J2_J3_J7_J4diff_clean_single_no_packages` substitutes the analytic
+   `DwC2Local` constructor and the finite-prefix `BoundarySBPData`
+   constructor. It still has explicit layerwise `MainH1Bound`/box/apriori
+   hypotheses, and its boundary coefficient is the explicit finite ratio
+   `(boundarySBPDataOf ...).c`, not a proved uniform constant.
+   `09ak_BoundaryConstantInterface.lean` isolates this as the single scalar
+   hypothesis `(boundarySBPDataOf ...).c ≤ C0`; the scalar bound is still open.
 
 ## Partial J4conv cleanup and the unresolved scale gap
 
