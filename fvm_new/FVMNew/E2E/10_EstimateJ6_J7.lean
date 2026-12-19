@@ -2814,6 +2814,14 @@ theorem HmacroBndPrevCur_sub_HmacroBndNext (m : MeshSpec) (pm : PhysModel)
   unfold HmacroBndPrevCur HmacroBndNext
   ring
 
+/-- Absolute difference of two weighted boundary squares. -/
+theorem abs_weighted_square_difference (w1 w0 a den : ℝ) (hden : 0 < den) :
+    |w1 / den * a ^ 2 - w0 / den * a ^ 2|
+      = |w1 - w0| / den * a ^ 2 := by
+  have hEq : w1 / den * a ^ 2 - w0 / den * a ^ 2
+      = (w1 - w0) / den * a ^ 2 := by ring
+  rw [hEq, abs_mul, abs_div, abs_of_pos hden, abs_of_nonneg (sq_nonneg a)]
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
