@@ -524,6 +524,59 @@ theorem abs_keFace_le_KeMax (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
       div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
     _ = hyp.KeMax := by ring
 
+theorem abs_avg_muT_le_max (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    (k : ℕ) (hbox : LayerInExpanded m pm hyp S k) {j : ℕ} (hj : j < m.M)
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |avg (fun i => muT m pm S k i) j|
+      ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h := abs_avg_le (fun i => muT m pm S k i) j
+  have h0 := abs_muT_le (m := m) (pm := pm) hyp S k j
+    (hbox.T_low j hjM) (hbox.T_high j hjM)
+    (hbox.Ca_low j hjM) (hbox.Ca_high j hjM)
+    (hbox.W_low j hjM) (hbox.W_high j hjM)
+    (hx0 j hjM) (hxL j hjM) ht0 htTe
+  have h1 := abs_muT_le (m := m) (pm := pm) hyp S k (j + 1)
+    (hbox.T_low (j+1) hjn) (hbox.T_high (j+1) hjn)
+    (hbox.Ca_low (j+1) hjn) (hbox.Ca_high (j+1) hjn)
+    (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)
+    (hx0 (j+1) hjn) (hxL (j+1) hjn) ht0 htTe
+  have hB : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+    · exact mul_nonneg (le_of_lt hyp.lamMin_pos) (by linarith [hyp.eps0_lt_one])
+  calc |avg (fun i => muT m pm S k i) j|
+      ≤ (|muT m pm S k j| + |muT m pm S k (j + 1)|) / 2 := h
+    _ ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+          + hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
+    _ = hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by ring
+
+theorem abs_avg_muC_le_max (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    (k : ℕ) (hbox : LayerInExpanded m pm hyp S k) {j : ℕ} (hj : j < m.M) :
+    |avg (fun i => muC m pm S k i) j|
+      ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h := abs_avg_le (fun i => muC m pm S k i) j
+  have h0 := abs_muC_le (m := m) (pm := pm) hyp S k j
+    (hbox.T_low j hjM) (hbox.T_high j hjM)
+    (hbox.Ca_low j hjM) (hbox.Ca_high j hjM)
+    (hbox.W_low j hjM) (hbox.W_high j hjM)
+  have h1 := abs_muC_le (m := m) (pm := pm) hyp S k (j + 1)
+    (hbox.T_low (j+1) hjn) (hbox.T_high (j+1) hjn)
+    (hbox.Ca_low (j+1) hjn) (hbox.Ca_high (j+1) hjn)
+    (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)
+  calc |avg (fun i => muC m pm S k i) j|
+      ≤ (|muC m pm S k j| + |muC m pm S k (j + 1)|) / 2 := h
+    _ ≤ (hyp.alphaCaMax / (1 - pm.eps0)
+          + hyp.alphaCaMax / (1 - pm.eps0)) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
+    _ = hyp.alphaCaMax / (1 - pm.eps0) := by ring
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
