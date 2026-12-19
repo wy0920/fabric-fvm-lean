@@ -50,5 +50,32 @@ theorem masterLHS_eq (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m p
             (normDrXRSq m (fun j => errEta ex S (k + 1) j)
               - normDrXRSq m (fun j => errEta ex S k j)) := rfl
 
+/-- Telescoping of the radial-gradient energy difference. -/
+theorem sum_radial_gradient_difference (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (r : ℕ) :
+    (∑ k ∈ Finset.range (r + 1),
+        (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+          - normDrXRSq m (fun j => errEta ex S k j)))
+      = normDrXRSq m (fun j => errEta ex S (r + 1) j)
+        - normDrXRSq m (fun j => errEta ex S 0 j) := by
+  exact Finset.sum_range_sub (fun k => normDrXRSq m (fun j => errEta ex S k j)) (r + 1)
+
+/-- Time sum of the master left-hand side. -/
+theorem sum_masterLHS (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (r : ℕ) :
+    (∑ k ∈ Finset.range (r + 1), masterLHS m pm ex S k)
+      = (∑ k ∈ Finset.range (r + 1), storageLhs m pm ex S k)
+        + (2 / m.Rf ^ 2) *
+            (∑ k ∈ Finset.range (r + 1),
+              normXRSq m (fun j => dtErrEta m ex S k j))
+        + (pm.df / (m.Rf ^ 2 * m.dt)) *
+            (normDrXRSq m (fun j => errEta ex S (r + 1) j)
+              - normDrXRSq m (fun j => errEta ex S 0 j)) := by
+  unfold masterLHS
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  rw [← Finset.mul_sum]
+  congr 1
+  rw [← Finset.mul_sum, sum_radial_gradient_difference (m := m) ex S r]
+
 end E2E
 end FVMNew
