@@ -1869,6 +1869,41 @@ theorem abs_keN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
       mul_le_mul_of_nonneg_left hsum hyp.KeLip_nonneg
     _ = _ := by ring
 
+/-- Nodewise bound expression for the conductivity time increment. -/
+noncomputable def keTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) : ℝ :=
+  hyp.KeLip * m.dt *
+    (reg.EWt + |dtErrW m ex S k i|
+      + (2 / m.Rf ^ 2) * ∑ r ∈ Finset.range (m.Mr + 1),
+          e2eRadW m r * (reg.ECradt + |dtErrEta m ex S k i r|))
+
+/-- Time increment of the averaged face effective conductivity. -/
+theorem abs_keFace_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |keFace m pm S.W S.Cfp (k + 1) j - keFace m pm S.W S.Cfp k j|
+      ≤ (keTimeBound hyp ex S reg k j + keTimeBound hyp ex S reg k (j + 1)) / 2 := by
+  have hEq : keFace m pm S.W S.Cfp (k + 1) j - keFace m pm S.W S.Cfp k j
+      = avg (fun i => keN m pm S.W S.Cfp (k + 1) i
+          - keN m pm S.W S.Cfp k i) j := by
+    unfold keFace avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => keN m pm S.W S.Cfp (k + 1) i
+      - keN m pm S.W S.Cfp k i) j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 : |keN m pm S.W S.Cfp (k + 1) j - keN m pm S.W S.Cfp k j|
+      ≤ keTimeBound hyp ex S reg k j := by
+    simpa [keTimeBound] using abs_keN_time_step_le hyp ex S reg hk hj0 hbox0 hbox1
+  have h1 : |keN m pm S.W S.Cfp (k + 1) (j + 1)
+        - keN m pm S.W S.Cfp k (j + 1)|
+      ≤ keTimeBound hyp ex S reg k (j + 1) := by
+    simpa [keTimeBound] using abs_keN_time_step_le hyp ex S reg hk hjn hbox0 hbox1
+  exact h.trans (div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num))
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
