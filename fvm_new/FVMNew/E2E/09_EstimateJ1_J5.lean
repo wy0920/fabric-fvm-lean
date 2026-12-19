@@ -17,6 +17,28 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
+/-- Standard Young inequality in the form used for the `J_r` absorption. -/
+theorem young_abs_le {eps a b : ℝ} (he : 0 < eps) :
+    |a * b| ≤ eps * a ^ 2 + b ^ 2 / (4 * eps) := by
+  have h4 : 0 < 4 * eps := mul_pos (by norm_num) he
+  have hsq : 0 ≤ (2 * eps * a - b) ^ 2 := sq_nonneg _
+  have hnonneg : 0 ≤ (2 * eps * a - b) ^ 2 / (4 * eps) :=
+    div_nonneg hsq (le_of_lt h4)
+  have hEq : (2 * eps * a - b) ^ 2 / (4 * eps)
+      = eps * a ^ 2 - a * b + b ^ 2 / (4 * eps) := by
+    field_simp [ne_of_gt he]
+    ring
+  rw [hEq] at hnonneg
+  have hnonneg2 : 0 ≤ (2 * eps * a + b) ^ 2 / (4 * eps) :=
+    div_nonneg (sq_nonneg _) (le_of_lt h4)
+  have hEq2 : (2 * eps * a + b) ^ 2 / (4 * eps)
+      = eps * a ^ 2 + a * b + b ^ 2 / (4 * eps) := by
+    field_simp [ne_of_gt he]
+    ring
+  rw [hEq2] at hnonneg2
+  rw [abs_le]
+  constructor <;> nlinarith [hnonneg, hnonneg2]
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
