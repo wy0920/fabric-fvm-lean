@@ -670,6 +670,35 @@ theorem sum_avg_affine_abs_le (c0 c1 c2 c3 : ℝ)
   have h3 := mul_le_mul_of_nonneg_left hz hc3
   linarith
 
+/-- Sum of two-point averages of a nonnegative sequence is bounded by twice the
+full nodal sum (a deliberately coarse bound). -/
+theorem sum_avg_nonneg_le_two_sum (R : ℕ → ℝ) (hR : ∀ i, 0 ≤ R i) (M : ℕ) :
+    (∑ j ∈ Finset.range M, (R j + R (j + 1)) / 2)
+      ≤ 2 * ∑ i ∈ Finset.range (M + 1), R i := by
+  have h1 : (∑ j ∈ Finset.range M, (R j + R (j + 1)) / 2)
+      ≤ ∑ j ∈ Finset.range M, (R j + R (j + 1)) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have := hR j
+    have h2 := hR (j + 1)
+    nlinarith
+  have h2 : (∑ j ∈ Finset.range M, (R j + R (j + 1)))
+      = (∑ j ∈ Finset.range M, R j)
+        + ∑ j ∈ Finset.range M, R (j + 1) := Finset.sum_add_distrib
+  have h3 : (∑ j ∈ Finset.range M, R j)
+      ≤ ∑ i ∈ Finset.range (M + 1), R i := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      simp only [Finset.mem_range] at hi ⊢
+      omega
+    · intro i hi _
+      exact hR i
+  have h4 : (∑ j ∈ Finset.range M, R (j + 1))
+      ≤ ∑ i ∈ Finset.range (M + 1), R i := by
+    rw [Finset.sum_range_succ' (fun i => R i) M, add_comm]
+    nlinarith [hR 0]
+  linarith
+
 /-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
 `L²` norm squared. -/
 theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
