@@ -97,5 +97,69 @@ theorem Y_succ_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   exact add_nonneg (Hnext_nonneg hyp ex S k hbox hx0 hxL ht0 htTe)
     (E0_nonneg ex S (k + 1))
 
+/-- The initial error energy vanishes under initial matching. -/
+theorem E0_zero_of_initialMatch (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hmatch : InitialMatch ex S) :
+    E0 m ex S 0 = 0 := by
+  have hT : ∀ j ≤ m.M, errT ex S 0 j = 0 := by
+    intro j hj
+    unfold errT
+    rw [(hmatch.1 j hj).1]
+    ring
+  have hC : ∀ j ≤ m.M, errCa ex S 0 j = 0 := by
+    intro j hj
+    unfold errCa
+    rw [(hmatch.1 j hj).2.1]
+    ring
+  have hW : ∀ j ≤ m.M, errW ex S 0 j = 0 := by
+    intro j hj
+    unfold errW
+    rw [(hmatch.1 j hj).2.2]
+    ring
+  have hEta : ∀ j ≤ m.M, ∀ i ≤ m.Mr, errEta ex S 0 j i = 0 := by
+    intro j hj i hi
+    unfold errEta
+    rw [hmatch.2 j hj i hi]
+    ring
+  have hnormL2 : ∀ (v : FVM.Grid), (∀ j ≤ m.M, v j = 0) → normL2Sq m v = 0 := by
+    intro v hv
+    unfold normL2Sq FVM.ip
+    have hs : (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * v j * v j) = 0 := by
+      apply Finset.sum_eq_zero
+      intro j hj
+      have hjle : j ≤ m.M := by have := Finset.mem_range.mp hj; omega
+      rw [hv j hjle]
+      ring
+    rw [hs]
+    ring
+  have hnormXR : normXRSq m (fun j => errEta ex S 0 j) = 0 := by
+    unfold normXRSq
+    have hnrad : ∀ j ≤ m.M, normRadSq m (errEta ex S 0 j) = 0 := by
+      intro j hj
+      unfold normRadSq
+      apply Finset.sum_eq_zero
+      intro i hi
+      have hile : i ≤ m.Mr := by have := Finset.mem_range.mp hi; omega
+      rw [hEta j hj i hile]
+      ring
+    have hs : (∑ j ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M j * normRadSq m (errEta ex S 0 j)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro j hj
+      have hjle : j ≤ m.M := by have := Finset.mem_range.mp hj; omega
+      rw [hnrad j hjle]
+      ring
+    rw [hs]
+    ring
+  unfold E0
+  rw [hnormL2 _ hT, hnormL2 _ hC, hnormL2 _ hW, hnormXR]
+  ring
+
+theorem Y_zero_of_initialMatch (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hmatch : InitialMatch ex S) :
+    Y m pm ex S 0 = 0 := by
+  unfold Y
+  exact E0_zero_of_initialMatch ex S hmatch
+
 end E2E
 end FVMNew
