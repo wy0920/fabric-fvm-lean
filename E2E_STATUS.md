@@ -22,6 +22,7 @@
 > - `09h_CleanJ2WeightStep.lean`：`J2_clean_step_volWeight` 将 `09f` 的干净边界权重差吸收进望远镜 `J2` 单步，消去 `bndWeightDiffBound` 的退化尺度，得到
 >   `J2^(k+1) ≤ -ΔHmacroNext/dt + volWeightDiffBound k/dt + ηb*Tdiss^k + Cb*dx + η*Tdiss^(k+1) + (j2StepC/η)*HmacroNext^(k+1)`。尚未处理的是显式保留的体积权重项 `volWeightDiffBound k/dt`。
 > - `09i_CleanJ2VolRate.lean`：把 `muTTimeBound`、`muCTimeBound`、`keTimeBound`、`dFaceTimeBound`、`dwFaceTimeBound` 的公共 `dt` 因子显式提成 `*Rate` 定义，证明 `weightCoeffTimeBound = dt * j2WeightCoeffRate`、`volWeightDiffBound k / dt = volWeightRate k`。`J2_clean_step_volRate` 因此把 `J2` 望远镜单步写成仅含 `volWeightRate`、`Tdiss`、`HmacroNext`、`dx` 与 `dt` 分母项的形式，**不再有显式 `1/dt` 或 `1/dx` 的体积权重项**；`-(ΔH)/dt` 项属于能量望远镜本身。体积 rate 的进一步吸收仍待完成。
+> - `09j_CleanJ2VolGrad.lean`：此前 `abs_HmacroVol_diff_le_weightCoeff` 先把三个 `dxDiff err(k+1)` 用 `≤1` 抹掉。新定理 `abs_HmacroVolVol_diff_le_gradCoeff` 保留梯度平方因子，给出 `|HmacroVolPrevCur(k+1)-HmacroVolNext k| ≤ volWeightGradBound k`，不使用未来层 `MainH1Bound`；并证明 `volWeightGradBound k / dt = volWeightGradRate k`。`J2_clean_step_volGradRate` 于是得到保留 `errT/errCa/errW` 第 `k+1` 层梯度平方的清洁望远镜单步，显式项只剩 `volWeightGradRate`、`Tdiss`、`HmacroNext` 及 `Cb*dx`。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -50,6 +51,9 @@
 - `09i_CleanJ2VolRate.lean`：`j2MuTRate` / `j2MuCRate` / `j2KeRate` / `j2DFaceRate` / `j2DwFaceRate` /
   `j2WeightCoeffRate` / `volWeightRate` 与 `volWeightDiffBound_div_dt_eq_rate`、`J2_clean_step_volRate`
   （去掉体积权重项中显式 `1/dt` 后的清洁 `J2` 望远镜单步）。
+- `09j_CleanJ2VolGrad.lean`：`volWeightGradBound` / `volWeightGradRate`、
+  `abs_HmacroVolVol_diff_le_gradCoeff`、`volWeightGradBound_div_dt_eq_rate`、
+  `J2_clean_step_volGradRate`（体积权重差保留梯度因子且无未来层依赖；下一步吸收 `volWeightGradRate`）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
