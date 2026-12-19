@@ -212,6 +212,103 @@ theorem abs_DeltaX_ex_W_le (m : MeshSpec) (pm : PhysModel)
   have h1 := reg.W_slope (k + 1) hk (j - 1) (by omega)
   linarith
 
+/-- Sum of squared absolute edge averages is controlled by the edge-difference
+squared sum, with no boundary slope loss. -/
+theorem sum_absEdgeAvg_sq_le_grad (m : MeshSpec) (E : ℕ → ℝ) :
+    (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        ((|E j| + |E (j - 1)|) / 2) ^ 2)
+      ≤ ∑ i ∈ Finset.range m.M, E i ^ 2 := by
+  have hpt : ∀ j ∈ Finset.Icc 1 (m.M - 1),
+      ((|E j| + |E (j - 1)|) / 2) ^ 2 ≤ (E j ^ 2 + E (j - 1) ^ 2) / 2 :=
+    fun j _ => sq_half_sum_abs_le (E j) (E (j - 1))
+  have hs := Finset.sum_le_sum hpt
+  have hsub : Finset.Icc 1 (m.M - 1) ⊆ Finset.range m.M := by
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    simp only [Finset.mem_range]
+    omega
+  have hsum1 : (∑ j ∈ Finset.Icc 1 (m.M - 1), E j ^ 2)
+      ≤ ∑ i ∈ Finset.range m.M, E i ^ 2 :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => sq_nonneg (E i))
+  have hshift : (∑ j ∈ Finset.Icc 1 (m.M - 1), E (j - 1) ^ 2)
+      = ∑ i ∈ Finset.range (m.M - 1), E i ^ 2 := by
+    apply Finset.sum_bij (fun j _ => j - 1)
+    · intro j hj
+      rw [Finset.mem_Icc] at hj
+      simp only [Finset.mem_range]
+      omega
+    · intro a ha b hb hab
+      rw [Finset.mem_Icc] at ha hb
+      omega
+    · intro i hi
+      refine ⟨i + 1, ?_, by omega⟩
+      rw [Finset.mem_Icc]
+      simp only [Finset.mem_range] at hi
+      omega
+    · intro a ha
+      rfl
+  have hsum2 : (∑ j ∈ Finset.Icc 1 (m.M - 1), E (j - 1) ^ 2)
+      ≤ ∑ i ∈ Finset.range m.M, E i ^ 2 := by
+    rw [hshift]
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      simp only [Finset.mem_range] at hi ⊢
+      omega
+    · intro i _ _
+      exact sq_nonneg (E i)
+  have hsplit : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (E j ^ 2 + E (j - 1) ^ 2) / 2)
+      = (1 / 2 : ℝ) * ((∑ j ∈ Finset.Icc 1 (m.M - 1), E j ^ 2)
+          + ∑ j ∈ Finset.Icc 1 (m.M - 1), E (j - 1) ^ 2) := by
+    rw [← Finset.sum_div, Finset.sum_add_distrib]
+    ring
+  rw [hsplit] at hs
+  linarith [hs, hsum1, hsum2]
+
+/-- The `dx`-weighted squared values on interior nodes are controlled by the
+trapezoidal `L²` norm squared. -/
+theorem dx_sum_Icc_sq_le_normL2Sq (m : MeshSpec) (v : Grid) :
+    m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), v j ^ 2) ≤ normL2Sq m v := by
+  have hsub : Finset.Icc 1 (m.M - 1) ⊆ Finset.range (m.M + 1) := by
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    simp only [Finset.mem_range]
+    omega
+  have hinner : (∑ j ∈ Finset.Icc 1 (m.M - 1), v j ^ 2)
+      ≤ ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * v j ^ 2 := by
+    calc (∑ j ∈ Finset.Icc 1 (m.M - 1), v j ^ 2)
+        ≤ ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j * v j ^ 2 := by
+          apply Finset.sum_le_sum
+          intro j hj
+          have hjI := Finset.mem_Icc.mp hj
+          have hw : FVM.trapW m.M j = 1 := by
+            unfold FVM.trapW
+            rw [if_neg]
+            omega
+          rw [hw, one_mul]
+      _ ≤ ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * v j ^ 2 :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub
+            (fun i _ _ => mul_nonneg (FVM.trapW_nonneg m.M i) (sq_nonneg (v i)))
+  have hs := mul_le_mul_of_nonneg_left hinner (le_of_lt m.dx_pos)
+  unfold normL2Sq FVM.ip
+  simpa only [pow_two, mul_assoc] using hs
+
+/-- The number of interior nodes times `dx` is at most `L`. -/
+theorem dx_card_Icc_le_L (m : MeshSpec) :
+    m.dx * ((Finset.Icc 1 (m.M - 1)).card : ℝ) ≤ m.L := by
+  have hsub : Finset.Icc 1 (m.M - 1) ⊆ Finset.range m.M := by
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    simp only [Finset.mem_range]
+    omega
+  have hc : (Finset.Icc 1 (m.M - 1)).card ≤ m.M := by
+    have := Finset.card_le_card hsub
+    simpa using this
+  have hcR : ((Finset.Icc 1 (m.M - 1)).card : ℝ) ≤ (m.M : ℝ) := by exact_mod_cast hc
+  have hdx := mul_le_mul_of_nonneg_left hcR (le_of_lt m.dx_pos)
+  rw [mul_comm m.dx (m.M : ℝ), mesh_dx_mul_M] at hdx
+  exact hdx
+
 /-- **Clean raw `J4diff` bound.**  The divergence is first differentiated via
 the identities `divX_DeltaDface_eq_DeltaX_errW` and
 `divX_DeltaDwFace_eq_DeltaX`; the resulting bound contains only centered
