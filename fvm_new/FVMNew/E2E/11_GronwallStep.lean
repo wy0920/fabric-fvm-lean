@@ -1,6 +1,7 @@
 import FVMNew.E2E.«10_EstimateJ6_J7»
 import FVMNew.GronwallFinal
 import FVMNew.ZeroInitAbsorb
+import FVMNew.EpsLedger
 
 /-!
 # E2E 11: Gronwall step
@@ -15,6 +16,37 @@ noncomputable section
 
 namespace FVMNew
 namespace E2E
+
+/-- Blueprint choice \(c_0=\min\{c_{\mathrm{mac}},3/4\}\). -/
+noncomputable def c0E2E (hyp : H1H2H3 m pm) : ℝ :=
+  FVMNew.c0Ledger (cmac hyp)
+
+/-- Blueprint choice \(\epsilon=\min\{1/6,c_0/32\}\). -/
+noncomputable def epsE2E (hyp : H1H2H3 m pm) : ℝ :=
+  FVMNew.epsLedger (c0E2E hyp)
+
+theorem c0E2E_pos (hyp : H1H2H3 m pm) : 0 < c0E2E hyp :=
+  FVMNew.c0Ledger_pos (cmac_pos hyp)
+
+theorem c0E2E_le_one (hyp : H1H2H3 m pm) : c0E2E hyp ≤ 1 :=
+  FVMNew.c0Ledger_le_one (cmac hyp)
+
+theorem epsE2E_pos (hyp : H1H2H3 m pm) : 0 < epsE2E hyp :=
+  FVMNew.epsLedger_pos (c0E2E_pos hyp)
+
+theorem epsE2E_le_sixth (hyp : H1H2H3 m pm) : epsE2E hyp ≤ 1 / 6 :=
+  FVMNew.epsLedger_le_sixth (c0E2E hyp)
+
+theorem epsE2E_le_c0 (hyp : H1H2H3 m pm) : epsE2E hyp ≤ c0E2E hyp / 32 :=
+  FVMNew.epsLedger_le_c0 (c0E2E hyp)
+
+theorem epsE2E_ledger (hyp : H1H2H3 m pm) :
+    1 - 3 * epsE2E hyp ≥ 1 / 2
+      ∧ c0E2E hyp - 11 * epsE2E hyp ≥ 21 / 32 * c0E2E hyp
+      ∧ (3 : ℝ) / 4 - 11 * epsE2E hyp ≥ 13 / 32
+      ∧ (3 : ℝ) / 8 * c0E2E hyp ≤ 13 / 32 :=
+  FVMNew.eps_ledger (c0E2E_pos hyp) (c0E2E_le_one hyp)
+    (epsE2E_pos hyp) (epsE2E_le_sixth hyp) (epsE2E_le_c0 hyp)
 
 /-- Scalar discrete Gronwall bound used at the end of the E2E induction. -/
 theorem gronwall_step_bound {S : ℕ → ℝ} {M0 M2 D2 dt Te : ℝ}
