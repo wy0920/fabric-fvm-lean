@@ -355,6 +355,14 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
     Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
       |pm.HGamCE T1 Ca1 W1 - pm.HGamCE T2 Ca2 W2|
         ≤ HGamLip * (|T1 - T2| + |Ca1 - Ca2| + |W1 - W2|)
+  /-- The porosity is affine in the free-water variable, supplying the
+  zero-second-difference property used in `J_4`. -/
+  epsSlope : ℝ
+  epsSlope_nonneg : 0 ≤ epsSlope
+  eps_affine : ∀ W1 W2,
+    Wmin - delta ≤ W1 → W1 ≤ Wmax + delta →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
+      pm.eps W1 - pm.eps W2 = epsSlope * (W1 - W2)
 
 end E2E
 end FVMNew
