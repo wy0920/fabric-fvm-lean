@@ -37,6 +37,20 @@ theorem node_t_le (m : MeshSpec) {k : ℕ} (hk : k ≤ m.N) :
   have hcast : (k : ℝ) ≤ (m.N : ℝ) := by exact_mod_cast hk
   nlinarith [mul_le_mul_of_nonneg_right hcast (le_of_lt m.hTe), m.hTe]
 
+/-- The backward divergence of a face average is the average of the two
+adjacent forward difference quotients. -/
+theorem divX_face_eq (S : FourVarSolution m pm) {k j : ℕ} (hj : 1 ≤ j)
+    (f g : Grid) (hf : ∀ i, g i = avg f i) :
+    divX m.dx g j
+      = (dxDiff m.dx f j + dxDiff m.dx f (j - 1)) / 2 := by
+  unfold divX dxDiff
+  have hjsub : j - 1 + 1 = j := Nat.sub_add_cancel hj
+  rw [hf j, hf (j - 1)]
+  unfold avg
+  rw [hjsub]
+  field_simp [ne_of_gt m.dx_pos]
+  ring
+
 /-- One explicit a-priori constant dominating all bounds in
 `apriori_slope_bounds`. -/
 def slopeEc (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
@@ -73,8 +87,8 @@ theorem apriori_slope_bounds (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       ∧ |dxDiff m.dx (fun i => muC m pm S k i) j| ≤ slopeEc m pm hyp ex reg
       ∧ |dxDiff m.dx (fun i => Dnode pm S.W k i) j| ≤ slopeEc m pm hyp ex reg
       ∧ |dxDiff m.dx (fun i => dwN pm S.W k i) j| ≤ slopeEc m pm hyp ex reg
-      ∧ |divX m.dx (fun i => Dnode pm S.W k i) j| ≤ slopeEc m pm hyp ex reg
-      ∧ |divX m.dx (fun i => dwN pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
+      ∧ |divX m.dx (fun i => Dface pm S.W k i) j| ≤ slopeEc m pm hyp ex reg
+      ∧ |divX m.dx (fun i => dwFace pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
   intro j hj
   let D0 : ℝ := 1 - pm.eps0
   let U : ℝ := pm.Kx_mu * pm.Rv *
@@ -188,10 +202,10 @@ theorem apriori_slope_bounds (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   have hDwei : |dxDiff m.dx (fun i => dwN pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
     change |dxDiff m.dx (fun i => dwN pm S.W k i) j| ≤ Dwd at hWDw
     exact hWDw.trans leDwd
-  have hbarD : |divX m.dx (fun i => Dnode pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
+  have hbarD : |divX m.dx (fun i => Dface pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
     by_cases hj0 : j = 0
     · subst j
-      have hz : divX m.dx (fun i => Dnode pm S.W k i) 0 = 0 := by
+      have hz : divX m.dx (fun i => Dface pm S.W k i) 0 = 0 := by
         unfold divX
         simp
       rw [hz, abs_zero]
@@ -200,13 +214,9 @@ theorem apriori_slope_bounds (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       rw [hEc]
       positivity
     · have hjpos : 1 ≤ j := by omega
-      have hsub : divX m.dx (fun i => Dnode pm S.W k i) j
-          = dxDiff m.dx (fun i => Dnode pm S.W k i) (j - 1) := by
-        unfold divX dxDiff
-        have hjsub : j - 1 + 1 = j := Nat.sub_add_cancel hjpos
-        rw [hjsub]
+      have hsub := divX_face_eq (m := m) (pm := pm) S (k := k) hjpos
+        (fun i => Dnode pm S.W k i) (fun i => Dface pm S.W k i) (fun i => rfl)
       rw [hsub]
-      -- reuse the adjacent-edge `D` estimate at `j-1`
       have hprev : j - 1 < m.M := by omega
       have hdomWp := apriori_domain_W (n := k) (j := j - 1) hyp tb ex S hrange hE0 hmain (by omega : j - 1 ≤ m.M) hcond hdx1 hk
       have hdomWp1 := apriori_domain_W (n := k) (j := j) hyp tb ex S hrange hE0 hmain (by omega : j ≤ m.M) hcond hdx1 hk
@@ -217,22 +227,29 @@ theorem apriori_slope_bounds (hyp : H1H2H3 m pm) (tb : TruncationBounds)
           ∧ S.W k (j - 1 + 1) ≤ hyp.Wmax + deltaA m pm hyp := by
         simpa [Nat.sub_add_cancel hjpos] using hdomWp1
       have hDprev := abs_dxDiff_Dnode_le hyp S hdomWp.1 hdomWp.2 hdomWp1'.1 hdomWp1'.2 hSWprev
-      exact hDprev.trans leDd
-  have hbarDw : |divX m.dx (fun i => dwN pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
+      have hDprevE : |dxDiff m.dx (fun i => Dnode pm S.W k i) (j - 1)|
+          ≤ slopeEc m pm hyp ex reg := hDprev.trans leDd
+      rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      calc |dxDiff m.dx (fun i => Dnode pm S.W k i) j
+              + dxDiff m.dx (fun i => Dnode pm S.W k i) (j - 1)| / 2
+          ≤ (|dxDiff m.dx (fun i => Dnode pm S.W k i) j|
+              + |dxDiff m.dx (fun i => Dnode pm S.W k i) (j - 1)|) / 2 :=
+            div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+        _ ≤ (slopeEc m pm hyp ex reg + slopeEc m pm hyp ex reg) / 2 :=
+            div_le_div_of_nonneg_right (add_le_add hDe hDprevE) (by norm_num)
+        _ = slopeEc m pm hyp ex reg := by ring
+  have hbarDw : |divX m.dx (fun i => dwFace pm S.W k i) j| ≤ slopeEc m pm hyp ex reg := by
     by_cases hj0 : j = 0
     · subst j
-      have hz : divX m.dx (fun i => dwN pm S.W k i) 0 = 0 := by
+      have hz : divX m.dx (fun i => dwFace pm S.W k i) 0 = 0 := by
         unfold divX
         simp
       rw [hz, abs_zero]
       rw [hEc]
       positivity
     · have hjpos : 1 ≤ j := by omega
-      have hsub : divX m.dx (fun i => dwN pm S.W k i) j
-          = dxDiff m.dx (fun i => dwN pm S.W k i) (j - 1) := by
-        unfold divX dxDiff
-        have hjsub : j - 1 + 1 = j := Nat.sub_add_cancel hjpos
-        rw [hjsub]
+      have hsub := divX_face_eq (m := m) (pm := pm) S (k := k) hjpos
+        (fun i => dwN pm S.W k i) (fun i => dwFace pm S.W k i) (fun i => rfl)
       rw [hsub]
       have hprev : j - 1 < m.M := by omega
       have hdomWp := apriori_domain_W (n := k) (j := j - 1) hyp tb ex S hrange hE0 hmain (by omega : j - 1 ≤ m.M) hcond hdx1 hk
@@ -244,7 +261,17 @@ theorem apriori_slope_bounds (hyp : H1H2H3 m pm) (tb : TruncationBounds)
           ∧ S.W k (j - 1 + 1) ≤ hyp.Wmax + deltaA m pm hyp := by
         simpa [Nat.sub_add_cancel hjpos] using hdomWp1
       have hDprev := abs_dxDiff_dwN_le hyp S hdomWp.1 hdomWp.2 hdomWp1'.1 hdomWp1'.2 hSWprev
-      exact hDprev.trans leDwd
+      have hDprevE : |dxDiff m.dx (fun i => dwN pm S.W k i) (j - 1)|
+          ≤ slopeEc m pm hyp ex reg := hDprev.trans leDwd
+      rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      calc |dxDiff m.dx (fun i => dwN pm S.W k i) j
+              + dxDiff m.dx (fun i => dwN pm S.W k i) (j - 1)| / 2
+          ≤ (|dxDiff m.dx (fun i => dwN pm S.W k i) j|
+              + |dxDiff m.dx (fun i => dwN pm S.W k i) (j - 1)|) / 2 :=
+            div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+        _ ≤ (slopeEc m pm hyp ex reg + slopeEc m pm hyp ex reg) / 2 :=
+            div_le_div_of_nonneg_right (add_le_add hDwei hDprevE) (by norm_num)
+        _ = slopeEc m pm hyp ex reg := by ring
   exact ⟨hUei, hAei, hBei, hTei, hCei, hDe, hDwei, hbarD, hbarDw⟩
 
 end E2E
