@@ -78,5 +78,39 @@ theorem sum_wMac_mesh (m : MeshSpec) :
     have := m.hM
     omega : (0 : ℕ) < m.M)]
 
+/-- Total absolute variation of the squared grid values. -/
+def edgeAbsSum (M : ℕ) (v : Grid) : ℝ :=
+  ∑ i ∈ Finset.range M, |v (i + 1) ^ 2 - v i ^ 2|
+
+theorem abs_sq_sub_le_edgeAbsSum (M : ℕ) (v : Grid) {j k : ℕ}
+    (hj : j ≤ M) (hk : k ≤ M) :
+    |v j ^ 2 - v k ^ 2| ≤ edgeAbsSum M v := by
+  rcases le_total k j with hkj | hjk
+  · calc |v j ^ 2 - v k ^ 2|
+        = |∑ i ∈ Finset.Ico k j, (v (i + 1) ^ 2 - v i ^ 2)| := by
+          rw [Finset.sum_Ico_sub (fun i => v i ^ 2) hkj]
+      _ ≤ ∑ i ∈ Finset.Ico k j, |v (i + 1) ^ 2 - v i ^ 2| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ Finset.range M, |v (i + 1) ^ 2 - v i ^ 2| := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg
+        · intro i hi
+          rw [Finset.mem_Ico] at hi
+          exact Finset.mem_range.mpr (lt_of_lt_of_le hi.2 hj)
+        · intro i _ _
+          exact abs_nonneg _
+  · rw [abs_sub_comm]
+    calc |v k ^ 2 - v j ^ 2|
+        = |∑ i ∈ Finset.Ico j k, (v (i + 1) ^ 2 - v i ^ 2)| := by
+          rw [Finset.sum_Ico_sub (fun i => v i ^ 2) hjk]
+      _ ≤ ∑ i ∈ Finset.Ico j k, |v (i + 1) ^ 2 - v i ^ 2| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ Finset.range M, |v (i + 1) ^ 2 - v i ^ 2| := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg
+        · intro i hi
+          rw [Finset.mem_Ico] at hi
+          exact Finset.mem_range.mpr (lt_of_lt_of_le hi.2 hk)
+        · intro i _ _
+          exact abs_nonneg _
+
 end E2E
 end FVMNew
