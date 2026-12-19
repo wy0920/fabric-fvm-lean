@@ -5399,5 +5399,72 @@ theorem abs_dxDiff_le (m : MeshSpec) (v : Grid) (j : ℕ) :
   apply div_le_div_of_nonneg_right _ (le_of_lt m.dx_pos)
   exact (abs_sub _ _).trans (by rw [add_comm])
 
+theorem abs_uDisc_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |uDisc m pm S.T S.Ca k j - uDisc m pm ex.Tex ex.Caex k j|
+      ≤ |pm.Kx_mu * pm.Rv| *
+        (((hyp.Tmin + hyp.Tmax + 2 * hyp.delta)
+              * (|errCa ex S k j| + |errCa ex S k (j + 1)|)
+            + (hyp.Camin + hyp.Camax + 2 * hyp.delta)
+              * (|errT ex S k j| + |errT ex S k (j + 1)|)) / m.dx) := by
+  let RT : ℝ := hyp.Tmin + hyp.Tmax + 2 * hyp.delta
+  let RC : ℝ := hyp.Camin + hyp.Camax + 2 * hyp.delta
+  let P : ℕ → ℝ := fun i => S.Ca k i * S.T k i - ex.Caex k i * ex.Tex k i
+  have hrel : uDisc m pm S.T S.Ca k j - uDisc m pm ex.Tex ex.Caex k j
+      = -(pm.Kx_mu * pm.Rv) * dxDiff m.dx P j := by
+    unfold uDisc P dxDiff
+    ring
+  rw [hrel, abs_mul, abs_neg]
+  have hRt : ∀ i, i ≤ m.M → |S.T k i| ≤ RT := by
+    intro i hi
+    dsimp only [RT]
+    exact abs_S_T_le hyp S k i hbox hi
+  have hRc : ∀ i, i ≤ m.M → |ex.Caex k i| ≤ RC := by
+    intro i hi
+    dsimp only [RC]
+    have h := abs_ex_Ca_le hyp ex hrange hk hi
+    have hc := le_of_lt hyp.Camin_pos
+    have hd := le_of_lt hyp.delta_pos
+    linarith
+  have hp : ∀ i, i ≤ m.M → |P i| ≤ RT * |errCa ex S k i| + RC * |errT ex S k i| := by
+    intro i hi
+    have hEq : P i = (S.Ca k i - ex.Caex k i) * S.T k i
+        + ex.Caex k i * (S.T k i - ex.Tex k i) := by
+      dsimp only [P]
+      ring
+    rw [hEq]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have hca : |S.Ca k i - ex.Caex k i| = |errCa ex S k i| := by
+      dsimp only [errCa]
+      rw [abs_sub_comm]
+    have ht : |S.T k i - ex.Tex k i| = |errT ex S k i| := by
+      dsimp only [errT]
+      rw [abs_sub_comm]
+    rw [hca, ht]
+    have h1 := mul_le_mul_of_nonneg_right (hRt i hi)
+      (abs_nonneg (errCa ex S k i))
+    have h1' : |errCa ex S k i| * |S.T k i|
+        ≤ RT * |errCa ex S k i| := by
+      calc |errCa ex S k i| * |S.T k i|
+          = |S.T k i| * |errCa ex S k i| := by ring
+        _ ≤ RT * |errCa ex S k i| := h1
+    exact add_le_add h1'
+      (mul_le_mul_of_nonneg_right (hRc i hi) (abs_nonneg _))
+  have hpj := hp j (le_of_lt hj)
+  have hpj1 := hp (j + 1) (Nat.succ_le_of_lt hj)
+  have hdist := abs_dxDiff_le m P j
+  have hbound := hdist.trans (div_le_div_of_nonneg_right (add_le_add hpj1 hpj) (le_of_lt m.dx_pos))
+  have htarget : |dxDiff m.dx P j|
+      ≤ (RT * (|errCa ex S k j| + |errCa ex S k (j + 1)|)
+          + RC * (|errT ex S k j| + |errT ex S k (j + 1)|)) / m.dx := by
+    refine hbound.trans (le_of_eq ?_)
+    ring
+  dsimp only [RT, RC] at htarget ⊢
+  exact mul_le_mul_of_nonneg_left htarget (abs_nonneg (pm.Kx_mu * pm.Rv))
+
+
 end E2E
 end FVMNew
