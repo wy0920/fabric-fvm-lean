@@ -661,6 +661,21 @@ theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
     simpa only [pow_two, mul_assoc] using hcalc3
   linarith
 
+theorem dx_sum_sq_le_two_norm (m : MeshSpec) (v : FVM.Grid) :
+    m.dx * (∑ j ∈ Finset.range (m.M + 1), v j ^ 2)
+      ≤ 2 * normL2Sq m v := by
+  have hhalf : (1 / 2 : ℝ) * ∑ j ∈ Finset.range (m.M + 1), v j ^ 2
+      ≤ ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * v j ^ 2 := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    exact mul_le_mul_of_nonneg_right (FVM.trapW_ge_half m.M j) (sq_nonneg _)
+  have hh := mul_le_mul_of_nonneg_left hhalf (le_of_lt m.dx_pos)
+  have hh' := hh
+  unfold normL2Sq FVM.ip
+  ring_nf at hh' ⊢
+  nlinarith [hh']
+
 /-- Radial weighted absolute sums are bounded by a constant plus the `x,r`
 norm squared. -/
 theorem dx_weighted_radial_abs_le (m : MeshSpec) (U : ℕ → FVM.Grid) :
@@ -3403,6 +3418,65 @@ theorem abs_dwFace_time_step_le_bound (hyp : H1H2H3 m pm)
     |dwFace pm S.W (k + 1) j - dwFace pm S.W k j|
       ≤ dwFaceTimeBound hyp ex S reg k j := by
   simpa [dwFaceTimeBound] using abs_dwFace_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
+/-- Summed liquid-diffusivity coefficient time bound is linear in a constant
+depending only on the data and `mainRHS`. -/
+theorem sum_dwFaceTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    (m.dx / 2) * ∑ j ∈ Finset.range m.M, dwFaceTimeBound hyp ex S reg n j
+      ≤ hyp.DwLip *
+          (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+            + 2 * mainRHS m E0) := by
+  have havg := sum_abs_avg_le (fun i => |dtErrW m ex S n i|) m.M
+  have havg' : (∑ j ∈ Finset.range m.M,
+        (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+      ≤ (m.M : ℝ) + 2 * ∑ i ∈ Finset.range (m.M + 1),
+          (dtErrW m ex S n i) ^ 2 := by
+    simpa [abs_abs] using havg
+  have hsum : (∑ j ∈ Finset.range m.M, dwFaceTimeBound hyp ex S reg n j)
+      = hyp.DwLip * m.dt *
+          ((m.M : ℝ) * reg.EWt
+            + ∑ j ∈ Finset.range m.M,
+                (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2) := by
+    unfold dwFaceTimeBound
+    rw [← Finset.mul_sum]
+    congr 1
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  rw [hsum]
+  have hinner : (m.M : ℝ) * reg.EWt
+        + ∑ j ∈ Finset.range m.M,
+            (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2
+      ≤ (m.M : ℝ) * (reg.EWt + 1)
+        + 2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2 := by
+    nlinarith
+  have hnonneg : 0 ≤ hyp.DwLip * m.dt :=
+    mul_nonneg hyp.DwLip_nonneg (le_of_lt m.dt_pos)
+  have hstep := mul_le_mul_of_nonneg_left hinner hnonneg
+  have hdx : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hds := mul_le_mul_of_nonneg_left hstep hdx
+  have hnorm := dx_sum_sq_le_two_norm m (dtErrW m ex S n)
+  have hnormT := normL2Sq_dtErrW_le_Tdiss m ex S n
+  have hdtT := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hR : m.dt * normL2Sq m (dtErrW m ex S n) ≤ mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hnormT (le_of_lt m.dt_pos)
+    linarith
+  have hdxnorm : m.dt * ((m.dx / 2)
+        * (2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2))
+      ≤ 2 * mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hnorm (le_of_lt m.dt_pos)
+    nlinarith
+  have hfinal : m.dx / 2 *
+        (hyp.DwLip * m.dt *
+          ((m.M : ℝ) * (reg.EWt + 1)
+            + 2 * ∑ i ∈ Finset.range (m.M + 1),
+                (dtErrW m ex S n i) ^ 2)) ≤
+      hyp.DwLip *
+          (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+            + 2 * mainRHS m E0) := by
+    have h := mul_le_mul_of_nonneg_left hdxnorm hyp.DwLip_nonneg
+    nlinarith
+  exact hds.trans (by simpa [mul_assoc] using hfinal)
 
 /-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
 noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
