@@ -702,6 +702,115 @@ theorem abs_uDisc_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   rw [hneg]
   exact mul_le_mul_of_nonneg_left hmain hcoef
 
+theorem abs_epsN_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    |epsN pm S.W k j| ≤ hyp.epsMax := by
+  have hge := hyp.eps_ge (S.W k j) hW1 hW2
+  have hle := hyp.eps_le (S.W k j) hW1 hW2
+  have hnn : 0 ≤ epsN pm S.W k j := le_trans (le_of_lt hyp.epsMin_pos) hge
+  rw [abs_of_nonneg hnn]
+  exact hle
+
+theorem abs_Dnode_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    |Dnode pm S.W k j| ≤ pm.Da / pm.tau * hyp.epsMax := by
+  have hb := abs_epsN_le (m := m) (pm := pm) hyp S k j hW1 hW2
+  have hc : 0 ≤ pm.Da / pm.tau := div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos)
+  unfold Dnode
+  rw [abs_div, abs_mul, abs_of_nonneg (le_of_lt hyp.Da_pos),
+    abs_of_nonneg (le_of_lt hyp.tau_pos)]
+  rw [div_mul_eq_mul_div]
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hb (le_of_lt hyp.Da_pos)) (le_of_lt hyp.tau_pos)
+
+theorem abs_dwN_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    |dwN pm S.W k j| ≤ hyp.DwMax := by
+  have hg := hyp.Dw_ge (S.W k j) hW1 hW2
+  have hl := hyp.Dw_le (S.W k j) hW1 hW2
+  unfold dwN
+  rw [abs_of_nonneg (le_trans (le_of_lt hyp.DwMin_pos) hg)]
+  exact hl
+
+theorem abs_dxDiff_Dnode_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    {k j : ℕ} {EW : ℝ}
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp)
+    (hslope : |dxDiff m.dx (S.W k) j| ≤ EW + 1) :
+    |dxDiff m.dx (fun i => Dnode pm S.W k i) j|
+      ≤ pm.Da / pm.tau * hyp.epsLip * (EW + 1) := by
+  have hdx : 0 < m.dx := m.dx_pos
+  have hrepr : dxDiff m.dx (fun i => Dnode pm S.W k i) j
+      = (pm.Da / pm.tau) *
+          ((pm.eps (S.W k (j + 1)) - pm.eps (S.W k j)) / m.dx) := by
+    unfold dxDiff Dnode epsN
+    field_simp [ne_of_gt hdx]
+  have hlip0 := hyp.eps_lip (S.W k j) (S.W k (j + 1)) hW1j hW2j hW1n hW2n
+  have hlip : |pm.eps (S.W k (j + 1)) - pm.eps (S.W k j)|
+      ≤ hyp.epsLip * |S.W k (j + 1) - S.W k j| := by
+    rw [abs_sub_comm (pm.eps (S.W k (j + 1))) (pm.eps (S.W k j)),
+      abs_sub_comm (S.W k (j + 1)) (S.W k j)]
+    exact hlip0
+  have hdiveq : |S.W k (j + 1) - S.W k j| / m.dx
+      = |dxDiff m.dx (S.W k) j| := by
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+  have hepsdiv : |(pm.eps (S.W k (j + 1)) - pm.eps (S.W k j)) / m.dx|
+      ≤ hyp.epsLip * |dxDiff m.dx (S.W k) j| := by
+    rw [abs_div, abs_of_pos hdx]
+    calc |pm.eps (S.W k (j + 1)) - pm.eps (S.W k j)| / m.dx
+        ≤ (hyp.epsLip * |S.W k (j + 1) - S.W k j|) / m.dx :=
+          div_le_div_of_nonneg_right hlip (le_of_lt hdx)
+      _ = hyp.epsLip * (|S.W k (j + 1) - S.W k j| / m.dx) := by ring
+      _ = hyp.epsLip * |dxDiff m.dx (S.W k) j| := by rw [hdiveq]
+  have hc : 0 ≤ pm.Da / pm.tau := div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos)
+  rw [hrepr, abs_mul, abs_of_nonneg hc]
+  have hb := mul_le_mul_of_nonneg_left hepsdiv hc
+  calc (pm.Da / pm.tau) * |(pm.eps (S.W k (j + 1)) - pm.eps (S.W k j)) / m.dx|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip * |dxDiff m.dx (S.W k) j|) := hb
+    _ ≤ (pm.Da / pm.tau) * (hyp.epsLip * (EW + 1)) := by
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hslope hyp.epsLip_nonneg) hc
+    _ = pm.Da / pm.tau * hyp.epsLip * (EW + 1) := by ring
+
+theorem abs_dxDiff_dwN_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    {k j : ℕ} {EW : ℝ}
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp)
+    (hslope : |dxDiff m.dx (S.W k) j| ≤ EW + 1) :
+    |dxDiff m.dx (fun i => dwN pm S.W k i) j|
+      ≤ hyp.DwLip * (EW + 1) := by
+  have hdx : 0 < m.dx := m.dx_pos
+  have hrepr : dxDiff m.dx (fun i => dwN pm S.W k i) j
+      = (pm.Dw (S.W k (j + 1)) - pm.Dw (S.W k j)) / m.dx := by
+    unfold dxDiff dwN
+    rfl
+  have hlip0 := hyp.Dw_lip (S.W k j) (S.W k (j + 1)) hW1j hW2j hW1n hW2n
+  have hlip : |pm.Dw (S.W k (j + 1)) - pm.Dw (S.W k j)|
+      ≤ hyp.DwLip * |S.W k (j + 1) - S.W k j| := by
+    rw [abs_sub_comm (pm.Dw (S.W k (j + 1))) (pm.Dw (S.W k j)),
+      abs_sub_comm (S.W k (j + 1)) (S.W k j)]
+    exact hlip0
+  have hdiveq : |S.W k (j + 1) - S.W k j| / m.dx
+      = |dxDiff m.dx (S.W k) j| := by
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+  rw [hrepr, abs_div, abs_of_pos hdx]
+  calc |pm.Dw (S.W k (j + 1)) - pm.Dw (S.W k j)| / m.dx
+      ≤ (hyp.DwLip * |S.W k (j + 1) - S.W k j|) / m.dx :=
+        div_le_div_of_nonneg_right hlip (le_of_lt hdx)
+    _ = hyp.DwLip * (|S.W k (j + 1) - S.W k j| / m.dx) := by ring
+    _ = hyp.DwLip * |dxDiff m.dx (S.W k) j| := by rw [hdiveq]
+    _ ≤ hyp.DwLip * (EW + 1) :=
+      mul_le_mul_of_nonneg_left hslope hyp.DwLip_nonneg
+
 section CoefficientBounds
 
 variable (hyp : H1H2H3 m pm)
