@@ -6426,5 +6426,30 @@ theorem J4diffTimeBound_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m p
   simpa [YD, YW, c, w, s] using hfinal
 
 
+theorem abs_J4_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k + 1 < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {eps : ℝ} (heps : 0 < eps) :
+    |J4 m pm ex S k|
+      ≤ 8 * eps * Tdiss m ex S k
+        + (J4convYoungConst hyp ex S reg k + J4diffYoungConst hyp ex S reg k) / eps := by
+  have hbase := abs_J4_le_timeBounds hyp ex S reg hrange hk hbox hx0 hxL ht0 htTe
+  have hc := J4convTimeBound_le_young hyp ex S reg k heps
+  have hd := J4diffTimeBound_le_young hyp ex S reg k heps
+  have hsum := hbase.trans (add_le_add hc hd)
+  have hT := normL2Sq_dtErrT_le_Tdiss m ex S k
+  have hC := normL2Sq_dtErrCa_le_Tdiss m ex S k
+  have hW := normL2Sq_dtErrW_le_Tdiss m ex S k
+  have hE : (J4convYoungConst hyp ex S reg k + J4diffYoungConst hyp ex S reg k) / eps
+      = J4convYoungConst hyp ex S reg k / eps
+        + J4diffYoungConst hyp ex S reg k / eps := by ring
+  rw [hE]
+  nlinarith [hsum, hT, hC, hW, heps]
+
+
 end E2E
 end FVMNew
