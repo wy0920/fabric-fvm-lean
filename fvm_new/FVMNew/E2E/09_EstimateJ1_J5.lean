@@ -214,5 +214,116 @@ theorem abs_J3_le (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
   rw [J3_eq_sub]
   exact abs_sub _ _
 
+/-- Termwise convective estimate before Young absorption. -/
+theorem abs_J3conv_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J3conv m pm ex S k|
+      ≤ m.dx * ∑ j ∈ Finset.range m.M,
+          (slopeEc m pm hyp ex reg
+              * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2
+            + slopeEc m pm hyp ex reg
+              * (hyp.alphaCaMax / (1 - pm.eps0))
+              * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2) := by
+  have hkLe : k ≤ m.N := le_of_lt hk
+  have hkNextLe : k + 1 ≤ m.N := by omega
+  have hAE := apriori_slope_bounds hyp tb ex S reg hrange hE0 hmain hcond hdx1 hkLe
+  have hTnext : ∀ j < m.M, |dxDiff m.dx (errT ex S (k + 1)) j| ≤ 1 :=
+    fun j hj => abs_dxDiff_errT_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hCnext : ∀ j < m.M, |dxDiff m.dx (errCa ex S (k + 1)) j| ≤ 1 :=
+    fun j hj => abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hxfun : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L :=
+    fun i hi => ⟨hx0 i hi, hxL i hi⟩
+  have hterm : ∀ j ∈ Finset.range m.M,
+      |Acoef m pm S.T S.Ca S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+        + Bcoef m pm S.T S.Ca S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|
+      ≤ slopeEc m pm hyp ex reg
+            * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2
+          + slopeEc m pm hyp ex reg
+            * (hyp.alphaCaMax / (1 - pm.eps0))
+            * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2 := by
+    intro j hjrange
+    have hj : j < m.M := Finset.mem_range.mp hjrange
+    have hjle : j ≤ m.M := le_of_lt hj
+    have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+    have hA := (hAE j hj).2.1
+    have hB := (hAE j hj).2.2.1
+    have hdxT := hTnext j hj
+    have hdxC := hCnext j hj
+    have havgT := abs_avg_muT_dtErrT_le hyp ex S k j
+      hbox.T_low hbox.T_high hbox.Ca_low hbox.Ca_high hbox.W_low hbox.W_high hj hxfun ht0 htTe
+    have havgC := abs_avg_muC_dtErrCa_le hyp ex S k j
+      hbox.T_low hbox.T_high hbox.Ca_low hbox.Ca_high hbox.W_low hbox.W_high hj
+    have hsum0 := abs_add_le
+      (Acoef m pm S.T S.Ca S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j)
+      (Bcoef m pm S.T S.Ca S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
+    have hAprod : |Acoef m pm S.T S.Ca S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+        ≤ slopeEc m pm hyp ex reg
+            * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2 := by
+      rw [abs_mul, abs_mul]
+      have h1 : |Acoef m pm S.T S.Ca S.W S.Cfp k j| ≤ slopeEc m pm hyp ex reg := hA
+      have h2 : |dxDiff m.dx (errT ex S (k + 1)) j| ≤ 1 := hdxT
+      have h3 : |avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+          ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2 := havgT
+      have hEsc : 0 ≤ slopeEc m pm hyp ex reg := by
+        unfold slopeEc
+        positivity
+      have hprod := mul_le_mul h1 h2 (abs_nonneg _) (le_trans (abs_nonneg _) h1)
+      have hprod' : |Acoef m pm S.T S.Ca S.W S.Cfp k j|
+          * |dxDiff m.dx (errT ex S (k + 1)) j| ≤ slopeEc m pm hyp ex reg := by
+        simpa using hprod
+      have hmul := mul_le_mul hprod' h3 (abs_nonneg _) hEsc
+      nlinarith [hmul]
+    have hBprod : |Bcoef m pm S.T S.Ca S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|
+        ≤ slopeEc m pm hyp ex reg
+            * (hyp.alphaCaMax / (1 - pm.eps0))
+            * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2 := by
+      rw [abs_mul, abs_mul]
+      have hEsc : 0 ≤ slopeEc m pm hyp ex reg := by
+        unfold slopeEc
+        positivity
+      have hprod := mul_le_mul hB hdxC (abs_nonneg _) (le_trans (abs_nonneg _) hB)
+      have hprod' : |Bcoef m pm S.T S.Ca S.W k j|
+          * |dxDiff m.dx (errCa ex S (k + 1)) j| ≤ slopeEc m pm hyp ex reg := by
+        simpa using hprod
+      have hmul := mul_le_mul hprod' havgC (abs_nonneg _) hEsc
+      nlinarith [hmul]
+    exact hsum0.trans (add_le_add hAprod hBprod)
+  unfold J3conv
+  rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+  have hsum := Finset.abs_sum_le_sum_abs
+    (s := Finset.range m.M)
+    (f := fun j => Acoef m pm S.T S.Ca S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+        + Bcoef m pm S.T S.Ca S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
+  exact mul_le_mul_of_nonneg_left (hsum.trans (Finset.sum_le_sum hterm)) (le_of_lt m.dx_pos)
+
 end E2E
 end FVMNew
