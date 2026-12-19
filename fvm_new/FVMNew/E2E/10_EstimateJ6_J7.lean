@@ -3141,6 +3141,92 @@ theorem abs_avgMuC_Dface_diff_le_bound (hyp : H1H2H3 m pm)
   simpa [avgMuCDcoeffBound, dFaceTimeBound] using
     abs_avgMuC_Dface_diff_le hyp ex S reg hk hj hbox0 hbox1
 
+/-- Absolute volume weight-difference energy bounded by the named coefficient
+time-increment functions. -/
+theorem abs_HmacroVol_diff_le_weightCoeff (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hk : k < m.N)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |HmacroVolPrevCur m pm ex S (k + 1) - HmacroVolNext m pm ex S k|
+      ≤ (m.dx / 2) *
+          ∑ j ∈ Finset.range m.M, weightCoeffTimeBound hyp ex S reg k j := by
+  rw [HmacroVolPrevCur_sub_HmacroVolNext]
+  have hdx2 : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  rw [abs_mul, abs_of_nonneg hdx2]
+  refine mul_le_mul_of_nonneg_left ?_ hdx2
+  have hsum := Finset.abs_sum_le_sum_abs (s := Finset.range m.M)
+    (f := fun j => (avg (fun i => muT m pm S (k + 1) i) j
+                * keFace m pm S.W S.Cfp (k + 1) j
+              - avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j)
+            * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
+          + (avg (fun i => muC m pm S (k + 1) i) j * Dface pm S.W (k + 1) j
+              - avg (fun i => muC m pm S k i) j * Dface pm S.W k j)
+            * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
+          + (dwFace pm S.W (k + 1) j - dwFace pm S.W k j)
+            * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2)
+  refine hsum.trans ?_
+  apply Finset.sum_le_sum
+  intro j hjrange
+  have hj : j < m.M := Finset.mem_range.mp hjrange
+  let cT := avg (fun i => muT m pm S (k + 1) i) j
+      * keFace m pm S.W S.Cfp (k + 1) j
+      - avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+  let cC := avg (fun i => muC m pm S (k + 1) i) j * Dface pm S.W (k + 1) j
+      - avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+  let cW := dwFace pm S.W (k + 1) j - dwFace pm S.W k j
+  let aT := dxDiff m.dx (errT ex S (k + 1)) j
+  let aC := dxDiff m.dx (errCa ex S (k + 1)) j
+  let aW := dxDiff m.dx (errW ex S (k + 1)) j
+  change |cT * aT ^ 2 + cC * aC ^ 2 + cW * aW ^ 2| ≤ _
+  have hslT := abs_dxDiff_errT_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hslC := abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hslW := abs_dxDiff_errW_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hsqT : aT ^ 2 ≤ 1 := by
+    have hle := abs_le.mp hslT
+    dsimp only [aT]
+    nlinarith [hle.1, hle.2, sq_nonneg (dxDiff m.dx (errT ex S (k + 1)) j)]
+  have hsqC : aC ^ 2 ≤ 1 := by
+    have hle := abs_le.mp hslC
+    dsimp only [aC]
+    nlinarith [hle.1, hle.2, sq_nonneg (dxDiff m.dx (errCa ex S (k + 1)) j)]
+  have hsqW : aW ^ 2 ≤ 1 := by
+    have hle := abs_le.mp hslW
+    dsimp only [aW]
+    nlinarith [hle.1, hle.2, sq_nonneg (dxDiff m.dx (errW ex S (k + 1)) j)]
+  have hbt := abs_avgMuT_keFace_diff_le_bound hyp ex S reg hk hj hbox0 hbox1
+    hx0 hxL ht0 htTe
+  have hbc := abs_avgMuC_Dface_diff_le_bound hyp ex S reg hk hj hbox0 hbox1
+  have hbw := abs_dwFace_time_step_le_bound hyp ex S reg hk hj hbox0 hbox1
+  have hT : |cT * aT ^ 2| ≤ avgMuTKeCoeffBound hyp ex S reg k j := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg aT)]
+    refine (mul_le_of_le_one_right (abs_nonneg cT) hsqT).trans ?_
+    simpa using hbt
+  have hC : |cC * aC ^ 2| ≤ avgMuCDcoeffBound hyp ex S reg k j := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg aC)]
+    refine (mul_le_of_le_one_right (abs_nonneg cC) hsqC).trans ?_
+    simpa using hbc
+  have hW : |cW * aW ^ 2| ≤ dwFaceTimeBound hyp ex S reg k j := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg aW)]
+    refine (mul_le_of_le_one_right (abs_nonneg cW) hsqW).trans ?_
+    simpa using hbw
+  have htri : |cT * aT ^ 2 + cC * aC ^ 2 + cW * aW ^ 2|
+      ≤ |cT * aT ^ 2| + |cC * aC ^ 2| + |cW * aW ^ 2| := by
+    calc |(cT * aT ^ 2 + cC * aC ^ 2) + cW * aW ^ 2|
+        ≤ |cT * aT ^ 2 + cC * aC ^ 2| + |cW * aW ^ 2| := abs_add_le _ _
+      _ ≤ |cT * aT ^ 2| + |cC * aC ^ 2| + |cW * aW ^ 2| := by
+        have := abs_add_le (cT * aT ^ 2) (cC * aC ^ 2)
+        linarith
+  exact htri.trans (by
+    dsimp only [weightCoeffTimeBound]
+    linarith)
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
