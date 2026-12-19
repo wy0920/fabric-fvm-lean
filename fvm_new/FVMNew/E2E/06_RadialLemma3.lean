@@ -1,4 +1,6 @@
 import FVMNew.E2E.«05_AprioriLemma2»
+import FVM.Discrete.SBP
+import FVMNew.Notation
 
 /-!
 # Radial energy identity with the JSC261208_NEW weights
@@ -21,6 +23,40 @@ namespace FVMNew
 namespace E2E
 
 open FVM
+
+/-- The E2E weight agrees with the reusable paper weight `FVMNew.wR`. -/
+theorem e2eRadW_eq_wR (m : MeshSpec) (i : ℕ) :
+    e2eRadW m i = wR m.Mr m.dr i := by
+  have hRf : m.Rf = (m.Mr : ℝ) * m.dr := by
+    unfold MeshSpec.dr
+    field_simp [ne_of_gt (by
+      have h := m.hMr
+      omega : (0 : ℕ) < m.Mr)]
+  unfold e2eRadW wR FVMNew.radW
+  by_cases h0 : i = 0
+  · simp [h0]
+    ring
+  · by_cases hM : i = m.Mr
+    · rw [hM]
+      simp [hRf]
+      ring
+    · simp [h0, hM]
+      ring
+
+/-- Sum of all paper radial weights equals `R_f^2/2`. -/
+theorem e2eRadW_sum (m : MeshSpec) :
+    (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i) = m.Rf ^ 2 / 2 := by
+  have hwr := wR_sum (Mr := m.Mr) (dr := m.dr) m.hMr
+  have hRf : m.Rf = (m.Mr : ℝ) * m.dr := by
+    unfold MeshSpec.dr
+    field_simp [ne_of_gt (by
+      have h := m.hMr
+      omega : (0 : ℕ) < m.Mr)]
+  calc (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i)
+      = ∑ i ∈ Finset.range (m.Mr + 1), wR m.Mr m.dr i := by
+        exact Finset.sum_congr rfl (fun i _ => e2eRadW_eq_wR m i)
+    _ = ((m.Mr : ℝ) * m.dr) ^ 2 / 2 := hwr
+    _ = m.Rf ^ 2 / 2 := by rw [hRf]
 
 /-- Local paper weights as a function of the raw mesh data. -/
 def e2eRadWAt (Mr : ℕ) (Rf dr : ℝ) (i : ℕ) : ℝ :=
