@@ -6514,5 +6514,22 @@ theorem MainH1Bound_abs_errCa_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m p
   exact hp.trans (mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _))
 
 
+theorem epsFaceDiffBound_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {k : ℕ} (h : MainH1Bound m pm ex S E0 k)
+    {j : ℕ} (hj : j < m.M) :
+    epsFaceDiffBound hyp ex S k j
+      ≤ hyp.epsLip * (Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0)) := by
+  have h0 := MainH1Bound_abs_errW_le hyp ex S h (j := j) (le_of_lt hj)
+  have h1 := MainH1Bound_abs_errW_le hyp ex S h (j := j + 1) (Nat.succ_le_of_lt hj)
+  have hnn : 0 ≤ Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0) := by positivity
+  unfold epsFaceDiffBound avg
+  have hs : |errW ex S k j| + |errW ex S k (j + 1)|
+      ≤ 2 * (Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0)) := by linarith
+  have hsdiv := div_le_div_of_nonneg_right hs (by norm_num : (0 : ℝ) ≤ 2)
+  have hcore : (|errW ex S k j| + |errW ex S k (j + 1)|) / 2
+      ≤ Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0) := by linarith
+  exact mul_le_mul_of_nonneg_left hcore hyp.epsLip_nonneg
+
+
 end E2E
 end FVMNew
