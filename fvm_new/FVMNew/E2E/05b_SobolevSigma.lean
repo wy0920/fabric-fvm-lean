@@ -247,5 +247,108 @@ theorem edgeAbsSum_le (M : ℕ) (hM : 1 ≤ M) {dx : ℝ} (hdx : 0 < dx) (v : Gr
     _ ≤ Real.sqrt (4 * FVMNew.l2sq M dx v * FVMNew.slopeSq M dx v) :=
       Real.sqrt_le_sqrt hSsq
 
+/-- Sharp discrete interpolation inequality for the raw mesh parameters. -/
+theorem sobolev_sigma_raw (M : ℕ) (hM : 1 ≤ M) {dx σ : ℝ} (hdx : 0 < dx) (hσ : 0 < σ)
+    (v : Grid) {j : ℕ} (hj : j ≤ M) :
+    v j ^ 2
+      ≤ σ * FVMNew.slopeSq M dx v
+        + (1 / σ + 1 / ((M : ℝ) * dx)) * FVMNew.l2sq M dx v := by
+  let w : ℕ → ℝ := FVMNew.wMac M dx
+  let S : ℝ := edgeAbsSum M v
+  let A : ℝ := FVMNew.l2sq M dx v
+  let B : ℝ := FVMNew.slopeSq M dx v
+  let L : ℝ := (M : ℝ) * dx
+  have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  have hLpos : 0 < L := mul_pos hMpos hdx
+  have hw_nonneg : ∀ k, 0 ≤ w k := by
+    intro k
+    dsimp only [w]
+    unfold FVMNew.wMac
+    split_ifs <;> nlinarith
+  have hw_sum : (∑ k ∈ Finset.range (M + 1), w k) = L := by
+    dsimp only [w, L]
+    exact sum_wMac_eq M (by omega) dx
+  have hA_nn : 0 ≤ A := l2sq_nonneg hdx v
+  have hB_nn : 0 ≤ B := slopeSq_nonneg hdx v
+  have hS_nn : 0 ≤ S := edgeAbsSum_nonneg M v
+  have hedge : S ≤ Real.sqrt (4 * A * B) := by
+    dsimp only [S, A, B]
+    exact edgeAbsSum_le M hM hdx v
+  have hpoint : ∀ k ≤ M, v j ^ 2 ≤ v k ^ 2 + S := by
+    intro k hk
+    have h := abs_sq_sub_le_edgeAbsSum M v hj hk
+    have hle : v j ^ 2 - v k ^ 2 ≤ |v j ^ 2 - v k ^ 2| := le_abs_self _
+    dsimp only [S]
+    linarith
+  have hsum_le : (∑ k ∈ Finset.range (M + 1), w k * v j ^ 2)
+      ≤ ∑ k ∈ Finset.range (M + 1), w k * (v k ^ 2 + S) := by
+    apply Finset.sum_le_sum
+    intro k hk
+    exact mul_le_mul_of_nonneg_left (hpoint k (by simpa using Finset.mem_range.mp hk))
+      (hw_nonneg k)
+  have hleft : (∑ k ∈ Finset.range (M + 1), w k * v j ^ 2) = L * v j ^ 2 := by
+    rw [← Finset.sum_mul, hw_sum]
+  have hright : (∑ k ∈ Finset.range (M + 1), w k * (v k ^ 2 + S))
+      = A + S * L := by
+    dsimp only [w, A]
+    unfold FVMNew.l2sq
+    simp_rw [mul_add]
+    rw [Finset.sum_add_distrib]
+    have h1 : (∑ k ∈ Finset.range (M + 1), FVMNew.wMac M dx k * S)
+        = S * L := by
+      rw [← Finset.sum_mul]
+      have hsum : (∑ k ∈ Finset.range (M + 1), FVMNew.wMac M dx k) = L := by
+        dsimp only [L]
+        exact sum_wMac_eq M (by omega) dx
+      rw [hsum]
+      ring
+    rw [h1]
+  have hmain : L * v j ^ 2 ≤ A + S * L := by
+    rw [← hleft, ← hright]
+    exact hsum_le
+  have hmain' : v j ^ 2 ≤ A / L + S := by
+    rw [div_add' _ _ _ (ne_of_gt hLpos)]
+    apply (le_div_iff₀ hLpos).mpr
+    nlinarith [hmain]
+  have hsqrt : Real.sqrt (4 * A * B) = 2 * Real.sqrt A * Real.sqrt B := by
+    have hsq : (2 * Real.sqrt A * Real.sqrt B) ^ 2 = 4 * A * B := by
+      rw [mul_pow, mul_pow, Real.sq_sqrt hA_nn, Real.sq_sqrt hB_nn]
+      ring
+    rw [← hsq, Real.sqrt_sq (by positivity)]
+  have hYoung : 2 * Real.sqrt A * Real.sqrt B ≤ σ * B + A / σ := by
+    have hnonneg : 0 ≤ (σ * Real.sqrt B - Real.sqrt A) ^ 2 / σ :=
+      div_nonneg (sq_nonneg _) (le_of_lt hσ)
+    have heq : (σ * Real.sqrt B - Real.sqrt A) ^ 2 / σ
+        = σ * B + A / σ - 2 * Real.sqrt A * Real.sqrt B := by
+      field_simp [ne_of_gt hσ]
+      rw [sub_sq, mul_pow, Real.sq_sqrt hB_nn, Real.sq_sqrt hA_nn]
+      ring
+    linarith
+  have hbound : v j ^ 2 ≤ A / L + Real.sqrt (4 * A * B) := by linarith [hmain', hedge]
+  rw [hsqrt] at hbound
+  have hfin : A / L + (σ * B + A / σ) = σ * B + (1 / σ + 1 / L) * A := by
+    field_simp [ne_of_gt hLpos, ne_of_gt hσ]
+    ring
+  dsimp only [A, B, L] at hbound hfin ⊢
+  nlinarith [hbound, hYoung, hfin]
+
+/-- The σ-version of discrete Sobolev interpolation for an E2E mesh. -/
+theorem sobolev_sigma (m : MeshSpec) {σ : ℝ} (hσ : 0 < σ) (v : Grid)
+    {j : ℕ} (hj : j ≤ m.M) :
+    v j ^ 2
+      ≤ σ * normDxSq m v
+        + (1 / σ + 1 / m.L) * normL2Sq m v := by
+  have hM1 : 1 ≤ m.M := by
+    have := m.hM
+    omega
+  have hraw := sobolev_sigma_raw m.M hM1 m.dx_pos hσ v hj
+  have hL : (m.M : ℝ) * m.dx = m.L := by
+    unfold MeshSpec.dx
+    field_simp [ne_of_gt (by
+      have := m.hM
+      omega : (0 : ℕ) < m.M)]
+  rw [normDxSq_eq_slopeSq (ne_of_gt m.dx_pos) v, normL2Sq_eq_l2sq m v, ← hL]
+  exact hraw
+
 end E2E
 end FVMNew
