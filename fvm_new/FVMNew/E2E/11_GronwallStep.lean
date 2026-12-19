@@ -2,6 +2,7 @@ import FVMNew.E2E.«10_EstimateJ6_J7»
 import FVMNew.GronwallFinal
 import FVMNew.ZeroInitAbsorb
 import FVMNew.EpsLedger
+import FVMNew.PreAbsorbGlue
 
 /-!
 # E2E 11: Gronwall step
@@ -47,6 +48,18 @@ theorem epsE2E_ledger (hyp : H1H2H3 m pm) :
       ∧ (3 : ℝ) / 8 * c0E2E hyp ≤ 13 / 32 :=
   FVMNew.eps_ledger (c0E2E_pos hyp) (c0E2E_le_one hyp)
     (epsE2E_pos hyp) (epsE2E_le_sixth hyp) (epsE2E_le_c0 hyp)
+
+/-- E2E instantiation of the ledgered pre-absorb implication: once the
+summed master inequality is proved with the blueprint constants
+`c0E2E`, `epsE2E`, the pre-absorb form follows. -/
+theorem preAbsorb_e2e {H E T : ℕ → ℝ} {CE Csum M2 D2 : ℝ} {l : ℕ}
+    (hyp : H1H2H3 m pm)
+    (hH : ∀ k, 0 ≤ H k) (hT : ∀ k, 0 ≤ T k)
+    (hmaster : FVMNew.MasterSummed H E T (c0E2E hyp) CE Csum M2 D2
+      (epsE2E hyp) m.dt l) :
+    FVMNew.PreAbsorb H E T (c0E2E hyp) CE Csum M2 D2 m.dt l :=
+  FVMNew.preAbsorb_of_masterSummed_epsLedger (cmac_pos hyp) (le_of_lt m.dt_pos)
+    hH hT hmaster
 
 theorem E0_nonneg (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
     0 ≤ E0 m ex S k := by
