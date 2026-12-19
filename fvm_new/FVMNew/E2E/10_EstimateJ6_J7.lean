@@ -3969,6 +3969,165 @@ theorem sum_dFaceTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   have := sum_avg_coeff_bound m ex S reg h ((pm.Da / pm.tau) * hyp.epsLip) hc
   simpa [dFaceTimeBound, mul_assoc] using this
 
+/-- Summed effective-conductivity time bound. -/
+theorem sum_keTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    (m.dx / 2) *
+        (∑ j ∈ Finset.range m.M,
+          (keTimeBound hyp ex S reg n j
+            + keTimeBound hyp ex S reg n (j + 1)) / 2)
+      ≤ hyp.KeLip *
+          (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1)
+              + m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1))
+            + 4 * mainRHS m E0) := by
+  let R : ℕ → ℝ := fun i => keRadialBound m ex S reg n i
+  have hR : ∀ i, 0 ≤ R i := fun i => keRadialBound_nonneg m ex S reg n i
+  have hpoint : ∀ i, keTimeBound hyp ex S reg n i
+      = hyp.KeLip * m.dt *
+          (reg.EWt + |dtErrW m ex S n i| + R i) := by
+    intro i
+    unfold keTimeBound
+    dsimp only [R]
+    rw [keRadial_eq_sum m ex S reg n i]
+  have hsumEq : (∑ j ∈ Finset.range m.M,
+        (keTimeBound hyp ex S reg n j
+          + keTimeBound hyp ex S reg n (j + 1)) / 2)
+      = hyp.KeLip * m.dt *
+          ((m.M : ℝ) * reg.EWt
+            + (∑ j ∈ Finset.range m.M,
+                (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+            + ∑ j ∈ Finset.range m.M, (R j + R (j + 1)) / 2) := by
+    have hpt : ∀ j ∈ Finset.range m.M,
+        (keTimeBound hyp ex S reg n j
+            + keTimeBound hyp ex S reg n (j + 1)) / 2
+          = hyp.KeLip * m.dt *
+            (reg.EWt
+              + (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2
+              + (R j + R (j + 1)) / 2) := by
+      intro j hj
+      rw [hpoint j, hpoint (j + 1)]
+      ring
+    rw [Finset.sum_congr rfl hpt]
+    rw [← Finset.mul_sum]
+    congr 1
+    have hpt2 : ∀ j ∈ Finset.range m.M,
+        reg.EWt
+          + (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2
+          + (R j + R (j + 1)) / 2
+        = reg.EWt
+          + ((|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2
+            + (R j + R (j + 1)) / 2) := by
+      intro j hj
+      ring
+    rw [Finset.sum_congr rfl hpt2]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    ring
+  rw [hsumEq]
+  have hWavg := sum_abs_avg_le (fun i => |dtErrW m ex S n i|) m.M
+  have hWavg' : (∑ j ∈ Finset.range m.M,
+        (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+      ≤ (m.M : ℝ) + 2 * ∑ i ∈ Finset.range (m.M + 1),
+          (dtErrW m ex S n i) ^ 2 := by
+    simpa [abs_abs] using hWavg
+  have hRavg := sum_avg_nonneg_le_two_sum R hR m.M
+  have hRsum := sum_keRadialBound_le m ex S reg n
+  change (∑ i ∈ Finset.range (m.M + 1), R i) ≤ _ at hRsum
+  have h2R := mul_le_mul_of_nonneg_left hRsum (by norm_num : (0 : ℝ) ≤ 2)
+  have hmain := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hdtW := MainH1Bound_dt_normL2Sq_dtErrW_le ex S h
+  have hRad := MainH1Bound_dt_normXRSq_dtErrEta_le ex S h
+  have hWnorm := dx_sum_sq_le_two_norm m (dtErrW m ex S n)
+  have hdtW2 : m.dt * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+      (dtErrW m ex S n i) ^ 2) ≤ 2 * mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hWnorm (le_of_lt m.dt_pos)
+    linarith
+  have hRad2 : m.dt * ((4 / m.Rf ^ 2)
+        * normXRSq m (fun j => dtErrEta m ex S n j))
+      ≤ 2 * mainRHS m E0 := by
+    have h := mul_le_mul_of_nonneg_left hRad (by positivity : 0 ≤ 4 / m.Rf ^ 2)
+    have hright : (4 / m.Rf ^ 2) * ((m.Rf ^ 2 / 2) * mainRHS m E0)
+        = 2 * mainRHS m E0 := by
+      field_simp [ne_of_gt m.hRf]
+      ring
+    calc m.dt * ((4 / m.Rf ^ 2)
+          * normXRSq m (fun j => dtErrEta m ex S n j))
+        = (4 / m.Rf ^ 2) * (m.dt
+            * normXRSq m (fun j => dtErrEta m ex S n j)) := by ring
+      _ ≤ (4 / m.Rf ^ 2) * ((m.Rf ^ 2 / 2) * mainRHS m E0) := h
+      _ = 2 * mainRHS m E0 := hright
+  have hbracket : (m.M : ℝ) * reg.EWt
+        + (∑ j ∈ Finset.range m.M,
+            (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+        + ∑ j ∈ Finset.range m.M, (R j + R (j + 1)) / 2
+      ≤ (m.M : ℝ) * (reg.EWt + 1)
+        + 2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2
+        + 2 * ∑ i ∈ Finset.range (m.M + 1), R i := by
+    linarith
+  have hsubst : (∑ i ∈ Finset.range (m.M + 1), R i)
+      ≤ (m.M + 1 : ℝ) * (reg.ECradt + 1)
+        + (4 / (m.dx * m.Rf ^ 2))
+            * normXRSq m (fun j => dtErrEta m ex S n j) := by
+    simpa [R] using hRsum
+  have hbracket2 : (m.M : ℝ) * reg.EWt
+        + (∑ j ∈ Finset.range m.M,
+            (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+        + ∑ j ∈ Finset.range m.M, (R j + R (j + 1)) / 2
+      ≤ (m.M : ℝ) * (reg.EWt + 1)
+        + 2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2
+        + 2 * ((m.M + 1 : ℝ) * (reg.ECradt + 1)
+          + (4 / (m.dx * m.Rf ^ 2))
+            * normXRSq m (fun j => dtErrEta m ex S n j)) := by
+    nlinarith [hbracket, h2R]
+  have hscalar : 0 ≤ hyp.KeLip * m.dt :=
+    mul_nonneg hyp.KeLip_nonneg (le_of_lt m.dt_pos)
+  have hdx : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hmainstep := mul_le_mul_of_nonneg_left hbracket2 hscalar
+  have hdxstep := mul_le_mul_of_nonneg_left hmainstep hdx
+  have hdxrad : m.dx / 2 * (hyp.KeLip * m.dt *
+        (2 * ((m.M + 1 : ℝ) * (reg.ECradt + 1)
+          + (4 / (m.dx * m.Rf ^ 2))
+            * normXRSq m (fun j => dtErrEta m ex S n j))))
+      ≤ hyp.KeLip * (m.dt * (m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1))
+        + 2 * mainRHS m E0) := by
+    have hscale : hyp.KeLip * (m.dt *
+        ((m.dx / 2) * (2 * ((m.M + 1 : ℝ) * (reg.ECradt + 1)
+          + (4 / (m.dx * m.Rf ^ 2))
+            * normXRSq m (fun j => dtErrEta m ex S n j)))))
+        = hyp.KeLip * (m.dt * (m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1)))
+          + hyp.KeLip * (m.dt * ((4 / m.Rf ^ 2)
+            * normXRSq m (fun j => dtErrEta m ex S n j))) := by
+      field_simp [ne_of_gt m.dx_pos]
+    have hhalf := mul_le_mul_of_nonneg_left hRad2 hyp.KeLip_nonneg
+    nlinarith
+  have hWpart : m.dx / 2 * (hyp.KeLip * m.dt *
+        (2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2))
+      ≤ hyp.KeLip * (2 * mainRHS m E0) := by
+    have h := mul_le_mul_of_nonneg_left hdtW2 hyp.KeLip_nonneg
+    have hWpart' : m.dx / 2 * (hyp.KeLip * m.dt *
+          (2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2))
+        = hyp.KeLip * (m.dt * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            (dtErrW m ex S n i) ^ 2)) := by ring
+    rw [hWpart']; nlinarith
+  have hfinal : m.dx / 2 * (hyp.KeLip * m.dt *
+        ((m.M : ℝ) * (reg.EWt + 1)
+          + 2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2
+          + 2 * ((m.M + 1 : ℝ) * (reg.ECradt + 1)
+            + (4 / (m.dx * m.Rf ^ 2))
+              * normXRSq m (fun j => dtErrEta m ex S n j))))
+      ≤ hyp.KeLip *
+          (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1)
+              + m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1))
+            + 4 * mainRHS m E0) := by
+    have hconstant : m.dx / 2 * (hyp.KeLip * m.dt *
+          ((m.M : ℝ) * (reg.EWt + 1)
+            + 2 * ((m.M + 1 : ℝ) * (reg.ECradt + 1))))
+        = hyp.KeLip * (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1)
+            + m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1))) := by ring
+    nlinarith [hWpart, hdxrad]
+  exact hdxstep.trans (by simpa [mul_add, mul_assoc, add_assoc] using hfinal)
+
 /-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
 noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
