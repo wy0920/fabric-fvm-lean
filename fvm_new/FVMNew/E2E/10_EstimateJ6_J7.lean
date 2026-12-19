@@ -5592,5 +5592,21 @@ theorem abs_DeltaBcoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     add_le_add h1 h2
 
 
+theorem abs_DeltaAcoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |DeltaAcoef m pm ex S k j|
+      ≤ |pm.Cva| *
+          (epsFaceDiffBound hyp ex S k j * uDiscBoundAbs m pm hyp
+            + hyp.epsMax * uDiscDiffBound hyp ex S k j) := by
+  have hB := abs_DeltaBcoef_le hyp ex S hrange hk hj hbox
+  have hEq : DeltaAcoef m pm ex S k j = pm.Cva * DeltaBcoef m pm ex S k j := by
+    simp only [DeltaAcoef, Acoef, AcoefEx, DeltaBcoef, Bcoef, BcoefEx]
+    ring
+  rw [hEq, abs_mul]
+  exact mul_le_mul_of_nonneg_left hB (abs_nonneg pm.Cva)
+
+
 end E2E
 end FVMNew
