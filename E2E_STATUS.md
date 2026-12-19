@@ -45,8 +45,9 @@
 > - `09y_CleanJ237J4Sum.lean`：`sum_J2_J3_J7_J4diff_clean` 将 `sum_J2_J3_J7_clean` 与乘过 `dt` 的 `sum_J4diff_exists` 相加，给出联合时间账本
 >   `dt*∑(J2+J3) + dt*∑J7 + dt*∑|J4diff|`，右端为 `09v` 的原账本加上显式 `dt*CT*∑Tdiss(j+1) + dt*CH*∑HmacroNext j + dt*(r*CD)`。这首次把 `J4diff` 接入主 `J2+J3+J7` 时间账本；仍显式条件于 `BoundarySBPData`、各层 `DwC2Local` 数据包和逐层归纳假设。`sum_J2_J3_J7_J4diff_clean_single` 进一步把子集 `Tdiss`/`HmacroNext` 项吸收到主系数中，仅保留额外的 `dt*(r*CD)` 余项，右端只剩两个非负系数 `C,E` 及 `CD`。
 > - `09z_CleanJ4conv.lean`：定义 `j4convErrMajorant`（`avg|errW|` 加相邻 `|errCa|,|errT|`）和显式常数 `j4convErrK`，证明 `dx_mul_J4CoeffBound_le`：`m.dx * J4CoeffBound ≤ j4convErrK * j4convErrMajorant`；同时证明 `dx_mul_J4BCoeffBound_le`（用 `j4convBK`），覆盖 `J4conv` 中不带 `|Cva|` 的第二系数。这先在外层 `dx` 与 `J4CoeffBound` 的 `1/dx` 间精确约分，使旧 `J4conv` 系数界不再含网格负幂。
-> - `09aa_CleanJ4convAbsorb.lean`：`avg_abs_sq_sum_le`、`j4convErrMajorant_sq_sum_le`、`dx_mul_j4convErrMajorant_sq_sum_le` 证明
->   `dx * ∑_j (j4convErrMajorant k j)² ≤ 24 * E0^k`。这是将 `J4conv` 时间差乘积做逐点 Young 并归入 `Tdiss`/`E0` 所需的第一半；完整 `|J4conv| ≤ η*Tdiss + C*E0` 尚待组合。
+> - `09aa_CleanJ4convAbsorb.lean`：`avg_abs_sq_sum_le`、`j4convErrMajorant_sq_sum_le`、`dx_mul_j4convErrMajorant_sq_sum_le` 证明 `dx * ∑_j (j4convErrMajorant k j)² ≤ 24 * E0^k`。`abs_J4conv_le_err_correlation` 进一步给出**无网格负幂**的
+>   `|J4conv| ≤ fT*K*∑_j E_j*avg|dtErrT_j| + fC*KB*∑_j E_j*avg|dtErrCa_j|`。
+>   **重要未决尺度**：这里的相关和是无 `dx` 权的，而 `Tdiss`/`E0` 是 `dx` 加权平方范数；若直接 Cauchy，只会得到 `sqrt(E0*Tdiss)/dx` 的负幂。因此尚未得到 `η*Tdiss+C*E0` 的干净闭合；需要利用 J4 的进一步离散结构/小量抵消，不能声称 J4conv 的审计问题已完全修复。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -118,7 +119,8 @@
   `dx_mul_J4CoeffBound_le`、`j4convBK` / `dx_mul_J4BCoeffBound_le`（先约去 `J4CoeffBound`
   中 `1/dx` 的清洁逐点界；J4conv 本身的 Cauchy–Young 吸收仍待完成）。
 - `09aa_CleanJ4convAbsorb.lean`：`avg_abs_sq_sum_le`、`j4convErrMajorant_sq_sum_le`、
-  `dx_mul_j4convErrMajorant_sq_sum_le`（`dx` 加权平方和归入 `24*E0^k`；主 J4conv 吸收待组合）。
+  `dx_mul_j4convErrMajorant_sq_sum_le`、`abs_J4conv_le_err_correlation`
+  （得到无显式网格负幂的未加权误差–时间差相关和界；如何吸收进 `dx` 加权的 `Tdiss`/`E0` 仍是未决尺度问题）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、

@@ -165,5 +165,127 @@ theorem dx_mul_j4convErrMajorant_sq_sum_le (hyp : H1H2H3 m pm)
   rw [hConst] at hm
   nlinarith [hm, hW, hC, hT, hEW, hEC, hET, hEx]
 
+/-- `J4conv` after cancelling `dx` in its coefficient bound: the remaining
+right side is an unweighted correlation of the layer-`k` error majorant with
+the two time-difference averages.  It has no negative power of `dx`. -/
+theorem abs_J4conv_le_err_correlation (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k + 1 < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J4conv m pm ex S k|
+      ≤ (reg.ET * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))))
+          * j4convErrK (m := m) (pm := pm) hyp
+          * (∑ j ∈ Finset.range m.M,
+              j4convErrMajorant (m := m) (pm := pm) hyp ex S k j
+                * avg (fun i => |dtErrT m ex S k i|) j)
+        + (reg.ECa * (hyp.alphaCaMax / (1 - pm.eps0)))
+          * j4convBK (m := m) (pm := pm) hyp
+          * (∑ j ∈ Finset.range m.M,
+              j4convErrMajorant (m := m) (pm := pm) hyp ex S k j
+                * avg (fun i => |dtErrCa m ex S k i|) j) := by
+  let E : ℕ → ℝ := fun j => j4convErrMajorant (m := m) (pm := pm) hyp ex S k j
+  let Tavg : ℕ → ℝ := fun j => avg (fun i => |dtErrT m ex S k i|) j
+  let Cavg : ℕ → ℝ := fun j => avg (fun i => |dtErrCa m ex S k i|) j
+  let fT : ℝ := reg.ET * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+  let fC : ℝ := reg.ECa * (hyp.alphaCaMax / (1 - pm.eps0))
+  have hfT : 0 ≤ fT := by
+    dsimp only [fT]
+    have hden : 0 < hyp.lamMin * (1 - pm.eps0) :=
+      mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+    exact mul_nonneg reg.ET_nonneg
+      (div_nonneg (le_trans hyp.alphaTMin_pos.le hyp.alphaTMin_le) hden.le)
+  have hfC : 0 ≤ fC := by
+    dsimp only [fC]
+    exact mul_nonneg reg.ECa_nonneg
+      (div_nonneg (le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le)
+        (sub_pos.mpr hyp.eps0_lt_one).le)
+  have hTavg_nn : ∀ j, 0 ≤ Tavg j := by
+    intro j; dsimp only [Tavg]; unfold avg; positivity
+  have hCavg_nn : ∀ j, 0 ≤ Cavg j := by
+    intro j; dsimp only [Cavg]; unfold avg; positivity
+  have hE_nn : ∀ j, 0 ≤ E j := fun j => j4convErrMajorant_nonneg hyp ex S k j
+  have hconv := abs_J4conv_le_timeBound (m := m) (pm := pm) hyp ex S reg hrange
+    hk hbox hx0 hxL ht0 htTe
+  rw [J4convTimeBound_eq_sums] at hconv
+  dsimp only [J4convAY, J4convBC] at hconv
+  let S1 : ℝ := m.dx * (∑ j ∈ Finset.range m.M,
+    J4CoeffBound hyp ex S k j * fT * ((|dtErrT m ex S k j|
+      + |dtErrT m ex S k (j + 1)|) / 2))
+  let S2 : ℝ := m.dx * (∑ j ∈ Finset.range m.M,
+    J4BCoeffBound hyp ex S k j * fC * ((|dtErrCa m ex S k j|
+      + |dtErrCa m ex S k (j + 1)|) / 2))
+  have hconv' : |J4conv m pm ex S k| ≤ S1 + S2 := by
+    refine hconv.trans (le_of_eq ?_)
+    dsimp only [S1, S2, fT, fC]
+    rw [mul_add]
+    congr 1
+    · congr 1
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    · congr 1
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+  have hS1 : S1 ≤ fT * j4convErrK (m := m) (pm := pm) hyp
+      * (∑ j ∈ Finset.range m.M, E j * Tavg j) := by
+    dsimp only [S1]
+    calc m.dx * (∑ j ∈ Finset.range m.M,
+          J4CoeffBound hyp ex S k j * fT * ((|dtErrT m ex S k j|
+            + |dtErrT m ex S k (j + 1)|) / 2))
+        = fT * (∑ j ∈ Finset.range m.M,
+            (m.dx * J4CoeffBound hyp ex S k j) * Tavg j) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j hj
+          dsimp only [Tavg, avg]
+          ring
+      _ ≤ fT * (∑ j ∈ Finset.range m.M,
+            (j4convErrK (m := m) (pm := pm) hyp * E j) * Tavg j) := by
+          apply mul_le_mul_of_nonneg_left _ hfT
+          apply Finset.sum_le_sum
+          intro j hj
+          exact mul_le_mul_of_nonneg_right
+            (dx_mul_J4CoeffBound_le hyp ex S k j) (hTavg_nn j)
+      _ = fT * j4convErrK (m := m) (pm := pm) hyp
+            * (∑ j ∈ Finset.range m.M, E j * Tavg j) := by
+          rw [Finset.mul_sum]
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+  have hS2 : S2 ≤ fC * j4convBK (m := m) (pm := pm) hyp
+      * (∑ j ∈ Finset.range m.M, E j * Cavg j) := by
+    dsimp only [S2]
+    calc m.dx * (∑ j ∈ Finset.range m.M,
+          J4BCoeffBound hyp ex S k j * fC * ((|dtErrCa m ex S k j|
+            + |dtErrCa m ex S k (j + 1)|) / 2))
+        = fC * (∑ j ∈ Finset.range m.M,
+            (m.dx * J4BCoeffBound hyp ex S k j) * Cavg j) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j hj
+          dsimp only [Cavg, avg]
+          ring
+      _ ≤ fC * (∑ j ∈ Finset.range m.M,
+            (j4convBK (m := m) (pm := pm) hyp * E j) * Cavg j) := by
+          apply mul_le_mul_of_nonneg_left _ hfC
+          apply Finset.sum_le_sum
+          intro j hj
+          exact mul_le_mul_of_nonneg_right
+            (dx_mul_J4BCoeffBound_le hyp ex S k j) (hCavg_nn j)
+      _ = fC * j4convBK (m := m) (pm := pm) hyp
+            * (∑ j ∈ Finset.range m.M, E j * Cavg j) := by
+          rw [Finset.mul_sum]
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+  dsimp only [E, Tavg, Cavg] at hS1 hS2
+  nlinarith [hconv', hS1, hS2]
+
 end E2E
 end FVMNew
