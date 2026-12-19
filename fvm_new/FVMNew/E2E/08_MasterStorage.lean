@@ -17,6 +17,31 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
+/-- A general sum lemma used to assemble pointwise storage lower bounds. -/
+theorem weighted_storage_sum_ge (s : ℕ) (w vT vC vW aT aC aW : ℕ → ℝ) (c : ℝ)
+    (hw : ∀ j ≤ s, 0 ≤ w j) (hc : 0 ≤ c)
+    (hcoef : ∀ j ≤ s, c ≤ aT j ∧ c ≤ aC j ∧ c ≤ aW j) :
+    c * (∑ j ∈ Finset.range (s + 1), w j * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2))
+      ≤ ∑ j ∈ Finset.range (s + 1),
+          w j * (aT j * vT j ^ 2 + aC j * vC j ^ 2 + aW j * vW j ^ 2) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro j hj
+  have hjle : j ≤ s := by have := Finset.mem_range.mp hj; omega
+  have hcT := (hcoef j hjle).1
+  have hcC := (hcoef j hjle).2.1
+  have hcW := (hcoef j hjle).2.2
+  have hsqT := sq_nonneg (vT j)
+  have hsqC := sq_nonneg (vC j)
+  have hsqW := sq_nonneg (vW j)
+  have hinner : c * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2)
+      ≤ aT j * vT j ^ 2 + aC j * vC j ^ 2 + aW j * vW j ^ 2 := by
+    nlinarith [hcT, hcC, hcW, hsqT, hsqC, hsqW]
+  calc c * (w j * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2))
+      = w j * (c * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2)) := by ring
+    _ ≤ w j * (aT j * vT j ^ 2 + aC j * vC j ^ 2 + aW j * vW j ^ 2) :=
+      mul_le_mul_of_nonneg_left hinner (hw j hjle)
+
 /-- Geometric/model lower bound on the macro storage coefficients. -/
 def cmac (hyp : H1H2H3 m pm) : ℝ :=
   min (hyp.CvMin * (hyp.alphaTMin / hyp.lamMax))
@@ -120,6 +145,58 @@ theorem storage_coeff_ge (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
       exact mul_le_mul_of_nonneg_left h1 (le_of_lt hyp.rho_pos)
     exact le_trans (le_trans (min_le_right _ _) (min_le_right _ _)) hprod
   exact ⟨hcvmu, hεmu, hρ⟩
+
+/-- **Equation `eq:lhs_storage`**: weighted summation of the pointwise
+storage lower bounds. -/
+theorem storageLhs_ge (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    cmac hyp * (
+        normL2Sq m (dtErrT m ex S k)
+        + normL2Sq m (dtErrCa m ex S k)
+        + normL2Sq m (dtErrW m ex S k))
+      ≤ storageLhs m pm ex S k := by
+  let vT : ℕ → ℝ := fun j => dtErrT m ex S k j
+  let vC : ℕ → ℝ := fun j => dtErrCa m ex S k j
+  let vW : ℕ → ℝ := fun j => dtErrW m ex S k j
+  let aT : ℕ → ℝ := fun j => cvN m pm S.W S.Cfp k j * muT m pm S k j
+  let aC : ℕ → ℝ := fun j => epsN pm S.W k j * muC m pm S k j
+  let aW : ℕ → ℝ := fun j => rhoSN pm S.W k j
+  have hsum := weighted_storage_sum_ge m.M
+    (fun j => FVM.trapW m.M j) vT vC vW aT aC aW (cmac hyp)
+    (fun j hj => FVM.trapW_nonneg m.M j) (le_of_lt (cmac_pos hyp))
+    (fun j hj => by
+      have hc := storage_coeff_ge hyp S k j
+        (hbox.T_low j hj) (hbox.T_high j hj)
+        (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+        (hbox.W_low j hj) (hbox.W_high j hj)
+        (hbox.Cf_low j hj) (hbox.Cf_high j hj)
+        (hx0 j hj) (hxL j hj) ht0 htTe
+      exact ⟨hc.1, hc.2.1, hc.2.2⟩)
+  have hsumScaled := mul_le_mul_of_nonneg_left hsum (le_of_lt m.dx_pos)
+  have hnormEq : cmac hyp * (
+        normL2Sq m (dtErrT m ex S k)
+        + normL2Sq m (dtErrCa m ex S k)
+        + normL2Sq m (dtErrW m ex S k))
+      = m.dx * (cmac hyp * (∑ j ∈ Finset.range (m.M + 1),
+          FVM.trapW m.M j * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2))) := by
+    unfold normL2Sq FVM.ip
+    have hsplit : (∑ j ∈ Finset.range (m.M + 1),
+          FVM.trapW m.M j * (vT j ^ 2 + vC j ^ 2 + vW j ^ 2))
+        = (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * vT j * vT j)
+          + (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * vC j * vC j)
+          + (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * vW j * vW j) := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    rw [hsplit]
+    ring
+  rw [hnormEq]
+  unfold storageLhs
+  exact hsumScaled
 
 end E2E
 end FVMNew
