@@ -271,6 +271,22 @@ structure ExactInRanges (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
   Cf_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
     hyp.Cfmin ≤ ex.CfMeanEx k j ∧ ex.CfMeanEx k j ≤ hyp.Cfmax
 
+/-- Exact-solution spatial regularity bounds assumed by (H1)/(H3). -/
+structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) where
+  ET : ℝ
+  ECa : ℝ
+  EW : ℝ
+  ET_nonneg : 0 ≤ ET
+  ECa_nonneg : 0 ≤ ECa
+  EW_nonneg : 0 ≤ EW
+  T_slope : ∀ k ≤ m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Tex k) j| ≤ ET
+  Ca_slope : ∀ k ≤ m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Caex k) j| ≤ ECa
+  W_slope : ∀ k ≤ m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Wex k) j| ≤ EW
+
 theorem delta_mul_sqrt_le_delta (m : MeshSpec) {hyp : H1H2H3 m pm}
     (hdx1 : m.dx ≤ 1) :
     deltaA m pm hyp * Real.sqrt m.dx ≤ deltaA m pm hyp := by
@@ -550,6 +566,141 @@ theorem apriori_slope_all (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     exact abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmain hcond hj
   · intro j hj
     exact abs_dxDiff_errW_le_one hyp tb ex S hE0 hmain hcond hj
+
+theorem abs_dxDiff_S_T_le (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hs : |dxDiff m.dx (errT ex S k) j| ≤ 1) :
+    |dxDiff m.dx (S.T k) j| ≤ reg.ET + 1 := by
+  have hlin : dxDiff m.dx (errT ex S k) j
+      = dxDiff m.dx (ex.Tex k) j - dxDiff m.dx (S.T k) j := by
+    simp [errT, dxDiff]
+    ring
+  have hreg := reg.T_slope k hk j hj
+  have h : dxDiff m.dx (S.T k) j
+      = dxDiff m.dx (ex.Tex k) j - dxDiff m.dx (errT ex S k) j := by linarith
+  rw [h]
+  calc |dxDiff m.dx (ex.Tex k) j - dxDiff m.dx (errT ex S k) j|
+      ≤ |dxDiff m.dx (ex.Tex k) j| + |dxDiff m.dx (errT ex S k) j| := abs_sub _ _
+    _ ≤ reg.ET + 1 := add_le_add hreg hs
+
+theorem abs_dxDiff_S_Ca_le (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hs : |dxDiff m.dx (errCa ex S k) j| ≤ 1) :
+    |dxDiff m.dx (S.Ca k) j| ≤ reg.ECa + 1 := by
+  have hlin : dxDiff m.dx (errCa ex S k) j
+      = dxDiff m.dx (ex.Caex k) j - dxDiff m.dx (S.Ca k) j := by
+    simp [errCa, dxDiff]
+    ring
+  have hreg := reg.Ca_slope k hk j hj
+  have h : dxDiff m.dx (S.Ca k) j
+      = dxDiff m.dx (ex.Caex k) j - dxDiff m.dx (errCa ex S k) j := by linarith
+  rw [h]
+  calc |dxDiff m.dx (ex.Caex k) j - dxDiff m.dx (errCa ex S k) j|
+      ≤ |dxDiff m.dx (ex.Caex k) j| + |dxDiff m.dx (errCa ex S k) j| := abs_sub _ _
+    _ ≤ reg.ECa + 1 := add_le_add hreg hs
+
+theorem abs_dxDiff_S_W_le (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hs : |dxDiff m.dx (errW ex S k) j| ≤ 1) :
+    |dxDiff m.dx (S.W k) j| ≤ reg.EW + 1 := by
+  have hlin : dxDiff m.dx (errW ex S k) j
+      = dxDiff m.dx (ex.Wex k) j - dxDiff m.dx (S.W k) j := by
+    simp [errW, dxDiff]
+    ring
+  have hreg := reg.W_slope k hk j hj
+  have h : dxDiff m.dx (S.W k) j
+      = dxDiff m.dx (ex.Wex k) j - dxDiff m.dx (errW ex S k) j := by linarith
+  rw [h]
+  calc |dxDiff m.dx (ex.Wex k) j - dxDiff m.dx (errW ex S k) j|
+      ≤ |dxDiff m.dx (ex.Wex k) j| + |dxDiff m.dx (errW ex S k) j| := abs_sub _ _
+    _ ≤ reg.EW + 1 := add_le_add hreg hs
+
+/-- Discrete product rule for the numerical vapor-temperature product. -/
+theorem dxDiff_mul_eq (dx : ℝ) (f g : Grid) (j : ℕ) :
+    dxDiff dx (fun i => f i * g i) j
+      = avg g j * dxDiff dx f j + avg f j * dxDiff dx g j := by
+  unfold dxDiff avg
+  ring
+
+/-- A priori bound for the real Darcy velocity. -/
+theorem abs_uDisc_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hTs : |dxDiff m.dx (errT ex S k) j| ≤ 1)
+    (hCas : |dxDiff m.dx (errCa ex S k) j| ≤ 1)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp) :
+    |uDisc m pm S.T S.Ca k j|
+      ≤ pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1)) := by
+  have hprod := dxDiff_mul_eq m.dx (fun i => S.Ca k i) (fun i => S.T k i) j
+  have hu : uDisc m pm S.T S.Ca k j
+      = -(pm.Kx_mu * pm.Rv) *
+          (avg (fun i => S.T k i) j * dxDiff m.dx (S.Ca k) j
+            + avg (fun i => S.Ca k i) j * dxDiff m.dx (S.T k) j) := by
+    unfold uDisc
+    rw [show (fun i => S.Ca k i * S.T k i)
+        = (fun i => S.Ca k i * S.T k i) by rfl, hprod]
+  have hTs' := abs_dxDiff_S_T_le ex S reg hk hj hTs
+  have hCas' := abs_dxDiff_S_Ca_le ex S reg hk hj hCas
+  have hTavg : |avg (fun i => S.T k i) j| ≤ hyp.Tmax + deltaA m pm hyp := by
+    unfold avg
+    have hlow : 0 ≤ S.T k j := by
+      have hdeltaT : deltaA m pm hyp ≤ hyp.Tmin / 2 := by
+        rw [deltaA, hyp.delta_eq]
+        unfold deltaVal
+        exact le_trans (min_le_right _ _) (min_le_left _ _)
+      linarith [hyp.Tmin_pos]
+    have hlow' : 0 ≤ S.T k (j + 1) := by
+      have hdeltaT : deltaA m pm hyp ≤ hyp.Tmin / 2 := by
+        rw [deltaA, hyp.delta_eq]
+        unfold deltaVal
+        exact le_trans (min_le_right _ _) (min_le_left _ _)
+      linarith [hyp.Tmin_pos]
+    rw [abs_of_nonneg (by positivity)]
+    linarith
+  have hCavg : |avg (fun i => S.Ca k i) j| ≤ hyp.Camax + deltaA m pm hyp := by
+    unfold avg
+    have hlow : 0 ≤ S.Ca k j := by
+      have hdeltaC : deltaA m pm hyp ≤ hyp.Camin / 2 := by
+        rw [deltaA, hyp.delta_eq]
+        unfold deltaVal
+        exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
+      linarith [hyp.Camin_pos]
+    have hlow' : 0 ≤ S.Ca k (j + 1) := by
+      have hdeltaC : deltaA m pm hyp ≤ hyp.Camin / 2 := by
+        rw [deltaA, hyp.delta_eq]
+        unfold deltaVal
+        exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
+      linarith [hyp.Camin_pos]
+    rw [abs_of_nonneg (by positivity)]
+    linarith
+  have hterm1 : |avg (fun i => S.T k i) j * dxDiff m.dx (S.Ca k) j|
+      ≤ (hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1) := by
+    rw [abs_mul]
+    exact mul_le_mul hTavg hCas' (abs_nonneg _) (le_trans (abs_nonneg _) hTavg)
+  have hterm2 : |avg (fun i => S.Ca k i) j * dxDiff m.dx (S.T k) j|
+      ≤ (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1) := by
+    rw [abs_mul]
+    exact mul_le_mul hCavg hTs' (abs_nonneg _) (le_trans (abs_nonneg _) hCavg)
+  have hmain : |avg (fun i => S.T k i) j * dxDiff m.dx (S.Ca k) j
+      + avg (fun i => S.Ca k i) j * dxDiff m.dx (S.T k) j|
+      ≤ (hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+        + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1) :=
+    (abs_add_le _ _).trans (add_le_add hterm1 hterm2)
+  rw [hu, abs_mul]
+  have hcoef : 0 ≤ pm.Kx_mu * pm.Rv := mul_nonneg (le_of_lt hyp.Kx_mu_pos) (le_of_lt hyp.Rv_pos)
+  have hneg : |-(pm.Kx_mu * pm.Rv)| = pm.Kx_mu * pm.Rv := by
+    rw [abs_neg, abs_of_nonneg hcoef]
+  rw [hneg]
+  exact mul_le_mul_of_nonneg_left hmain hcoef
 
 section CoefficientBounds
 
