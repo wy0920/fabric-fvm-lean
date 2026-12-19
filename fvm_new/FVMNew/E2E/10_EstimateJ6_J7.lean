@@ -6228,5 +6228,203 @@ theorem J4convTimeBound_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m p
   linarith [hm', h1, h2, hc]
 
 
+theorem sum_pointwise_abs_young_le (C u : ℕ → ℝ) (hC : ∀ j, 0 ≤ C j)
+    {eps : ℝ} (heps : 0 < eps) (s : Finset ℕ) :
+    (∑ j ∈ s, C j * |u j|)
+      ≤ eps * ∑ j ∈ s, u j ^ 2 + (1 / (4 * eps)) * ∑ j ∈ s, C j ^ 2 := by
+  have hpt : ∀ j ∈ s, C j * |u j| ≤ eps * u j ^ 2 + C j ^ 2 / (4 * eps) := by
+    intro j hj
+    have y := young_abs_le (eps := eps) heps (a := u j) (b := C j)
+    have y' : |u j| * C j ≤ eps * u j ^ 2 + C j ^ 2 / (4 * eps) := by
+      simpa [abs_mul, abs_of_nonneg (hC j), abs_abs] using y
+    calc C j * |u j| = |u j| * C j := by ring
+      _ ≤ eps * u j ^ 2 + C j ^ 2 / (4 * eps) := y'
+  have hs := Finset.sum_le_sum hpt
+  rw [Finset.sum_add_distrib] at hs
+  rw [← Finset.mul_sum] at hs
+  have h2 : (∑ j ∈ s, C j ^ 2 / (4 * eps))
+      = (1 / (4 * eps)) * ∑ j ∈ s, C j ^ 2 := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  rw [h2] at hs
+  exact hs
+
+noncomputable def J4diffYD (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  ((pm.Da / pm.tau) * hyp.epsLip
+      * (avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx)
+    * reg.ECa * (hyp.alphaCaMax / (1 - pm.eps0))
+
+noncomputable def J4diffYW (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  (hyp.DwLip
+      * (avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx)
+    * reg.EW
+
+noncomputable def J4diffYoungConst (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  (m.dx / 4) * ∑ j ∈ Finset.Icc 1 (m.M - 1),
+    (J4diffYD hyp ex S reg k j ^ 2 + J4diffYW hyp ex S reg k j ^ 2)
+
+theorem J4diffYD_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    0 ≤ J4diffYD hyp ex S reg k j := by
+  unfold J4diffYD
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    · linarith [hyp.eps0_lt_one]
+  have hEv : 0 ≤ avg (fun i => |errW ex S k i|) j
+      + avg (fun i => |errW ex S k i|) (j - 1) := by
+    unfold avg
+    positivity
+  have hdiv : 0 ≤ (pm.Da / pm.tau) * hyp.epsLip
+      * (avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+    apply div_nonneg
+    · exact mul_nonneg (mul_nonneg
+        (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+        hyp.epsLip_nonneg) hEv
+    · exact le_of_lt m.dx_pos
+  exact mul_nonneg (mul_nonneg hdiv reg.ECa_nonneg) hCmax
+
+theorem J4diffYW_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    0 ≤ J4diffYW hyp ex S reg k j := by
+  unfold J4diffYW
+  have hEv : 0 ≤ avg (fun i => |errW ex S k i|) j
+      + avg (fun i => |errW ex S k i|) (j - 1) := by
+    unfold avg
+    positivity
+  have hdiv : 0 ≤ hyp.DwLip
+      * (avg (fun i => |errW ex S k i|) j
+        + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx := by
+    apply div_nonneg
+    · exact mul_nonneg hyp.DwLip_nonneg hEv
+    · exact le_of_lt m.dx_pos
+  exact mul_nonneg hdiv reg.EW_nonneg
+
+theorem J4diffTimeBound_eq_sums (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    J4diffTimeBound hyp ex S reg k
+      = m.dx * ((∑ j ∈ Finset.Icc 1 (m.M - 1),
+            J4diffYD hyp ex S reg k j * |dtErrCa m ex S k j|)
+          + (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            J4diffYW hyp ex S reg k j * |dtErrW m ex S k j|)) := by
+  unfold J4diffTimeBound
+  dsimp only [J4diffYD, J4diffYW]
+  rw [Finset.sum_add_distrib]
+
+theorem J4diffTimeBound_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ)
+    {eps : ℝ} (heps : 0 < eps) :
+    J4diffTimeBound hyp ex S reg k
+      ≤ 2 * eps * (normL2Sq m (dtErrCa m ex S k)
+          + normL2Sq m (dtErrW m ex S k))
+        + J4diffYoungConst hyp ex S reg k / eps := by
+  let YD := J4diffYD hyp ex S reg k
+  let YW := J4diffYW hyp ex S reg k
+  let s : Finset ℕ := Finset.Icc 1 (m.M - 1)
+  let c : ℕ → ℝ := fun j => |dtErrCa m ex S k j|
+  let w : ℕ → ℝ := fun j => |dtErrW m ex S k j|
+  have hD := sum_pointwise_abs_young_le YD c
+    (fun j => J4diffYD_nonneg hyp ex S reg k j) heps s
+  have hW := sum_pointwise_abs_young_le YW w
+    (fun j => J4diffYW_nonneg hyp ex S reg k j) heps s
+  have hD' : (∑ j ∈ s, YD j * c j)
+      ≤ eps * ∑ j ∈ s, c j ^ 2 + (1 / (4 * eps)) * ∑ j ∈ s, YD j ^ 2 := by
+    simpa [YD, c] using hD
+  have hW' : (∑ j ∈ s, YW j * w j)
+      ≤ eps * ∑ j ∈ s, w j ^ 2 + (1 / (4 * eps)) * ∑ j ∈ s, YW j ^ 2 := by
+    simpa [YW, w] using hW
+  have hEq := J4diffTimeBound_eq_sums hyp ex S reg k
+  have hs := add_le_add hD' hW'
+  have hm := mul_le_mul_of_nonneg_left hs (le_of_lt m.dx_pos)
+  have hsub : ∀ u : ℕ → ℝ,
+      (∑ j ∈ s, u j ^ 2) ≤ ∑ i ∈ Finset.range (m.M + 1), u i ^ 2 := by
+    intro u
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      simp only [s, Finset.mem_Icc, Finset.mem_range] at hi ⊢
+      omega
+    · intro i hi _; exact sq_nonneg _
+  have hnormC := dx_sum_sq_le_two_norm m (dtErrCa m ex S k)
+  have hnormW := dx_sum_sq_le_two_norm m (dtErrW m ex S k)
+  have h1 : m.dx * (eps * ∑ j ∈ s, c j ^ 2)
+      ≤ 2 * eps * normL2Sq m (dtErrCa m ex S k) := by
+    have hle := mul_le_mul_of_nonneg_left (hsub c)
+      (by positivity : 0 ≤ eps)
+    have hdx := mul_le_mul_of_nonneg_left hle (le_of_lt m.dx_pos)
+    have hdx' : eps * (m.dx * ∑ j ∈ s, c j ^ 2)
+        ≤ eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            c i ^ 2) := by
+      have e1 : m.dx * (eps * ∑ j ∈ s, c j ^ 2)
+          = eps * (m.dx * ∑ j ∈ s, c j ^ 2) := by ring
+      have e2 : m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1),
+            c i ^ 2)
+          = eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            c i ^ 2) := by ring
+      rwa [e1, e2] at hdx
+    calc m.dx * (eps * ∑ j ∈ s, c j ^ 2)
+        = eps * (m.dx * ∑ j ∈ s, c j ^ 2) := by ring
+      _ ≤ eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            (dtErrCa m ex S k i) ^ 2) := by simpa [c] using hdx'
+      _ ≤ eps * (2 * normL2Sq m (dtErrCa m ex S k)) :=
+          mul_le_mul_of_nonneg_left hnormC (le_of_lt heps)
+      _ = 2 * eps * normL2Sq m (dtErrCa m ex S k) := by ring
+  have h2 : m.dx * (eps * ∑ j ∈ s, w j ^ 2)
+      ≤ 2 * eps * normL2Sq m (dtErrW m ex S k) := by
+    have hle := mul_le_mul_of_nonneg_left (hsub w)
+      (by positivity : 0 ≤ eps)
+    have hdx := mul_le_mul_of_nonneg_left hle (le_of_lt m.dx_pos)
+    have hdx' : eps * (m.dx * ∑ j ∈ s, w j ^ 2)
+        ≤ eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            w i ^ 2) := by
+      have e1 : m.dx * (eps * ∑ j ∈ s, w j ^ 2)
+          = eps * (m.dx * ∑ j ∈ s, w j ^ 2) := by ring
+      have e2 : m.dx * (eps * ∑ i ∈ Finset.range (m.M + 1),
+            w i ^ 2)
+          = eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            w i ^ 2) := by ring
+      rwa [e1, e2] at hdx
+    calc m.dx * (eps * ∑ j ∈ s, w j ^ 2)
+        = eps * (m.dx * ∑ j ∈ s, w j ^ 2) := by ring
+      _ ≤ eps * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+            (dtErrW m ex S k i) ^ 2) := by simpa [w] using hdx'
+      _ ≤ eps * (2 * normL2Sq m (dtErrW m ex S k)) :=
+          mul_le_mul_of_nonneg_left hnormW (le_of_lt heps)
+      _ = 2 * eps * normL2Sq m (dtErrW m ex S k) := by ring
+  have hconst : m.dx * ((1 / (4 * eps)) * ∑ j ∈ s, YD j ^ 2
+        + (1 / (4 * eps)) * ∑ j ∈ s, YW j ^ 2)
+      = J4diffYoungConst hyp ex S reg k / eps := by
+    unfold J4diffYoungConst
+    have hscalar : (1 / (4 * eps)) = (1 / 4 : ℝ) / eps := by
+      field_simp [ne_of_gt heps]
+    dsimp only [YD, YW, s]
+    rw [hscalar]
+    rw [Finset.sum_add_distrib]
+    ring
+  have hfinal : m.dx * ((∑ j ∈ s, YD j * c j) + (∑ j ∈ s, YW j * w j))
+      ≤ 2 * eps * (normL2Sq m (dtErrCa m ex S k)
+          + normL2Sq m (dtErrW m ex S k))
+        + J4diffYoungConst hyp ex S reg k / eps := by
+    have hrhs : m.dx * ((eps * ∑ j ∈ s, c j ^ 2
+          + (1 / (4 * eps)) * ∑ j ∈ s, YD j ^ 2)
+        + (eps * ∑ j ∈ s, w j ^ 2
+          + (1 / (4 * eps)) * ∑ j ∈ s, YW j ^ 2))
+        = m.dx * (eps * ∑ j ∈ s, c j ^ 2)
+          + m.dx * (eps * ∑ j ∈ s, w j ^ 2)
+          + m.dx * ((1 / (4 * eps)) * ∑ j ∈ s, YD j ^ 2
+            + (1 / (4 * eps)) * ∑ j ∈ s, YW j ^ 2) := by ring
+    rw [hrhs] at hm
+    nlinarith [hm, h1, h2, hconst]
+  rw [hEq]
+  simpa [YD, YW, c, w, s] using hfinal
+
+
 end E2E
 end FVMNew
