@@ -19,6 +19,7 @@ import FVMNew.E2E.«09h_CleanJ2WeightStep»
 import FVMNew.E2E.«09i_CleanJ2VolRate»
 import FVMNew.E2E.«09j_CleanJ2VolGrad»
 import FVMNew.E2E.«09k_CleanJ2VolAbsorb»
+import FVMNew.E2E.«09l_CleanJ2VolScalar»
 import FVMNew.E2E.«11_GronwallStep»
 import FVM.Model.RadialExistence
 import FVM.Model.WExistence

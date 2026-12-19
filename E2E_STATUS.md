@@ -24,6 +24,7 @@
 > - `09i_CleanJ2VolRate.lean`：把 `muTTimeBound`、`muCTimeBound`、`keTimeBound`、`dFaceTimeBound`、`dwFaceTimeBound` 的公共 `dt` 因子显式提成 `*Rate` 定义，证明 `weightCoeffTimeBound = dt * j2WeightCoeffRate`、`volWeightDiffBound k / dt = volWeightRate k`。`J2_clean_step_volRate` 因此把 `J2` 望远镜单步写成仅含 `volWeightRate`、`Tdiss`、`HmacroNext`、`dx` 与 `dt` 分母项的形式，**不再有显式 `1/dt` 或 `1/dx` 的体积权重项**；`-(ΔH)/dt` 项属于能量望远镜本身。体积 rate 的进一步吸收仍待完成。
 > - `09j_CleanJ2VolGrad.lean`：此前 `abs_HmacroVol_diff_le_weightCoeff` 先把三个 `dxDiff err(k+1)` 用 `≤1` 抹掉。新定理 `abs_HmacroVolVol_diff_le_gradCoeff` 保留梯度平方因子，给出 `|HmacroVolPrevCur(k+1)-HmacroVolNext k| ≤ volWeightGradBound k`，不使用未来层 `MainH1Bound`；并证明 `volWeightGradBound k / dt = volWeightGradRate k`。`J2_clean_step_volGradRate` 于是得到保留 `errT/errCa/errW` 第 `k+1` 层梯度平方的清洁望远镜单步，显式项只剩 `volWeightGradRate`、`Tdiss`、`HmacroNext` 及 `Cb*dx`。
 > - `09k_CleanJ2VolAbsorb.lean`：给定标量系数速率的点态上界 `∀j, j2WeightCoeffRate k j ≤ R`，`volWeightGradRate_le_of_coeff_bound` 用 `HmacroNext` 三个权重的共同正下界 `j2VolCmin` 吸收 `volWeightGradRate` 的梯度平方；`J2_clean_step_volCoeffBound` 进一步给出只含 `HmacroNext k`、`HmacroNext(k+1)`、`Tdiss` 与 `Cb*dx` 的 `J2` 望远镜单步。**尚未完成**的是从显式 `j2WeightCoeffRate` 定义推出该标量界 `R`（含时间差与径向时间差项）。
+> - `09l_CleanJ2VolScalar.lean`：定义了显式标量主控量 `j2VolScalarMajorant`（含常数项、`dtErrT/dtErrCa/dtErrW` 相邻节点绝对值和以及加权径向绝对差 `j2VolRad`）；证明所有系数常数、各 `j2*Rate` 分量及主控量的非负性。**尚待证明**核心逐项不等式 `j2WeightCoeffRate ≤ j2VolScalarMajorant`（以及继而把该主控量用 Young 吸收到 `Tdiss`/`HmacroNext`）。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -58,6 +59,9 @@
 - `09k_CleanJ2VolAbsorb.lean`：`j2VolCmin`、`volWeightGradRate_le_of_coeff_bound` 与
   `J2_clean_step_volCoeffBound`（在给定系数速率上界 `R` 下，把体积权重梯度全部吸收到 `HmacroNext k`；
   `R` 的显式解析界仍待证明）。
+- `09l_CleanJ2VolScalar.lean`：`j2VolRad` / `j2VolRadSum`、`j2VolC0` / `j2VolCT` / `j2VolCW` /
+  `j2VolCR`、`j2VolScalarMajorant` 及其非负性，以及五个 `j2*Rate_nonneg` 引理
+  （仅完成标量主控量 scaffold；`j2WeightCoeffRate ≤ j2VolScalarMajorant` 尚未证明）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
