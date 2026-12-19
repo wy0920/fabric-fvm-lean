@@ -312,6 +312,110 @@ theorem cfAvg_step (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
             omega
           rw [hidx]
 
+/-- Exact-sample radial-average step with the radial truncation residual. -/
+theorem cfAvg_exact_step (ex : ExactSolutionData m pm) (k j : ℕ) :
+    cfAvg m ex.Cfex (k + 1) j - cfAvg m ex.Cfex k j
+      = m.dt * qHat m pm ex.Cfex k j
+        + m.dt * ((2 / m.Rf ^ 2) *
+            ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+  let v : Grid := ex.Cfex (k + 1) j
+  let u : Grid := ex.Cfex k j
+  let u' : Grid := fun i => if i < m.Mr then v i - m.dt * radLap pm.df m.dr v i else u i
+  have hMrpos : 0 < m.Mr := by
+    have := m.hMr
+    omega
+  have hdt : m.dt ≠ 0 := ne_of_gt m.dt_pos
+  have hcenter : (v 0 - u' 0) / m.dt = radOp0 pm.df m.dr v := by
+    dsimp only [u']
+    rw [if_pos hMrpos]
+    unfold radLap
+    simp
+    field_simp [hdt]
+  have hinterior : ∀ i, 1 ≤ i → i ≤ m.Mr - 1 →
+      (v i - u' i) / m.dt = radLap pm.df m.dr v i := by
+    intro i hi1 hiM
+    have hi : i < m.Mr := by omega
+    dsimp only [u']
+    rw [if_pos hi]
+    field_simp [hdt]
+    ring
+  have hbase := radialWeightedStep_of_rows (Rf := m.Rf) (df := pm.df)
+    (dt := m.dt) m.hMr (ne_of_gt m.dr_pos) u' v hcenter hinterior
+  have hbaseE : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ((v i - u' i) / m.dt))
+      = pm.df * (((m.Mr : ℝ) - 1 / 2) * m.dr) *
+          ((v m.Mr - v (m.Mr - 1)) / m.dr)
+        + e2eRadW m m.Mr * ((v m.Mr - u m.Mr) / m.dt) := by
+    simpa [u', e2eRadW, e2eRadWAt] using hbase
+  have hdelta : ∀ i, i < m.Mr →
+      (v i - u i) / m.dt = (v i - u' i) / m.dt + R4exInt m pm ex k j i := by
+    intro i hi
+    dsimp only [u']
+    rw [if_pos hi]
+    unfold R4exInt
+    field_simp [hdt]
+    ring
+  have hRMr : (v m.Mr - u m.Mr) / m.dt = (v m.Mr - u' m.Mr) / m.dt := by
+    dsimp only [u']
+    rw [if_neg (by omega)]
+  have hsumEq : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ((v i - u i) / m.dt))
+      = (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ((v i - u' i) / m.dt))
+        + (∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+    rw [Finset.sum_range_succ (fun i => e2eRadW m i * ((v i - u i) / m.dt)) m.Mr,
+      Finset.sum_range_succ (fun i => e2eRadW m i * ((v i - u' i) / m.dt)) m.Mr]
+    have hlast : e2eRadW m m.Mr * ((v m.Mr - u m.Mr) / m.dt)
+        = e2eRadW m m.Mr * ((v m.Mr - u' m.Mr) / m.dt) := by rw [hRMr]
+    rw [hlast]
+    have hAB : (∑ i ∈ Finset.range m.Mr, e2eRadW m i * ((v i - u i) / m.dt))
+        = (∑ i ∈ Finset.range m.Mr, e2eRadW m i * ((v i - u' i) / m.dt))
+          + ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl (fun i hi => by
+        have hiM : i < m.Mr := Finset.mem_range.mp hi
+        rw [hdelta i hiM]
+        ring)
+    rw [hAB]
+    ring
+  have hdtSum : (∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * (ex.Cfex (k + 1) j i - ex.Cfex k j i))
+      = m.dt * (∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * ((v i - u i) / m.dt)) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun i _ => by
+      dsimp only [v, u]
+      field_simp [hdt]
+      )
+  have hsub : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ex.Cfex (k + 1) j i)
+      - (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ex.Cfex k j i)
+      = ∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * (ex.Cfex (k + 1) j i - ex.Cfex k j i) := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  calc cfAvg m ex.Cfex (k + 1) j - cfAvg m ex.Cfex k j
+      = (2 / m.Rf ^ 2) *
+          ((∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ex.Cfex (k + 1) j i)
+            - (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * ex.Cfex k j i)) := by
+          unfold cfAvg
+          ring
+    _ = (2 / m.Rf ^ 2) * (m.dt * (∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * ((v i - u i) / m.dt))) := by rw [hsub, hdtSum]
+    _ = m.dt * ((2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * ((v i - u i) / m.dt))) := by ring
+    _ = m.dt * ((2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * ((v i - u' i) / m.dt)
+          + ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i)) := by
+          rw [hsumEq, hbaseE]
+    _ = m.dt * qHat m pm ex.Cfex k j
+        + m.dt * ((2 / m.Rf ^ 2) *
+            ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+          rw [hbaseE]
+          unfold qHat radDiff
+          have hidx : (m.Mr - 1) + 1 = m.Mr := by
+            have := m.hMr
+            omega
+          dsimp only [v, u]
+          rw [hidx]
+          ring
+
 
 end E2E
 end FVMNew
