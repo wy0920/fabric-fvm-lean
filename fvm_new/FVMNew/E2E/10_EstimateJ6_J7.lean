@@ -592,6 +592,38 @@ theorem abs_le_one_add_sq (x : ℝ) : |x| ≤ 1 + x ^ 2 := by
   have hx := abs_nonneg x
   nlinarith [sq_abs x]
 
+/-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
+`L²` norm squared. -/
+theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
+    m.dx * (∑ j ∈ Finset.range (m.M + 1), |v j|)
+      ≤ m.dx * (m.M + 1 : ℝ) + 2 * normL2Sq m v := by
+  have hterm : ∀ j ∈ Finset.range (m.M + 1), |v j| ≤ 1 + v j ^ 2 := fun j _ =>
+    abs_le_one_add_sq (v j)
+  have hs := Finset.sum_le_sum hterm
+  have hs' : (∑ j ∈ Finset.range (m.M + 1), |v j|)
+      ≤ (m.M + 1 : ℝ) + ∑ j ∈ Finset.range (m.M + 1), v j ^ 2 := by
+    simpa [Finset.sum_add_distrib, Finset.sum_const, Nat.cast_add, Nat.cast_one] using hs
+  have hhalf : (1 / 2 : ℝ) * ∑ j ∈ Finset.range (m.M + 1), v j ^ 2
+      ≤ ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * v j ^ 2 := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    exact mul_le_mul_of_nonneg_right (FVM.trapW_ge_half m.M j) (sq_nonneg _)
+  have hmul := mul_le_mul_of_nonneg_left hs' (le_of_lt m.dx_pos)
+  have h2 : m.dx * (∑ j ∈ Finset.range (m.M + 1), v j ^ 2)
+      ≤ 2 * normL2Sq m v := by
+    unfold normL2Sq FVM.ip
+    have hcalc : m.dx * (∑ j ∈ Finset.range (m.M + 1), v j ^ 2)
+        = 2 * (m.dx * ((1 / 2 : ℝ) * ∑ j ∈ Finset.range (m.M + 1), v j ^ 2)) := by ring
+    have hcalc2 : 2 * (m.dx * ((1 / 2 : ℝ) * ∑ j ∈ Finset.range (m.M + 1), v j ^ 2))
+        ≤ 2 * (m.dx * ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j * v j ^ 2) := by
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left hhalf (le_of_lt m.dx_pos)) (by norm_num)
+    have hcalc3 := hcalc.trans_le hcalc2
+    simpa only [pow_two, mul_assoc] using hcalc3
+  linarith
+
 /-- The last layer's dissipation is bounded by the `MainH1Bound` right side at
 the next layer. -/
 theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
