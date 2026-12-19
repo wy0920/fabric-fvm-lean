@@ -1001,5 +1001,96 @@ theorem abs_J7_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   have ht6' : |t6| ≤ (m.dx / 2 * hres.r3R) * |dtErrW m ex S k m.M| := ht6
   nlinarith [ht1', ht2', ht3', ht4', ht5', ht6']
 
+/-- Boundary `J_7` estimate expressed through the squared macro time-difference
+norms (one-factor discrete Sobolev form). -/
+theorem abs_J7_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hres : BoundaryResidualBounds m pm ex)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J7 m pm ex S k|
+      ≤ m.dx / 2 *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+                ((hres.r1L + hres.r1R) *
+                  (Real.sqrt (2 / m.dx) *
+                    Real.sqrt (normL2Sq m (dtErrT m ex S k))))
+            + (hyp.alphaCaMax / (1 - pm.eps0)) *
+                ((hres.r2L + hres.r2R) *
+                  (Real.sqrt (2 / m.dx) *
+                    Real.sqrt (normL2Sq m (dtErrCa m ex S k))))
+            + (hres.r3L + hres.r3R) *
+                (Real.sqrt (2 / m.dx) *
+                  Real.sqrt (normL2Sq m (dtErrW m ex S k)))) := by
+  have hbase := abs_J7_le hyp ex S k hk hbox hres ht0 htTe
+  let BT := Real.sqrt (2 / m.dx) * Real.sqrt (normL2Sq m (dtErrT m ex S k))
+  let BC := Real.sqrt (2 / m.dx) * Real.sqrt (normL2Sq m (dtErrCa m ex S k))
+  let BW := Real.sqrt (2 / m.dx) * Real.sqrt (normL2Sq m (dtErrW m ex S k))
+  have hT0 := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrT m ex S k) (j := 0) (Nat.zero_le _)
+  have hTM := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrT m ex S k) (j := m.M) le_rfl
+  have hC0 := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrCa m ex S k) (j := 0) (Nat.zero_le _)
+  have hCM := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrCa m ex S k) (j := m.M) le_rfl
+  have hW0 := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrW m ex S k) (j := 0) (Nat.zero_le _)
+  have hWM := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m := m)
+    (v := dtErrW m ex S k) (j := m.M) le_rfl
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hmuT : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) :=
+    div_nonneg hTmax (mul_nonneg (le_of_lt hyp.lamMin_pos)
+      (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one)))
+  have hmuC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hr1 : hres.r1L * |dtErrT m ex S k 0|
+        + hres.r1R * |dtErrT m ex S k m.M|
+      ≤ (hres.r1L + hres.r1R) * BT := by
+    have h1 := mul_le_mul_of_nonneg_left hT0 hres.r1L_nonneg
+    have h2 := mul_le_mul_of_nonneg_left hTM hres.r1R_nonneg
+    dsimp only [BT]
+    nlinarith
+  have hr2 : hres.r2L * |dtErrCa m ex S k 0|
+        + hres.r2R * |dtErrCa m ex S k m.M|
+      ≤ (hres.r2L + hres.r2R) * BC := by
+    have h1 := mul_le_mul_of_nonneg_left hC0 hres.r2L_nonneg
+    have h2 := mul_le_mul_of_nonneg_left hCM hres.r2R_nonneg
+    dsimp only [BC]
+    nlinarith
+  have hr3 : hres.r3L * |dtErrW m ex S k 0|
+        + hres.r3R * |dtErrW m ex S k m.M|
+      ≤ (hres.r3L + hres.r3R) * BW := by
+    have h1 := mul_le_mul_of_nonneg_left hW0 hres.r3L_nonneg
+    have h2 := mul_le_mul_of_nonneg_left hWM hres.r3R_nonneg
+    dsimp only [BW]
+    nlinarith
+  have hinside :
+      (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+            (hres.r1L * |dtErrT m ex S k 0| + hres.r1R * |dtErrT m ex S k m.M|)
+          + (hyp.alphaCaMax / (1 - pm.eps0)) *
+            (hres.r2L * |dtErrCa m ex S k 0| + hres.r2R * |dtErrCa m ex S k m.M|)
+          + (hres.r3L * |dtErrW m ex S k 0| + hres.r3R * |dtErrW m ex S k m.M|)
+      ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+            ((hres.r1L + hres.r1R) * BT)
+          + (hyp.alphaCaMax / (1 - pm.eps0)) *
+            ((hres.r2L + hres.r2R) * BC)
+          + (hres.r3L + hres.r3R) * BW := by
+    exact add_le_add (add_le_add
+      (mul_le_mul_of_nonneg_left hr1 hmuT)
+      (mul_le_mul_of_nonneg_left hr2 hmuC)) hr3
+  refine hbase.trans ?_
+  have hdx2 : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hscaled := mul_le_mul_of_nonneg_left hinside hdx2
+  calc m.dx / 2 * _
+      ≤ m.dx / 2 * _ := hscaled
+    _ = m.dx / 2 *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+                ((hres.r1L + hres.r1R) * BT)
+            + (hyp.alphaCaMax / (1 - pm.eps0)) *
+                ((hres.r2L + hres.r2R) * BC)
+            + (hres.r3L + hres.r3R) * BW) := by ring
+    _ = _ := by rfl
+
 end E2E
 end FVMNew
