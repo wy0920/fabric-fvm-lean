@@ -2864,6 +2864,98 @@ theorem abs_muC_time_step_le_bound (hyp : H1H2H3 m pm)
       ≤ muCTimeBound hyp ex S reg k j := by
   simpa [muCTimeBound] using abs_muC_time_step_le hyp ex S reg hk hj hbox0 hbox1
 
+/-- Boundary weight-difference energy bounded by the explicit temporal weight
+increments. -/
+theorem abs_HmacroBnd_diff_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L) :
+    |HmacroBndPrevCur m pm ex S (k + 1) - HmacroBndNext m pm ex S k|
+      ≤ muTTimeBound hyp ex S reg k 0 / (2 * pm.Rt0)
+            * (errT ex S (k + 1) 0) ^ 2
+        + muTTimeBound hyp ex S reg k m.M
+            / (2 * (pm.Rt1 + 1 / pm.ht))
+            * (errT ex S (k + 1) m.M) ^ 2
+        + muCTimeBound hyp ex S reg k 0 / (2 * pm.Rd0)
+            * (errCa ex S (k + 1) 0) ^ 2
+        + muCTimeBound hyp ex S reg k m.M
+            / (2 * (pm.Rd1 + 1 / pm.hc))
+            * (errCa ex S (k + 1) m.M) ^ 2 := by
+  rw [HmacroBndPrevCur_sub_HmacroBndNext]
+  let t0 := (muT m pm S (k + 1) 0 - muT m pm S k 0) / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2
+  let t1 := (muT m pm S (k + 1) m.M - muT m pm S k m.M)
+      / (2 * (pm.Rt1 + 1 / pm.ht))
+      * (errT ex S (k + 1) m.M) ^ 2
+  let t2 := (muC m pm S (k + 1) 0 - muC m pm S k 0) / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2
+  let t3 := (muC m pm S (k + 1) m.M - muC m pm S k m.M)
+      / (2 * (pm.Rd1 + 1 / pm.hc))
+      * (errCa ex S (k + 1) m.M) ^ 2
+  change |((t0 + t1) + t2) + t3| ≤ _
+  have htri : |((t0 + t1) + t2) + t3| ≤ |t0| + |t1| + |t2| + |t3| := by
+    calc |((t0 + t1) + t2) + t3|
+        ≤ |(t0 + t1) + t2| + |t3| := abs_add_le _ _
+      _ ≤ |t0 + t1| + |t2| + |t3| := by
+        have := abs_add_le (t0 + t1) t2
+        linarith
+      _ ≤ |t0| + |t1| + |t2| + |t3| := by
+        have := abs_add_le t0 t1
+        linarith
+  refine htri.trans ?_
+  have hden0 : 0 < 2 * pm.Rt0 := mul_pos (by norm_num) hyp.Rt0_pos
+  have hRtR : 0 < pm.Rt1 + 1 / pm.ht :=
+    add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos)
+  have hRdR : 0 < pm.Rd1 + 1 / pm.hc :=
+    add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos)
+  have hdenM : 0 < 2 * (pm.Rt1 + 1 / pm.ht) := mul_pos (by norm_num) hRtR
+  have hdenC0 : 0 < 2 * pm.Rd0 := mul_pos (by norm_num) hyp.Rd0_pos
+  have hdenCM : 0 < 2 * (pm.Rd1 + 1 / pm.hc) := mul_pos (by norm_num) hRdR
+  have hMem : m.M ≤ m.M := le_rfl
+  have hBM0 := abs_muT_time_step_le_bound hyp ex S reg hk (j := 0) (Nat.zero_le _) hbox0 hbox1
+    (hx0 0 (Nat.zero_le _)) (hxL 0 (Nat.zero_le _))
+  have hBMM := abs_muT_time_step_le_bound hyp ex S reg hk (j := m.M) (le_rfl) hbox0 hbox1
+    (hx0 m.M le_rfl) (hxL m.M le_rfl)
+  have hBC0 := abs_muC_time_step_le_bound hyp ex S reg hk (j := 0) (Nat.zero_le _) hbox0 hbox1
+  have hBCM := abs_muC_time_step_le_bound hyp ex S reg hk (j := m.M) le_rfl hbox0 hbox1
+  have hAbs0 : |t0| = |muT m pm S (k + 1) 0 - muT m pm S k 0|
+      / (2 * pm.Rt0) * (errT ex S (k + 1) 0) ^ 2 := by
+    dsimp only [t0]
+    rw [abs_mul, abs_div, abs_of_pos hden0,
+      abs_of_nonneg (sq_nonneg (errT ex S (k + 1) 0))]
+  have hAbs1 : |t1| = |muT m pm S (k + 1) m.M - muT m pm S k m.M|
+      / (2 * (pm.Rt1 + 1 / pm.ht)) * (errT ex S (k + 1) m.M) ^ 2 := by
+    dsimp only [t1]
+    rw [abs_mul, abs_div, abs_of_pos hdenM,
+      abs_of_nonneg (sq_nonneg (errT ex S (k + 1) m.M))]
+  have hAbs2 : |t2| = |muC m pm S (k + 1) 0 - muC m pm S k 0|
+      / (2 * pm.Rd0) * (errCa ex S (k + 1) 0) ^ 2 := by
+    dsimp only [t2]
+    rw [abs_mul, abs_div, abs_of_pos hdenC0,
+      abs_of_nonneg (sq_nonneg (errCa ex S (k + 1) 0))]
+  have hAbs3 : |t3| = |muC m pm S (k + 1) m.M - muC m pm S k m.M|
+      / (2 * (pm.Rd1 + 1 / pm.hc)) * (errCa ex S (k + 1) m.M) ^ 2 := by
+    dsimp only [t3]
+    rw [abs_mul, abs_div, abs_of_pos hdenCM,
+      abs_of_nonneg (sq_nonneg (errCa ex S (k + 1) m.M))]
+  rw [hAbs0, hAbs1, hAbs2, hAbs3]
+  have hs0 := div_le_div_of_nonneg_right hBM0 hden0.le
+  have hs1 := div_le_div_of_nonneg_right hBMM hdenM.le
+  have hs2 := div_le_div_of_nonneg_right hBC0 hdenC0.le
+  have hs3 := div_le_div_of_nonneg_right hBCM hdenCM.le
+  have hsq0 : 0 ≤ (errT ex S (k + 1) 0) ^ 2 := sq_nonneg _
+  have hsq1 : 0 ≤ (errT ex S (k + 1) m.M) ^ 2 := sq_nonneg _
+  have hsq2 : 0 ≤ (errCa ex S (k + 1) 0) ^ 2 := sq_nonneg _
+  have hsq3 : 0 ≤ (errCa ex S (k + 1) m.M) ^ 2 := sq_nonneg _
+  have hm0 := mul_le_mul_of_nonneg_right hs0 hsq0
+  have hm1 := mul_le_mul_of_nonneg_right hs1 hsq1
+  have hm2 := mul_le_mul_of_nonneg_right hs2 hsq2
+  have hm3 := mul_le_mul_of_nonneg_right hs3 hsq3
+  linarith
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
