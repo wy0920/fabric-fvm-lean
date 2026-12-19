@@ -281,6 +281,9 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
   ECat : ℝ
   EWt : ℝ
   ECft : ℝ
+  ETxt : ℝ
+  ECaxt : ℝ
+  EWxt : ℝ
   ET_nonneg : 0 ≤ ET
   ECa_nonneg : 0 ≤ ECa
   EW_nonneg : 0 ≤ EW
@@ -288,6 +291,9 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
   ECat_nonneg : 0 ≤ ECat
   EWt_nonneg : 0 ≤ EWt
   ECft_nonneg : 0 ≤ ECft
+  ETxt_nonneg : 0 ≤ ETxt
+  ECaxt_nonneg : 0 ≤ ECaxt
+  EWxt_nonneg : 0 ≤ EWxt
   T_slope : ∀ k ≤ m.N, ∀ j < m.M,
     |dxDiff m.dx (ex.Tex k) j| ≤ ET
   Ca_slope : ∀ k ≤ m.N, ∀ j < m.M,
@@ -302,6 +308,15 @@ structure ExactRegularity (m : MeshSpec) (pm : PhysModel)
     |ex.Wex (k + 1) j - ex.Wex k j| ≤ m.dt * EWt
   Cf_time : ∀ k < m.N, ∀ j ≤ m.M,
     |ex.CfMeanEx (k + 1) j - ex.CfMeanEx k j| ≤ m.dt * ECft
+  T_slope_time : ∀ k < m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Tex (k + 1)) j - dxDiff m.dx (ex.Tex k) j|
+      ≤ m.dt * ETxt
+  Ca_slope_time : ∀ k < m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Caex (k + 1)) j - dxDiff m.dx (ex.Caex k) j|
+      ≤ m.dt * ECaxt
+  W_slope_time : ∀ k < m.N, ∀ j < m.M,
+    |dxDiff m.dx (ex.Wex (k + 1)) j - dxDiff m.dx (ex.Wex k) j|
+      ≤ m.dt * EWxt
 
 theorem delta_mul_sqrt_le_delta (m : MeshSpec) {hyp : H1H2H3 m pm}
     (hdx1 : m.dx ≤ 1) :
