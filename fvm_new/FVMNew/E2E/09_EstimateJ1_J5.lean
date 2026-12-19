@@ -325,5 +325,98 @@ theorem abs_J3conv_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
           * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
   exact mul_le_mul_of_nonneg_left (hsum.trans (Finset.sum_le_sum hterm)) (le_of_lt m.dx_pos)
 
+/-- Termwise diffusive estimate for `J_3`. -/
+theorem abs_J3diff_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) :
+    |J3diff m pm ex S k|
+      ≤ m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+              * |dtErrCa m ex S k j|
+            + slopeEc m pm hyp ex reg * |dtErrW m ex S k j|) := by
+  have hkLe : k ≤ m.N := le_of_lt hk
+  have hAE := apriori_slope_bounds hyp tb ex S reg hrange hE0 hmain hcond hdx1 hkLe
+  have hCaNext : ∀ i < m.M, |dxDiff m.dx (errCa ex S (k + 1)) i| ≤ 1 :=
+    fun i hi => abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond hi
+  have hWNext : ∀ i < m.M, |dxDiff m.dx (errW ex S (k + 1)) i| ≤ 1 :=
+    fun i hi => abs_dxDiff_errW_le_one hyp tb ex S hE0 hmainNext hcond hi
+  have hterm : ∀ j ∈ Finset.Icc 1 (m.M - 1),
+      |divX m.dx (fun i => Dface pm S.W k i) j
+          * DeltaX m.dx (errCa ex S (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j
+        + divX m.dx (fun i => dwFace pm S.W k i) j
+          * DeltaX m.dx (errW ex S (k + 1)) j
+          * dtErrW m ex S k j|
+      ≤ slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+            * |dtErrCa m ex S k j|
+          + slopeEc m pm hyp ex reg * |dtErrW m ex S k j| := by
+    intro j hjIcc
+    have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hjIcc).1
+    have hjU : j ≤ m.M - 1 := (Finset.mem_Icc.mp hjIcc).2
+    have hjM : j < m.M := by omega
+    have hjle : j ≤ m.M := le_of_lt hjM
+    have hDivD := (hAE j hjM).2.2.2.2.2.2.2.1
+    have hDivW := (hAE j hjM).2.2.2.2.2.2.2.2
+    have hDXCa := abs_DeltaX_le_one hCaNext hj1 hjM
+    have hDXW := abs_DeltaX_le_one hWNext hj1 hjM
+    have hmuC := abs_muC_le (m := m) (pm := pm) hyp S k j
+      (hbox.T_low j hjle) (hbox.T_high j hjle) (hbox.Ca_low j hjle)
+      (hbox.Ca_high j hjle) (hbox.W_low j hjle) (hbox.W_high j hjle)
+    have hEsc : 0 ≤ slopeEc m pm hyp ex reg := by unfold slopeEc; positivity
+    have hsum0 := abs_add_le
+      (divX m.dx (fun i => Dface pm S.W k i) j
+          * DeltaX m.dx (errCa ex S (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j)
+      (divX m.dx (fun i => dwFace pm S.W k i) j
+          * DeltaX m.dx (errW ex S (k + 1)) j
+          * dtErrW m ex S k j)
+    have hpart1 : |divX m.dx (fun i => Dface pm S.W k i) j
+          * DeltaX m.dx (errCa ex S (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j|
+        ≤ slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+            * |dtErrCa m ex S k j| := by
+      rw [abs_mul, abs_mul, abs_mul]
+      have hprod1 := mul_le_mul hDivD hDXCa (abs_nonneg _)
+        (le_trans (abs_nonneg _) hDivD)
+      have hprod1' : |divX m.dx (fun i => Dface pm S.W k i) j|
+          * |DeltaX m.dx (errCa ex S (k + 1)) j| ≤ slopeEc m pm hyp ex reg := by
+        simpa using hprod1
+      have hprod2 := mul_le_mul hprod1' hmuC (abs_nonneg _) hEsc
+      have hprod2' : |divX m.dx (fun i => Dface pm S.W k i) j|
+            * |DeltaX m.dx (errCa ex S (k + 1)) j|
+            * |muC m pm S k j|
+          ≤ slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0)) := by
+        simpa using hprod2
+      exact mul_le_mul_of_nonneg_right hprod2' (abs_nonneg _)
+    have hpart2 : |divX m.dx (fun i => dwFace pm S.W k i) j
+          * DeltaX m.dx (errW ex S (k + 1)) j
+          * dtErrW m ex S k j|
+        ≤ slopeEc m pm hyp ex reg * |dtErrW m ex S k j| := by
+      rw [abs_mul, abs_mul]
+      have hprod := mul_le_mul hDivW hDXW (abs_nonneg _)
+        (le_trans (abs_nonneg _) hDivW)
+      have hprod' : |divX m.dx (fun i => dwFace pm S.W k i) j|
+          * |DeltaX m.dx (errW ex S (k + 1)) j| ≤ slopeEc m pm hyp ex reg := by
+        simpa using hprod
+      exact mul_le_mul_of_nonneg_right hprod' (abs_nonneg _)
+    exact hsum0.trans (add_le_add hpart1 hpart2)
+  unfold J3diff
+  rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+  have hsum := Finset.abs_sum_le_sum_abs
+    (s := Finset.Icc 1 (m.M - 1))
+    (f := fun j => divX m.dx (fun i => Dface pm S.W k i) j
+          * DeltaX m.dx (errCa ex S (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j
+        + divX m.dx (fun i => dwFace pm S.W k i) j
+          * DeltaX m.dx (errW ex S (k + 1)) j
+          * dtErrW m ex S k j)
+  exact mul_le_mul_of_nonneg_left (hsum.trans (Finset.sum_le_sum hterm))
+    (le_of_lt m.dx_pos)
+
 end E2E
 end FVMNew
