@@ -26,6 +26,7 @@
 > - `09k_CleanJ2VolAbsorb.lean`：给定标量系数速率的点态上界 `∀j, j2WeightCoeffRate k j ≤ R`，`volWeightGradRate_le_of_coeff_bound` 用 `HmacroNext` 三个权重的共同正下界 `j2VolCmin` 吸收 `volWeightGradRate` 的梯度平方；`J2_clean_step_volCoeffBound` 进一步给出只含 `HmacroNext k`、`HmacroNext(k+1)`、`Tdiss` 与 `Cb*dx` 的 `J2` 望远镜单步。**尚未完成**的是从显式 `j2WeightCoeffRate` 定义推出该标量界 `R`（含时间差与径向时间差项）。
 > - `09l_CleanJ2VolScalar.lean`：定义了显式标量主控量 `j2VolScalarMajorant`（含常数项、`dtErrT/dtErrCa/dtErrW` 相邻节点绝对值和以及加权径向绝对差 `j2VolRad`）；证明所有系数常数、各 `j2*Rate` 分量及主控量的非负性，并已证明核心逐项不等式 `j2WeightCoeffRate ≤ j2VolScalarMajorant`。`J2_clean_step_explicitScalar` 用显式有限和 `R := ∑_j j2VolScalarMajorant k j` 替代 `09k` 中的抽象假设 `R`。**尚待完成**的是把该主控量用 Young 吸收到 `Tdiss`/`HmacroNext`。
 > - `09m_CleanJ2VolYoung.lean`：为 Young 吸收准备有限和引理：`j2VolGradSum_le_Hmacro`（无权重梯度平方和由 `HmacroNext/j2VolCmin` 控制）、`grad_sq_sum_le_three`（每个相邻梯度平方和 `≤3`）、`dx_sum_sq_le_two_normL2Sq` 与 `dx_sum_normRadSq_le_two_normXRSq`（无权重梯形和由 `2*normL2Sq` / `2*normXRSq` 控制）。尚未把这些引理组合成对 `j2VolScalarMajorant` 的最终 Young 吸收界。
+> - `09n_CleanJ2VolYoungFinal.lean`：新增 `abs_mul_young_three`、`adjacent_sq_sum_le_two`、`adjacent_sum_le_two`，以及把标量主控量的时间差项和径向项分别吸收的求和引理 `time_majorant_young`、`rad_majorant_young`（后者用 `radAvgGrid_abs_le` 得到 `j2VolRad ≤ j2VolRadK * sqrt(normRadSq)`）。尚未把五个主控分量（常数、T/C/W 时间差、径向差）合并成 `volWeightGradRate ≤ η*Tdiss + C*HmacroNext` 的最终定理。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -67,6 +68,9 @@
 - `09m_CleanJ2VolYoung.lean`：`j2VolGradSum_le_Hmacro`、`grad_sq_sum_le_three`、
   `dx_sum_sq_le_two_normL2Sq`、`dx_sum_normRadSq_le_two_normXRSq`
   （最终主控量 Young 吸收所需的四个有限和估计）。
+- `09n_CleanJ2VolYoungFinal.lean`：`abs_mul_young_three`、`adjacent_sq_sum_le_two`、
+  `adjacent_sum_le_two`、`j2VolRad_le_sqrt_normRadSq`、`time_majorant_young`、`rad_majorant_young`
+  （时间差与径向分量的 Young 求和上界；尚待合计全部主控分量）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
