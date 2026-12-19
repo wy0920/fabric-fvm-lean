@@ -671,6 +671,18 @@ theorem J2main_weight_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
     exact havg_nn (fun i => dwN pm S.W k i) j (hw j hjM) (hw (j+1) hjn)
 
+/-- The `J_2` main energy estimate with the face-weight hypotheses discharged. -/
+theorem J2main_le_energy_of_expanded (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    J2main m pm ex S k
+      ≤ -(HmacroVolNext m pm ex S k - HmacroVolPrevCur m pm ex S k) / m.dt := by
+  have hw := J2main_weight_nonneg hyp ex S k hbox hx0 hxL ht0 htTe
+  exact J2main_le_energy m pm ex S k hw.1 hw.2.1 hw.2.2
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
