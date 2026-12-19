@@ -50,6 +50,7 @@
 >   **重要未决尺度**：这里的相关和是无 `dx` 权的，而 `Tdiss`/`E0` 是 `dx` 加权平方范数；若直接 Cauchy，只会得到 `sqrt(E0*Tdiss)/dx` 的负幂。因此尚未得到 `η*Tdiss+C*E0` 的干净闭合；需要利用 J4 的进一步离散结构/小量抵消，不能声称 J4conv 的审计问题已完全修复。
 > - `09ab_CleanSumInterface.lean`：`sum_abs_J4conv_le` 为未来的清洁 `J4conv` 单步界提供求和接口：若每层 `|J4conv^k| ≤ η*Tdiss^k + C*E0^k`，则有限和具有相同形式的 `η*∑Tdiss + C*∑E0`。**仍以未证的逐层界为假设**。
 > - `09ac_CleanJ4FullSum.lean`：`sum_J2_J3_J7_J4_full_clean_conditional` 在 `09y` 单系数账本上额外假设未证的逐层 `J4conv` 清洁界，把 `dt*∑|J4conv|` 并入总账，右端新增 `dt*C4*∑E0^k` 并把 `Tdiss` 子集和吸收进主系数。**这是条件接口，不能当作 `J4conv` 已证**。
+> - `09ad_DwC2Deriv.lean`：`exists_dw_derivWithin_lipschitz` 从 `hyp.Dw_smooth : ContDiffOn ℝ 2 pm.Dw s` 与紧凸区间出发，用 `ContDiffOn.fderivWithin` / `exists_lipschitzOnWith` 证明 `D_w'` 在该区间上全局 Lipschitz。这只是 `DwC2Local` 解析来源的第一块；均值积分分解与 `M1,M2,P2,DP` 构造仍未完成。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 

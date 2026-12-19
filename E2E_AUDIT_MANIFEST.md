@@ -52,7 +52,10 @@ be cited as a proof of that bound.
 ## Still open
 
 1. Analytic construction of `DwC2Local` from `Dw_smooth` (the local `C^2`
-   mean-value remainder fields `M1,M2,P2,DP`).
+   mean-value remainder fields `M1,M2,P2,DP`). Partial progress:
+   `09ad_DwC2Deriv.lean` proves `exists_dw_derivWithin_lipschitz` (the
+   derivative of `Dw` is Lipschitz on the compact expanded interval); the
+   mean-value decomposition and remainder bounds are still open.
 2. Analytic construction of `BoundarySBPData` from the semi-cell boundary
    residuals (including time-difference of the six boundary coefficient
    sequences).
