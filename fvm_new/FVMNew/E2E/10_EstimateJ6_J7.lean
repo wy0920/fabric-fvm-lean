@@ -2956,6 +2956,60 @@ theorem abs_HmacroBnd_diff_le_bound (hyp : H1H2H3 m pm)
   have hm3 := mul_le_mul_of_nonneg_right hs3 hsq3
   linarith
 
+/-- Time increment of the averaged temperature coefficient
+`avg(μ_T) * keFace`. -/
+theorem abs_avgMuT_keFace_diff_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |avg (fun i => muT m pm S (k + 1) i) j
+          * keFace m pm S.W S.Cfp (k + 1) j
+        - avg (fun i => muT m pm S k i) j
+          * keFace m pm S.W S.Cfp k j|
+      ≤
+        ((muTTimeBound hyp ex S reg k j
+              + muTTimeBound hyp ex S reg k (j + 1)) / 2) * hyp.KeMax
+        + (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+          * ((keTimeBound hyp ex S reg k j
+              + keTimeBound hyp ex S reg k (j + 1)) / 2) := by
+  have hprod := abs_mul_sub_mul_le
+    (avg (fun i => muT m pm S (k + 1) i) j)
+    (keFace m pm S.W S.Cfp (k + 1) j)
+    (avg (fun i => muT m pm S k i) j)
+    (keFace m pm S.W S.Cfp k j)
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hμ := abs_avg_muT_time_step_le hyp ex S reg hk hj hbox0 hbox1 hx0 hxL
+  have hμb : |avg (fun i => muT m pm S (k + 1) i) j
+        - avg (fun i => muT m pm S k i) j|
+      ≤ (muTTimeBound hyp ex S reg k j
+          + muTTimeBound hyp ex S reg k (j + 1)) / 2 := by
+    dsimp only [muTTimeBound]
+    convert hμ using 2 <;> ring
+  have hK1 := abs_keFace_le_KeMax hyp S (k + 1) hbox1 hj
+  have hK0 := abs_avg_muT_le_max hyp S k hbox0 hj hx0 hxL ht0 htTe
+  have hKdiff := abs_keFace_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  refine hprod.trans ?_
+  have hKnn : 0 ≤ hyp.KeMax := by
+    have hK0nn : 0 ≤ hyp.KeMax := le_trans (le_of_lt hyp.KeMin_pos) hyp.KeMin_le
+    exact hK0nn
+  have hnormDiff : 0 ≤ |avg (fun i => muT m pm S (k + 1) i) j
+      - avg (fun i => muT m pm S k i) j| := abs_nonneg _
+  have h1a := mul_le_mul_of_nonneg_left hK1 hnormDiff
+  have h1 := h1a.trans (mul_le_mul_of_nonneg_right hμb hKnn)
+  have hTboundNonneg : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+    · exact mul_nonneg (le_of_lt hyp.lamMin_pos) (by linarith [hyp.eps0_lt_one])
+  have h2 := mul_le_mul hK0 hKdiff
+    (abs_nonneg (keFace m pm S.W S.Cfp (k + 1) j
+      - keFace m pm S.W S.Cfp k j)) hTboundNonneg
+  exact add_le_add h1 h2
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
