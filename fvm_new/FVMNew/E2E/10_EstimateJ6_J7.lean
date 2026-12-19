@@ -3227,6 +3227,65 @@ theorem abs_HmacroVol_diff_le_weightCoeff (hyp : H1H2H3 m pm)
     dsimp only [weightCoeffTimeBound]
     linarith)
 
+/-- Named volume weight-difference bound. -/
+noncomputable def volWeightDiffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  (m.dx / 2) * ∑ j ∈ Finset.range m.M, weightCoeffTimeBound hyp ex S reg k j
+
+/-- Named boundary weight-difference bound. -/
+noncomputable def bndWeightDiffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  muTTimeBound hyp ex S reg k 0 / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2
+    + muTTimeBound hyp ex S reg k m.M
+      / (2 * (pm.Rt1 + 1 / pm.ht)) * (errT ex S (k + 1) m.M) ^ 2
+    + muCTimeBound hyp ex S reg k 0 / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2
+    + muCTimeBound hyp ex S reg k m.M
+      / (2 * (pm.Rd1 + 1 / pm.hc)) * (errCa ex S (k + 1) m.M) ^ 2
+
+noncomputable def macroWeightDiffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  volWeightDiffBound hyp ex S reg k + bndWeightDiffBound hyp ex S reg k
+
+/-- Full macro weight-difference energy is bounded by the sum of its volume
+and boundary named bounds. -/
+theorem HmacroPrevCur_sub_HmacroNext_le_bound (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hk : k < m.N)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    HmacroPrevCur m pm ex S (k + 1) - HmacroNext m pm ex S k
+      ≤ macroWeightDiffBound hyp ex S reg k := by
+  have hsplit : HmacroPrevCur m pm ex S (k + 1) - HmacroNext m pm ex S k
+      = (HmacroVolPrevCur m pm ex S (k + 1) - HmacroVolNext m pm ex S k)
+        + (HmacroBndPrevCur m pm ex S (k + 1) - HmacroBndNext m pm ex S k) := by
+    unfold HmacroPrevCur
+    rw [HmacroNext_eq_vol_add_bnd]
+    ring
+  rw [hsplit]
+  refine (add_le_add (le_abs_self _) (le_abs_self _)).trans ?_
+  have hv := abs_HmacroVol_diff_le_weightCoeff hyp tb ex S reg hE0 hmainNext hcond
+    hk hbox0 hbox1 hx0 hxL ht0 htTe
+  have hb := abs_HmacroBnd_diff_le_bound hyp ex S reg hk hbox0 hbox1 hx0 hxL
+  have hv' : |HmacroVolPrevCur m pm ex S (k + 1) - HmacroVolNext m pm ex S k|
+      ≤ volWeightDiffBound hyp ex S reg k := by
+    simpa [volWeightDiffBound] using hv
+  have hb' : |HmacroBndPrevCur m pm ex S (k + 1) - HmacroBndNext m pm ex S k|
+      ≤ bndWeightDiffBound hyp ex S reg k := by
+    simpa [bndWeightDiffBound] using hb
+  exact (add_le_add hv' hb').trans (le_of_eq (by
+    dsimp only [macroWeightDiffBound]))
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
