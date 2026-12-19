@@ -56,9 +56,10 @@ be cited as a proof of that bound.
    `ExactInRanges`, `0 ≤ E0`, `MainH1Bound ... k`, `AprioriStepCond`,
    `m.dx < 1` and `k+1 < m.N`, it defines `P2 i = dwMean` at the new pair,
    `DP i` as the difference of consecutive mean derivatives, and proves all
-   `DwC2Local` fields. The remaining step is to replace the `data` parameter
-   of the summed ledger by this constructor and to unwrap the strict
-   `dx < 1` hypothesis in the final mesh regime.
+   `DwC2Local` fields. `09ag_CleanJ4NoData.lean` uses this constructor to
+   remove the `data` parameter from
+   `sum_J2_J3_J7_J4diff_clean_single_of_smooth` (the only remaining local
+   hypothesis here is the strict `dx < 1` mesh regime).
 2. Analytic construction of `BoundarySBPData` from the semi-cell boundary
    residuals (including time-difference of the six boundary coefficient
    sequences).
