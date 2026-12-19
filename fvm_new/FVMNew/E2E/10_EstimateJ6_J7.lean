@@ -592,6 +592,13 @@ theorem abs_le_one_add_sq (x : ℝ) : |x| ≤ 1 + x ^ 2 := by
   have hx := abs_nonneg x
   nlinarith [sq_abs x]
 
+/-- Two-point average of absolute values is bounded by one plus both squares. -/
+theorem abs_avg_two_le (a b : ℝ) :
+    (|a| + |b|) / 2 ≤ 1 + a ^ 2 + b ^ 2 := by
+  have ha := abs_le_one_add_sq a
+  have hb := abs_le_one_add_sq b
+  nlinarith [sq_nonneg a, sq_nonneg b]
+
 /-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
 `L²` norm squared. -/
 theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
