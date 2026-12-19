@@ -500,5 +500,39 @@ theorem apriori_domain_Cf (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   have herr := abs_le.mp h
   constructor <;> linarith
 
+/-- Combined macro `apriori_Linf` of Lemma 2. -/
+theorem apriori_Linf_all (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    (∀ j ≤ m.M, |errT ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+      ∧ (∀ j ≤ m.M, |errCa ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+      ∧ (∀ j ≤ m.M, |errW ex S n j| ≤ deltaA m pm hyp * Real.sqrt m.dx) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro j hj
+    exact abs_errT_le_delta hyp tb ex S hE0 hmain hj hcond
+  · intro j hj
+    exact abs_errCa_le_delta hyp tb ex S hE0 hmain hj hcond
+  · intro j hj
+    exact abs_errW_le_delta hyp tb ex S hE0 hmain hj hcond
+
+/-- Combined macro `apriori_slope` of Lemma 2. -/
+theorem apriori_slope_all (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    (∀ j < m.M, |dxDiff m.dx (errT ex S n) j| ≤ 1)
+      ∧ (∀ j < m.M, |dxDiff m.dx (errCa ex S n) j| ≤ 1)
+      ∧ (∀ j < m.M, |dxDiff m.dx (errW ex S n) j| ≤ 1) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro j hj
+    exact abs_dxDiff_errT_le_one hyp tb ex S hE0 hmain hcond hj
+  · intro j hj
+    exact abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmain hcond hj
+  · intro j hj
+    exact abs_dxDiff_errW_le_one hyp tb ex S hE0 hmain hcond hj
+
 end E2E
 end FVMNew
