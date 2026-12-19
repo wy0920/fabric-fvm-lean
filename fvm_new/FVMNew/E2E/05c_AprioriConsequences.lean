@@ -551,5 +551,86 @@ theorem apriori_slope_all (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   · intro j hj
     exact abs_dxDiff_errW_le_one hyp tb ex S hE0 hmain hcond hj
 
+section CoefficientBounds
+
+variable (hyp : H1H2H3 m pm)
+
+theorem epsN_bounds_of_mem (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    hyp.epsMin ≤ epsN pm S.W k j ∧ hyp.epsMax ≥ epsN pm S.W k j := by
+  constructor
+  · exact hyp.eps_ge (S.W k j) hW1 hW2
+  · exact hyp.eps_le (S.W k j) hW1 hW2
+
+theorem one_sub_epsN_pos (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    0 < 1 - epsN pm S.W k j := by
+  have hb := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j hW1 hW2).2
+  have hle : epsN pm S.W k j ≤ pm.eps0 := hb.trans hyp.epsMax_le_eps0
+  linarith [hyp.eps0_lt_one]
+
+theorem one_sub_epsN_ge (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    1 - epsN pm S.W k j ≤ 1 - hyp.epsMin := by
+  have hb := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j hW1 hW2).1
+  linarith
+
+theorem alphaCa_bounds (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2 : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2 : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp) :
+    hyp.alphaCaMin ≤ pm.alphaCa (S.T k j) (S.Ca k j)
+      ∧ pm.alphaCa (S.T k j) (S.Ca k j) ≤ hyp.alphaCaMax := by
+  constructor
+  · exact hyp.alphaCa_ge (S.T k j) (S.Ca k j) hT1 hT2 hC1 hC2
+  · exact hyp.alphaCa_le (S.T k j) (S.Ca k j) hT1 hT2 hC1 hC2
+
+theorem alphaT_bounds (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2 : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2 : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp) :
+    hyp.alphaTMin ≤ pm.alphaT (S.T k j) (S.Ca k j)
+      ∧ pm.alphaT (S.T k j) (S.Ca k j) ≤ hyp.alphaTMax := by
+  constructor
+  · exact hyp.alphaT_ge (S.T k j) (S.Ca k j) hT1 hT2 hC1 hC2
+  · exact hyp.alphaT_le (S.T k j) (S.Ca k j) hT1 hT2 hC1 hC2
+
+theorem muC_pos (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2 : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2 : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp) :
+    0 < muC m pm S k j := by
+  have ha := (alphaCa_bounds (m := m) (pm := pm) hyp S k j hT1 hT2 hC1 hC2).1
+  have he := one_sub_epsN_pos (m := m) (pm := pm) hyp S k j hW1 hW2
+  unfold muC
+  exact div_pos (lt_of_lt_of_le hyp.alphaCaMin_pos ha) he
+
+theorem muT_pos (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2 : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2 : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1 : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2 : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hx : 0 ≤ (j : ℝ) * m.dx) (hxL : (j : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 < muT m pm S k j := by
+  have ha := (alphaT_bounds (m := m) (pm := pm) hyp S k j hT1 hT2 hC1 hC2).1
+  have he := one_sub_epsN_pos (m := m) (pm := pm) hyp S k j hW1 hW2
+  have hlam := hyp.lam_ge ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) hx hxL ht htTe
+  unfold muT
+  exact div_pos (lt_of_lt_of_le hyp.alphaTMin_pos ha)
+    (mul_pos (lt_of_lt_of_le hyp.lamMin_pos hlam) he)
+
+end CoefficientBounds
+
 end E2E
 end FVMNew
