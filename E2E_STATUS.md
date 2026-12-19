@@ -49,6 +49,7 @@
 >   `|J4conv| ≤ fT*K*∑_j E_j*avg|dtErrT_j| + fC*KB*∑_j E_j*avg|dtErrCa_j|`。
 >   **重要未决尺度**：这里的相关和是无 `dx` 权的，而 `Tdiss`/`E0` 是 `dx` 加权平方范数；若直接 Cauchy，只会得到 `sqrt(E0*Tdiss)/dx` 的负幂。因此尚未得到 `η*Tdiss+C*E0` 的干净闭合；需要利用 J4 的进一步离散结构/小量抵消，不能声称 J4conv 的审计问题已完全修复。
 > - `09ab_CleanSumInterface.lean`：`sum_abs_J4conv_le` 为未来的清洁 `J4conv` 单步界提供求和接口：若每层 `|J4conv^k| ≤ η*Tdiss^k + C*E0^k`，则有限和具有相同形式的 `η*∑Tdiss + C*∑E0`。**仍以未证的逐层界为假设**。
+> - `09ac_CleanJ4FullSum.lean`：`sum_J2_J3_J7_J4_full_clean_conditional` 在 `09y` 单系数账本上额外假设未证的逐层 `J4conv` 清洁界，把 `dt*∑|J4conv|` 并入总账，右端新增 `dt*C4*∑E0^k` 并把 `Tdiss` 子集和吸收进主系数。**这是条件接口，不能当作 `J4conv` 已证**。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -123,6 +124,8 @@
 - `09aa_CleanJ4convAbsorb.lean`：`avg_abs_sq_sum_le`、`j4convErrMajorant_sq_sum_le`、
   `dx_mul_j4convErrMajorant_sq_sum_le`、`abs_J4conv_le_err_correlation`
   （得到无显式网格负幂的未加权误差–时间差相关和界；如何吸收进 `dx` 加权的 `Tdiss`/`E0` 仍是未决尺度问题）。
+- `09ac_CleanJ4FullSum.lean`：`sum_J2_J3_J7_J4_full_clean_conditional`
+  （**条件于逐层 `J4conv` 清洁界**，把 `J4conv` 求和并入 `J2+J3+J7+J4diff` 总账）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
