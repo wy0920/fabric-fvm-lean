@@ -2231,5 +2231,15 @@ theorem Hnext_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
       (normDrXRSq_nonneg m _)
   linarith
 
+/-- The macro energy is dominated by the full weighted energy. -/
+theorem HmacroNext_le_Hnext (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    HmacroNext m pm ex S k ≤ Hnext m pm ex S k := by
+  rw [Hnext_eq_macro_add_radial]
+  have h : 0 ≤ (pm.df / m.Rf ^ 2) * normDrXRSq m (fun j => errEta ex S (k + 1) j) :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.df_pos) (sq_nonneg _))
+      (normDrXRSq_nonneg m _)
+  linarith
+
 end E2E
 end FVMNew
