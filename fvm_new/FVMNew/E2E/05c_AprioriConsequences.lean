@@ -811,6 +811,142 @@ theorem abs_dxDiff_dwN_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
     _ ≤ hyp.DwLip * (EW + 1) :=
       mul_le_mul_of_nonneg_left hslope hyp.DwLip_nonneg
 
+theorem abs_epsFace_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |epsFace pm S.W k j| ≤ hyp.epsMax := by
+  have h1 := abs_epsN_le (m := m) (pm := pm) hyp S k j hW1j hW2j
+  have h2 := abs_epsN_le (m := m) (pm := pm) hyp S k (j + 1) hW1n hW2n
+  have hge1 := hyp.eps_ge (S.W k j) hW1j hW2j
+  have hge2 := hyp.eps_ge (S.W k (j + 1)) hW1n hW2n
+  have hnn : 0 ≤ epsFace pm S.W k j := by
+    unfold epsFace avg
+    have h1' : 0 ≤ epsN pm S.W k j := le_trans (le_of_lt hyp.epsMin_pos) hge1
+    have h2' : 0 ≤ epsN pm S.W k (j + 1) := le_trans (le_of_lt hyp.epsMin_pos) hge2
+    positivity
+  unfold epsFace avg
+  dsimp only [epsFace, avg] at hnn
+  rw [abs_of_nonneg hnn]
+  have hx := le_of_lt hyp.epsMin_pos
+  have hh1 : epsN pm S.W k j ≤ hyp.epsMax := by
+    exact (abs_le.mp h1).2
+  have hh2 : epsN pm S.W k (j + 1) ≤ hyp.epsMax := by
+    exact (abs_le.mp h2).2
+  linarith
+
+theorem abs_Dface_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |Dface pm S.W k j| ≤ pm.Da / pm.tau * hyp.epsMax := by
+  have h1 := abs_Dnode_le (m := m) (pm := pm) hyp S k j hW1j hW2j
+  have h2 := abs_Dnode_le (m := m) (pm := pm) hyp S k (j + 1) hW1n hW2n
+  unfold Dface avg
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc |Dnode pm S.W k j + Dnode pm S.W k (j + 1)| / 2
+      ≤ (|Dnode pm S.W k j| + |Dnode pm S.W k (j + 1)|) / 2 :=
+        div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+    _ ≤ (pm.Da / pm.tau * hyp.epsMax + pm.Da / pm.tau * hyp.epsMax) / 2 :=
+        div_le_div_of_nonneg_right (add_le_add h1 h2) (by norm_num)
+    _ = pm.Da / pm.tau * hyp.epsMax := by ring
+
+theorem abs_dwFace_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |dwFace pm S.W k j| ≤ hyp.DwMax := by
+  have h1 := abs_dwN_le (m := m) (pm := pm) hyp S k j hW1j hW2j
+  have h2 := abs_dwN_le (m := m) (pm := pm) hyp S k (j + 1) hW1n hW2n
+  unfold dwFace avg
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc |dwN pm S.W k j + dwN pm S.W k (j + 1)| / 2
+      ≤ (|dwN pm S.W k j| + |dwN pm S.W k (j + 1)|) / 2 :=
+        div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+    _ ≤ (hyp.DwMax + hyp.DwMax) / 2 :=
+        div_le_div_of_nonneg_right (add_le_add h1 h2) (by norm_num)
+    _ = hyp.DwMax := by ring
+
+theorem abs_Bcoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hTs : |dxDiff m.dx (errT ex S k) j| ≤ 1)
+    (hCas : |dxDiff m.dx (errCa ex S k) j| ≤ 1)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |Bcoef m pm S.T S.Ca S.W k j|
+      ≤ hyp.epsMax * (pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1))) := by
+  have he := abs_epsFace_le (m := m) (pm := pm) hyp S k j hW1j hW2j hW1n hW2n
+  have hu := abs_uDisc_le hyp ex S reg hk hj hTs hCas hT1j hT2j hT1n hT2n
+    hC1j hC2j hC1n hC2n
+  unfold Bcoef
+  rw [show -epsFace pm S.W k j * uDisc m pm S.T S.Ca k j
+      = -(epsFace pm S.W k j * uDisc m pm S.T S.Ca k j) by ring,
+    abs_neg, abs_mul]
+  exact mul_le_mul he hu (abs_nonneg _) (le_trans (abs_nonneg _) he)
+
+theorem abs_Acoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hTs : |dxDiff m.dx (errT ex S k) j| ≤ 1)
+    (hCas : |dxDiff m.dx (errCa ex S k) j| ≤ 1)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |Acoef m pm S.T S.Ca S.W S.Cfp k j|
+      ≤ pm.Cva * (hyp.epsMax * (pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1)))) := by
+  have hB := abs_Bcoef_le (m := m) (pm := pm) hyp ex S reg hk hj hTs hCas
+    hT1j hT2j hT1n hT2n hC1j hC2j hC1n hC2n hW1j hW2j hW1n hW2n
+  have hCva : 0 ≤ pm.Cva := le_of_lt hyp.Cva_pos
+  unfold Acoef
+  rw [show -epsFace pm S.W k j * uDisc m pm S.T S.Ca k j * pm.Cva
+      = -(epsFace pm S.W k j * uDisc m pm S.T S.Ca k j) * pm.Cva by ring,
+    abs_mul, abs_neg]
+  have hfac : |epsFace pm S.W k j * uDisc m pm S.T S.Ca k j|
+      ≤ hyp.epsMax * (pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1))) := by
+    have he := abs_epsFace_le (m := m) (pm := pm) hyp S k j hW1j hW2j hW1n hW2n
+    have hu := abs_uDisc_le hyp ex S reg hk hj hTs hCas hT1j hT2j hT1n hT2n
+      hC1j hC2j hC1n hC2n
+    rw [abs_mul]
+    exact mul_le_mul he hu (abs_nonneg _) (le_trans (abs_nonneg _) he)
+  calc |epsFace pm S.W k j * uDisc m pm S.T S.Ca k j| * |pm.Cva|
+      ≤ (hyp.epsMax * (pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1)))) * pm.Cva :=
+        mul_le_mul hfac (by rw [abs_of_nonneg hCva]) (abs_nonneg _)
+          (le_trans (abs_nonneg _) hfac)
+    _ = pm.Cva * (hyp.epsMax * (pm.Kx_mu * pm.Rv *
+        ((hyp.Tmax + deltaA m pm hyp) * (reg.ECa + 1)
+          + (hyp.Camax + deltaA m pm hyp) * (reg.ET + 1)))) := by ring
+
 section CoefficientBounds
 
 variable (hyp : H1H2H3 m pm)
