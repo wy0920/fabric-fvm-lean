@@ -62,6 +62,14 @@ theorem young_abs_le {eps a b : ℝ} (he : 0 < eps) :
   rw [abs_le]
   constructor <;> nlinarith [hnonneg, hnonneg2]
 
+/-- Product bound for three factors. -/
+theorem abs_mul3_le {a b c A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
+    (ha : |a| ≤ A) (hb : |b| ≤ B) (hc : |c| ≤ C) :
+    |a * b * c| ≤ A * B * C := by
+  rw [abs_mul, abs_mul]
+  exact mul_le_mul (mul_le_mul ha hb (abs_nonneg _) hA) hc (abs_nonneg _)
+    (mul_nonneg hA hB)
+
 /-- Weighted `ℓ¹`-`ℓ²` Young bound for the macro time-difference arrays. -/
 theorem dx_sum_abs_le_young (m : MeshSpec) {v : Grid} {eps : ℝ} (he : 0 < eps) :
     m.dx * (∑ j ∈ Finset.range m.M, |v j|)
