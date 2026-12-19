@@ -1293,5 +1293,18 @@ theorem abs_dxDiff_muC_le (S : FourVarSolution m pm) (k j : ℕ)
 
 end CoefficientBounds
 
+/-- Algebraic comparison of two quotients with positive denominators. -/
+theorem abs_div_sub_div_le {a b c f : ℝ} (hc : 0 < c) (hf : 0 < f) :
+    |a / c - b / f| ≤ |a - b| / c + |b| * |f - c| / (c * f) := by
+  have hc0 : c ≠ 0 := ne_of_gt hc
+  have hf0 : f ≠ 0 := ne_of_gt hf
+  have hid : a / c - b / f = (a - b) / c + b * ((f - c) / (c * f)) := by
+    field_simp [hc0, hf0]
+    ring
+  rw [hid]
+  refine (abs_add_le _ _).trans_eq ?_
+  rw [abs_div, abs_of_pos hc, abs_mul, abs_div, abs_of_pos (mul_pos hc hf)]
+  ring_nf
+
 end E2E
 end FVMNew
