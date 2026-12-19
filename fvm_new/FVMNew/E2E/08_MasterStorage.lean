@@ -203,27 +203,27 @@ Lemma 2, without manually supplying an expanded-box predicate. -/
 theorem storageLhs_ge_of_apriori (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
-    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0)
-    (hmain : MainH1Bound m pm ex S E0 (0 : ℕ))
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} {k : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 k) (hk : k ≤ m.N)
     (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
     (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
     (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
-    (ht0 : 0 ≤ ((0 : ℕ) : ℝ) * m.dt) (htTe : ((0 : ℕ) : ℝ) * m.dt ≤ m.Te) :
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
     cmac hyp * (
-        normL2Sq m (dtErrT m ex S 0)
-        + normL2Sq m (dtErrCa m ex S 0)
-        + normL2Sq m (dtErrW m ex S 0))
-      ≤ storageLhs m pm ex S 0 := by
-  have hbox : LayerInExpanded m pm hyp S 0 :=
-    { T_low := fun j hj => (apriori_domain_T (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).1
-      T_high := fun j hj => (apriori_domain_T (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).2
-      Ca_low := fun j hj => (apriori_domain_Ca (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).1
-      Ca_high := fun j hj => (apriori_domain_Ca (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).2
-      W_low := fun j hj => (apriori_domain_W (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).1
-      W_high := fun j hj => (apriori_domain_W (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 (Nat.zero_le _)).2
-      Cf_low := fun j hj => (apriori_domain_Cf (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hquad (Nat.zero_le _)).1
-      Cf_high := fun j hj => (apriori_domain_Cf (n := 0) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hquad (Nat.zero_le _)).2 }
-  exact storageLhs_ge hyp ex S 0 hbox hx0 hxL ht0 htTe
+        normL2Sq m (dtErrT m ex S k)
+        + normL2Sq m (dtErrCa m ex S k)
+        + normL2Sq m (dtErrW m ex S k))
+      ≤ storageLhs m pm ex S k := by
+  have hbox : LayerInExpanded m pm hyp S k :=
+    { T_low := fun j hj => (apriori_domain_T (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).1
+      T_high := fun j hj => (apriori_domain_T (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).2
+      Ca_low := fun j hj => (apriori_domain_Ca (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).1
+      Ca_high := fun j hj => (apriori_domain_Ca (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).2
+      W_low := fun j hj => (apriori_domain_W (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).1
+      W_high := fun j hj => (apriori_domain_W (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hdx1 hk).2
+      Cf_low := fun j hj => (apriori_domain_Cf (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hquad hk).1
+      Cf_high := fun j hj => (apriori_domain_Cf (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hquad hk).2 }
+  exact storageLhs_ge hyp ex S k hbox hx0 hxL ht0 htTe
 
 end E2E
 end FVMNew
