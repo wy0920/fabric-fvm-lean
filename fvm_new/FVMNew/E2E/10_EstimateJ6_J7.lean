@@ -1579,6 +1579,36 @@ theorem abs_muCDen_time_step_le (hyp : H1H2H3 m pm)
   rw [hEq, abs_neg]
   exact abs_epsN_time_step_le hyp ex S reg hk hj hbox0 hbox1
 
+/-- Difference of two quotients with uniformly positive denominators. -/
+theorem abs_div_sub_div_le_den {a1 a0 d1 d0 m A : ℝ}
+    (hm : 0 < m) (hd1 : m ≤ d1) (hd0 : m ≤ d0)
+    (ha : |a1| ≤ A) (ha0 : |a0| ≤ A) (hA : 0 ≤ A) :
+    |a1 / d1 - a0 / d0|
+      ≤ |a1 - a0| / m + A * |d0 - d1| / (m * m) := by
+  have hd1pos : 0 < d1 := lt_of_lt_of_le hm hd1
+  have hd0pos : 0 < d0 := lt_of_lt_of_le hm hd0
+  have hEq : a1 / d1 - a0 / d0
+      = (a1 - a0) / d1 + a0 * (d0 - d1) / (d1 * d0) := by
+    field_simp [ne_of_gt hd1pos, ne_of_gt hd0pos]
+    ring
+  rw [hEq]
+  refine (abs_add_le _ _).trans ?_
+  have h1 : |(a1 - a0) / d1| ≤ |a1 - a0| / m := by
+    rw [abs_div, abs_of_pos hd1pos]
+    exact div_le_div_of_nonneg_left (abs_nonneg _) hm hd1
+  have h2 : |a0 * (d0 - d1) / (d1 * d0)| ≤ A * |d0 - d1| / (m * m) := by
+    rw [abs_div, abs_mul, abs_of_pos (mul_pos hd1pos hd0pos)]
+    have hden : m * m ≤ d1 * d0 := mul_le_mul hd1 hd0 (le_of_lt hm) (le_of_lt hd1pos)
+    have hnum : |a0| * |d0 - d1| ≤ A * |d0 - d1| :=
+      mul_le_mul_of_nonneg_right ha0 (abs_nonneg _)
+    calc |a0| * |d0 - d1| / (d1 * d0)
+        ≤ A * |d0 - d1| / (d1 * d0) :=
+          div_le_div_of_nonneg_right hnum (le_of_lt (mul_pos hd1pos hd0pos))
+      _ ≤ A * |d0 - d1| / (m * m) := by
+        exact div_le_div_of_nonneg_left (mul_nonneg hA (abs_nonneg _))
+          (mul_pos hm hm) hden
+  exact add_le_add h1 h2
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
