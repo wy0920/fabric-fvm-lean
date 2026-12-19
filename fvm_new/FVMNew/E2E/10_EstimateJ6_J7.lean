@@ -43,6 +43,24 @@ def DeltaKeFace (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
   keFace m pm S.W S.Cfp k j - keFaceEx m pm ex k j
 
+/-- Coefficient-error contribution `J_4^k` of the master tested inequality. -/
+def J4 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * (∑ j ∈ Finset.range m.M,
+      (DeltaAcoef m pm ex S k j
+          * dxDiff m.dx (ex.Tex (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+        + DeltaBcoef m pm ex S k j
+          * dxDiff m.dx (ex.Caex (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j))
+  - m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+      (divX m.dx (fun i => DeltaDface m pm ex S k i) j
+          * DeltaX m.dx (ex.Caex (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j
+        + divX m.dx (fun i => DeltaDwFace m pm ex S k i) j
+          * DeltaX m.dx (ex.Wex (k + 1)) j
+          * dtErrW m ex S k j))
+
 /-- Boundary-extended diffusion operator `L_x(a,v)` from the paper. -/
 def LxDiff (m : MeshSpec) (a v : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j = 0 then

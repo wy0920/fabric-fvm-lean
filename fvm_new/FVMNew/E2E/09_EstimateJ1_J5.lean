@@ -76,6 +76,23 @@ theorem mesh_dx_mul_M (m : MeshSpec) : (m.M : ℝ) * m.dx = m.L := by
   unfold MeshSpec.dx
   field_simp [ne_of_gt hMpos]
 
+/-- Exact-solution convection coefficients and their errors. -/
+def AcoefEx (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  Acoef m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+
+def BcoefEx (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  Bcoef m pm ex.Tex ex.Caex ex.Wex k j
+
+def DeltaAcoef (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  Acoef m pm S.T S.Ca S.W S.Cfp k j - AcoefEx m pm ex k j
+
+def DeltaBcoef (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  Bcoef m pm S.T S.Ca S.W k j - BcoefEx m pm ex k j
+
 /-- Pointwise discrete Sobolev bound in the form used for boundary terms. -/
 theorem abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m : MeshSpec) {v : Grid}
     {j : ℕ} (hj : j ≤ m.M) :
