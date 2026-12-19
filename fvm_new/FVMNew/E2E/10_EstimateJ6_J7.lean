@@ -5524,5 +5524,73 @@ theorem abs_uDisc_num_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
   refine mul_le_mul_of_nonneg_left hbound (abs_nonneg _)
 
 
+noncomputable def epsFaceDiffBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  hyp.epsLip * avg (fun i => |errW ex S k i|) j
+
+noncomputable def uDiscDiffBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  |pm.Kx_mu * pm.Rv| *
+    ((TBoundAbs hyp * (|errCa ex S k j| + |errCa ex S k (j + 1)|)
+      + CaBoundAbs hyp * (|errT ex S k j| + |errT ex S k (j + 1)|)) / m.dx)
+
+theorem abs_epsFace_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M) :
+    |epsFace pm ex.Wex k j| ≤ hyp.epsMax := by
+  have hdom : ∀ i, i ≤ m.M → hyp.Wmin - hyp.delta ≤ ex.Wex k i
+      ∧ ex.Wex k i ≤ hyp.Wmax + hyp.delta := by
+    intro i hi
+    have hiN := hrange.W_mem k hk i hi
+    constructor <;> linarith [hiN.1, hiN.2, le_of_lt hyp.delta_pos]
+  have hge := hyp.eps_ge (ex.Wex k j) (hdom j (le_of_lt hj)).1 (hdom j (le_of_lt hj)).2
+  have hle := hyp.eps_ge (ex.Wex k (j + 1)) (hdom (j+1) (Nat.succ_le_of_lt hj)).1
+    (hdom (j+1) (Nat.succ_le_of_lt hj)).2
+  unfold epsFace avg
+  have hnon0 : 0 ≤ epsN pm ex.Wex k j :=
+    le_trans (le_of_lt hyp.epsMin_pos) hge
+  have hnon1 : 0 ≤ epsN pm ex.Wex k (j + 1) :=
+    le_trans (le_of_lt hyp.epsMin_pos) hle
+  rw [abs_of_nonneg (div_nonneg (add_nonneg hnon0 hnon1) (by norm_num))]
+  have hle0 := hyp.eps_le (ex.Wex k j) (hdom j (le_of_lt hj)).1 (hdom j (le_of_lt hj)).2
+  have hle1 := hyp.eps_le (ex.Wex k (j + 1)) (hdom (j+1) (Nat.succ_le_of_lt hj)).1
+    (hdom (j+1) (Nat.succ_le_of_lt hj)).2
+  unfold epsN
+  nlinarith
+
+theorem abs_DeltaBcoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |DeltaBcoef m pm ex S k j|
+      ≤ epsFaceDiffBound hyp ex S k j * uDiscBoundAbs m pm hyp
+        + hyp.epsMax * uDiscDiffBound hyp ex S k j := by
+  have hnum := abs_uDisc_num_le hyp S k j hbox hj
+  have hdiff := abs_uDisc_sub_ex_le hyp ex S hrange hk hj hbox
+  have hep := abs_epsFace_sub_ex_le hyp ex S hrange hk hj hbox
+  have hE := abs_epsFace_ex_le hyp ex hrange hk hj
+  have hprod := abs_mul_sub_mul_le
+    (epsFace pm S.W k j) (uDisc m pm S.T S.Ca k j)
+    (epsFace pm ex.Wex k j) (uDisc m pm ex.Tex ex.Caex k j)
+  have heq : |DeltaBcoef m pm ex S k j|
+      = |epsFace pm S.W k j * uDisc m pm S.T S.Ca k j
+          - epsFace pm ex.Wex k j * uDisc m pm ex.Tex ex.Caex k j| := by
+    simp only [DeltaBcoef, BcoefEx, Bcoef]
+    ring_nf
+    rw [← abs_neg]
+    congr 1
+    ring
+  rw [heq]
+  refine hprod.trans ?_
+  have hMnn : 0 ≤ epsFaceDiffBound hyp ex S k j :=
+    le_trans (abs_nonneg _) hep
+  have h1 := (mul_le_mul_of_nonneg_right hep (abs_nonneg _)).trans
+    (mul_le_mul_of_nonneg_left hnum hMnn)
+  have hEmax : 0 ≤ hyp.epsMax :=
+    le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le
+  have h2 := mul_le_mul hE hdiff (abs_nonneg _) hEmax
+  simpa only [epsFaceDiffBound, uDiscDiffBound, TBoundAbs, CaBoundAbs] using
+    add_le_add h1 h2
+
+
 end E2E
 end FVMNew
