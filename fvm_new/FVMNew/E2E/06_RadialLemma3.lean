@@ -416,6 +416,85 @@ theorem cfAvg_exact_step (ex : ExactSolutionData m pm) (k j : ℕ) :
           rw [hidx]
           ring
 
+/-- `cfAvg` is linear in its radial argument. -/
+theorem cfAvg_sub (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (l j : ℕ) :
+    cfAvg m (fun k j i => ex.Cfex k j i - S.Cfp k j i) l j
+      = cfAvg m ex.Cfex l j - cfAvg m S.Cfp l j := by
+  unfold cfAvg
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+/-- Conservative radial-flux error representation `eq:q_eta_def`. -/
+theorem qEta_rep (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (ex : ExactSolutionData m pm) {k j : ℕ}
+    (hk : k < m.N) (hj : j ≤ m.M) :
+    qEta m pm ex S k j
+      = (2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i *
+            ((errEta ex S (k + 1) j i - errEta ex S k j i) / m.dt))
+        - (2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+  have hex := cfAvg_exact_step (m := m) (pm := pm) ex k j
+  have hnum := cfAvg_step (m := m) (pm := pm) S hs hk hj
+  have hlin1 := cfAvg_sub (m := m) (pm := pm) ex S (k + 1) j
+  have hlin0 := cfAvg_sub (m := m) (pm := pm) ex S k j
+  have hdt : m.dt ≠ 0 := ne_of_gt m.dt_pos
+  have hc := congrArg (fun x => x) hex
+  have hdifference :
+      (cfAvg m (fun k j i => ex.Cfex k j i - S.Cfp k j i) (k + 1) j
+        - cfAvg m (fun k j i => ex.Cfex k j i - S.Cfp k j i) k j)
+        = m.dt * qEta m pm ex S k j
+          + m.dt * ((2 / m.Rf ^ 2) *
+              ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+    rw [hlin1, hlin0]
+    unfold qEta
+    linear_combination hex - hnum
+  have hformula :
+      cfAvg m (fun k j i => ex.Cfex k j i - S.Cfp k j i) (k + 1) j
+        - cfAvg m (fun k j i => ex.Cfex k j i - S.Cfp k j i) k j
+        = m.dt * ((2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i *
+            ((errEta ex S (k + 1) j i - errEta ex S k j i) / m.dt))) := by
+    have hsum : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i *
+          (errEta ex S (k + 1) j i - errEta ex S k j i))
+        = m.dt * (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i *
+          ((errEta ex S (k + 1) j i - errEta ex S k j i) / m.dt)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      field_simp [hdt]
+    unfold cfAvg
+    change (2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * errEta ex S (k + 1) j i)
+      - (2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * errEta ex S k j i) =
+      m.dt * ((2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * ((errEta ex S (k + 1) j i - errEta ex S k j i) / m.dt)))
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    have hrearr : (∑ x ∈ Finset.range (m.Mr + 1),
+          (e2eRadW m x * errEta ex S (k + 1) j x - e2eRadW m x * errEta ex S k j x))
+        = ∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * (errEta ex S (k + 1) j i - errEta ex S k j i) := by
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hrearr]
+    rw [hsum]
+    ring
+  have hEq : m.dt * ((2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i *
+            ((errEta ex S (k + 1) j i - errEta ex S k j i) / m.dt)))
+      = m.dt * (qEta m pm ex S k j
+          + (2 / m.Rf ^ 2) *
+              ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i) := by
+    rw [← hformula, hdifference]
+    ring
+  have hA := mul_left_cancel₀ hdt hEq
+  rw [hA]
+  ring
+
 
 end E2E
 end FVMNew
