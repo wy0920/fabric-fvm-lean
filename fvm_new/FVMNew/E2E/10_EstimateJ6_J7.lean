@@ -1928,5 +1928,32 @@ theorem HmacroPrevCur_sub_HmacroNext (m : MeshSpec) (pm : PhysModel)
     ring
   linear_combination hv
 
+/-- `J2` at layer `n+1` with the macroscopic energy written in true
+time-difference form plus an explicit weight-difference remainder. -/
+theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {n : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (n + 1))
+    (hmainNext : MainH1Bound m pm ex S E0 (n + 2))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : n + 1 < m.N) (hbox : LayerInExpanded m pm hyp S (n + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ ((n + 1 : ℕ) : ℝ) * m.dt)
+    (htTe : ((n + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      J2 m pm ex S (n + 1)
+        ≤ -(HmacroNext m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+          + (HmacroPrevCur m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+          + ε * (normL2Sq m (dtErrT m ex S (n + 1))
+              + normL2Sq m (dtErrCa m ex S (n + 1)))
+          + C / ε := by
+  obtain ⟨C, hC, hle⟩ := J2_le_energy_plus_absorb hyp tb ex S reg hrange hE0
+    hmain hmainNext hcond hdx1 hk hbox hx0 hxL ht0 htTe hε
+  refine ⟨C, hC, hle.trans (le_of_eq ?_)⟩
+  ring
+
 end E2E
 end FVMNew
