@@ -1754,6 +1754,83 @@ theorem abs_muC_time_step_le (hyp : H1H2H3 m pm)
     (le_of_lt (mul_pos hmC hmC))
   exact add_le_add h1 h2
 
+/-- Time increment of one radial fiber concentration sample. -/
+theorem abs_Cfp_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M) {i : ℕ} (hi : i ≤ m.Mr) :
+    |S.Cfp (k + 1) j i - S.Cfp k j i|
+      ≤ m.dt * (reg.ECradt + |dtErrEta m ex S k j i|) := by
+  have hdt : dtErrEta m ex S k j i * m.dt
+      = errEta ex S (k + 1) j i - errEta ex S k j i := by
+    unfold dtErrEta
+    field_simp [ne_of_gt m.dt_pos]
+  have hrel : S.Cfp (k + 1) j i - S.Cfp k j i
+      = (ex.Cfex (k + 1) j i - ex.Cfex k j i)
+        - (errEta ex S (k + 1) j i - errEta ex S k j i) := by
+    unfold errEta
+    ring
+  rw [hrel, ← hdt]
+  calc |(ex.Cfex (k + 1) j i - ex.Cfex k j i)
+        - dtErrEta m ex S k j i * m.dt|
+      ≤ |ex.Cfex (k + 1) j i - ex.Cfex k j i|
+        + |dtErrEta m ex S k j i * m.dt| := abs_sub _ _
+    _ ≤ m.dt * reg.ECradt + |dtErrEta m ex S k j i| * m.dt := by
+      have ht := reg.Cf_rad_time k hk j hj i hi
+      have h2 : |dtErrEta m ex S k j i * m.dt|
+          = |dtErrEta m ex S k j i| * m.dt := by
+        rw [abs_mul, abs_of_pos m.dt_pos]
+      rw [h2]
+      exact add_le_add ht (le_refl _)
+    _ = m.dt * (reg.ECradt + |dtErrEta m ex S k j i|) := by ring
+
+/-- Time increment of the numerical radial surface average `cfAvg`. -/
+theorem abs_cfAvg_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M) :
+    |cfAvg m S.Cfp (k + 1) j - cfAvg m S.Cfp k j|
+      ≤ (2 / m.Rf ^ 2) * m.dt *
+          ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i
+            * (reg.ECradt + |dtErrEta m ex S k j i|) := by
+  have hfac : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  have hEq : cfAvg m S.Cfp (k + 1) j - cfAvg m S.Cfp k j
+      = (2 / m.Rf ^ 2) *
+          ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i
+            * (S.Cfp (k + 1) j i - S.Cfp k j i) := by
+    unfold cfAvg
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  rw [hEq, abs_mul, abs_of_nonneg hfac]
+  have hsumabs := Finset.abs_sum_le_sum_abs (s := Finset.range (m.Mr + 1))
+    (f := fun i => e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i))
+  have hbound : |∑ i ∈ Finset.range (m.Mr + 1),
+      e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i)|
+      ≤ m.dt * ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i
+          * (reg.ECradt + |dtErrEta m ex S k j i|) := by
+    refine hsumabs.trans ?_
+    have hterm : ∀ i ∈ Finset.range (m.Mr + 1),
+        |e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i)|
+          ≤ e2eRadW m i * (m.dt * (reg.ECradt + |dtErrEta m ex S k j i|)) := by
+      intro i hi
+      have hiM : i ≤ m.Mr := by have := Finset.mem_range.mp hi; omega
+      have hw := e2eRadW_nonneg m hiM
+      rw [abs_mul, abs_of_nonneg hw]
+      exact mul_le_mul_of_nonneg_left (abs_Cfp_time_step_le m ex S reg hk hj hiM) hw
+    have hs := Finset.sum_le_sum hterm
+    refine hs.trans (le_of_eq ?_)
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  calc (2 / m.Rf ^ 2) * |∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i)|
+      ≤ (2 / m.Rf ^ 2) * (m.dt * ∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * (reg.ECradt + |dtErrEta m ex S k j i|)) :=
+        mul_le_mul_of_nonneg_left hbound hfac
+    _ = _ := by ring
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
