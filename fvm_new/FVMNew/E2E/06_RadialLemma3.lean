@@ -151,5 +151,131 @@ theorem radialEnergy_e2e (m : MeshSpec) (df : ℝ) (u : Grid) :
     m.hMr (ne_of_gt m.dr_pos) u
   simpa [e2eRadW, e2eRadWAt, normDrRadSq, e2eRadGradSqAt] using h
 
+theorem radialWeightedStep_of_rows {Mr : ℕ} {Rf df dr dt : ℝ}
+    (hMr : 2 ≤ Mr) (hdr : dr ≠ 0) (u v : Grid)
+    (h0 : (v 0 - u 0) / dt = radOp0 df dr v)
+    (hi : ∀ i, 1 ≤ i → i ≤ Mr - 1 →
+      (v i - u i) / dt = radLap df dr v i) :
+    (∑ i ∈ Finset.range (Mr + 1),
+        e2eRadWAt Mr Rf dr i * ((v i - u i) / dt))
+      = df * (((Mr : ℝ) - 1 / 2) * dr) * ((v Mr - v (Mr - 1)) / dr)
+        + e2eRadWAt Mr Rf dr Mr * ((v Mr - u Mr) / dt) := by
+  let D : ℕ → ℝ := fun i => (v i - u i) / dt
+  let A : ℕ → ℝ := fun i => ((i : ℝ) + 1 / 2) * radDiff dr v i
+  have hMr1 : 1 ≤ Mr := by omega
+  have hsplit := sum_range_split (fun i => e2eRadWAt Mr Rf dr i * D i) hMr1
+  have h0' : e2eRadWAt Mr Rf dr 0 * D 0 = df * dr * A 0 := by
+    dsimp only [D, A]
+    rw [h0]
+    unfold e2eRadWAt radOp0 radDiff
+    simp only [Nat.cast_zero, zero_add, ↓reduceIte]
+    field_simp [hdr]
+    ring
+  have hdiv : ∀ i, 1 ≤ i → radDiv dr v i = A i - A (i - 1) := by
+    intro i hi1
+    dsimp only [A]
+    unfold radDiv
+    rw [Nat.cast_sub hi1]
+    field_simp [hdr]
+    ring
+  have hmid : ∀ i, 1 ≤ i → i ≤ Mr - 1 →
+      e2eRadWAt Mr Rf dr i * D i = df * dr * (A i - A (i - 1)) := by
+    intro i hi1 hiM
+    have hi0 : i ≠ 0 := by omega
+    have hiMr : i ≠ Mr := by omega
+    have hiR : (i : ℝ) ≠ 0 := by exact_mod_cast hi0
+    have hW : e2eRadWAt Mr Rf dr i = (i : ℝ) * dr ^ 2 := by
+      unfold e2eRadWAt
+      simp [hi0, hiMr]
+    have hLap : radLap df dr v i = (df / ((i : ℝ) * dr)) * radDiv dr v i := by
+      unfold radLap
+      simp [hi0]
+    dsimp only [D]
+    rw [hi i hi1 hiM, hW, hLap, hdiv i hi1]
+    field_simp [hiR, hdr]
+  have htel : (∑ i ∈ Finset.Icc 1 (Mr - 1), (A i - A (i - 1)))
+      = A (Mr - 1) - A 0 := by
+    have hgen : ∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (A i - A (i - 1)))
+        = A n - A 0 := by
+      intro n hn
+      induction n, hn using Nat.le_induction with
+      | base => simp
+      | succ n hn ih =>
+          rw [Finset.sum_Icc_succ_top (by omega), ih]
+          simp only [Nat.add_sub_cancel]
+          ring
+    exact hgen (Mr - 1) (by omega)
+  rw [hsplit, h0']
+  have hsumIcc :
+      (∑ i ∈ Finset.Icc 1 (Mr - 1), e2eRadWAt Mr Rf dr i * D i)
+        = df * dr * (A (Mr - 1) - A 0) := by
+    calc (∑ i ∈ Finset.Icc 1 (Mr - 1), e2eRadWAt Mr Rf dr i * D i)
+        = ∑ i ∈ Finset.Icc 1 (Mr - 1), df * dr * (A i - A (i - 1)) :=
+          Finset.sum_congr rfl (fun i hi => by
+            exact hmid i (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2)
+      _ = df * dr * (∑ i ∈ Finset.Icc 1 (Mr - 1), (A i - A (i - 1))) := by
+          rw [Finset.mul_sum]
+      _ = df * dr * (A (Mr - 1) - A 0) := by rw [htel]
+  rw [hsumIcc]
+  have hAm : A (Mr - 1) = ((Mr : ℝ) - 1 / 2) * radDiff dr v (Mr - 1) := by
+    dsimp only [A]
+    rw [Nat.cast_sub hMr1]
+    ring_nf
+  rw [hAm]
+  dsimp only [D]
+  unfold radDiff
+  rw [Nat.sub_add_cancel hMr1]
+  field_simp [hdr]
+  ring
+
+/-- Discrete radial mass conservation for the E2E four-variable scheme. -/
+theorem cfAvg_step (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    cfAvg m S.Cfp (k + 1) j - cfAvg m S.Cfp k j
+      = m.dt * qHat m pm S.Cfp k j := by
+  let Ssum : ℝ := ∑ i ∈ Finset.range (m.Mr + 1),
+    e2eRadW m i * ((S.Cfp (k + 1) j i - S.Cfp k j i) / m.dt)
+  have hsum := radialWeightedStep_of_rows (Rf := m.Rf) (df := pm.df)
+    (dt := m.dt) m.hMr (ne_of_gt m.dr_pos) (S.Cfp k j) (S.Cfp (k + 1) j)
+    (by simpa [radOp0, dtDiff] using hs.radial_center k j hk hj)
+    (fun i hi1 hiM => by
+      have h := hs.radial_interior k j i hk hj hi1 hiM
+      simpa [radLap, dtDiff] using h)
+  have hsum' : Ssum = pm.df * (((m.Mr : ℝ) - 1 / 2) * m.dr) *
+        ((S.Cfp (k + 1) j m.Mr - S.Cfp (k + 1) j (m.Mr - 1)) / m.dr)
+      + e2eRadW m m.Mr *
+        ((S.Cfp (k + 1) j m.Mr - S.Cfp k j m.Mr) / m.dt) := by
+    simpa [Ssum, e2eRadW, e2eRadWAt] using hsum
+  have hsub : (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * S.Cfp (k + 1) j i)
+      - (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * S.Cfp k j i)
+      = ∑ i ∈ Finset.range (m.Mr + 1),
+          e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i) := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  have hdtSum : (∑ i ∈ Finset.range (m.Mr + 1),
+        e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i)) = m.dt * Ssum := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun i _ => by
+      field_simp [ne_of_gt m.dt_pos])
+  calc cfAvg m S.Cfp (k + 1) j - cfAvg m S.Cfp k j
+      = (2 / m.Rf ^ 2) *
+          ((∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * S.Cfp (k + 1) j i)
+            - (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * S.Cfp k j i)) := by
+          unfold cfAvg
+          ring
+    _ = (2 / m.Rf ^ 2) *
+          (∑ i ∈ Finset.range (m.Mr + 1),
+            e2eRadW m i * (S.Cfp (k + 1) j i - S.Cfp k j i)) := by rw [hsub]
+    _ = (2 / m.Rf ^ 2) * (m.dt * Ssum) := by rw [hdtSum]
+    _ = m.dt * ((2 / m.Rf ^ 2) * Ssum) := by ring
+    _ = m.dt * qHat m pm S.Cfp k j := by
+          rw [show Ssum = _ from hsum']
+          unfold qHat radDiff
+          have hidx : (m.Mr - 1) + 1 = m.Mr := by
+            have := m.hMr
+            omega
+          rw [hidx]
+
+
 end E2E
 end FVMNew
