@@ -175,5 +175,77 @@ theorem adj_sq_sum_eq (M : ℕ) (hM : 1 ≤ M) (dx : ℝ) (v : Grid) :
       rw [hsplit, hrec]
       nlinarith [ih]
 
+theorem l2sq_nonneg {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
+    0 ≤ FVMNew.l2sq M dx v := by
+  unfold FVMNew.l2sq FVMNew.wMac
+  apply Finset.sum_nonneg
+  intro j _
+  split_ifs <;> nlinarith [sq_nonneg (v j)]
+
+theorem slopeSq_nonneg {M : ℕ} {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
+    0 ≤ FVMNew.slopeSq M dx v := by
+  unfold FVMNew.slopeSq
+  apply Finset.sum_nonneg
+  intro i _
+  positivity
+
+/-- Sharp edge-variation bound used in the discrete Sobolev interpolation. -/
+theorem edgeAbsSum_le (M : ℕ) (hM : 1 ≤ M) {dx : ℝ} (hdx : 0 < dx) (v : Grid) :
+    edgeAbsSum M v
+      ≤ Real.sqrt (4 * FVMNew.l2sq M dx v * FVMNew.slopeSq M dx v) := by
+  have hsqrtpos : 0 < Real.sqrt dx := Real.sqrt_pos.mpr hdx
+  have hsqrtne : Real.sqrt dx ≠ 0 := ne_of_gt hsqrtpos
+  have hsq : (Real.sqrt dx) ^ 2 = dx := Real.sq_sqrt (le_of_lt hdx)
+  let f : ℕ → ℝ := fun i => Real.sqrt dx * |v (i + 1) + v i|
+  let g : ℕ → ℝ := fun i => |v (i + 1) - v i| / Real.sqrt dx
+  have hfg : (∑ i ∈ Finset.range M, f i * g i) = edgeAbsSum M v := by
+    unfold edgeAbsSum
+    apply Finset.sum_congr rfl
+    intro i _
+    dsimp only [f, g]
+    field_simp [hsqrtne]
+    rw [← abs_mul]
+    congr 1
+    ring
+  have hf2 : (∑ i ∈ Finset.range M, f i ^ 2)
+      = dx * ∑ i ∈ Finset.range M, (v (i + 1) + v i) ^ 2 := by
+    dsimp only [f]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [mul_pow, sq_abs, hsq]
+  have hf2le : (∑ i ∈ Finset.range M, f i ^ 2)
+      ≤ 4 * FVMNew.l2sq M dx v := by
+    rw [hf2]
+    have hpoint : ∀ i ∈ Finset.range M,
+        dx * (v (i + 1) + v i) ^ 2 ≤ 2 * dx * (v i ^ 2 + v (i + 1) ^ 2) := by
+      intro i _
+      nlinarith [sq_nonneg (v (i + 1) - v i), sq_nonneg (v (i + 1) + v i)]
+    calc dx * (∑ i ∈ Finset.range M, (v (i + 1) + v i) ^ 2)
+        = ∑ i ∈ Finset.range M, dx * (v (i + 1) + v i) ^ 2 := by rw [Finset.mul_sum]
+      _ ≤ ∑ i ∈ Finset.range M, 2 * dx * (v i ^ 2 + v (i + 1) ^ 2) :=
+        Finset.sum_le_sum hpoint
+      _ = 2 * dx * (∑ i ∈ Finset.range M, (v i ^ 2 + v (i + 1) ^ 2)) := by
+        rw [Finset.mul_sum]
+      _ = 4 * FVMNew.l2sq M dx v := by rw [adj_sq_sum_eq M hM dx v]
+  have hg2 : (∑ i ∈ Finset.range M, g i ^ 2) = FVMNew.slopeSq M dx v := by
+    unfold FVMNew.slopeSq
+    dsimp only [g]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [div_pow, sq_abs, hsq]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (s := Finset.range M) (f := f) (g := g)
+  rw [hfg] at hcs
+  have hSsq : (edgeAbsSum M v) ^ 2
+      ≤ 4 * FVMNew.l2sq M dx v * FVMNew.slopeSq M dx v := by
+    rw [← hg2]
+    exact hcs.trans (mul_le_mul_of_nonneg_right hf2le
+      (Finset.sum_nonneg (fun i _ => sq_nonneg (g i))))
+  have hSnonneg := edgeAbsSum_nonneg M v
+  calc edgeAbsSum M v
+      = Real.sqrt ((edgeAbsSum M v) ^ 2) := (Real.sqrt_sq hSnonneg).symm
+    _ ≤ Real.sqrt (4 * FVMNew.l2sq M dx v * FVMNew.slopeSq M dx v) :=
+      Real.sqrt_le_sqrt hSsq
+
 end E2E
 end FVMNew
