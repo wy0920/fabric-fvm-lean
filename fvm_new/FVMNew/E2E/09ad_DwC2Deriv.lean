@@ -57,5 +57,24 @@ theorem dwDerivLip_lipschitz (hyp : H1H2H3 m pm) :
         ≤ dwDerivLip (m := m) (pm := pm) hyp * |x - y| :=
   (Classical.choose_spec (exists_dw_derivWithin_lipschitz (m := m) (pm := pm) hyp)).2
 
+/-- At an interior point of the expanded interval, `derivWithin` agrees with
+the ordinary derivative. -/
+theorem dw_deriv_eq_derivWithin (hyp : H1H2H3 m pm) {x : ℝ}
+    (hx : x ∈ Set.Ioo (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta)) :
+    deriv pm.Dw x
+      = derivWithin pm.Dw (Set.Icc (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta)) x := by
+  symm
+  exact derivWithin_of_mem_nhds (Icc_mem_nhds hx.1 hx.2)
+
+/-- Ordinary derivative Lipschitz form on the open expanded interval. -/
+theorem dw_deriv_lipschitz_on_Ioo (hyp : H1H2H3 m pm) {x y : ℝ}
+    (hx : x ∈ Set.Ioo (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta))
+    (hy : y ∈ Set.Ioo (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta)) :
+    |deriv pm.Dw x - deriv pm.Dw y|
+      ≤ dwDerivLip (m := m) (pm := pm) hyp * |x - y| := by
+  rw [dw_deriv_eq_derivWithin hyp hx, dw_deriv_eq_derivWithin hyp hy]
+  exact dwDerivLip_lipschitz hyp x (Set.Ioo_subset_Icc_self hx)
+    y (Set.Ioo_subset_Icc_self hy)
+
 end E2E
 end FVMNew
