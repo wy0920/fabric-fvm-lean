@@ -341,6 +341,25 @@ theorem abs_J2corr_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   refine hsum.trans (le_of_eq ?_)
   ring
 
+/-- Numerical water-content edge slope is bounded by exact regularity plus
+the a-priori error-slope bound. -/
+theorem abs_dxDiff_numW_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hk : k ≤ m.N) (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (S.W k) j| ≤ reg.EW + 1 := by
+  have hex := reg.W_slope k hk j hj
+  have he := abs_dxDiff_errW_le_one hyp tb ex S hE0 hmain hcond hj
+  have hrel : dxDiff m.dx (S.W k) j
+      = dxDiff m.dx (ex.Wex k) j - dxDiff m.dx (errW ex S k) j := by
+    unfold dxDiff errW
+    ring
+  rw [hrel]
+  calc |dxDiff m.dx (ex.Wex k) j - dxDiff m.dx (errW ex S k) j|
+      ≤ |dxDiff m.dx (ex.Wex k) j| + |dxDiff m.dx (errW ex S k) j| := abs_sub _ _
+    _ ≤ reg.EW + 1 := add_le_add hex he
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
