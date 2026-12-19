@@ -453,6 +453,158 @@ theorem HmacroNext_eq_vol_add_robin (m : MeshSpec) (pm : PhysModel)
           * (errCa ex S (k + 1) m.M) ^ 2 := by
   rfl
 
+theorem dxDiff_dtErrT (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    dxDiff m.dx (dtErrT m ex S k) j
+      = (dxDiff m.dx (errT ex S (k + 1)) j - dxDiff m.dx (errT ex S k) j) / m.dt := by
+  unfold dxDiff dtErrT errT
+  field_simp [ne_of_gt m.dt_pos]
+  ring
+
+theorem dxDiff_dtErrCa (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    dxDiff m.dx (dtErrCa m ex S k) j
+      = (dxDiff m.dx (errCa ex S (k + 1)) j - dxDiff m.dx (errCa ex S k) j) / m.dt := by
+  unfold dxDiff dtErrCa errCa
+  field_simp [ne_of_gt m.dt_pos]
+  ring
+
+theorem dxDiff_dtErrW (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    dxDiff m.dx (dtErrW m ex S k) j
+      = (dxDiff m.dx (errW ex S (k + 1)) j - dxDiff m.dx (errW ex S k) j) / m.dt := by
+  unfold dxDiff dtErrW errW
+  field_simp [ne_of_gt m.dt_pos]
+  ring
+
+/-- Main gradient part of `J2` is bounded by the negative time difference of
+the weighted macro gradient energy. -/
+theorem J2main_le_energy (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+    (hT : ∀ j < m.M, 0 ≤ avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j)
+    (hC : ∀ j < m.M, 0 ≤ avg (fun i => muC m pm S k i) j * Dface pm S.W k j)
+    (hW : ∀ j < m.M, 0 ≤ dwFace pm S.W k j) :
+    J2main m pm ex S k
+      ≤ -(HmacroVolNext m pm ex S k - HmacroVolPrevCur m pm ex S k) / m.dt := by
+  let aT : ℕ → ℝ := fun j => dxDiff m.dx (errT ex S (k + 1)) j
+  let bT : ℕ → ℝ := fun j => dxDiff m.dx (errT ex S k) j
+  let aC : ℕ → ℝ := fun j => dxDiff m.dx (errCa ex S (k + 1)) j
+  let bC : ℕ → ℝ := fun j => dxDiff m.dx (errCa ex S k) j
+  let aW : ℕ → ℝ := fun j => dxDiff m.dx (errW ex S (k + 1)) j
+  let bW : ℕ → ℝ := fun j => dxDiff m.dx (errW ex S k) j
+  let wT : ℕ → ℝ := fun j => avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+  let wC : ℕ → ℝ := fun j => avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+  let wW : ℕ → ℝ := fun j => dwFace pm S.W k j
+  have hdt : 0 ≤ m.dt := le_of_lt m.dt_pos
+  have hsumT : (∑ j ∈ Finset.range m.M, (wT j / (2 * m.dt)) * (aT j ^ 2 - bT j ^ 2))
+      ≤ ∑ j ∈ Finset.range m.M,
+          keFace m pm S.W S.Cfp k j * aT j
+            * (avg (fun i => muT m pm S k i) j
+              * dxDiff m.dx (dtErrT m ex S k) j) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjM : j < m.M := Finset.mem_range.mp hj
+    have hpt := gradient_energy_dt_lower (w := wT j) (a := aT j) (b := bT j)
+      (dt := m.dt) (hT j hjM) hdt
+    rw [dxDiff_dtErrT]
+    have hp := hpt
+    dsimp only [wT, aT, bT] at hp ⊢
+    ring_nf at hp ⊢
+    exact hp
+  have hsumC : (∑ j ∈ Finset.range m.M, (wC j / (2 * m.dt)) * (aC j ^ 2 - bC j ^ 2))
+      ≤ ∑ j ∈ Finset.range m.M,
+          Dface pm S.W k j * aC j
+            * (avg (fun i => muC m pm S k i) j
+              * dxDiff m.dx (dtErrCa m ex S k) j) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjM : j < m.M := Finset.mem_range.mp hj
+    have hpt := gradient_energy_dt_lower (w := wC j) (a := aC j) (b := bC j)
+      (dt := m.dt) (hC j hjM) hdt
+    rw [dxDiff_dtErrCa]
+    have hp := hpt
+    dsimp only [wC, aC, bC] at hp ⊢
+    ring_nf at hp ⊢
+    exact hp
+  have hsumW : (∑ j ∈ Finset.range m.M, (wW j / (2 * m.dt)) * (aW j ^ 2 - bW j ^ 2))
+      ≤ ∑ j ∈ Finset.range m.M,
+          dwFace pm S.W k j * aW j * dxDiff m.dx (dtErrW m ex S k) j := by
+    apply Finset.sum_le_sum
+    intro j hj
+    have hjM : j < m.M := Finset.mem_range.mp hj
+    have hpt := gradient_energy_dt_lower (w := wW j) (a := aW j) (b := bW j)
+      (dt := m.dt) (hW j hjM) hdt
+    rw [dxDiff_dtErrW]
+    have hp := hpt
+    dsimp only [wW, aW, bW] at hp ⊢
+    ring_nf at hp ⊢
+    exact hp
+  have hmulT := mul_le_mul_of_nonneg_left hsumT (le_of_lt m.dx_pos)
+  have hmulC := mul_le_mul_of_nonneg_left hsumC (le_of_lt m.dx_pos)
+  have hmulW := mul_le_mul_of_nonneg_left hsumW (le_of_lt m.dx_pos)
+  have hcomb : m.dx * (∑ j ∈ Finset.range m.M,
+        (wT j / (2 * m.dt)) * (aT j ^ 2 - bT j ^ 2))
+      + m.dx * (∑ j ∈ Finset.range m.M,
+        (wC j / (2 * m.dt)) * (aC j ^ 2 - bC j ^ 2))
+      + m.dx * (∑ j ∈ Finset.range m.M,
+        (wW j / (2 * m.dt)) * (aW j ^ 2 - bW j ^ 2))
+      ≤ m.dx * (∑ j ∈ Finset.range m.M,
+          keFace m pm S.W S.Cfp k j * aT j
+            * (avg (fun i => muT m pm S k i) j * dxDiff m.dx (dtErrT m ex S k) j))
+        + m.dx * (∑ j ∈ Finset.range m.M,
+          Dface pm S.W k j * aC j
+            * (avg (fun i => muC m pm S k i) j * dxDiff m.dx (dtErrCa m ex S k) j))
+        + m.dx * (∑ j ∈ Finset.range m.M,
+          dwFace pm S.W k j * aW j * dxDiff m.dx (dtErrW m ex S k) j) :=
+    add_le_add (add_le_add hmulT hmulC) hmulW
+  let eDiff : ℕ → ℝ := fun j =>
+    wT j * (aT j ^ 2 - bT j ^ 2)
+      + wC j * (aC j ^ 2 - bC j ^ 2)
+      + wW j * (aW j ^ 2 - bW j ^ 2)
+  have hdiff : HmacroVolNext m pm ex S k - HmacroVolPrevCur m pm ex S k
+      = (m.dx / 2) * (∑ j ∈ Finset.range m.M, eDiff j) := by
+    unfold HmacroVolNext HmacroVolPrevCur
+    dsimp only [eDiff, wT, wC, wW, aT, bT, aC, bC, aW, bW]
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  have hleft : m.dx * (∑ j ∈ Finset.range m.M,
+        (wT j / (2 * m.dt)) * (aT j ^ 2 - bT j ^ 2))
+      + m.dx * (∑ j ∈ Finset.range m.M,
+        (wC j / (2 * m.dt)) * (aC j ^ 2 - bC j ^ 2))
+      + m.dx * (∑ j ∈ Finset.range m.M,
+        (wW j / (2 * m.dt)) * (aW j ^ 2 - bW j ^ 2))
+      = (HmacroVolNext m pm ex S k - HmacroVolPrevCur m pm ex S k) / m.dt := by
+    rw [hdiff, Finset.mul_sum]
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    field_simp [ne_of_gt m.dt_pos]
+    rw [mul_add, mul_add]
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    dsimp only [eDiff]
+    field_simp [ne_of_gt m.dt_pos]
+  have hJeq : J2main m pm ex S k
+      = -(m.dx * (∑ j ∈ Finset.range m.M,
+            keFace m pm S.W S.Cfp k j * aT j
+              * (avg (fun i => muT m pm S k i) j * dxDiff m.dx (dtErrT m ex S k) j))
+          + m.dx * (∑ j ∈ Finset.range m.M,
+            Dface pm S.W k j * aC j
+              * (avg (fun i => muC m pm S k i) j * dxDiff m.dx (dtErrCa m ex S k) j))
+          + m.dx * (∑ j ∈ Finset.range m.M,
+            dwFace pm S.W k j * aW j * dxDiff m.dx (dtErrW m ex S k) j)) := by
+    unfold J2main
+    dsimp only [aT, aC, aW]
+    ring
+  have hneg := neg_le_neg hcomb
+  rw [hJeq]
+  rw [hleft] at hneg
+  rw [← neg_div] at hneg
+  exact hneg
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
