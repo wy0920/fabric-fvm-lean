@@ -37,6 +37,8 @@
 > - `09s_CleanJ3Sum.lean`：`sum_J3_clean_eps` 用统一 Young 参数 `ε` 对清洁 `J3` 估计作时间求和；`sum_J2_J3_clean` 再把 `sum_J2_clean_steps_exists`（取 `η/4`）与 `J3`（取 `ε=η/(4(slopeEc+1))`）合并，证明存在 `C≥0` 使
 >   `∑_{k<r}(J2^(k+1)+J3^(k+1)) ≤ -(HmacroNext r-HmacroNext 0)/dt + η*(∑Tdiss^k+∑Tdiss^(k+1)) + C*dx + C*(∑HmacroNext^k+∑HmacroNext^(k+1))`。该 `J2+J3` 联合界无未来层、无 `dx` 负幂、无网格步长倒数的残留项。
 > - `09t_CleanJ4SmallD0.lean`：`DwC2Local.withSmallD0` 用 `apriori_Linf_all` 重建同一 `DwC2Local` 的 `d0 := deltaA*sqrt(dx)`（保留原 `M1,M2,P2,DP` 分析字段）；`abs_J4diff_le_clean_energy_smallD0` 因此给出不含自由 `d0` 的清洁 `J4diff` Young 吸收界。局部 `C²` 数据 `M1,M2,P2,DP` 的存在性仍为显式未证解析桥。
+> - `09u_CleanJ7Small.lean`：`boundaryErrSq_le_small` 用 `apriori_Linf_all` 证明每层 `boundaryErrSq t ≤ 6*(deltaA*sqrt(dx))²`；`sum_J7_sbp_le_small` 在 `BoundarySBPData` 下进一步把 `sum_J7_sbp_le` 中的边界误差平方全部替换成显式 `O(alpha*dx)`：
+>   `dt*∑_{k≤r} J7^k ≤ alpha*6*(deltaA*sqrt(dx))²*(1+r*dt) + 6*(c*rho)²*(1+Te)/(4*alpha)`。`BoundarySBPData` 的残差解析桥仍未完成，但最终右端已无边界误差变量。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -93,6 +95,8 @@
   （清洁 `J3` 时间求和，以及 `J2+J3` 的统一 `Tdiss`/`HmacroNext` 时间求和联合账本）。
 - `09t_CleanJ4SmallD0.lean`：`DwC2Local.withSmallD0` 与 `abs_J4diff_le_clean_energy_smallD0`
   （以 `deltaA*sqrt(dx)` 代入 `d0`，消除 `J4diff` 界中的自由 `d0`；`DwC2Local` 解析构造仍待完成）。
+- `09u_CleanJ7Small.lean`：`boundaryErrSq_le_small` 与 `sum_J7_sbp_le_small`
+  （把清洁 J7 界的边界误差平方替换为显式 `O(alpha*dx)`；`BoundarySBPData` 解析桥仍待完成）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
