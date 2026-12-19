@@ -52,7 +52,8 @@
 > - `09ac_CleanJ4FullSum.lean`：`sum_J2_J3_J7_J4_full_clean_conditional` 在 `09y` 单系数账本上额外假设未证的逐层 `J4conv` 清洁界，把 `dt*∑|J4conv|` 并入总账，右端新增 `dt*C4*∑E0^k` 并把 `Tdiss` 子集和吸收进主系数。**这是条件接口，不能当作 `J4conv` 已证**。
 > - `09ad_DwC2Deriv.lean`：`exists_dw_derivWithin_lipschitz` 从 `hyp.Dw_smooth : ContDiffOn ℝ 2 pm.Dw s` 与紧凸区间出发，用 `ContDiffOn.fderivWithin` / `exists_lipschitzOnWith` 证明 `D_w'` 在该区间上全局 Lipschitz。另用 `Classical.choose` 定义统一常数 `dwDerivLip` 并给出 `dwDerivLip_nonneg`、`dwDerivLip_lipschitz`。在扩展区间内部，`dw_deriv_eq_derivWithin` 把 `derivWithin` 换成普通 `deriv`，`dw_deriv_lipschitz_on_Ioo` 给出开区间上的普通导数 Lipschitz 界。这只是 `DwC2Local` 解析来源的第一块；均值积分分解与 `M1,M2,P2,DP` 构造仍未完成。
 > - `09ae_DwMeanSlope.lean`：定义单元平均导数 `dwMean pm a b = ∫_{0}^{1} Dw'(b+t(a-b)) dt`，用仿射变量替换与 `integral_deriv_of_contDiffOn_uIcc` 证明 `dwMean_mul_sub`：
->   `(a-b)*dwMean pm a b = pm.Dw a - pm.Dw b`（`a,b` 在扩展区间内）。这是 `DwC2Local` 均值守恒分解的起点；尚未证明 `dwMean` 的 Lipschitz 估计和 `P2,DP` 字段。
+>   `(a-b)*dwMean pm a b = pm.Dw a - pm.Dw b`（`a,b` 在扩展区间内）。另证 `convex_combo_mem_Ioo` 与 `dwMean_lipschitz_Ioo`：
+>   `|dwMean a b - dwMean c d| ≤ dwDerivLip * (|a-c|+|b-d|)`（四个端点均在扩展开区间内），证明用区间积分的差、连续性复合和 `dw_deriv_lipschitz_on_Ioo`。这是 `DwC2Local` 均值分解的原料；尚未把 `P2,DP` 字段构造出来。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 

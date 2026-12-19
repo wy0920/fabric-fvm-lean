@@ -56,8 +56,9 @@ be cited as a proof of that bound.
    `09ad_DwC2Deriv.lean` proves `exists_dw_derivWithin_lipschitz` (the
    derivative of `Dw` is Lipschitz on the compact expanded interval); the
    mean-value representation `dwMean_mul_sub` is proved in
-   `09ae_DwMeanSlope.lean`. The Lipschitz estimate for `dwMean`, construction
-   of `P2,DP`, and the remainder bounds are still open.
+   `09ae_DwMeanSlope.lean`, together with the endpoint Lipschitz estimate
+   `dwMean_lipschitz_Ioo` (on the open expanded interval). Construction of
+   `P2,DP` and the remainder bounds are still open.
 2. Analytic construction of `BoundarySBPData` from the semi-cell boundary
    residuals (including time-difference of the six boundary coefficient
    sequences).
