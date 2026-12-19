@@ -6483,5 +6483,36 @@ theorem abs_J4_le_young_named (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   simpa [J4YoungConst] using abs_J4_le_young hyp ex S reg hrange hk hbox hx0 hxL ht0 htTe heps
 
 
+theorem MainH1Bound_abs_errW_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) {j : ℕ} (hj : j ≤ m.M) :
+    |errW ex S n j| ≤ Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0) := by
+  have hp := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m (v := errW ex S n) hj
+  have h1 := normL2Sq_le_normH1Sq m (errW ex S n)
+  have h2 := MainH1Bound_errW ex S h
+  have hroot := Real.sqrt_le_sqrt (h1.trans h2)
+  exact hp.trans (mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _))
+
+theorem MainH1Bound_abs_errT_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) {j : ℕ} (hj : j ≤ m.M) :
+    |errT ex S n j| ≤ Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0) := by
+  have hp := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m (v := errT ex S n) hj
+  have h1 := normL2Sq_le_normH1Sq m (errT ex S n)
+  have h2 := MainH1Bound_errT ex S h
+  have hroot := Real.sqrt_le_sqrt (h1.trans h2)
+  exact hp.trans (mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _))
+
+theorem MainH1Bound_abs_errCa_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) {j : ℕ} (hj : j ≤ m.M) :
+    |errCa ex S n j| ≤ Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0) := by
+  have hp := abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m (v := errCa ex S n) hj
+  have h1 := normL2Sq_le_normH1Sq m (errCa ex S n)
+  have h2 := MainH1Bound_errCa ex S h
+  have hroot := Real.sqrt_le_sqrt (h1.trans h2)
+  exact hp.trans (mul_le_mul_of_nonneg_left hroot (Real.sqrt_nonneg _))
+
+
 end E2E
 end FVMNew
