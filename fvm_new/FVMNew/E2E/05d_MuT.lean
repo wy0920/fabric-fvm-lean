@@ -206,5 +206,97 @@ theorem abs_muT_sub_le (S : FourVarSolution m pm) (k j : ℕ)
   dsimp only [cmin, D0] at hbound
   exact hbound
 
+/-- Difference-quotient bound for the temperature chemical-potential weight. -/
+theorem abs_dxDiff_muT_le (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp)
+    (hx0 : 0 ≤ (j : ℝ) * m.dx) (hx1 : (((j + 1 : ℕ) : ℝ) * m.dx) ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    (hST : |dxDiff m.dx (S.T k) j| ≤ ET + 1)
+    (hSCa : |dxDiff m.dx (S.Ca k) j| ≤ ECa + 1)
+    (hSW : |dxDiff m.dx (S.W k) j| ≤ EW + 1) :
+    |dxDiff m.dx (fun i => muT m pm S k i) j|
+      ≤ hyp.Cg3 * ((ET + 1) + (ECa + 1)) / (hyp.lamMin * (1 - pm.eps0))
+        + hyp.alphaTMax * (hyp.lamLip + hyp.lamMax * hyp.epsLip * (EW + 1))
+          / (hyp.lamMin * (1 - pm.eps0)) ^ 2 := by
+  have hdx : 0 < m.dx := m.dx_pos
+  have hsub := abs_muT_sub_le (m := m) (pm := pm) hyp S k j
+    hT1j hT2j hC1j hC2j hW1j hW2j hT1n hT2n hC1n hC2n hW1n hW2n
+    hx0 hx1 ht0 htTe
+  have hdiffT : |S.T k j - S.T k (j + 1)| = m.dx * |dxDiff m.dx (S.T k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  have hdiffCa : |S.Ca k j - S.Ca k (j + 1)|
+      = m.dx * |dxDiff m.dx (S.Ca k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  have hdiffW : |S.W k j - S.W k (j + 1)|
+      = m.dx * |dxDiff m.dx (S.W k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  rw [hdiffT, hdiffCa, hdiffW] at hsub
+  let D0 : ℝ := 1 - pm.eps0
+  let cmin : ℝ := hyp.lamMin * D0
+  have hD0 : 0 < D0 := sub_pos.mpr hyp.eps0_lt_one
+  have hcminpos : 0 < cmin := mul_pos hyp.lamMin_pos hD0
+  have hsumdiff : m.dx * |dxDiff m.dx (S.T k) j|
+      + m.dx * |dxDiff m.dx (S.Ca k) j|
+      ≤ m.dx * ((ET + 1) + (ECa + 1)) := by
+    calc m.dx * |dxDiff m.dx (S.T k) j| + m.dx * |dxDiff m.dx (S.Ca k) j|
+        = m.dx * (|dxDiff m.dx (S.T k) j| + |dxDiff m.dx (S.Ca k) j|) := by ring
+      _ ≤ m.dx * ((ET + 1) + (ECa + 1)) :=
+        mul_le_mul_of_nonneg_left (add_le_add hST hSCa) (le_of_lt hdx)
+  have hpartT : hyp.Cg3 * (m.dx * |dxDiff m.dx (S.T k) j|
+        + m.dx * |dxDiff m.dx (S.Ca k) j|) / cmin
+      ≤ hyp.Cg3 * (m.dx * ((ET + 1) + (ECa + 1))) / cmin := by
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hsumdiff hyp.Cg3_nonneg) (le_of_lt hcminpos)
+  have hpartW : hyp.alphaTMax * (hyp.lamLip * m.dx
+        + hyp.lamMax * hyp.epsLip * (m.dx * |dxDiff m.dx (S.W k) j|)) / cmin ^ 2
+      ≤ hyp.alphaTMax * (hyp.lamLip * m.dx
+        + hyp.lamMax * hyp.epsLip * (m.dx * (EW + 1))) / cmin ^ 2 := by
+    apply div_le_div_of_nonneg_right _ (sq_nonneg cmin)
+    apply mul_le_mul_of_nonneg_left _ (le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le)
+    have hlamMaxnn : 0 ≤ hyp.lamMax :=
+      le_trans (le_of_lt hyp.lamMin_pos) hyp.lamMin_le
+    have hcoef : 0 ≤ hyp.lamMax * hyp.epsLip := mul_nonneg hlamMaxnn hyp.epsLip_nonneg
+    have hcoefBound := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hSW (le_of_lt hdx)) hcoef
+    linarith
+  have hbound := hsub.trans (add_le_add hpartT hpartW)
+  have hdived := div_le_div_of_nonneg_right hbound (le_of_lt hdx)
+  have hleft : |muT m pm S k j - muT m pm S k (j + 1)| / m.dx
+      = |dxDiff m.dx (fun i => muT m pm S k i) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+  rw [hleft] at hdived
+  have hright : (hyp.Cg3 * (m.dx * ((ET + 1) + (ECa + 1))) / cmin
+        + hyp.alphaTMax * (hyp.lamLip * m.dx
+          + hyp.lamMax * hyp.epsLip * (m.dx * (EW + 1))) / cmin ^ 2) / m.dx
+      = hyp.Cg3 * ((ET + 1) + (ECa + 1)) / cmin
+        + hyp.alphaTMax * (hyp.lamLip + hyp.lamMax * hyp.epsLip * (EW + 1))
+          / cmin ^ 2 := by
+    field_simp [ne_of_gt hdx, ne_of_gt hcminpos]
+  rw [hright] at hdived
+  dsimp only [cmin, D0] at hdived
+  exact hdived
+
 end E2E
 end FVMNew
