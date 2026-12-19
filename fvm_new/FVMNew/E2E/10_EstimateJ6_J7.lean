@@ -1146,6 +1146,96 @@ theorem abs_J2weight_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   dsimp only [Tsum, Csum]
   ring
 
+/-- Young-absorbed estimate for the weight-variation part `J2weight`. -/
+theorem abs_J2weight_le_absorb (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    {ε : ℝ} (hε : 0 < ε) :
+    |J2weight m pm ex S k|
+      ≤ ε * (normL2Sq m (dtErrT m ex S k)
+          + normL2Sq m (dtErrCa m ex S k))
+        + (slopeEc m pm hyp ex reg *
+              (hyp.KeMax + pm.Da / pm.tau * hyp.epsMax)
+              * ((m.L + m.dx) * Real.sqrt (2 / m.dx))) ^ 2 / ε := by
+  let D := pm.Da / pm.tau * hyp.epsMax
+  let c := (m.L + m.dx) * Real.sqrt (2 / m.dx)
+  let E := slopeEc m pm hyp ex reg
+  let δ := ε / (2 * E * (hyp.KeMax + D))
+  have hDmax : 0 ≤ D := by
+    dsimp only [D]
+    exact mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+  have hKpos : 0 < hyp.KeMax := lt_of_lt_of_le hyp.KeMin_pos hyp.KeMin_le
+  have hEpos : 0 < E := by dsimp only [E]; unfold slopeEc; positivity
+  have hKD : 0 < hyp.KeMax + D := by linarith
+  have hδ : 0 < δ := by
+    dsimp only [δ]
+    exact div_pos hε (mul_pos (mul_pos (by norm_num) hEpos) hKD)
+  let NT := normL2Sq m (dtErrT m ex S k)
+  let NC := normL2Sq m (dtErrCa m ex S k)
+  have hT := dx_sum_abs_succ_le_young m (v := dtErrT m ex S k) hδ
+  have hC := dx_sum_abs_succ_le_young m (v := dtErrCa m ex S k) hδ
+  have hKc : ((m.L + m.dx) * Real.sqrt (2 / m.dx)) ^ 2 / (4 * δ)
+      = E * (hyp.KeMax + D) * c ^ 2 / (2 * ε) := by
+    dsimp only [δ, c, E]
+    field_simp [ne_of_gt hε, ne_of_gt hEpos, ne_of_gt hKD]
+    ring
+  have hT' : m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+      ≤ δ * NT + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε) := by
+    have htmp := hT
+    rw [hKc] at htmp
+    simpa [NT, c] using htmp
+  have hC' : m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
+      ≤ δ * NC + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε) := by
+    have htmp := hC
+    rw [hKc] at htmp
+    simpa [NC, c] using htmp
+  have hAT : 0 ≤ 2 * E * hyp.KeMax := by positivity
+  have hAC : 0 ≤ 2 * E * D := by positivity
+  have hTmul := mul_le_mul_of_nonneg_left hT' hAT
+  have hCmul := mul_le_mul_of_nonneg_left hC' hAC
+  have hlarge : m.dx * E *
+        (hyp.KeMax * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+          + D * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+      ≤ (2 * E * hyp.KeMax) * (δ * NT + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε))
+        + (2 * E * D) * (δ * NC + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε)) := by
+    have hsum := add_le_add hTmul hCmul
+    have hEq : (2 * E * hyp.KeMax) *
+          (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|))
+        + (2 * E * D) *
+          (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+        = m.dx * E *
+          (hyp.KeMax * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + D * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)) := by ring
+    rwa [hEq] at hsum
+  have hcalc : (2 * E * hyp.KeMax) * (δ * NT + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε))
+        + (2 * E * D) * (δ * NC + E * (hyp.KeMax + D) * c ^ 2 / (2 * ε))
+      ≤ ε * (NT + NC) + (E * (hyp.KeMax + D) * c) ^ 2 / ε := by
+    dsimp only [δ]
+    field_simp [ne_of_gt hε, ne_of_gt hEpos, ne_of_gt hKD]
+    ring_nf
+    have hNT : 0 ≤ NT := normL2Sq_nonneg m _
+    have hNC : 0 ≤ NC := normL2Sq_nonneg m _
+    nlinarith [mul_nonneg hε.le hNT, mul_nonneg hε.le hNC,
+      mul_nonneg hEpos.le hNT, mul_nonneg hEpos.le hNC,
+      mul_nonneg hDmax hNT, mul_nonneg hKpos.le hNC,
+      mul_nonneg hDmax hε.le, mul_nonneg hKpos.le hε.le]
+  have hbase := abs_J2weight_le_sum hyp tb ex S reg hrange hE0 hmain hmainNext
+    hcond hdx1 hk hbox
+  have hbase' : |J2weight m pm ex S k|
+      ≤ m.dx * E *
+        (hyp.KeMax * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+          + D * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)) := by
+    simpa [D, E, mul_assoc]
+      using abs_J2weight_le_sum hyp tb ex S reg hrange hE0 hmain hmainNext hcond hdx1 hk hbox
+  refine hbase'.trans (hlarge.trans (hcalc.trans ?_))
+  rfl
+
 theorem J2vol_eq_weight_add_main (m : MeshSpec) (pm : PhysModel)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
     J2vol m pm ex S k = J2weight m pm ex S k + J2main m pm ex S k := by
