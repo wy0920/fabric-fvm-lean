@@ -321,6 +321,40 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
     Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
       |pm.alphaT T1 Ca1 - pm.alphaT T2 Ca2|
         ≤ Cg3 * (|T1 - T2| + |Ca1 - Ca2|)
+  /-- Lipschitz bounds for `Γ_ce` and its first partial derivatives (H3). -/
+  GamLip : ℝ
+  dTGamLip : ℝ
+  HGamLip : ℝ
+  GamLip_nonneg : 0 ≤ GamLip
+  dTGamLip_nonneg : 0 ≤ dTGamLip
+  HGamLip_nonneg : 0 ≤ HGamLip
+  Gam_lip : ∀ T1 Ca1 W1 T2 Ca2 W2,
+    Tmin - delta ≤ T1 → T1 ≤ Tmax + delta →
+    Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Wmin - delta ≤ W1 → W1 ≤ Wmax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta →
+    Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
+      |pm.GamCE T1 Ca1 W1 - pm.GamCE T2 Ca2 W2|
+        ≤ GamLip * (|T1 - T2| + |Ca1 - Ca2| + |W1 - W2|)
+  dTGam_lip : ∀ T1 Ca1 W1 T2 Ca2 W2,
+    Tmin - delta ≤ T1 → T1 ≤ Tmax + delta →
+    Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Wmin - delta ≤ W1 → W1 ≤ Wmax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta →
+    Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
+      |pm.dTGamCE T1 Ca1 W1 - pm.dTGamCE T2 Ca2 W2|
+        ≤ dTGamLip * (|T1 - T2| + |Ca1 - Ca2| + |W1 - W2|)
+  HGam_lip : ∀ T1 Ca1 W1 T2 Ca2 W2,
+    Tmin - delta ≤ T1 → T1 ≤ Tmax + delta →
+    Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Wmin - delta ≤ W1 → W1 ≤ Wmax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta →
+    Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
+      |pm.HGamCE T1 Ca1 W1 - pm.HGamCE T2 Ca2 W2|
+        ≤ HGamLip * (|T1 - T2| + |Ca1 - Ca2| + |W1 - W2|)
 
 end E2E
 end FVMNew
