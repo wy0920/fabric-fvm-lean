@@ -592,6 +592,36 @@ theorem abs_le_one_add_sq (x : ℝ) : |x| ≤ 1 + x ^ 2 := by
   have hx := abs_nonneg x
   nlinarith [sq_abs x]
 
+/-- The last layer's dissipation is bounded by the `MainH1Bound` right side at
+the next layer. -/
+theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    m.dt * Tdiss m ex S n ≤ mainRHS m E0 := by
+  unfold MainH1Bound at h
+  rw [Finset.sum_range_succ] at h
+  have hT := normH1Sq_nonneg m (errT ex S (n + 1))
+  have hC := normH1Sq_nonneg m (errCa ex S (n + 1))
+  have hW := normH1Sq_nonneg m (errW ex S (n + 1))
+  have hη := normXRSq_nonneg m (fun j => errEta ex S (n + 1) j)
+  have hdr := normDrXRSq_nonneg m (fun j => errEta ex S (n + 1) j)
+  have hqn := normL2Sq_nonneg m (fun j => qEta m pm ex S n j)
+  have hR := Tdiss_nonneg ex S n
+  have hdt := le_of_lt m.dt_pos
+  have hprev : 0 ≤ m.dt * ∑ k ∈ Finset.range n,
+      (Tdiss m ex S k + normL2Sq m (fun j => qEta m pm ex S k j)) := by
+    apply mul_nonneg hdt
+    apply Finset.sum_nonneg
+    intro k hk
+    exact add_nonneg (Tdiss_nonneg ex S k)
+      (normL2Sq_nonneg m (fun j => qEta m pm ex S k j))
+  have hdtT : m.dt * Tdiss m ex S n ≤ mainRHS m E0 := by
+    have h1 : m.dt * Tdiss m ex S n
+        ≤ m.dt * (Tdiss m ex S n + normL2Sq m (fun j => qEta m pm ex S n j)) := by
+      exact mul_le_mul_of_nonneg_left (by linarith) hdt
+    linarith
+  exact hdtT
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
