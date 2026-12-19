@@ -1955,6 +1955,50 @@ theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   refine ⟨C, hC, hle.trans (le_of_eq ?_)⟩
   ring
 
+/-- If the weight-difference energy is bounded by `Δt` times the
+time-difference energy plus a remainder, the telescoped `J2` estimate no
+longer contains any weight-difference term. -/
+theorem J2_succ_le_telescoped_of_weight_bound (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {n : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (n + 1))
+    (hmainNext : MainH1Bound m pm ex S E0 (n + 2))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : n + 1 < m.N) (hbox : LayerInExpanded m pm hyp S (n + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ ((n + 1 : ℕ) : ℝ) * m.dt)
+    (htTe : ((n + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    {ε D0 : ℝ} (hε : 0 < ε)
+    (hD : HmacroPrevCur m pm ex S (n + 1) - HmacroNext m pm ex S n
+      ≤ m.dt * (ε * (normL2Sq m (dtErrT m ex S (n + 1))
+          + normL2Sq m (dtErrCa m ex S (n + 1))) + D0)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      J2 m pm ex S (n + 1)
+        ≤ -(HmacroNext m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+          + 2 * ε * (normL2Sq m (dtErrT m ex S (n + 1))
+              + normL2Sq m (dtErrCa m ex S (n + 1)))
+          + D0 + C / ε := by
+  obtain ⟨C, hC, hle⟩ := J2_succ_le_telescoped hyp tb ex S reg hrange hE0
+    hmain hmainNext hcond hdx1 hk hbox hx0 hxL ht0 htTe hε
+  have hDd : (HmacroPrevCur m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+      ≤ ε * (normL2Sq m (dtErrT m ex S (n + 1))
+          + normL2Sq m (dtErrCa m ex S (n + 1))) + D0 :=
+    (div_le_iff₀ m.dt_pos).mpr (by simpa [mul_comm] using hD)
+  refine ⟨C, hC, hle.trans ?_⟩
+  have : -(HmacroNext m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+        + (HmacroPrevCur m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+        + ε * (normL2Sq m (dtErrT m ex S (n + 1))
+            + normL2Sq m (dtErrCa m ex S (n + 1)))
+        + C / ε
+      ≤ -(HmacroNext m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+        + 2 * ε * (normL2Sq m (dtErrT m ex S (n + 1))
+            + normL2Sq m (dtErrCa m ex S (n + 1)))
+        + D0 + C / ε := by
+    linarith
+  exact this
+
 /-- The current-weight previous energy vanishes at the initial layer. -/
 theorem HmacroPrevCur_zero (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (hmatch : InitialMatch ex S) :
