@@ -48,6 +48,26 @@ theorem epsE2E_ledger (hyp : H1H2H3 m pm) :
   FVMNew.eps_ledger (c0E2E_pos hyp) (c0E2E_le_one hyp)
     (epsE2E_pos hyp) (epsE2E_le_sixth hyp) (epsE2E_le_c0 hyp)
 
+theorem E0_nonneg (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    0 ≤ E0 m ex S k := by
+  unfold E0
+  have h1 := normL2Sq_nonneg m (errT ex S k)
+  have h2 := normL2Sq_nonneg m (errCa ex S k)
+  have h3 := normL2Sq_nonneg m (errW ex S k)
+  have h4 := normXRSq_nonneg m (fun j => errEta ex S k j)
+  linarith
+
+theorem Tdiss_nonneg_e2e (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    0 ≤ Tdiss m ex S k := by
+  unfold Tdiss
+  have h1 := normL2Sq_nonneg m (dtErrT m ex S k)
+  have h2 := normL2Sq_nonneg m (dtErrCa m ex S k)
+  have h3 := normL2Sq_nonneg m (dtErrW m ex S k)
+  have h4 := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+  have hR : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  have h5 := mul_nonneg hR h4
+  linarith
+
 /-- Scalar discrete Gronwall bound used at the end of the E2E induction. -/
 theorem gronwall_step_bound {S : ℕ → ℝ} {M0 M2 D2 dt Te : ℝ}
     (hM0 : 0 < M0) (hdt : 0 ≤ dt) (hS : ∀ k, 0 ≤ S k) {l : ℕ}
