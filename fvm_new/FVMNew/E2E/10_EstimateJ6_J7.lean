@@ -43,6 +43,35 @@ def DeltaKeFace (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
   keFace m pm S.W S.Cfp k j - keFaceEx m pm ex k j
 
+/-- Boundary-extended diffusion operator `L_x(a,v)` from the paper. -/
+def LxDiff (m : MeshSpec) (a v : ℕ → ℝ) (j : ℕ) : ℝ :=
+  if j = 0 then
+    (2 / m.dx) * a 0 * dxDiff m.dx v 0
+  else if j = m.M then
+    -(2 / m.dx) * a (m.M - 1) * dxDiff m.dx v (m.M - 1)
+  else
+    diffDiv m.dx a v j
+
+/-- Diffusivity error contribution `J_6^k` of the master tested inequality. -/
+def J6 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range (m.M + 1),
+      FVM.trapW m.M j
+        * (LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+            * muT m pm S k j * dtErrT m ex S k j
+          + LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+            * dtErrW m ex S k j)
+    + ((Dnode pm S.W k 0 - Dnode pm ex.Wex k 0)
+          - (Dface pm S.W k 0 - Dface pm ex.Wex k 0))
+        * dxDiff m.dx (ex.Caex (k + 1)) 0
+        * muC m pm S k 0 * dtErrCa m ex S k 0
+    - ((Dnode pm S.W k m.M - Dnode pm ex.Wex k m.M)
+          - (Dface pm S.W k (m.M - 1) - Dface pm ex.Wex k (m.M - 1)))
+        * dxDiff m.dx (ex.Caex (k + 1)) (m.M - 1)
+        * muC m pm S k m.M * dtErrCa m ex S k m.M
+
 /-- Time-summed absolute boundary-remainder estimate. -/
 theorem sum_J7_abs_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
