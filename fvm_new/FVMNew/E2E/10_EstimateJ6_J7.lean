@@ -5271,6 +5271,65 @@ theorem J2_succ_le_with_macroWeightCoarse (hyp : H1H2H3 m pm)
   refine ⟨C, hC, hle.trans ?_⟩
   linarith [hDdiv]
 
+/-- Numerical–exact porosity difference at a node, controlled by the water
+content error. -/
+theorem abs_epsN_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |epsN pm S.W k j - epsN pm ex.Wex k j|
+      ≤ hyp.epsLip * |errW ex S k j| := by
+  have hl := hyp.eps_lip (S.W k j) (ex.Wex k j)
+    (hbox.W_low j hj) (hbox.W_high j hj)
+    (by
+      have h := (hrange.W_mem k hk j hj).1
+      linarith [le_of_lt hyp.delta_pos])
+    (by
+      have h := (hrange.W_mem k hk j hj).2
+      linarith [le_of_lt hyp.delta_pos])
+  have hrel : S.W k j - ex.Wex k j = -errW ex S k j := by
+    unfold errW
+    ring
+  rw [hrel, abs_neg] at hl
+  simpa [epsN] using hl
+
+/-- Numerical–exact face porosity difference, controlled by the averaged water
+content error. -/
+theorem abs_epsFace_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |epsFace pm S.W k j - epsFace pm ex.Wex k j|
+      ≤ hyp.epsLip *
+          avg (fun i => |errW ex S k i|) j := by
+  have hEq : epsFace pm S.W k j - epsFace pm ex.Wex k j
+      = avg (fun i => epsN pm S.W k i - epsN pm ex.Wex k i) j := by
+    unfold epsFace
+    have havg_sub : avg (fun i => epsN pm S.W k i) j
+          - avg (fun i => epsN pm ex.Wex k i) j
+        = avg (fun i => epsN pm S.W k i - epsN pm ex.Wex k i) j := by
+      unfold avg
+      ring
+    exact havg_sub
+  rw [hEq]
+  have h := abs_avg_le (fun i => epsN pm S.W k i - epsN pm ex.Wex k i) j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := abs_epsN_sub_ex_le hyp ex S hrange hk hj0 hbox
+  have h1 := abs_epsN_sub_ex_le hyp ex S hrange hk hjn hbox
+  have hsum : |epsN pm S.W k j - epsN pm ex.Wex k j|
+        + |epsN pm S.W k (j + 1) - epsN pm ex.Wex k (j + 1)|
+      ≤ hyp.epsLip * (|errW ex S k j| + |errW ex S k (j + 1)|) := by
+    linarith
+  refine h.trans ?_
+  unfold avg
+  have hstep := mul_le_mul_of_nonneg_left hsum (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hfac : (1 / 2) * (hyp.epsLip
+        * (|errW ex S k j| + |errW ex S k (j + 1)|))
+      = hyp.epsLip * ((|errW ex S k j| + |errW ex S k (j + 1)|) / 2) := by ring
+  rw [hfac] at hstep
+  convert hstep using 1 <;> ring
+
 
 end E2E
 end FVMNew
