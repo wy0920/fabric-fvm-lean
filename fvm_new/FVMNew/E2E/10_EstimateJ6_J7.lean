@@ -2093,5 +2093,12 @@ theorem HmacroNext_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   rw [HmacroNext_eq_vol_add_bnd]
   linarith
 
+/-- Telescoping of the macro-energy differences. -/
+theorem sum_HmacroNext_difference (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (r : ℕ) :
+    (∑ k ∈ Finset.range r, (HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k))
+      = HmacroNext m pm ex S r - HmacroNext m pm ex S 0 := by
+  exact Finset.sum_range_sub (fun k => HmacroNext m pm ex S k) r
+
 end E2E
 end FVMNew
