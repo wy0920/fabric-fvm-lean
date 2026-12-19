@@ -72,5 +72,25 @@ theorem rTanNum_abs_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
   -- `g_tan2` has the same sign convention as `rTanNum`
   exact h
 
+/-- Exact decomposition of `Rtan` into a one-step exact tangent remainder at
+the numerical base point and the numerical surface remainder. -/
+theorem Rtan_decomp (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    Rtan m pm ex S k j
+      = (pm.g (ex.Tex (k + 1) j) (ex.Caex (k + 1) j)
+          - pm.g (ex.Tex k j) (ex.Caex k j)
+          - pm.alphaCa (S.T k j) (S.Ca k j)
+              * (ex.Caex (k + 1) j - ex.Caex k j)
+          + pm.alphaT (S.T k j) (S.Ca k j)
+              * (ex.Tex (k + 1) j - ex.Tex k j)) / m.dt
+        - rTanNum m pm S k j / m.dt := by
+  have hsurf := hs.radial_surface k j hk hj
+  have hex1 := ex.surface (k + 1) j (by omega) hj
+  have hex0 := ex.surface k j (by omega) hj
+  unfold Rtan rTanNum dtErrEta dtErrCa dtErrT errEta errCa errT
+  rw [hex1, hex0, hsurf]
+  field_simp [ne_of_gt m.dt_pos]
+  ring
+
 end E2E
 end FVMNew
