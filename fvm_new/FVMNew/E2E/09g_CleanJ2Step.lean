@@ -186,5 +186,68 @@ theorem J2_clean_step (hyp : H1H2H3 m pm) (tb : TruncationBounds)
         dsimp only [C]
         ring
 
+/-- Telescoping form of the clean `J2` step: the current-weight energy
+`HmacroPrevCur (k+1)` is compared with the standard next-layer energy
+`HmacroNext k`, leaving an explicit nonnegative weight-difference term `W`.
+Summing this form over `k` telescopes `HmacroNext`. -/
+theorem J2_clean_step_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k + 1 < m.N) (hbox : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt)
+    (htTe : ((k + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    {η W : ℝ} (hη : 0 < η)
+    (hW : HmacroPrevCur m pm ex S (k + 1) - HmacroNext m pm ex S k ≤ W) :
+    J2 m pm ex S (k + 1)
+      ≤ -(HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt
+        + W / m.dt
+        + η * Tdiss m ex S (k + 1)
+        + (j2StepC (m := m) (pm := pm) hyp ex reg / η)
+            * HmacroNext m pm ex S (k + 1) := by
+  have hstep := J2_clean_step (m := m) (pm := pm) hyp tb ex S reg hrange hE0
+    (k := k + 1) hmain hcond hdx1 hk hbox hx0 hxL ht0 htTe hη
+  have hWdiv := div_le_div_of_nonneg_right hW (le_of_lt m.dt_pos)
+  have hEq : -(HmacroNext m pm ex S (k + 1) - HmacroPrevCur m pm ex S (k + 1)) / m.dt
+      = -(HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt
+        + (HmacroPrevCur m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt := by
+    ring
+  rw [hEq] at hstep
+  linarith [hstep, hWdiv]
+
+/-- The same telescoped clean step with the current–previous macro energy
+difference discharged by the named `macroWeightDiffBound`.  Crucially, only
+`MainH1Bound ... (k+1)` is used (the layer being estimated); the old
+`MainH1Bound ... (k+2)` premise is gone. -/
+theorem J2_clean_step_macroWeight (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k + 1 < m.N)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    (ht0' : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt)
+    (htTe' : ((k + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    {η : ℝ} (hη : 0 < η) :
+    J2 m pm ex S (k + 1)
+      ≤ -(HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt
+        + macroWeightDiffBound hyp ex S reg k / m.dt
+        + η * Tdiss m ex S (k + 1)
+        + (j2StepC (m := m) (pm := pm) hyp ex reg / η)
+            * HmacroNext m pm ex S (k + 1) := by
+  have hW := HmacroPrevCur_sub_HmacroNext_le_bound (m := m) (pm := pm) hyp tb ex S reg
+    hE0 hmain hcond (by omega : k < m.N) hbox0 hbox1 hx0 hxL ht0 htTe
+  exact J2_clean_step_telescoped (m := m) (pm := pm) hyp tb ex S reg hrange hE0
+    (k := k) hmain hcond hdx1 hk hbox1 hx0 hxL ht0' htTe' hη hW
+
 end E2E
 end FVMNew
