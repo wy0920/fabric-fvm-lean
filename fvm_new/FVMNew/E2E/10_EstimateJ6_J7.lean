@@ -1331,6 +1331,60 @@ theorem abs_W_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
       exact add_le_add ht (le_refl _)
     _ = m.dt * (reg.EWt + |dtErrW m ex S k j|) := by ring
 
+/-- Time increment of the numerical temperature between two layers. -/
+theorem abs_T_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M) :
+    |S.T (k + 1) j - S.T k j|
+      ≤ m.dt * (reg.ETt + |dtErrT m ex S k j|) := by
+  have hdt : dtErrT m ex S k j * m.dt
+      = errT ex S (k + 1) j - errT ex S k j := by
+    unfold dtErrT
+    field_simp [ne_of_gt m.dt_pos]
+  have hrel : S.T (k + 1) j - S.T k j
+      = (ex.Tex (k + 1) j - ex.Tex k j)
+        - (errT ex S (k + 1) j - errT ex S k j) := by
+    unfold errT
+    ring
+  rw [hrel, ← hdt]
+  calc |(ex.Tex (k + 1) j - ex.Tex k j) - dtErrT m ex S k j * m.dt|
+      ≤ |ex.Tex (k + 1) j - ex.Tex k j|
+        + |dtErrT m ex S k j * m.dt| := abs_sub _ _
+    _ ≤ m.dt * reg.ETt + |dtErrT m ex S k j| * m.dt := by
+      have ht := reg.T_time k hk j hj
+      have h2 : |dtErrT m ex S k j * m.dt| = |dtErrT m ex S k j| * m.dt := by
+        rw [abs_mul, abs_of_pos m.dt_pos]
+      rw [h2]
+      exact add_le_add ht (le_refl _)
+    _ = m.dt * (reg.ETt + |dtErrT m ex S k j|) := by ring
+
+/-- Time increment of the numerical vapor concentration. -/
+theorem abs_Ca_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M) :
+    |S.Ca (k + 1) j - S.Ca k j|
+      ≤ m.dt * (reg.ECat + |dtErrCa m ex S k j|) := by
+  have hdt : dtErrCa m ex S k j * m.dt
+      = errCa ex S (k + 1) j - errCa ex S k j := by
+    unfold dtErrCa
+    field_simp [ne_of_gt m.dt_pos]
+  have hrel : S.Ca (k + 1) j - S.Ca k j
+      = (ex.Caex (k + 1) j - ex.Caex k j)
+        - (errCa ex S (k + 1) j - errCa ex S k j) := by
+    unfold errCa
+    ring
+  rw [hrel, ← hdt]
+  calc |(ex.Caex (k + 1) j - ex.Caex k j) - dtErrCa m ex S k j * m.dt|
+      ≤ |ex.Caex (k + 1) j - ex.Caex k j|
+        + |dtErrCa m ex S k j * m.dt| := abs_sub _ _
+    _ ≤ m.dt * reg.ECat + |dtErrCa m ex S k j| * m.dt := by
+      have ht := reg.Ca_time k hk j hj
+      have h2 : |dtErrCa m ex S k j * m.dt| = |dtErrCa m ex S k j| * m.dt := by
+        rw [abs_mul, abs_of_pos m.dt_pos]
+      rw [h2]
+      exact add_le_add ht (le_refl _)
+    _ = m.dt * (reg.ECat + |dtErrCa m ex S k j|) := by ring
+
 /-- Time increment of porosity at a fixed node. -/
 theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
