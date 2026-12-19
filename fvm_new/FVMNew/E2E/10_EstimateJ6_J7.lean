@@ -699,6 +699,48 @@ theorem sum_avg_nonneg_le_two_sum (R : ℕ → ℝ) (hR : ∀ i, 0 ≤ R i) (M :
     nlinarith [hR 0]
   linarith
 
+/-- An endpoint value is bounded by the weighted sum of two-point averages. -/
+theorem endpoint_le_of_sum_avg_bound (B : ℕ → ℝ) (hB : ∀ i, 0 ≤ B i)
+    (M : ℕ) (hM : 1 ≤ M) {dx C : ℝ} (hdx : 0 < dx)
+    (h : (dx / 2) * (∑ j ∈ Finset.range M, (B j + B (j + 1)) / 2) ≤ C) :
+    ∀ i, (i = 0 ∨ i = M) → B i ≤ (4 / dx) * C := by
+  intro i hi
+  have hterm_nonneg : ∀ j ∈ Finset.range M,
+      0 ≤ (dx / 2) * ((B j + B (j + 1)) / 2) := by
+    intro j hj
+    apply mul_nonneg (div_nonneg (le_of_lt hdx) (by norm_num))
+    exact div_nonneg (add_nonneg (hB j) (hB (j + 1))) (by norm_num)
+  have hsum : (dx / 2) * (∑ j ∈ Finset.range M, (B j + B (j + 1)) / 2)
+      = ∑ j ∈ Finset.range M, (dx / 2) * ((B j + B (j + 1)) / 2) := by
+    rw [Finset.mul_sum]
+  rw [hsum] at h
+  have hpos : 0 < 4 / dx := by positivity
+  have hcancel : (4 / dx) * (dx / 4 * B i) = B i := by
+    field_simp [ne_of_gt hdx]
+  rcases hi with h0 | hM
+  · subst i
+    have hmem : 0 ∈ Finset.range M := by
+      rw [Finset.mem_range]
+      omega
+    have hsingle := Finset.single_le_sum hterm_nonneg hmem
+    have hx : dx / 4 * B 0 ≤ (dx / 2) * ((B 0 + B (0 + 1)) / 2) := by
+      nlinarith [hB 1, hdx]
+    have hle : dx / 4 * B 0 ≤ C := hx.trans (hsingle.trans h)
+    have hmul := mul_le_mul_of_nonneg_left hle (le_of_lt hpos)
+    rwa [hcancel] at hmul
+  · subst i
+    have hmem : M - 1 ∈ Finset.range M := by
+      rw [Finset.mem_range]
+      omega
+    have hsingle := Finset.single_le_sum hterm_nonneg hmem
+    have hx : dx / 4 * B M ≤ (dx / 2) * ((B (M - 1) + B (M - 1 + 1)) / 2) := by
+      have hsub : M - 1 + 1 = M := by omega
+      rw [hsub]
+      nlinarith [hB (M - 1), hdx]
+    have hle : dx / 4 * B M ≤ C := hx.trans (hsingle.trans h)
+    have hmul := mul_le_mul_of_nonneg_left hle (le_of_lt hpos)
+    rwa [hcancel] at hmul
+
 /-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
 `L²` norm squared. -/
 theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
