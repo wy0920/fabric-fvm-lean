@@ -138,6 +138,31 @@ theorem abs_avg_muC_dtErrCa_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (hWlow (j + 1) hjn) (hWhigh (j + 1) hjn)
   exact abs_avg_mul_le_adj j h0 h1
 
+/-- The centered derivative is the average of two adjacent edge slopes. -/
+theorem DeltaX_eq_avg_dxDiff (dx : ℝ) (v : Grid) {j : ℕ} (hj : 1 ≤ j) :
+    DeltaX dx v j = (dxDiff dx v j + dxDiff dx v (j - 1)) / 2 := by
+  unfold DeltaX dxDiff
+  have hjsub : j - 1 + 1 = j := Nat.sub_add_cancel hj
+  rw [hjsub]
+  field_simp
+  ring
+
+theorem abs_DeltaX_le_one {dx : ℝ} {v : Grid} {M : ℕ}
+    (hs : ∀ i < M, |dxDiff dx v i| ≤ 1) {j : ℕ} (hj1 : 1 ≤ j) (hjM : j < M) :
+    |DeltaX dx v j| ≤ 1 := by
+  rw [DeltaX_eq_avg_dxDiff dx v hj1]
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hcur := hs j hjM
+  have hprev : |dxDiff dx v (j - 1)| ≤ 1 := by
+    apply hs
+    omega
+  calc (|dxDiff dx v j + dxDiff dx v (j - 1)|) / 2
+      ≤ (|dxDiff dx v j| + |dxDiff dx v (j - 1)|) / 2 :=
+        div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+    _ ≤ (1 + 1) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add hcur hprev) (by norm_num)
+    _ = 1 := by norm_num
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
