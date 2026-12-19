@@ -759,6 +759,61 @@ theorem radial_dtErr_le_Tdiss (m : MeshSpec) (ex : ExactSolutionData m pm)
   have hW := normL2Sq_nonneg m (dtErrW m ex S k)
   nlinarith
 
+theorem MainH1Bound_dt_normL2Sq_dtErrT_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    m.dt * normL2Sq m (dtErrT m ex S n) ≤ mainRHS m E0 := by
+  have h1 := normL2Sq_dtErrT_le_Tdiss m ex S n
+  have h2 := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hm := mul_le_mul_of_nonneg_left h1 (le_of_lt m.dt_pos)
+  linarith
+
+theorem MainH1Bound_dt_normL2Sq_dtErrCa_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    m.dt * normL2Sq m (dtErrCa m ex S n) ≤ mainRHS m E0 := by
+  have h1 := normL2Sq_dtErrCa_le_Tdiss m ex S n
+  have h2 := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hm := mul_le_mul_of_nonneg_left h1 (le_of_lt m.dt_pos)
+  linarith
+
+theorem MainH1Bound_dt_normL2Sq_dtErrW_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    m.dt * normL2Sq m (dtErrW m ex S n) ≤ mainRHS m E0 := by
+  have h1 := normL2Sq_dtErrW_le_Tdiss m ex S n
+  have h2 := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hm := mul_le_mul_of_nonneg_left h1 (le_of_lt m.dt_pos)
+  linarith
+
+theorem MainH1Bound_dt_normXRSq_dtErrEta_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    m.dt * normXRSq m (fun j => dtErrEta m ex S n j)
+      ≤ (m.Rf ^ 2 / 2) * mainRHS m E0 := by
+  have h1 := radial_dtErr_le_Tdiss m ex S n
+  have h2 := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hdt := le_of_lt m.dt_pos
+  have hRf : 0 < m.Rf ^ 2 := sq_pos_of_ne_zero (ne_of_gt m.hRf)
+  have hm := mul_le_mul_of_nonneg_left h1 hdt
+  have hnorm : m.dt * normXRSq m (fun j => dtErrEta m ex S n j)
+      = (m.Rf ^ 2 / 2) * ((2 / m.Rf ^ 2) * m.dt
+          * normXRSq m (fun j => dtErrEta m ex S n j)) := by
+    have hRfne : m.Rf ≠ 0 := ne_of_gt m.hRf
+    field_simp [hRfne]
+  rw [hnorm]
+  have hleft : (2 / m.Rf ^ 2) * m.dt
+        * normXRSq m (fun j => dtErrEta m ex S n j)
+      ≤ m.dt * Tdiss m ex S n := by
+    calc (2 / m.Rf ^ 2) * m.dt
+          * normXRSq m (fun j => dtErrEta m ex S n j)
+        = m.dt * ((2 / m.Rf ^ 2)
+            * normXRSq m (fun j => dtErrEta m ex S n j)) := by ring
+      _ ≤ m.dt * Tdiss m ex S n := hm
+  have hmul := mul_le_mul_of_nonneg_left (hleft.trans h2)
+    (by positivity : 0 ≤ m.Rf ^ 2 / 2)
+  exact hmul
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
