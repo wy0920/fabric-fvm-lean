@@ -48,6 +48,7 @@
 > - `09aa_CleanJ4convAbsorb.lean`：`avg_abs_sq_sum_le`、`j4convErrMajorant_sq_sum_le`、`dx_mul_j4convErrMajorant_sq_sum_le` 证明 `dx * ∑_j (j4convErrMajorant k j)² ≤ 24 * E0^k`。`abs_J4conv_le_err_correlation` 进一步给出**无网格负幂**的
 >   `|J4conv| ≤ fT*K*∑_j E_j*avg|dtErrT_j| + fC*KB*∑_j E_j*avg|dtErrCa_j|`。
 >   **重要未决尺度**：这里的相关和是无 `dx` 权的，而 `Tdiss`/`E0` 是 `dx` 加权平方范数；若直接 Cauchy，只会得到 `sqrt(E0*Tdiss)/dx` 的负幂。因此尚未得到 `η*Tdiss+C*E0` 的干净闭合；需要利用 J4 的进一步离散结构/小量抵消，不能声称 J4conv 的审计问题已完全修复。
+> - `09ab_CleanSumInterface.lean`：`sum_abs_J4conv_le` 为未来的清洁 `J4conv` 单步界提供求和接口：若每层 `|J4conv^k| ≤ η*Tdiss^k + C*E0^k`，则有限和具有相同形式的 `η*∑Tdiss + C*∑E0`。**仍以未证的逐层界为假设**。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
