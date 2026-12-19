@@ -72,6 +72,25 @@ def J6 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
         * dxDiff m.dx (ex.Caex (k + 1)) (m.M - 1)
         * muC m pm S k m.M * dtErrCa m ex S k m.M
 
+theorem LxDiff_zero (m : MeshSpec) (a v : ℕ → ℝ) :
+    LxDiff m a v 0 = (2 / m.dx) * a 0 * dxDiff m.dx v 0 := by
+  have hM : m.M ≠ 0 := by have := m.hM; omega
+  simp [LxDiff]
+
+theorem LxDiff_top (m : MeshSpec) (a v : ℕ → ℝ) :
+    LxDiff m a v m.M
+      = -(2 / m.dx) * a (m.M - 1) * dxDiff m.dx v (m.M - 1) := by
+  have hM : m.M ≠ 0 := by have := m.hM; omega
+  unfold LxDiff
+  rw [if_neg hM, if_pos rfl]
+
+theorem LxDiff_interior (m : MeshSpec) (a v : ℕ → ℝ) {j : ℕ}
+    (hj1 : 1 ≤ j) (hjM : j < m.M) :
+    LxDiff m a v j = diffDiv m.dx a v j := by
+  have hj0 : j ≠ 0 := by omega
+  have hjt : j ≠ m.M := by omega
+  simp [LxDiff, hj0, hjt]
+
 /-- Time-summed absolute boundary-remainder estimate. -/
 theorem sum_J7_abs_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
