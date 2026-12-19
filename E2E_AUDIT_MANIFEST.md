@@ -51,14 +51,14 @@ be cited as a proof of that bound.
 
 ## Still open
 
-1. Analytic construction of `DwC2Local` from `Dw_smooth` (the local `C^2`
-   mean-value remainder fields `M1,M2,P2,DP`). Partial progress:
-   `09ad_DwC2Deriv.lean` proves `exists_dw_derivWithin_lipschitz` (the
-   derivative of `Dw` is Lipschitz on the compact expanded interval); the
-   mean-value representation `dwMean_mul_sub` is proved in
-   `09ae_DwMeanSlope.lean`, together with the endpoint Lipschitz estimate
-   `dwMean_lipschitz_Ioo` (on the open expanded interval). Construction of
-   `P2,DP` and the remainder bounds are still open.
+1. `DwC2Local` from `Dw_smooth`: `09ad`--`09af` construct it. In particular
+   `09af_DwC2LocalConstruction.lean` proves `dwC2Local_of_smooth`: given
+   `ExactInRanges`, `0 ≤ E0`, `MainH1Bound ... k`, `AprioriStepCond`,
+   `m.dx < 1` and `k+1 < m.N`, it defines `P2 i = dwMean` at the new pair,
+   `DP i` as the difference of consecutive mean derivatives, and proves all
+   `DwC2Local` fields. The remaining step is to replace the `data` parameter
+   of the summed ledger by this constructor and to unwrap the strict
+   `dx < 1` hypothesis in the final mesh regime.
 2. Analytic construction of `BoundarySBPData` from the semi-cell boundary
    residuals (including time-difference of the six boundary coefficient
    sequences).

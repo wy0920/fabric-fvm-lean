@@ -54,6 +54,7 @@
 > - `09ae_DwMeanSlope.lean`：定义单元平均导数 `dwMean pm a b = ∫_{0}^{1} Dw'(b+t(a-b)) dt`，用仿射变量替换与 `integral_deriv_of_contDiffOn_uIcc` 证明 `dwMean_mul_sub`：
 >   `(a-b)*dwMean pm a b = pm.Dw a - pm.Dw b`（`a,b` 在扩展区间内）。另证 `convex_combo_mem_Ioo` 与 `dwMean_lipschitz_Ioo`：
 >   `|dwMean a b - dwMean c d| ≤ dwDerivLip * (|a-c|+|b-d|)`（四个端点均在扩展开区间内），证明用区间积分的差、连续性复合和 `dw_deriv_lipschitz_on_Ioo`。这是 `DwC2Local` 均值分解的原料；尚未把 `P2,DP` 字段构造出来。
+> - `09af_DwC2LocalConstruction.lean`：`dwMeanUpper`、`dwMeanUpper_nonneg`、`abs_dwMean_le` 给出平均导数在扩展区间的显式上界；**`dwC2Local_of_smooth` 构造出 `DwC2Local`**：给定 `hrange`、`hE0`、`hmain k`、`hcond`、`m.dx < 1`、`k+1 < m.N`，取 `P2 i = dwMean (S.W k (i+1)) (ex.Wex k (i+1))`、`DP i = P2 i - dwMean (S.W k i) (ex.Wex k i)`，并证 `P2` 与 `DP` 的界。因而先前的 `DwC2Local` **显式数据包假设可由 `Dw_smooth` + apriori 在 `dx<1` 时推出**；注意这仍依赖 `hmain k`/`hcond` 等逐层归纳假设，且尚未在旧 `sum_J2_J3_J7_J4diff_clean` 主定理中广义替换掉 `data` 参数。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
