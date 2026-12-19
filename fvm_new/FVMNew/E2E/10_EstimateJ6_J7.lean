@@ -1117,5 +1117,14 @@ theorem sum_J7_abs_le_absorb (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   rwa [hleft] at hsum
 
+/-- Full four-piece decomposition of the diffusion term `J_2`. -/
+theorem J2_full_decomposition (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J2 m pm ex S k
+      = J2weight m pm ex S k + J2main m pm ex S k
+        + J2robin m pm ex S k + J2corr m pm ex S k := by
+  rw [J2_eq_vol_add_bnd, J2vol_eq_weight_add_main, J2bnd_eq_robin_add_corr]
+  ring
+
 end E2E
 end FVMNew
