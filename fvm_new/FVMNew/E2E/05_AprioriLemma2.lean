@@ -106,5 +106,23 @@ theorem s0_nonneg (m : MeshSpec) {E0 : ℝ} (hE0 : 0 ≤ E0) : 0 ≤ s0 m E0 := 
   have hdt : 0 ≤ m.dt := le_of_lt m.dt_pos
   positivity
 
+/-- The macro `L²` energy is nonnegative. -/
+theorem normL2Sq_nonneg (m : MeshSpec) (v : Grid) : 0 ≤ normL2Sq m v := by
+  unfold normL2Sq FVM.ip
+  apply mul_nonneg (le_of_lt m.dx_pos)
+  apply Finset.sum_nonneg
+  intro j _
+  have hw : 0 ≤ FVM.trapW m.M j := FVM.trapW_nonneg m.M j
+  have h := mul_nonneg hw (sq_nonneg (v j))
+  nlinarith
+
+/-- The macro gradient energy is nonnegative. -/
+theorem normDxSq_nonneg (m : MeshSpec) (v : Grid) : 0 ≤ normDxSq m v := by
+  unfold normDxSq FVM.ipGrad
+  apply mul_nonneg (le_of_lt m.dx_pos)
+  apply Finset.sum_nonneg
+  intro j _
+  exact mul_self_nonneg _
+
 end E2E
 end FVMNew
