@@ -66,5 +66,17 @@ theorem sum_wMac_eq (M : ℕ) (hM : 1 ≤ M) (dx : ℝ) :
       push_cast
       linarith
 
+/-- For an E2E mesh the trapezoidal weight sum equals the interval length `L`. -/
+theorem sum_wMac_mesh (m : MeshSpec) :
+    (∑ j ∈ Finset.range (m.M + 1), FVMNew.wMac m.M m.dx j) = m.L := by
+  have hM1 : 1 ≤ m.M := by
+    have := m.hM
+    omega
+  rw [sum_wMac_eq m.M hM1 m.dx]
+  unfold MeshSpec.dx
+  field_simp [ne_of_gt (by
+    have := m.hM
+    omega : (0 : ℕ) < m.M)]
+
 end E2E
 end FVMNew
