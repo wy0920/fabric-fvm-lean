@@ -5799,5 +5799,93 @@ theorem J4CoeffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   · exact mul_nonneg (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
       (uDiscDiffBound_nonneg hyp ex S k j)
 
+noncomputable def J4BCoeffBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  epsFaceDiffBound hyp ex S k j * uDiscBoundAbs m pm hyp
+    + hyp.epsMax * uDiscDiffBound hyp ex S k j
+
+theorem J4BCoeffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : 0 ≤ J4BCoeffBound hyp ex S k j := by
+  unfold J4BCoeffBound
+  apply add_nonneg
+  · exact mul_nonneg (epsFaceDiffBound_nonneg hyp ex S k j)
+      (uDiscBoundAbs_nonneg m pm hyp)
+  · exact mul_nonneg (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+      (uDiscDiffBound_nonneg hyp ex S k j)
+
+theorem J4CoeffBound_eq (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    J4CoeffBound hyp ex S k j = |pm.Cva| * J4BCoeffBound hyp ex S k j := rfl
+
+
+noncomputable def J4convTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  m.dx * (∑ j ∈ Finset.range m.M,
+    (J4CoeffBound hyp ex S k j * reg.ET
+        * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+        * ((|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2)
+      + J4BCoeffBound hyp ex S k j * reg.ECa
+        * (hyp.alphaCaMax / (1 - pm.eps0))
+        * ((|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2)))
+
+theorem abs_J4conv_le_timeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k + 1 < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J4conv m pm ex S k| ≤ J4convTimeBound hyp ex S reg k := by
+  have hconv : |J4conv m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.range m.M,
+          (|DeltaAcoef m pm ex S k j| * |dxDiff m.dx (ex.Tex (k + 1)) j|
+              * |avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+            + |DeltaBcoef m pm ex S k j|
+              * |dxDiff m.dx (ex.Caex (k + 1)) j|
+              * |avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|)) := by
+    unfold J4conv
+    rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+    apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j hj
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_mul, abs_mul]
+  refine hconv.trans ?_
+  apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+  apply Finset.sum_le_sum
+  intro j hj
+  have hjM : j < m.M := Finset.mem_range.mp hj
+  have hjle : j ≤ m.M := le_of_lt hjM
+  have hj1le : j + 1 ≤ m.M := Nat.succ_le_of_lt hjM
+  have hk0 : k ≤ m.N := by omega
+  have hk1 : k + 1 ≤ m.N := by omega
+  have hA := abs_DeltaAcoef_le hyp ex S hrange hk0 hjM hbox
+  have hA' : |DeltaAcoef m pm ex S k j| ≤ J4CoeffBound hyp ex S k j := by
+    simpa [J4CoeffBound, J4BCoeffBound] using hA
+  have hB := abs_DeltaBcoef_le hyp ex S hrange hk0 hjM hbox
+  have hB' : |DeltaBcoef m pm ex S k j| ≤ J4BCoeffBound hyp ex S k j := by
+    simpa [J4BCoeffBound] using hB
+  have hST := reg.T_slope (k + 1) hk1 j hjM
+  have hSC := reg.Ca_slope (k + 1) hk1 j hjM
+  have hAvgT := abs_avg_muT_dtErrT_le hyp ex S k j
+    (fun i hi => hbox.T_low i hi) (fun i hi => hbox.T_high i hi)
+    (fun i hi => hbox.Ca_low i hi) (fun i hi => hbox.Ca_high i hi)
+    (fun i hi => hbox.W_low i hi) (fun i hi => hbox.W_high i hi)
+    hjM (fun i hi => ⟨hx0 i hi, hxL i hi⟩) ht0 htTe
+  have hAvgC := abs_avg_muC_dtErrCa_le hyp ex S k j
+    (fun i hi => hbox.T_low i hi) (fun i hi => hbox.T_high i hi)
+    (fun i hi => hbox.Ca_low i hi) (fun i hi => hbox.Ca_high i hi)
+    (fun i hi => hbox.W_low i hi) (fun i hi => hbox.W_high i hi) hjM
+  have hAT := mul_le_mul hA' hST (abs_nonneg _) (J4CoeffBound_nonneg hyp ex S k j)
+  have hAT2 := mul_le_mul hAT hAvgT (abs_nonneg _)
+    (mul_nonneg (J4CoeffBound_nonneg hyp ex S k j) reg.ET_nonneg)
+  have hBC := mul_le_mul hB' hSC (abs_nonneg _) (J4BCoeffBound_nonneg hyp ex S k j)
+  have hBC2 := mul_le_mul hBC hAvgC (abs_nonneg _)
+    (mul_nonneg (J4BCoeffBound_nonneg hyp ex S k j) reg.ECa_nonneg)
+  have hsum := add_le_add hAT2 hBC2
+  convert hsum using 1 <;> ring
+
+
 end E2E
 end FVMNew
