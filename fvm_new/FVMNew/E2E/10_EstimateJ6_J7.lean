@@ -17,6 +17,32 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
+/-- Exact-solution face coefficients sampled from the exact data. -/
+def DfaceEx (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  Dface pm ex.Wex k j
+
+def dwFaceEx (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  dwFace pm ex.Wex k j
+
+def keFaceEx (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  keFace m pm ex.Wex ex.Cfex k j
+
+/-- Face-coefficient errors entering `J_6`. -/
+def DeltaDface (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  Dface pm S.W k j - DfaceEx m pm ex k j
+
+def DeltaDwFace (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  dwFace pm S.W k j - dwFaceEx m pm ex k j
+
+def DeltaKeFace (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  keFace m pm S.W S.Cfp k j - keFaceEx m pm ex k j
+
 /-- Time-summed absolute boundary-remainder estimate. -/
 theorem sum_J7_abs_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
