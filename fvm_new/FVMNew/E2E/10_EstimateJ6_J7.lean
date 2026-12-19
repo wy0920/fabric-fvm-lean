@@ -172,6 +172,41 @@ theorem J2bnd_eq_robin_add_corr (m : MeshSpec) (pm : PhysModel)
   unfold J2bnd J2robin J2corr
   ring
 
+/-- Node-to-face diffusivity gap controlled by the adjacent water-content
+difference. -/
+theorem abs_Dnode_sub_Dface_le (hyp : H1H2H3 m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |Dnode pm S.W k j - Dface pm S.W k j|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * |S.W k j - S.W k (j + 1)| := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hEq : Dnode pm S.W k j - Dface pm S.W k j
+      = (pm.Da / pm.tau) * ((epsN pm S.W k j - epsN pm S.W k (j + 1)) / 2) := by
+    simp only [Dnode, Dface, avg]
+    ring
+  rw [hEq, abs_mul]
+  have hfac : 0 ≤ pm.Da / pm.tau :=
+    div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos)
+  have hl := hyp.eps_lip (S.W k j) (S.W k (j + 1))
+    (hbox.W_low j hjM) (hbox.W_high j hjM)
+    (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)
+  have hhalf : |(epsN pm S.W k j - epsN pm S.W k (j + 1)) / 2|
+      = |epsN pm S.W k j - epsN pm S.W k (j + 1)| / 2 := by
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  rw [hhalf]
+  have hlip : |epsN pm S.W k j - epsN pm S.W k (j + 1)|
+      ≤ hyp.epsLip * |S.W k j - S.W k (j + 1)| := by
+    simpa [epsN] using hl
+  calc |pm.Da / pm.tau| * (|epsN pm S.W k j - epsN pm S.W k (j + 1)| / 2)
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip * |S.W k j - S.W k (j + 1)| / 2) := by
+        rw [abs_of_nonneg hfac]
+        exact mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right hlip (by norm_num)) hfac
+    _ = (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * |S.W k j - S.W k (j + 1)| := by ring
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
