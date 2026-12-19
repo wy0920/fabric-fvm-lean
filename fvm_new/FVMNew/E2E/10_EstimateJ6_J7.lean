@@ -5887,5 +5887,88 @@ theorem abs_J4conv_le_timeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm
   convert hsum using 1 <;> ring
 
 
+noncomputable def J4diffTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+    (((pm.Da / pm.tau) * hyp.epsLip
+        * (avg (fun i => |errW ex S k i|) j
+          + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx)
+      * reg.ECa * (hyp.alphaCaMax / (1 - pm.eps0)) * |dtErrCa m ex S k j|
+    + (hyp.DwLip
+        * (avg (fun i => |errW ex S k i|) j
+          + avg (fun i => |errW ex S k i|) (j - 1)) / m.dx)
+      * reg.EW * |dtErrW m ex S k j|))
+
+theorem abs_J4diff_le_timeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k + 1 < m.N)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |J4diff m pm ex S k| ≤ J4diffTimeBound hyp ex S reg k := by
+  have hdiff : |J4diff m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (|divX m.dx (fun i => DeltaDface m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Caex (k + 1)) j|
+              * |muC m pm S k j * dtErrCa m ex S k j|
+            + |divX m.dx (fun i => DeltaDwFace m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Wex (k + 1)) j|
+              * |dtErrW m ex S k j|)) := by
+    unfold J4diff
+    rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+    apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j hj
+    refine (abs_add_le _ _).trans ?_
+    simp only [abs_mul, mul_assoc]
+    rfl
+  refine hdiff.trans ?_
+  apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+  apply Finset.sum_le_sum
+  intro j hj
+  have hjlo : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+  have hjhi : j ≤ m.M - 1 := (Finset.mem_Icc.mp hj).2
+  have hjM : j < m.M := by omega
+  have hjm : j - 1 < m.M := by omega
+  have hk0 : k ≤ m.N := by omega
+  have hk1 : k + 1 ≤ m.N := by omega
+  have hdivD := abs_divX_DeltaDface_le hyp ex S hrange hk0 hbox hj
+  have hdivW := abs_divX_DeltaDwFace_le hyp ex S hrange hk0 hbox hj
+  have hXCa := abs_DeltaX_le m (ex.Caex (k + 1)) hjlo
+  have hXW := abs_DeltaX_le m (ex.Wex (k + 1)) hjlo
+  have hSC0 := reg.Ca_slope (k + 1) hk1 j hjM
+  have hSC1 := reg.Ca_slope (k + 1) hk1 (j - 1) hjm
+  have hSW0 := reg.W_slope (k + 1) hk1 j hjM
+  have hSW1 := reg.W_slope (k + 1) hk1 (j - 1) hjm
+  have hXCa' : |DeltaX m.dx (ex.Caex (k + 1)) j| ≤ reg.ECa := by
+    refine hXCa.trans ?_
+    nlinarith [hSC0, hSC1]
+  have hXW' : |DeltaX m.dx (ex.Wex (k + 1)) j| ≤ reg.EW := by
+    refine hXW.trans ?_
+    nlinarith [hSW0, hSW1]
+  have hmuCa := abs_muC_le (m := m) (pm := pm) hyp S k j
+    (hbox.T_low j (le_of_lt hjM)) (hbox.T_high j (le_of_lt hjM))
+    (hbox.Ca_low j (le_of_lt hjM)) (hbox.Ca_high j (le_of_lt hjM))
+    (hbox.W_low j (le_of_lt hjM)) (hbox.W_high j (le_of_lt hjM))
+  have hmuCa' : |muC m pm S k j * dtErrCa m ex S k j|
+      ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * |dtErrCa m ex S k j| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right hmuCa (abs_nonneg _)
+  have hnonD : 0 ≤ |divX m.dx (fun i => DeltaDface m pm ex S k i) j| := abs_nonneg _
+  have hnonW : 0 ≤ |divX m.dx (fun i => DeltaDwFace m pm ex S k i) j| := abs_nonneg _
+  have hnonMC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    · linarith [hyp.eps0_lt_one]
+  have h1 := mul_le_mul hdivD hXCa' (abs_nonneg _) (by
+    exact le_trans (abs_nonneg _) hdivD)
+  have h1' := mul_le_mul h1 hmuCa' (abs_nonneg _) (mul_nonneg (by
+    exact le_trans (abs_nonneg _) hdivD) reg.ECa_nonneg)
+  have h2 := mul_le_mul hdivW hXW' (abs_nonneg _) (by
+    exact le_trans (abs_nonneg _) hdivW)
+  have h2' := mul_le_mul_of_nonneg_right h2 (abs_nonneg (dtErrW m ex S k j))
+  have hs := add_le_add h1' h2'
+  convert hs using 1 <;> ring
+
+
 end E2E
 end FVMNew
