@@ -1,6 +1,8 @@
 import FVMNew.E2E.«06_RadialLemma3»
 import FVMNew.E2E.«05e_SlopeBounds»
 
+set_option maxHeartbeats 1000000
+
 /-!
 # E2E 06a: numerical tangent remainder estimate
 
@@ -271,6 +273,202 @@ theorem lemma3_tan_dt_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
             + (S.Ca k j - S.Ca (k - 1) j) ^ 2) / m.dt := by ring
   rw [hright] at hdiv
   exact hdiv
+
+/-- Linearized form of the tangent remainder estimate, directly suitable for
+the `J_1` estimate of Module 09. -/
+theorem lemma3_tan_dt_bound_linear (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} {k j : ℕ} (hk : k < m.N) (hk1 : 1 ≤ k) (hj : j ≤ m.M)
+    (hE0 : 0 ≤ E0) (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainPrev : MainH1Bound m pm ex S E0 (k - 1))
+    (hcond : AprioriStepCond m pm hyp tb E0)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2 : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2 : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hT0 : hyp.Tmin - deltaA m pm hyp ≤ S.T (k - 1) j)
+    (hT0' : S.T (k - 1) j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC0 : hyp.Camin - deltaA m pm hyp ≤ S.Ca (k - 1) j)
+    (hC0' : S.Ca (k - 1) j ≤ hyp.Camax + deltaA m pm hyp) :
+    |Rtan m pm ex S k j|
+      ≤ (hyp.Cg2 * ((m.dt * reg.ETt) ^ 2 + (m.dt * reg.ECat) ^ 2)
+          + hyp.Cg3 * (|errT ex S k j| + |errCa ex S k j|)
+              * (m.dt * (reg.ETt + reg.ECat))) / m.dt
+        + 2 * hyp.Cg2 * m.dt * (reg.ETt ^ 2 + reg.ECat ^ 2)
+        + 4 * hyp.Cg2 * (deltaA m pm hyp * Real.sqrt m.dx)
+            * (|dtErrT m ex S (k - 1) j| + |dtErrCa m ex S (k - 1) j|) := by
+  have hbase := lemma3_tan_dt_bound hyp ex S hs reg hrange hk hk1 hj
+    hT1 hT2 hC1 hC2 hT0 hT0' hC0 hC0'
+  have hdt : 0 < m.dt := m.dt_pos
+  have hsqrt : 0 ≤ Real.sqrt m.dx := Real.sqrt_nonneg m.dx
+  have hδ : 0 ≤ deltaA m pm hyp := le_of_lt (deltaA_pos m pm hyp)
+  have hB : 0 ≤ 2 * deltaA m pm hyp * Real.sqrt m.dx := by positivity
+  have hk_eq : k - 1 + 1 = k := Nat.sub_add_cancel hk1
+  have hE1T := abs_errT_le_delta hyp tb ex S hE0 hmain hj hcond
+  -- the previous term uses the induction bound at layer `k-1`
+  have hE0T := abs_errT_le_delta hyp tb ex S hE0 hmainPrev hj hcond
+  have hE1C := abs_errCa_le_delta hyp tb ex S hE0 hmain hj hcond
+  have hE0C := abs_errCa_le_delta hyp tb ex S hE0 hmainPrev hj hcond
+  have hbTabs : |errT ex S k j - errT ex S (k - 1) j|
+      ≤ 2 * deltaA m pm hyp * Real.sqrt m.dx := by
+    calc |errT ex S k j - errT ex S (k - 1) j|
+        ≤ |errT ex S k j| + |errT ex S (k - 1) j| := by
+          simpa [sub_eq_add_neg, abs_neg] using abs_add_le (errT ex S k j) (-errT ex S (k - 1) j)
+      _ ≤ deltaA m pm hyp * Real.sqrt m.dx + deltaA m pm hyp * Real.sqrt m.dx :=
+          add_le_add hE1T hE0T
+      _ = 2 * deltaA m pm hyp * Real.sqrt m.dx := by ring
+  have hbCabs : |errCa ex S k j - errCa ex S (k - 1) j|
+      ≤ 2 * deltaA m pm hyp * Real.sqrt m.dx := by
+    calc |errCa ex S k j - errCa ex S (k - 1) j|
+        ≤ |errCa ex S k j| + |errCa ex S (k - 1) j| := by
+          simpa [sub_eq_add_neg, abs_neg] using abs_add_le (errCa ex S k j) (-errCa ex S (k - 1) j)
+      _ ≤ deltaA m pm hyp * Real.sqrt m.dx + deltaA m pm hyp * Real.sqrt m.dx :=
+          add_le_add hE1C hE0C
+      _ = 2 * deltaA m pm hyp * Real.sqrt m.dx := by ring
+  have hbt : errT ex S k j - errT ex S (k - 1) j
+      = m.dt * dtErrT m ex S (k - 1) j := by
+    unfold dtErrT
+    rw [hk_eq]
+    field_simp [ne_of_gt hdt]
+  have hbc : errCa ex S k j - errCa ex S (k - 1) j
+      = m.dt * dtErrCa m ex S (k - 1) j := by
+    unfold dtErrCa
+    rw [hk_eq]
+    field_simp [ne_of_gt hdt]
+  have hincT : (S.T k j - S.T (k - 1) j) ^ 2 / m.dt
+      ≤ 2 * m.dt * reg.ETt ^ 2
+        + 4 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrT m ex S (k - 1) j| := by
+    have hsd : S.T k j - S.T (k - 1) j
+        = (ex.Tex k j - ex.Tex (k - 1) j)
+          - (errT ex S k j - errT ex S (k - 1) j) := by
+      simp [errT]
+      ring
+    have hsq : (S.T k j - S.T (k - 1) j) ^ 2
+        ≤ 2 * (ex.Tex k j - ex.Tex (k - 1) j) ^ 2
+          + 2 * (errT ex S k j - errT ex S (k - 1) j) ^ 2 := by
+      rw [hsd]
+      nlinarith [sq_nonneg ((ex.Tex k j - ex.Tex (k - 1) j)
+        + (errT ex S k j - errT ex S (k - 1) j))]
+    have htexAbs : |ex.Tex k j - ex.Tex (k - 1) j| ≤ m.dt * reg.ETt := by
+      have hkprev : k - 1 < m.N := by omega
+      have htime := reg.T_time (k - 1) hkprev j hj
+      have hk' : k - 1 + 1 = k := hk_eq
+      simpa [hk'] using htime
+    have htexSq : (ex.Tex k j - ex.Tex (k - 1) j) ^ 2
+        ≤ (m.dt * reg.ETt) ^ 2 := by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) htexAbs 2
+    have hbT2 : (errT ex S k j - errT ex S (k - 1) j) ^ 2
+        ≤ (2 * deltaA m pm hyp * Real.sqrt m.dx)
+          * (m.dt * |dtErrT m ex S (k - 1) j|) := by
+      rw [hbt, ← sq_abs]
+      have h1 : |m.dt * dtErrT m ex S (k - 1) j|
+          ≤ 2 * deltaA m pm hyp * Real.sqrt m.dx := by
+        rw [abs_mul, abs_of_pos hdt]
+        simpa [hbt, abs_mul, abs_of_pos hdt] using hbTabs
+      calc |m.dt * dtErrT m ex S (k - 1) j| ^ 2
+          = |m.dt * dtErrT m ex S (k - 1) j|
+              * |m.dt * dtErrT m ex S (k - 1) j| := by rw [sq]
+        _ ≤ (2 * deltaA m pm hyp * Real.sqrt m.dx)
+              * |m.dt * dtErrT m ex S (k - 1) j| :=
+            mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+        _ = (2 * deltaA m pm hyp * Real.sqrt m.dx)
+              * (m.dt * |dtErrT m ex S (k - 1) j|) := by
+            rw [abs_mul, abs_of_pos hdt]
+    have hsq' := hsq.trans (add_le_add (mul_le_mul_of_nonneg_left htexSq (by norm_num : (0:ℝ) ≤ 2))
+      (mul_le_mul_of_nonneg_left hbT2 (by norm_num : (0:ℝ) ≤ 2)))
+    rw [hsd]
+    have hdiv := div_le_div_of_nonneg_right (hsq' :
+      (S.T k j - S.T (k - 1) j) ^ 2 ≤
+        2 * (m.dt * reg.ETt) ^ 2
+          + 2 * ((2 * deltaA m pm hyp * Real.sqrt m.dx)
+            * (m.dt * |dtErrT m ex S (k - 1) j|))) hdt.le
+    field_simp [ne_of_gt hdt] at hdiv
+    rw [div_le_iff₀ hdt]
+    calc _ = (S.T k j - S.T (k - 1) j) ^ 2 := by rw [hsd]
+      _ ≤ m.dt * (2 * (m.dt * reg.ETt ^ 2
+            + 2 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrT m ex S (k - 1) j|)) := by
+              simpa [mul_assoc] using hdiv
+      _ = (2 * m.dt * reg.ETt ^ 2
+            + 4 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrT m ex S (k - 1) j|) * m.dt := by ring
+  have hincC : (S.Ca k j - S.Ca (k - 1) j) ^ 2 / m.dt
+      ≤ 2 * m.dt * reg.ECat ^ 2
+        + 4 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrCa m ex S (k - 1) j| := by
+    have hsd : S.Ca k j - S.Ca (k - 1) j
+        = (ex.Caex k j - ex.Caex (k - 1) j)
+          - (errCa ex S k j - errCa ex S (k - 1) j) := by
+      simp [errCa]
+      ring
+    have hsq : (S.Ca k j - S.Ca (k - 1) j) ^ 2
+        ≤ 2 * (ex.Caex k j - ex.Caex (k - 1) j) ^ 2
+          + 2 * (errCa ex S k j - errCa ex S (k - 1) j) ^ 2 := by
+      rw [hsd]
+      nlinarith [sq_nonneg ((ex.Caex k j - ex.Caex (k - 1) j)
+        + (errCa ex S k j - errCa ex S (k - 1) j))]
+    have htexAbs : |ex.Caex k j - ex.Caex (k - 1) j| ≤ m.dt * reg.ECat := by
+      have hkprev : k - 1 < m.N := by omega
+      have htime := reg.Ca_time (k - 1) hkprev j hj
+      simpa [hk_eq] using htime
+    have htexSq : (ex.Caex k j - ex.Caex (k - 1) j) ^ 2
+        ≤ (m.dt * reg.ECat) ^ 2 := by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) htexAbs 2
+    have hbC2 : (errCa ex S k j - errCa ex S (k - 1) j) ^ 2
+        ≤ (2 * deltaA m pm hyp * Real.sqrt m.dx)
+          * (m.dt * |dtErrCa m ex S (k - 1) j|) := by
+      rw [hbc, ← sq_abs]
+      have h1 : |m.dt * dtErrCa m ex S (k - 1) j|
+          ≤ 2 * deltaA m pm hyp * Real.sqrt m.dx := by
+        rw [abs_mul, abs_of_pos hdt]
+        simpa [hbc, abs_mul, abs_of_pos hdt] using hbCabs
+      calc |m.dt * dtErrCa m ex S (k - 1) j| ^ 2
+          = |m.dt * dtErrCa m ex S (k - 1) j|
+              * |m.dt * dtErrCa m ex S (k - 1) j| := by rw [sq]
+        _ ≤ (2 * deltaA m pm hyp * Real.sqrt m.dx)
+              * |m.dt * dtErrCa m ex S (k - 1) j| :=
+            mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+        _ = (2 * deltaA m pm hyp * Real.sqrt m.dx)
+              * (m.dt * |dtErrCa m ex S (k - 1) j|) := by
+            rw [abs_mul, abs_of_pos hdt]
+    have hsq' := hsq.trans (add_le_add (mul_le_mul_of_nonneg_left htexSq (by norm_num : (0:ℝ) ≤ 2))
+      (mul_le_mul_of_nonneg_left hbC2 (by norm_num : (0:ℝ) ≤ 2)))
+    rw [hsd]
+    have hdiv := div_le_div_of_nonneg_right (hsq' :
+      (S.Ca k j - S.Ca (k - 1) j) ^ 2 ≤
+        2 * (m.dt * reg.ECat) ^ 2
+          + 2 * ((2 * deltaA m pm hyp * Real.sqrt m.dx)
+            * (m.dt * |dtErrCa m ex S (k - 1) j|))) hdt.le
+    field_simp [ne_of_gt hdt] at hdiv
+    rw [div_le_iff₀ hdt]
+    calc _ = (S.Ca k j - S.Ca (k - 1) j) ^ 2 := by rw [hsd]
+      _ ≤ m.dt * (2 * (m.dt * reg.ECat ^ 2
+            + 2 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrCa m ex S (k - 1) j|)) := by
+              simpa [mul_assoc] using hdiv
+      _ = (2 * m.dt * reg.ECat ^ 2
+            + 4 * deltaA m pm hyp * Real.sqrt m.dx * |dtErrCa m ex S (k - 1) j|) * m.dt := by ring
+  have hlast := add_le_add hincT hincC
+  have hlast' := mul_le_mul_of_nonneg_left hlast hyp.Cg2_nonneg
+  calc |Rtan m pm ex S k j|
+      ≤ (hyp.Cg2 * ((m.dt * reg.ETt) ^ 2 + (m.dt * reg.ECat) ^ 2)
+          + hyp.Cg3 * (|errT ex S k j| + |errCa ex S k j|)
+              * (m.dt * (reg.ETt + reg.ECat))) / m.dt
+        + hyp.Cg2 * ((S.T k j - S.T (k - 1) j) ^ 2
+            + (S.Ca k j - S.Ca (k - 1) j) ^ 2) / m.dt := hbase
+    _ = (hyp.Cg2 * ((m.dt * reg.ETt) ^ 2 + (m.dt * reg.ECat) ^ 2)
+          + hyp.Cg3 * (|errT ex S k j| + |errCa ex S k j|)
+              * (m.dt * (reg.ETt + reg.ECat))) / m.dt
+        + hyp.Cg2 * ((S.T k j - S.T (k - 1) j) ^ 2 / m.dt
+            + (S.Ca k j - S.Ca (k - 1) j) ^ 2 / m.dt) := by ring
+    _ ≤ (hyp.Cg2 * ((m.dt * reg.ETt) ^ 2 + (m.dt * reg.ECat) ^ 2)
+          + hyp.Cg3 * (|errT ex S k j| + |errCa ex S k j|)
+              * (m.dt * (reg.ETt + reg.ECat))) / m.dt
+        + 2 * hyp.Cg2 * m.dt * (reg.ETt ^ 2 + reg.ECat ^ 2)
+        + 4 * hyp.Cg2 * (deltaA m pm hyp * Real.sqrt m.dx)
+            * (|dtErrT m ex S (k - 1) j| + |dtErrCa m ex S (k - 1) j|) := by
+      have hm := mul_le_mul_of_nonneg_left hlast hyp.Cg2_nonneg
+      nlinarith
 
 end E2E
 end FVMNew
