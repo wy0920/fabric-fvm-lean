@@ -67,6 +67,53 @@ theorem abs_avg_mul_le {a b : Grid} {B : ℝ}
       div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
     _ = B * (|b j| + |b (j + 1)|) / 2 := by ring
 
+/-- The same bound using only the two endpoints of the face. -/
+theorem abs_avg_mul_le_adj {a b : Grid} {B : ℝ} (j : ℕ)
+    (ha0 : |a j| ≤ B) (ha1 : |a (j + 1)| ≤ B) :
+    |avg (fun i => a i * b i) j|
+      ≤ B * (|b j| + |b (j + 1)|) / 2 := by
+  have h := abs_avg_le (fun i => a i * b i) j
+  have h0 : |a j * b j| ≤ B * |b j| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right ha0 (abs_nonneg _)
+  have h1 : |a (j + 1) * b (j + 1)| ≤ B * |b (j + 1)| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right ha1 (abs_nonneg _)
+  have hB : 0 ≤ B := le_trans (abs_nonneg _) ha0
+  calc |avg (fun i => a i * b i) j|
+      ≤ (|a j * b j| + |a (j + 1) * b (j + 1)|) / 2 := by
+        simpa [mul_comm] using h
+    _ ≤ (B * |b j| + B * |b (j + 1)|) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
+    _ = B * (|b j| + |b (j + 1)|) / 2 := by ring
+
+/-- Bound for the temperature weight times time-difference face average. -/
+theorem abs_avg_muT_dtErrT_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ)
+    (hTlow : ∀ i ≤ m.M, hyp.Tmin - deltaA m pm hyp ≤ S.T k i)
+    (hThigh : ∀ i ≤ m.M, S.T k i ≤ hyp.Tmax + deltaA m pm hyp)
+    (hClow : ∀ i ≤ m.M, hyp.Camin - deltaA m pm hyp ≤ S.Ca k i)
+    (hChigh : ∀ i ≤ m.M, S.Ca k i ≤ hyp.Camax + deltaA m pm hyp)
+    (hWlow : ∀ i ≤ m.M, hyp.Wmin - deltaA m pm hyp ≤ S.W k i)
+    (hWhigh : ∀ i ≤ m.M, S.W k i ≤ hyp.Wmax + deltaA m pm hyp)
+    (hj : j < m.M)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+      ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+        * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2 := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := abs_muT_le (m := m) (pm := pm) hyp S k j
+    (hTlow j hjM) (hThigh j hjM) (hClow j hjM) (hChigh j hjM)
+    (hWlow j hjM) (hWhigh j hjM) (hx j hjM).1 (hx j hjM).2 ht htTe
+  have h1 := abs_muT_le (m := m) (pm := pm) hyp S k (j + 1)
+    (hTlow (j + 1) hjn) (hThigh (j + 1) hjn)
+    (hClow (j + 1) hjn) (hChigh (j + 1) hjn)
+    (hWlow (j + 1) hjn) (hWhigh (j + 1) hjn)
+    (hx (j + 1) hjn).1 (hx (j + 1) hjn).2 ht htTe
+  exact abs_avg_mul_le_adj j h0 h1
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
