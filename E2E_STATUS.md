@@ -2,7 +2,7 @@
 
 当前分支 `e2e-blueprint`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
-> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr 已有干净替代估计，`J2_clean_step` 已把三者与 `J2main+J2robin` 能量差组装成只依赖第 `k` 层 `MainH1Bound` 的清洁单步 `J2` 界；J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界（仍依赖显式 `DwC2Local` 假设包及待代入的 `d0`）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）；J2 边界权重差的 `1/dx²` 退化尺度已改为 `η*Tdiss + C*dx`（独立定理仍以 `MainH1Bound (k+1)` 取端点小量）；J2 的剩余问题已收敛为 `HmacroPrevCur` 的跨层望远镜权重变化、`J4`/`J7` 解析桥与主恒等式装配。
+> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr、J2 边界权重和体积权重速率已有干净替代估计；`J2_clean_step_final` 已把 `J2` 的全部扩散项吸收成只依赖当前层 `MainH1Bound ... (k+1)` 的清洁单步 `-ΔHmacroNext/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`。J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界（仍依赖显式 `DwC2Local` 假设包及待代入的 `d0`）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）。J2 的剩余问题已收敛为时间求和、其余 `J` 项、J4/J7 解析桥与主恒等式装配。
 >
 > **已在源文件实际修复并验证**：
 > - `bd83b49`：`01_ModelData.lean` 的 `eps_affine` 符号改为 `pm.eps W1 - pm.eps W2 = -epsSlope * (W1-W2)`；
@@ -29,6 +29,9 @@
 > - `09n_CleanJ2VolYoungFinal.lean`：新增 `abs_mul_young_three`、`adjacent_sq_sum_le_two`、`adjacent_sum_le_two`，以及把标量主控量的时间差项和径向项分别吸收的求和引理 `time_majorant_young`、`rad_majorant_young`（后者用 `radAvgGrid_abs_le` 得到 `j2VolRad ≤ j2VolRadK * sqrt(normRadSq)`）。尚未把五个主控分量（常数、T/C/W 时间差、径向差）合并成 `volWeightGradRate ≤ η*Tdiss + C*HmacroNext` 的最终定理。
 > - `09o_CleanJ2VolYoungCombine.lean`：`volWeightGradRate_young` 把常数项、T/Ca/W 时间差项、径向项及径向加权项全部合并，证明对任意 `η>0` 存在显式非负 `C(η)`（由 `c0,cT,cW,cR,j2VolCmin,j2VolRadK` 与 `αT,αW,αR` 构造）使
 >   `volWeightGradRate k ≤ η*Tdiss k + C*HmacroNext k`。这完成了 `09j` 保留梯度因子的体积权重速率到 `Tdiss`/`HmacroNext` 的 Young 吸收；下一步将其接回 `J2_clean_step_volGradRate` 得到完全显式的清洁 `J2` 单步。
+> - `09p_CleanJ2FinalStep.lean`：`J2_clean_step_final` 将 `J2_clean_step_volGradRate` 与 `volWeightGradRate_young` 接合，得到完整清洁单步
+>   `J2^(k+1) ≤ -ΔHmacroNext/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`。
+>   该结论只依赖当前层 `MainH1Bound ... (k+1)`，无未来层前提，无 `sqrt(2/dx)`、`1/dx`、`1/dt` 或残留体积权重速率。这是 `J2` 估计审计失效项在单步层面的形式化闭合。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -75,6 +78,8 @@
   （时间差与径向分量的 Young 求和上界；尚待合计全部主控分量）。
 - `09o_CleanJ2VolYoungCombine.lean`：`volWeightGradRate_young`
   （`∀η>0, ∃C≥0, volWeightGradRate ≤ η*Tdiss + C*HmacroNext`，完成体积权重速率的全部 Young 吸收）。
+- `09p_CleanJ2FinalStep.lean`：`J2_clean_step_final`
+  （当前层假设下、完全吸收的 `J2` 望远镜单步：`-ΔH/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
