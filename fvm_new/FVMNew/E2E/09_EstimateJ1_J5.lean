@@ -114,6 +114,30 @@ theorem abs_avg_muT_dtErrT_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (hx (j + 1) hjn).1 (hx (j + 1) hjn).2 ht htTe
   exact abs_avg_mul_le_adj j h0 h1
 
+/-- Bound for the vapor weight times time-difference face average. -/
+theorem abs_avg_muC_dtErrCa_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ)
+    (hTlow : ∀ i ≤ m.M, hyp.Tmin - deltaA m pm hyp ≤ S.T k i)
+    (hThigh : ∀ i ≤ m.M, S.T k i ≤ hyp.Tmax + deltaA m pm hyp)
+    (hClow : ∀ i ≤ m.M, hyp.Camin - deltaA m pm hyp ≤ S.Ca k i)
+    (hChigh : ∀ i ≤ m.M, S.Ca k i ≤ hyp.Camax + deltaA m pm hyp)
+    (hWlow : ∀ i ≤ m.M, hyp.Wmin - deltaA m pm hyp ≤ S.W k i)
+    (hWhigh : ∀ i ≤ m.M, S.W k i ≤ hyp.Wmax + deltaA m pm hyp)
+    (hj : j < m.M) :
+    |avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|
+      ≤ (hyp.alphaCaMax / (1 - pm.eps0))
+        * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2 := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := abs_muC_le (m := m) (pm := pm) hyp S k j
+    (hTlow j hjM) (hThigh j hjM) (hClow j hjM) (hChigh j hjM)
+    (hWlow j hjM) (hWhigh j hjM)
+  have h1 := abs_muC_le (m := m) (pm := pm) hyp S k (j + 1)
+    (hTlow (j + 1) hjn) (hThigh (j + 1) hjn)
+    (hClow (j + 1) hjn) (hChigh (j + 1) hjn)
+    (hWlow (j + 1) hjn) (hWhigh (j + 1) hjn)
+  exact abs_avg_mul_le_adj j h0 h1
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
