@@ -197,5 +197,67 @@ theorem abs_errW_le_delta (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   have habs := abs_le_sqrt_mul_of_sq_le hc (s0_nonneg m hE0) hsq
   exact habs.trans (apriori_Linf_scale hyp tb hE0 hcond)
 
+/-- The gradient energy is bounded by the whole `H¹` energy. -/
+theorem normDxSq_le_normH1Sq (m : MeshSpec) (v : Grid) :
+    normDxSq m v ≤ normH1Sq m v := by
+  unfold normH1Sq
+  linarith [normL2Sq_nonneg m v]
+
+/-- `s_0²/Δx ≤ 1` follows from the first apriori step condition. -/
+theorem s0_sq_div_dx_le_one (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) (hcond : AprioriStepCond m pm hyp tb E0) :
+    s0 m E0 ^ 2 / m.dx ≤ 1 := by
+  have hdxpos : 0 < m.dx := m.dx_pos
+  have hsqrtpos : 0 < Real.sqrt m.dx := Real.sqrt_pos.mpr hdxpos
+  have hs0 := s0_nonneg m hE0
+  have hle : s0 m E0 / Real.sqrt m.dx ≤ 1 :=
+    le_trans hcond.1 (le_trans (min_le_right _ _) (min_le_left _ _))
+  have hnonneg : 0 ≤ s0 m E0 / Real.sqrt m.dx := div_nonneg hs0 (le_of_lt hsqrtpos)
+  have hsq' : (s0 m E0 / Real.sqrt m.dx) ^ 2 ≤ 1 := by nlinarith [hnonneg, hle]
+  have hrew : (s0 m E0 / Real.sqrt m.dx) ^ 2 = s0 m E0 ^ 2 / m.dx := by
+    rw [div_pow, Real.sq_sqrt (le_of_lt hdxpos)]
+  rwa [hrew] at hsq'
+
+/-- Generic pointwise slope bound `|δ_x v| ≤ 1` for a grid satisfying the apriori condition. -/
+theorem abs_dxDiff_le_one_of_mainH1_bound (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    {v : Grid} {E0 : ℝ} (hE0 : 0 ≤ E0)
+    (hv : normH1Sq m v ≤ mainRHS m E0) (hcond : AprioriStepCond m pm hyp tb E0)
+    {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx v j| ≤ 1 := by
+  have hdx := normDxSq_le_normH1Sq m v
+  have hDB : normDxSq m v ≤ mainRHS m E0 := hdx.trans hv
+  have hle := s0_sq_div_dx_le_one hyp tb hE0 hcond
+  have hx2 : (dxDiff m.dx v j) ^ 2 ≤ 1 := by
+    calc (dxDiff m.dx v j) ^ 2
+        ≤ mainRHS m E0 / m.dx := dxDiff_sq_of_normDxSq_le m hDB hj
+      _ = s0 m E0 ^ 2 / m.dx := by rw [s0_sq_eq_mainRHS m hE0]
+      _ ≤ 1 := hle
+  have hxabs : |dxDiff m.dx v j| ^ 2 ≤ 1 := by simpa [sq_abs] using hx2
+  nlinarith [abs_nonneg (dxDiff m.dx v j)]
+
+theorem abs_dxDiff_errT_le_one (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n)
+    (hcond : AprioriStepCond m pm hyp tb E0) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (errT ex S n) j| ≤ 1 :=
+  abs_dxDiff_le_one_of_mainH1_bound hyp tb hE0 (MainH1Bound_errT ex S hmain) hcond hj
+
+theorem abs_dxDiff_errCa_le_one (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n)
+    (hcond : AprioriStepCond m pm hyp tb E0) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (errCa ex S n) j| ≤ 1 :=
+  abs_dxDiff_le_one_of_mainH1_bound hyp tb hE0 (MainH1Bound_errCa ex S hmain) hcond hj
+
+theorem abs_dxDiff_errW_le_one (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n)
+    (hcond : AprioriStepCond m pm hyp tb E0) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (errW ex S n) j| ≤ 1 :=
+  abs_dxDiff_le_one_of_mainH1_bound hyp tb hE0 (MainH1Bound_errW ex S hmain) hcond hj
+
 end E2E
 end FVMNew
