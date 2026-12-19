@@ -1955,5 +1955,74 @@ theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   refine ⟨C, hC, hle.trans (le_of_eq ?_)⟩
   ring
 
+/-- The current-weight previous energy vanishes at the initial layer. -/
+theorem HmacroPrevCur_zero (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hmatch : InitialMatch ex S) :
+    HmacroPrevCur m pm ex S 0 = 0 := by
+  have hT : ∀ j ≤ m.M, errT ex S 0 j = 0 := by
+    intro j hj
+    have h := (hmatch.1 j hj).1
+    unfold errT
+    rw [h]
+    ring
+  have hC : ∀ j ≤ m.M, errCa ex S 0 j = 0 := by
+    intro j hj
+    have h := (hmatch.1 j hj).2.1
+    unfold errCa
+    rw [h]
+    ring
+  have hW : ∀ j ≤ m.M, errW ex S 0 j = 0 := by
+    intro j hj
+    have h := (hmatch.1 j hj).2.2
+    unfold errW
+    rw [h]
+    ring
+  have h0 : (0 : ℕ) ≤ m.M := Nat.zero_le _
+  unfold HmacroPrevCur HmacroVolPrevCur HmacroBndPrevCur
+  have hvol : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+        (avg (fun i => muT m pm S 0 i) j * keFace m pm S.W S.Cfp 0 j
+            * (dxDiff m.dx (errT ex S 0) j) ^ 2
+          + avg (fun i => muC m pm S 0 i) j * Dface pm S.W 0 j
+            * (dxDiff m.dx (errCa ex S 0) j) ^ 2
+          + dwFace pm S.W 0 j
+            * (dxDiff m.dx (errW ex S 0) j) ^ 2) = 0 := by
+    have hzero : ∀ j ∈ Finset.range m.M,
+        (avg (fun i => muT m pm S 0 i) j * keFace m pm S.W S.Cfp 0 j
+            * (dxDiff m.dx (errT ex S 0) j) ^ 2
+          + avg (fun i => muC m pm S 0 i) j * Dface pm S.W 0 j
+            * (dxDiff m.dx (errCa ex S 0) j) ^ 2
+          + dwFace pm S.W 0 j
+            * (dxDiff m.dx (errW ex S 0) j) ^ 2) = 0 := by
+      intro j hj
+      have hjle : j ≤ m.M := by have := Finset.mem_range.mp hj; omega
+      have hjn : j + 1 ≤ m.M := by have := Finset.mem_range.mp hj; omega
+      have heT : dxDiff m.dx (errT ex S 0) j = 0 := by
+        unfold dxDiff
+        rw [hT j hjle, hT (j + 1) hjn]
+        ring
+      have heC : dxDiff m.dx (errCa ex S 0) j = 0 := by
+        unfold dxDiff
+        rw [hC j hjle, hC (j + 1) hjn]
+        ring
+      have heW : dxDiff m.dx (errW ex S 0) j = 0 := by
+        unfold dxDiff
+        rw [hW j hjle, hW (j + 1) hjn]
+        ring
+      rw [heT, heC, heW]
+      ring
+    have hs := Finset.sum_eq_zero hzero
+    rw [hs]
+    ring
+  have hbnd : (muT m pm S 0 0 / (2 * pm.Rt0)) * (errT ex S 0 0) ^ 2
+        + (muT m pm S 0 m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+            * (errT ex S 0 m.M) ^ 2
+        + (muC m pm S 0 0 / (2 * pm.Rd0)) * (errCa ex S 0 0) ^ 2
+        + (muC m pm S 0 m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+            * (errCa ex S 0 m.M) ^ 2 = 0 := by
+    rw [hT 0 h0, hT m.M le_rfl, hC 0 h0, hC m.M le_rfl]
+    ring
+  rw [hvol, hbnd]
+  ring
+
 end E2E
 end FVMNew
