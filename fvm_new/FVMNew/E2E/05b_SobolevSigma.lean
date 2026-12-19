@@ -350,5 +350,49 @@ theorem sobolev_sigma (m : MeshSpec) {σ : ℝ} (hσ : 0 < σ) (v : Grid)
   rw [normDxSq_eq_slopeSq (ne_of_gt m.dx_pos) v, normL2Sq_eq_l2sq m v, ← hL]
   exact hraw
 
+/-- Generic `L^infty` bound from an `H¹` energy bound. -/
+theorem linf_sq_of_normH1Sq_le (m : MeshSpec) {v : Grid} {B : ℝ}
+    (hv : normH1Sq m v ≤ B) {j : ℕ} (hj : j ≤ m.M) :
+    v j ^ 2 ≤ (1 + 1 / m.L) * B := by
+  have hL : 0 < m.L := m.hL
+  have hσ : (0 : ℝ) < 1 := by norm_num
+  have h := sobolev_sigma m hσ v hj
+  have hcoef : (0 : ℝ) ≤ 1 + 1 / m.L := by positivity
+  have herr : v j ^ 2 ≤ (1 + 1 / m.L) * (normL2Sq m v + normDxSq m v) := by
+    calc v j ^ 2
+        ≤ normDxSq m v + (1 + 1 / m.L) * normL2Sq m v := by simpa using h
+      _ ≤ (1 + 1 / m.L) * (normL2Sq m v + normDxSq m v) := by
+        have hDx := normDxSq_nonneg m v
+        have hc : 1 ≤ 1 + 1 / m.L := by
+          have : 0 ≤ 1 / m.L := by positivity
+          linarith
+        nlinarith
+  calc v j ^ 2
+      ≤ (1 + 1 / m.L) * (normL2Sq m v + normDxSq m v) := herr
+    _ = (1 + 1 / m.L) * normH1Sq m v := by rfl
+    _ ≤ (1 + 1 / m.L) * B := mul_le_mul_of_nonneg_left hv hcoef
+
+/-- Generic pointwise slope bound from a gradient-energy bound. -/
+theorem dxDiff_sq_of_normDxSq_le (m : MeshSpec) {v : Grid} {B : ℝ}
+    (hv : normDxSq m v ≤ B) {j : ℕ} (hj : j < m.M) :
+    (dxDiff m.dx v j) ^ 2 ≤ B / m.dx := by
+  have hdx : 0 < m.dx := m.dx_pos
+  have h := FVMNew.sobolev_slope (M := m.M) hdx (v := v) hj
+  have hn : normDxSq m v = FVMNew.slopeSq m.M m.dx v :=
+    normDxSq_eq_slopeSq (ne_of_gt hdx) v
+  have hle : FVMNew.slopeSq m.M m.dx v ≤ B := by rwa [← hn]
+  have hmul : 1 / m.dx * FVMNew.slopeSq m.M m.dx v ≤ 1 / m.dx * B :=
+    mul_le_mul_of_nonneg_left hle (by positivity)
+  have hdiv : (1 / m.dx) * B = B / m.dx := by ring
+  have hh := h.trans hmul
+  rw [hdiv] at hh
+  simpa [dxDiff] using hh
+
+/-- The paper's `s_0²` is the right-hand side `mainRHS`. -/
+theorem s0_sq_eq_mainRHS (m : MeshSpec) {E0 : ℝ} (hE0 : 0 ≤ E0) :
+    s0 m E0 ^ 2 = mainRHS m E0 := by
+  unfold s0 mainRHS
+  rw [mul_pow, Real.sq_sqrt hE0]
+
 end E2E
 end FVMNew
