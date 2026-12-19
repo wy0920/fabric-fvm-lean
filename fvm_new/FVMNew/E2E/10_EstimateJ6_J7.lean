@@ -476,6 +476,26 @@ theorem abs_J2corr_le_absorb (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   refine hcombined.trans ?_
   simpa [C, s2] using hy
 
+/-- Edge slope of the temperature weight from the unified slope bound. -/
+theorem abs_dxDiff_muT_le_slopeEc (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (fun i => muT m pm S k i) j| ≤ slopeEc m pm hyp ex reg := by
+  simpa using (apriori_slope_bounds hyp tb ex S reg hrange hE0 hmain hcond hdx1 hk j hj).2.2.2.1
+
+/-- Edge slope of the vapor weight from the unified slope bound. -/
+theorem abs_dxDiff_muC_le_slopeEc (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M) :
+    |dxDiff m.dx (fun i => muC m pm S k i) j| ≤ slopeEc m pm hyp ex reg := by
+  simpa using (apriori_slope_bounds hyp tb ex S reg hrange hE0 hmain hcond hdx1 hk j hj).2.2.2.2.1
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
