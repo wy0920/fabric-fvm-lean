@@ -21,17 +21,22 @@ the principal theorems have only `[propext, Classical.choice, Quot.sound]` in
   substitution `d0 = deltaA*sqrt(dx)`, absorption
   `|J4diff^k| <= CT*Tdiss^k + CH*HmacroNext(k-1) + CD`
   (`k >= 1`), and finite-choice summed form `sum_J4diff_exists`.
-  The analytic source of `DwC2Local` (`M1,M2,P2,DP`) is still unproved.
+  The analytic source of `DwC2Local` (`M1,M2,P2,DP`) is constructed in
+  `09ad`--`09af` from `Dw_smooth` and the explicit apriori hypotheses.
 * **J7** --- `09d_CleanJ7.lean`, `09u_CleanJ7Small.lean`:
   `sum_J7_sbp_le` and `sum_J7_sbp_le_small` under the explicit
-  `BoundarySBPData` data package. The residual-to-data analytic bridge is
-  unproved. `BoundarySBPData.restrict` restricts a package to a shorter
-  time prefix.
-* **Combined clean ledger** --- `09s`, `09v`, `09y`:
+  `BoundarySBPData` data package. `BoundarySBPData.restrict` restricts a
+  package to a shorter time prefix. `09ai` shows every finite prefix admits
+  some `BoundarySBPData` by finite sums, but the constructed coefficient
+  `c` is not shown `O(1)`; the analytic uniform bound is the remaining gap.
+* **Combined clean ledger** --- `09s`, `09v`, `09y`, `09ag`, `09aj`:
   `sum_J2_J3_clean`, `sum_J2_J3_J7_clean`, and the single-coefficient form
   `sum_J2_J3_J7_J4diff_clean_single`.
-  These are conditional on the explicit data packages and layerwise
-  `MainH1Bound`/box hypotheses recorded in their signatures.
+  `sum_J2_J3_J7_J4diff_clean_single_no_packages` substitutes the analytic
+  `DwC2Local` constructor and the finite-prefix `BoundarySBPData`
+  constructor. It still has explicit layerwise `MainH1Bound`/box/apriori
+  hypotheses, and its boundary coefficient is the explicit finite ratio
+  `(boundarySBPDataOf ...).c`, not a proved uniform constant.
 
 ## Partial J4conv cleanup and the unresolved scale gap
 
@@ -49,7 +54,7 @@ the order `sqrt(E0*Tdiss)/dx`. Hence no theorem of the form
 interfaces **conditional** on a per-layer clean `J4conv` bound; they must not
 be cited as a proof of that bound.
 
-## Still open
+## Open boundary, including resolved sub-steps
 
 1. `DwC2Local` from `Dw_smooth`: `09ad`--`09af` construct it. In particular
    `09af_DwC2LocalConstruction.lean` proves `dwC2Local_of_smooth`: given
