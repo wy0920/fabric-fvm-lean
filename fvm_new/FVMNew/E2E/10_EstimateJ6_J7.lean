@@ -5608,5 +5608,80 @@ theorem abs_DeltaAcoef_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   exact mul_le_mul_of_nonneg_left hB (abs_nonneg pm.Cva)
 
 
+theorem abs_DeltaDface_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |DeltaDface m pm ex S k j|
+      ≤ (pm.Da / pm.tau) * hyp.epsLip
+          * avg (fun i => |errW ex S k i|) j := by
+  let d : ℕ → ℝ := fun i => Dnode pm S.W k i - Dnode pm ex.Wex k i
+  have hEq : DeltaDface m pm ex S k j = avg d j := by
+    unfold DeltaDface DfaceEx Dface d
+    unfold avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le d j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hnode : ∀ i, i ≤ m.M → |d i|
+      ≤ (pm.Da / pm.tau) * hyp.epsLip * |errW ex S k i| := by
+    intro i hi
+    have he := abs_epsN_sub_ex_le hyp ex S hrange hk hi hbox
+    have hrel : d i = (pm.Da / pm.tau) * (epsN pm S.W k i - epsN pm ex.Wex k i) := by
+      dsimp only [d, Dnode]
+      ring
+    rw [hrel, abs_mul, abs_of_nonneg
+      (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))]
+    simpa [mul_assoc] using mul_le_mul_of_nonneg_left he
+      (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+  have h0 := hnode j hj0
+  have h1 := hnode (j + 1) hjn
+  refine h.trans ?_
+  have hs := add_le_add h0 h1
+  have hhalf := div_le_div_of_nonneg_right hs (by norm_num : (0 : ℝ) ≤ 2)
+  unfold avg
+  convert hhalf using 1 <;> ring
+
+theorem abs_DwN_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {i : ℕ} (hi : i ≤ m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |dwN pm S.W k i - dwN pm ex.Wex k i|
+      ≤ hyp.DwLip * |errW ex S k i| := by
+  have hl := hyp.Dw_lip (S.W k i) (ex.Wex k i)
+    (hbox.W_low i hi) (hbox.W_high i hi)
+    (by have h := (hrange.W_mem k hk i hi).1; linarith [le_of_lt hyp.delta_pos])
+    (by have h := (hrange.W_mem k hk i hi).2; linarith [le_of_lt hyp.delta_pos])
+  have hrel : S.W k i - ex.Wex k i = -errW ex S k i := by
+    unfold errW
+    ring
+  rw [hrel, abs_neg] at hl
+  exact hl
+
+theorem abs_DeltaDwFace_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex)
+    {k : ℕ} (hk : k ≤ m.N) {j : ℕ} (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |DeltaDwFace m pm ex S k j|
+      ≤ hyp.DwLip * avg (fun i => |errW ex S k i|) j := by
+  have hEq : DeltaDwFace m pm ex S k j
+      = avg (fun i => dwN pm S.W k i - dwN pm ex.Wex k i) j := by
+    unfold DeltaDwFace dwFaceEx dwFace
+    unfold avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => dwN pm S.W k i - dwN pm ex.Wex k i) j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := abs_DwN_sub_ex_le hyp ex S hrange hk hj0 hbox
+  have h1 := abs_DwN_sub_ex_le hyp ex S hrange hk hjn hbox
+  refine h.trans ?_
+  have hs := add_le_add h0 h1
+  have hhalf := div_le_div_of_nonneg_right hs (by norm_num : (0 : ℝ) ≤ 2)
+  unfold avg
+  convert hhalf using 1 <;> ring
+
+
 end E2E
 end FVMNew
