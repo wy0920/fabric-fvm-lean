@@ -113,6 +113,23 @@ def H1H2H3.tcwBox (Tmin Tmax Camin Camax Wmin Wmax : ℝ) : Set (ℝ × ℝ × �
 with explicit coefficient bounds, Lipschitz constants, derivative bindings
 and the tangent remainder bound used by Lemma 3(ii). -/
 structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
+  /-- Positivity of the fixed material constants. -/
+  rho_pos : 0 < pm.rho
+  rhow_pos : 0 < pm.rhow
+  eps0_pos : 0 < pm.eps0
+  eps0_lt_one : pm.eps0 < 1
+  Da_pos : 0 < pm.Da
+  tau_pos : 0 < pm.tau
+  df_pos : 0 < pm.df
+  Kx_mu_pos : 0 < pm.Kx_mu
+  Cva_pos : 0 < pm.Cva
+  Rv_pos : 0 < pm.Rv
+  Rt0_pos : 0 < pm.Rt0
+  Rt1_pos : 0 < pm.Rt1
+  ht_pos : 0 < pm.ht
+  Rd0_pos : 0 < pm.Rd0
+  Rd1_pos : 0 < pm.Rd1
+  hc_pos : 0 < pm.hc
   /-- (H1) physical ranges. -/
   Tmin : ℝ
   Tmax : ℝ
