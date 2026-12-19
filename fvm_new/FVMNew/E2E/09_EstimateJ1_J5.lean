@@ -724,5 +724,77 @@ theorem abs_J3_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
               * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
             + (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) := by ring
 
+/-- Absorbed `J_3` estimate with an explicit Young parameter `δ`. -/
+theorem abs_J3_le_absorb_param (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {δ : ℝ} (hδ : 0 < δ) :
+    |J3 m pm ex S k|
+      ≤ slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+              + 2 * (hyp.alphaCaMax / (1 - pm.eps0)) + 1) *
+            (δ * (normL2Sq m (dtErrT m ex S k)
+                  + normL2Sq m (dtErrCa m ex S k)
+                  + normL2Sq m (dtErrW m ex S k))
+              + ((m.L + m.dx) * Real.sqrt (2 / m.dx)) ^ 2 / (4 * δ))) := by
+  let a := hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+  let b := hyp.alphaCaMax / (1 - pm.eps0)
+  let C := ((m.L + m.dx) * Real.sqrt (2 / m.dx)) ^ 2 / (4 * δ)
+  let NT := normL2Sq m (dtErrT m ex S k)
+  let NC := normL2Sq m (dtErrCa m ex S k)
+  let NW := normL2Sq m (dtErrW m ex S k)
+  have hE := slopeEc_nonneg m pm hyp ex reg
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have ha : 0 ≤ a := div_nonneg hTmax
+    (mul_nonneg (le_of_lt hyp.lamMin_pos) (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one)))
+  have hb : 0 ≤ b := div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hA : 0 ≤ a + 2 * b + 1 := by positivity
+  have hN : ∀ x, 0 ≤ normL2Sq m x := fun x => normL2Sq_nonneg m x
+  have hT := dx_sum_abs_succ_le_young m (v := dtErrT m ex S k) hδ
+  have hC := dx_sum_abs_succ_le_young m (v := dtErrCa m ex S k) hδ
+  have hW := dx_sum_abs_succ_le_young m (v := dtErrW m ex S k) hδ
+  have hbase := abs_J3_le_sum hyp tb ex S reg hrange hquad hE0 hmain hmainNext
+    hcond hdx1 hk hbox hx0 hxL ht0 htTe
+  have hT' := mul_le_mul_of_nonneg_left hT ha
+  have hC' := mul_le_mul_of_nonneg_left hC (by positivity : 0 ≤ 2 * b)
+  have hW' := mul_le_mul_of_nonneg_left hW (by norm_num : (0 : ℝ) ≤ 1)
+  have hsum : a * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|))
+        + 2 * b * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+        + m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)
+      ≤ (a + 2 * b + 1) * (δ * (NT + NC + NW) + C) := by
+    have hR := add_le_add (add_le_add hT' hC') hW'
+    have hR' : a * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|))
+          + 2 * b * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+          + m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)
+        ≤ a * (δ * NT + C) + 2 * b * (δ * NC + C) + (δ * NW + C) := by
+      simpa [NT, NC, NW, C] using hR
+    refine hR'.trans ?_
+    have hNT := hN (dtErrT m ex S k)
+    have hNC := hN (dtErrCa m ex S k)
+    have hNW := hN (dtErrW m ex S k)
+    dsimp only [NT, NC, NW, C] at hNT hNC hNW ⊢
+    nlinarith [mul_nonneg hδ.le hNT, mul_nonneg hδ.le hNC,
+      mul_nonneg hδ.le hNW, ha, hb]
+  have hscaled := mul_le_mul_of_nonneg_left hsum hE
+  have hbase' : |J3 m pm ex S k|
+      ≤ slopeEc m pm hyp ex reg *
+          (a * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|))
+            + 2 * b * (m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+            + m.dx * (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) := by
+    refine hbase.trans (le_of_eq ?_)
+    dsimp only [a, b]
+    ring
+  refine hbase'.trans (hscaled.trans (le_of_eq ?_))
+  dsimp only [a, b, NT, NC, NW, C]
+
 end E2E
 end FVMNew
