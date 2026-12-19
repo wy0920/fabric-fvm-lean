@@ -1,19 +1,23 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `d91ebd2`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
 > **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J4 相关估计等须按审计重写，不能作为最终闭合依据。
 >
 > **已在源文件实际修复并验证**：
 > - `bd83b49`：`01_ModelData.lean` 的 `eps_affine` 符号改为 `pm.eps W1 - pm.eps W2 = -epsSlope * (W1-W2)`；
 > - `d91ebd2`：`06a_TanRemainder.lean` 的 `lemma3_tan_dt_bound_zero` 改用 `g_tan2 + InitialMatch`，恢复 `O(Δt)`：`|Rtan 0 j| ≤ Cg2 * dt * (ETt + ECat)^2`。
+> - `09a_CleanJ3.lean`：新增并编译通过无循环版 `abs_J3_clean` / `abs_J3_clean_eps`。它只使用第 `k` 层的 `MainH1Bound ... k` 与斜率界，**没有**任何 `MainH1Bound (k+1)` / `(k+2)` 前提；吸收项只用 `HmacroNext`、三个时间差 `normL2Sq`、`Tdiss` 与 `slopeEc`，右端没有 `1/dx`、`1/dx^2`、`1/dt`、`sqrt(2/dx)` 或裸露 `O(1)` 常数项。`#print axioms` 仅为 `[propext, Classical.choice, Quot.sound]`。旧文件 `09_EstimateJ1_J5.lean` 中带未来层前提的 `abs_J3_le_absorb_param` 等仍保留为失效历史结果，**不可用于 Theorem 1 闭合**。
 >
-> 审计中的其他问题尚未修复；下面历史条目仅表示曾编译通过。
+> 审计中的其他问题（J2weight/J2 权重换层、J4 的散度估计、J7 的时间分部求和、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
 ## 已编译但部分经审计判定不可用于最终闭合的部分
 
 - E2E 数据、四变量离散格式、误差范数、误差方程（模块 01–06）。
-- 主存储恒等式、`LayerInExpanded` 的若干场估计、J3 的完整吸收估计、J7 的残差定义及逐层/时间求和估计。
+- 主存储恒等式、`LayerInExpanded` 的若干场估计、J7 的残差定义及逐层/时间求和估计。
+- `09a_CleanJ3.lean`：无未来层、无网格负幂的 `abs_J3_clean`（带显式 Young 参数 `δ`）及
+  `abs_J3_clean_eps`（`ε*Tdiss + E(ε)*HmacroNext` 吸收形式）；以及其权重下界、加权梯度能量与
+  weighted/centered Young 辅助引理。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
@@ -50,7 +54,7 @@
 
 1. ~~未完成 `macroWeightDiffBound` 的粗吸收证明~~ **已完成**（`d78e15b`）：`macroWeightCoarse(E0)` 只依赖网格、模型常数、精确解正则常数与 E0，`J2_succ_le_with_macroWeightCoarse` 已去掉逐层 `hD` 假设。
 2. **J1、J4、J5 未定义或未估计**；J4 仅有分解恒等式 `J4_eq_sub`。J6 只有定义、`LxDiff` 的 SBP 恒等式及体积和分解，尚无定量估计与时间求和。
-3. **J7/J2/J3 尚未组装成** 模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；模块 11 的 E2E 版主存储求和、ε/η 反馈账本和归纳步尚未完成。
+3. **J7/J2/J3 尚未组装成** 模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；模块 11 的 E2E 版主存储求和、ε/η 反馈账本和归纳步尚未完成。J3 已有干净的 `09a_CleanJ3.lean` 接口，但旧的 `09`/`10` 发散估计仍不能进入装配。
 4. **模块 07 的单步存在性/唯一性、统一可解性** 尚未在 E2E 中完成（只有齐次宏–径向结构及零解存在）。
 5. **尚无 `FVMNew/E2E/12_Theorem1E2E.lean`**，也尚无最终 Theorem 1 陈述及其证明。
 6. 最终还需全量公理/占位符审计与语义对照审计；不能将本状态视为定理已证完。
