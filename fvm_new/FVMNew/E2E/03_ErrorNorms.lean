@@ -108,9 +108,9 @@ at layer `k+1` (the paper's `H_mac^{k+1}`). -/
 def HmacroNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
   (m.dx / 2) * ∑ j ∈ Finset.range m.M,
-      (muT m pm S k j * keN m pm S.W S.Cfp k j
+      (avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
           * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
-        + muC m pm S k j * Dface pm S.W k j
+        + avg (fun i => muC m pm S k i) j * Dface pm S.W k j
           * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
         + dwFace pm S.W k j
           * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2)
