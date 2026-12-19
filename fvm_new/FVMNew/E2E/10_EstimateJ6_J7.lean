@@ -873,6 +873,25 @@ theorem sum_keRadialBound_le (m : MeshSpec) (ex : ExactSolutionData m pm)
     ring
   linarith
 
+theorem keRadial_eq_sum (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (n i : ℕ) :
+    (2 / m.Rf ^ 2) * ∑ r ∈ Finset.range (m.Mr + 1),
+        e2eRadW m r * (reg.ECradt + |dtErrEta m ex S n i r|)
+      = keRadialBound m ex S reg n i := by
+  unfold keRadialBound
+  have h1 : (∑ r ∈ Finset.range (m.Mr + 1),
+        e2eRadW m r * (reg.ECradt + |dtErrEta m ex S n i r|))
+      = reg.ECradt * (∑ r ∈ Finset.range (m.Mr + 1), e2eRadW m r)
+        + ∑ r ∈ Finset.range (m.Mr + 1),
+            e2eRadW m r * |dtErrEta m ex S n i r| := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro r hr
+    ring
+  rw [h1, e2eRadW_sum]
+  have hRfne : m.Rf ≠ 0 := ne_of_gt m.hRf
+  field_simp [hRfne]
+
 /-- A single nodal square is bounded by the discrete `L²` norm squared. -/
 theorem sq_le_two_div_dx_mul_normL2Sq (m : MeshSpec) (v : FVM.Grid)
     {j : ℕ} (hj : j ≤ m.M) :
