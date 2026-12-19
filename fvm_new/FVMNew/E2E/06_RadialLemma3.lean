@@ -636,5 +636,26 @@ theorem lemma3_tan_dt_split (ex : ExactSolutionData m pm)
   unfold Rtan
   ring
 
+/-- Bilinear radial gradient form with the paper edge weights. -/
+def radGradBilin (m : MeshSpec) (u v : Grid) : ℝ :=
+  m.dr * ∑ i ∈ Finset.range m.Mr,
+    (((i : ℝ) + 1 / 2) * m.dr) * radDiff m.dr u i * radDiff m.dr v i
+
+theorem normDrRadSq_eq_radGradBilin (m : MeshSpec) (u : Grid) :
+    normDrRadSq m u = radGradBilin m u u := by
+  unfold normDrRadSq radGradBilin
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem radGradBilin_comm (m : MeshSpec) (u v : Grid) :
+    radGradBilin m u v = radGradBilin m v u := by
+  unfold radGradBilin
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
 end E2E
 end FVMNew
