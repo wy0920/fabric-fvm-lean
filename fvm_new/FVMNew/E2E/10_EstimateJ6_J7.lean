@@ -5466,5 +5466,63 @@ theorem abs_uDisc_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   exact mul_le_mul_of_nonneg_left htarget (abs_nonneg (pm.Kx_mu * pm.Rv))
 
 
+noncomputable def TBoundAbs (hyp : H1H2H3 m pm) : ℝ :=
+  hyp.Tmin + hyp.Tmax + 2 * hyp.delta
+
+noncomputable def CaBoundAbs (hyp : H1H2H3 m pm) : ℝ :=
+  hyp.Camin + hyp.Camax + 2 * hyp.delta
+
+noncomputable def uDiscBoundAbs (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) : ℝ :=
+  |pm.Kx_mu * pm.Rv| * (2 * CaBoundAbs hyp * TBoundAbs hyp / m.dx)
+
+theorem TBoundAbs_nonneg (hyp : H1H2H3 m pm) : 0 ≤ TBoundAbs hyp := by
+  unfold TBoundAbs
+  have ht := le_of_lt hyp.Tmin_pos
+  have hT := hyp.Tmin_le
+  have hd := le_of_lt hyp.delta_pos
+  linarith
+
+theorem CaBoundAbs_nonneg (hyp : H1H2H3 m pm) : 0 ≤ CaBoundAbs hyp := by
+  unfold CaBoundAbs
+  have hc := le_of_lt hyp.Camin_pos
+  have hC := hyp.Camin_le
+  have hd := le_of_lt hyp.delta_pos
+  linarith
+
+theorem abs_uDisc_num_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    (k j : ℕ) (hbox : LayerInExpanded m pm hyp S k) (hj : j < m.M) :
+    |uDisc m pm S.T S.Ca k j| ≤ uDiscBoundAbs m pm hyp := by
+  have hrel : uDisc m pm S.T S.Ca k j
+      = -(pm.Kx_mu * pm.Rv)
+        * dxDiff m.dx (fun i => S.Ca k i * S.T k i) j := rfl
+  rw [hrel, abs_mul, abs_neg]
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hj1 : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hT0 := abs_S_T_le hyp S k j hbox hj0
+  have hT1 := abs_S_T_le hyp S k (j + 1) hbox hj1
+  have hC0 := abs_S_Ca_le hyp S k j hbox hj0
+  have hC1 := abs_S_Ca_le hyp S k (j + 1) hbox hj1
+  have hp0 : |S.Ca k j * S.T k j| ≤ CaBoundAbs hyp * TBoundAbs hyp := by
+    rw [abs_mul]
+    have h := mul_le_mul hC0 hT0 (abs_nonneg _)
+      (le_trans (abs_nonneg _) hC0)
+    dsimp only [CaBoundAbs, TBoundAbs]
+    exact h
+  have hp1 : |S.Ca k (j + 1) * S.T k (j + 1)| ≤ CaBoundAbs hyp * TBoundAbs hyp := by
+    rw [abs_mul]
+    have h := mul_le_mul hC1 hT1 (abs_nonneg _)
+      (le_trans (abs_nonneg _) hC1)
+    dsimp only [CaBoundAbs, TBoundAbs]
+    exact h
+  have hdx := abs_dxDiff_le m (fun i => S.Ca k i * S.T k i) j
+  have hs := add_le_add hp1 hp0
+  have hdiv := div_le_div_of_nonneg_right hs (le_of_lt m.dx_pos)
+  have hbound : |dxDiff m.dx (fun i => S.Ca k i * S.T k i) j|
+      ≤ 2 * CaBoundAbs hyp * TBoundAbs hyp / m.dx := by
+    refine hdx.trans (hdiv.trans (le_of_eq ?_))
+    ring
+  refine mul_le_mul_of_nonneg_left hbound (abs_nonneg _)
+
+
 end E2E
 end FVMNew
