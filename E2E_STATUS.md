@@ -34,6 +34,8 @@
 >   该结论只依赖当前层 `MainH1Bound ... (k+1)`，无未来层前提，无 `sqrt(2/dx)`、`1/dx`、`1/dt` 或残留体积权重速率。这是 `J2` 估计审计失效项在单步层面的形式化闭合。
 > - `09q_CleanJ2Sum.lean`：`sum_J2_clean_steps` 对统一步长系数 `C` 的 `J2_clean_step_final` 界在 `k = 0..r-1` 上求和，利用 `Finset.sum_range_sub` 得到 `HmacroNext r - HmacroNext 0` 的标准望远镜及 `Tdiss^k/Tdiss^(k+1)`、`HmacroNext^k/HmacroNext^(k+1)` 的逐层和、`r*C*dx` 余项。
 > - `09r_CleanJ2SumExists.lean`：`sum_J2_clean_steps_exists` 对每层存在量词取 `Classical.choose`，定义 `Ck k` 及其非负性和逐层单步界，再取 `C := ∑_{k<r} Ck k`。利用 `Ck k ≤ C` 及 `HmacroNext k ≥ 0`、`dx ≥ 0` 得到统一常数，从而**无条件**得到对 `J2^(k+1), k<r` 求和后的完整望远镜界；`09q` 中的 `hstep` 条件已消除。
+> - `09s_CleanJ3Sum.lean`：`sum_J3_clean_eps` 用统一 Young 参数 `ε` 对清洁 `J3` 估计作时间求和；`sum_J2_J3_clean` 再把 `sum_J2_clean_steps_exists`（取 `η/4`）与 `J3`（取 `ε=η/(4(slopeEc+1))`）合并，证明存在 `C≥0` 使
+>   `∑_{k<r}(J2^(k+1)+J3^(k+1)) ≤ -(HmacroNext r-HmacroNext 0)/dt + η*(∑Tdiss^k+∑Tdiss^(k+1)) + C*dx + C*(∑HmacroNext^k+∑HmacroNext^(k+1))`。该 `J2+J3` 联合界无未来层、无 `dx` 负幂、无网格步长倒数的残留项。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -86,6 +88,8 @@
   （统一步长系数 `C` 下的 `J2` 时间求和望远镜接口）。
 - `09r_CleanJ2SumExists.lean`：`sum_J2_clean_steps_exists`
   （用 `Classical.choose` 逐层取系数并求和取得统一 `C`，得到无额外单步假设的 `J2` 时间求和望远镜界）。
+- `09s_CleanJ3Sum.lean`：`Tdiss_nonneg_local`、`sum_J3_clean_eps` 与 `sum_J2_J3_clean`
+  （清洁 `J3` 时间求和，以及 `J2+J3` 的统一 `Tdiss`/`HmacroNext` 时间求和联合账本）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
