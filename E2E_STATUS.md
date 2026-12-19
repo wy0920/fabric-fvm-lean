@@ -1,6 +1,6 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `33796bb`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`，最新 Lean 提交 `ed22113`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
 ## 已完成且已编译的部分
 
@@ -25,6 +25,8 @@
   `sq_le_two_div_dx_mul_normL2Sq`、`MainH1Bound_dt_tdiss_le_mainRHS`、
   四个 `MainH1Bound_dt_norm...dtErr..._le`、`MainH1Bound_errT_sq_le`、`MainH1Bound_errCa_sq_le`。
 - 数值—精确孔隙率差：`abs_epsN_sub_ex_le`、`abs_epsFace_sub_ex_le`；J4 展开界 `abs_J4_le_expanded`。
+- J4 系数误差：`abs_DeltaBcoef_le`、`abs_DeltaAcoef_le`、`abs_DeltaDface_le`、`abs_DeltaDwFace_le`，
+  以及散度 `abs_divX_DeltaDface_le`、`abs_divX_DeltaDwFace_le`、`abs_uDisc_num_le`、`abs_uDisc_sub_ex_le`。
 - `FVMNew/E2E/11_GronwallStep.lean`：Gronwall、零初值吸收、常数账本 `c0E2E`/`epsE2E`、
   `E0_nonneg`、`Tdiss_nonneg_e2e`、`Y_succ_nonneg`、`Y_zero_of_initialMatch`、
   `Hnext_le_Y_succ`。
