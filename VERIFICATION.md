@@ -16,8 +16,8 @@ the current clean baseline reports:
 
 The only exported Theorem-1 statement remains the **conditional**
 `FVMNew.theorem1_endpoint` (96 explicit hypotheses), not an unconditional
-continuous-to-discrete H^1/L^infty theorem.  See `README.md` and
-`BRIDGE_TODO.md` for the exact scope boundary.
+continuous-to-discrete H^1/L^infty theorem.  See the scope section of
+`README.md` for the exact boundary.
 
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
@@ -68,9 +68,8 @@ on
 [propext, Classical.choice, Quot.sound]
 ```
 
-The exact binder lists are in `THEOREM1_BINDERS.txt`,
-`SAMPLEDG2_BINDERS.txt`, `SAMPLEDG2FAMILY_BINDERS.txt`, and
-`SAMPLEDG2FAMILYD2NE_BINDERS.txt`.
+Run `pwsh scripts/audit_binder_count.ps1 -File <endpoint.lean>` to regenerate
+the exact binder list for any endpoint.
 
 ## Audit boundary
 
@@ -79,8 +78,7 @@ structured sampled interface endpoints (85/75/74) are conditional on
 structures with many fields and are not a net unrolled-assumption
 reduction.  The `SampledG2Core` endpoints keep 75/74 explicit binders but
 replace the 12-field family assumption by a 6-field core (`hfam` is
-constructed via `SampledG2Core.family`).  See `ENDPOINT_MATRIX.md` and
-`BRIDGE_TODO.md`.
+constructed via `SampledG2Core.family`).  See `ENDPOINT_MATRIX.md`.
 
 No Lean proof failure and no disagreement with the paper has been found.
 

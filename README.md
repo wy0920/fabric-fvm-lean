@@ -63,15 +63,15 @@ Latest cleanup audit:
 
 See [VERIFICATION.md](VERIFICATION.md) for the historical audit log and
 [ENDPOINT_MATRIX.md](ENDPOINT_MATRIX.md) for the endpoint interface matrix.
-The concrete remaining bridge items are recorded in
-[BRIDGE_TODO.md](BRIDGE_TODO.md).
+[fvm_new/SYMBOLS.md](fvm_new/SYMBOLS.md) maps the manuscript notation to the
+Lean names.
 
 ## Repository layout
 
 * `fvm_new/FVM/` - model parameters, discrete operators/norms, radial
   geometry, truncation/consistency definitions and algebraic existence
   ingredients;
-* `fvm_new/FVMNew/` - Section 2-4 lemata ledgers, `J_1`-`J_7` estimates,
+* `fvm_new/FVMNew/` - Section 2-4 lemma ledgers, `J_1`-`J_7` estimates,
   exact-family/RT decomposition, and conditional Theorem 1 endpoints;
 * `fvm_new/FVMNew.lean` - library umbrella import;
 * `scripts/audit_binder_count.ps1` - Unicode-aware endpoint binder counter;
@@ -91,8 +91,10 @@ The historical `Red1`-`Red34` intermediate copies and 274 compilation logs
 were removed.  The one base module still needed by the final conditional
 endpoint was renamed to `Theorem1WeightedBase.lean`; the final wrapper keeps
 its descriptive file name `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36.lean`.
-Historical documents may still refer to the deleted iteration copies; those
-paths exist only in git history/archive.
+The historical round-by-round reports and generated binder `.txt` snapshots
+were also removed; the repository now keeps only this README,
+`VERIFICATION.md`, `ENDPOINT_MATRIX.md`, and `fvm_new/SYMBOLS.md`.  Removed
+material remains available in git history and on the archive branch.
 
 ## License
 
