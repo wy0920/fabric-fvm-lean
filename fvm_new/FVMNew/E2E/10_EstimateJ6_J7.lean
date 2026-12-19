@@ -420,6 +420,39 @@ theorem J2vol_eq_weight_add_main (m : MeshSpec) (pm : PhysModel)
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
   ring
 
+/-- Volume part of the macro energy at layer `k+1`. -/
+def HmacroVolNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+      (avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+          * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
+        + avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+          * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
+        + dwFace pm S.W k j
+          * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2)
+
+/-- The previous-layer gradient energy evaluated with layer-`k` weights. -/
+def HmacroVolPrevCur (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+      (avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+          * (dxDiff m.dx (errT ex S k) j) ^ 2
+        + avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+          * (dxDiff m.dx (errCa ex S k) j) ^ 2
+        + dwFace pm S.W k j
+          * (dxDiff m.dx (errW ex S k) j) ^ 2)
+
+theorem HmacroNext_eq_vol_add_robin (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    HmacroNext m pm ex S k = HmacroVolNext m pm ex S k
+      + (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S (k + 1) 0) ^ 2
+      + (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+          * (errT ex S (k + 1) m.M) ^ 2
+      + (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2
+      + (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+          * (errCa ex S (k + 1) m.M) ^ 2 := by
+  rfl
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
