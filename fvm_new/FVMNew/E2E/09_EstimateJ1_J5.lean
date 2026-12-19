@@ -624,5 +624,63 @@ theorem abs_J3diff_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   exact mul_le_mul_of_nonneg_left (hsum.trans (Finset.sum_le_sum hterm))
     (le_of_lt m.dx_pos)
 
+/-- Collapsed absolute-sum version of the diffusive `J_3` bound. -/
+theorem abs_J3diff_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) :
+    |J3diff m pm ex S k|
+      ≤ m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
+            + (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) := by
+  let Csum := ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|
+  let Wsum := ∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|
+  have hE := slopeEc_nonneg m pm hyp ex reg
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hmuC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hbase := abs_J3diff_le hyp tb ex S reg hrange hE0 hmain hmainNext
+    hcond hdx1 hk hbox
+  have hsub : Finset.Icc 1 (m.M - 1) ⊆ Finset.range (m.M + 1) := by
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    exact Finset.mem_range.mpr (by omega)
+  have hterm_nn : ∀ j, 0 ≤ slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+        * |dtErrCa m ex S k j| + slopeEc m pm hyp ex reg * |dtErrW m ex S k j| := by
+    intro j
+    have h1 : 0 ≤ slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0)) :=
+      mul_nonneg hE hmuC
+    exact add_nonneg (mul_nonneg h1 (abs_nonneg _)) (mul_nonneg hE (abs_nonneg _))
+  have hsubsum := Finset.sum_le_sum_of_subset_of_nonneg hsub
+    (fun j hj _ => hterm_nn j)
+  have hEq : (∑ j ∈ Finset.range (m.M + 1),
+        (slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+            * |dtErrCa m ex S k j|
+          + slopeEc m pm hyp ex reg * |dtErrW m ex S k j|))
+      = slopeEc m pm hyp ex reg *
+          ((hyp.alphaCaMax / (1 - pm.eps0)) * Csum + Wsum) := by
+    dsimp only [Csum, Wsum]
+    rw [Finset.sum_add_distrib, mul_add, Finset.mul_sum, Finset.mul_sum,
+      Finset.mul_sum]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro j hj
+      ring
+  refine hbase.trans ?_
+  have hle := hsubsum.trans (le_of_eq hEq)
+  calc m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0))
+            * |dtErrCa m ex S k j|
+          + slopeEc m pm hyp ex reg * |dtErrW m ex S k j|))
+      ≤ m.dx * (slopeEc m pm hyp ex reg *
+          ((hyp.alphaCaMax / (1 - pm.eps0)) * Csum + Wsum)) :=
+        mul_le_mul_of_nonneg_left hle (le_of_lt m.dx_pos)
+    _ = _ := by ring
+
 end E2E
 end FVMNew
