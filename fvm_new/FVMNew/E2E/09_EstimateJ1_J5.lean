@@ -448,6 +448,89 @@ theorem abs_J3conv_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
           * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
   exact mul_le_mul_of_nonneg_left (hsum.trans (Finset.sum_le_sum hterm)) (le_of_lt m.dx_pos)
 
+/-- Collapsed absolute-sum version of `abs_J3conv_le`. -/
+theorem abs_J3conv_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J3conv m pm ex S k|
+      ≤ m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + (hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)) := by
+  let Tsum := ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|
+  let Csum := ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|
+  let ET := slopeEc m pm hyp ex reg * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) / 2
+  let EC := slopeEc m pm hyp ex reg * (hyp.alphaCaMax / (1 - pm.eps0)) / 2
+  have hE := slopeEc_nonneg m pm hyp ex reg
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hmuTmax : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+    apply div_nonneg hTmax
+    exact mul_nonneg (le_of_lt hyp.lamMin_pos) (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hmuCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hET : 0 ≤ ET := by dsimp only [ET]; positivity
+  have hEC : 0 ≤ EC := by dsimp only [EC]; positivity
+  have hsumT : (∑ j ∈ Finset.range m.M,
+      (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|)) ≤ 2 * Tsum := by
+    simpa [Tsum] using sum_pairs_abs_le m.M (fun j => dtErrT m ex S k j)
+  have hsumC : (∑ j ∈ Finset.range m.M,
+      (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|)) ≤ 2 * Csum := by
+    simpa [Csum] using sum_pairs_abs_le m.M (fun j => dtErrCa m ex S k j)
+  have hred : (∑ j ∈ Finset.range m.M,
+      (slopeEc m pm hyp ex reg
+            * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2
+        + slopeEc m pm hyp ex reg
+            * (hyp.alphaCaMax / (1 - pm.eps0))
+            * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2))
+      = ET * (∑ j ∈ Finset.range m.M,
+          (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|))
+        + EC * (∑ j ∈ Finset.range m.M,
+          (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|)) := by
+    rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [ET]
+      ring
+    · apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [EC]
+      ring
+  have hbound := abs_J3conv_le hyp tb ex S reg hrange hquad hE0 hmain hmainNext
+    hcond hdx1 hk hbox hx0 hxL ht0 htTe
+  refine hbound.trans ?_
+  rw [hred]
+  have h1 := mul_le_mul_of_nonneg_left hsumT hET
+  have h2 := mul_le_mul_of_nonneg_left hsumC hEC
+  have h12 : ET * (∑ j ∈ Finset.range m.M,
+        (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|))
+      + EC * (∑ j ∈ Finset.range m.M,
+        (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|))
+      ≤ ET * (2 * Tsum) + EC * (2 * Csum) := add_le_add h1 h2
+  have hEq : ET * (2 * Tsum) + EC * (2 * Csum)
+      = slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) * Tsum
+            + (hyp.alphaCaMax / (1 - pm.eps0)) * Csum) := by
+    dsimp only [ET, EC]
+    ring
+  calc m.dx * _ ≤ m.dx * (slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) * Tsum
+            + (hyp.alphaCaMax / (1 - pm.eps0)) * Csum)) := by
+        apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+        exact h12.trans (le_of_eq hEq)
+    _ = _ := by ring
+
 /-- Termwise diffusive estimate for `J_3`. -/
 theorem abs_J3diff_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
