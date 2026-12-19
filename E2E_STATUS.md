@@ -43,7 +43,7 @@
 > - `09w_CleanJ4Absorb.lean`：`normDxSq_eq_dx_sum_dxDiff_sq` 与 `normDxSq_le_two_Hmacro` 把 `errW^k` 的无权 `H¹` 半范数控制到 `2*HmacroNext(k-1)/DwMin`；`abs_J4diff_le_clean_absorbed` 把 `09t` 的小 `d0` 界重写为 `∃ CT CH CD≥0, |J4diff^k| ≤ CT*Tdiss^k + CH*HmacroNext(k-1) + CD`，另有 `δ=1` 的 `abs_J4diff_le_clean_absorbed_const`。`J4diff` 的单步界现在与 `Tdiss`/`HmacroNext` 同型（`k≥1`，需上一层 box）；`sum_J4diff_le` 进一步对 `k=1..r` 求和并化为 `CT*∑_{j<r}Tdiss^{j+1} + CH*∑_{j<r}H^j + r*CD`。`J4conv` 和 `DwC2Local` 的局部 `C²` 构造仍待完成。
 > - `09x_CleanJ4SumExists.lean`：`sum_J4diff_exists` 对每一层 `k∈Icc 1 r` 的 `abs_J4diff_le_clean_absorbed_const` 取 `Classical.choose` 得到三元组 `(CTk,CHk,CDk)`，按坐标求和得统一 `CT,CH,CD`，再利用 `sum_J4diff_le` 得到**不再假设统一系数**的 `J4diff` 时间求和界；仍显式假设每层 `DwC2Local` 数据与上一层 box。
 > - `09y_CleanJ237J4Sum.lean`：`sum_J2_J3_J7_J4diff_clean` 将 `sum_J2_J3_J7_clean` 与乘过 `dt` 的 `sum_J4diff_exists` 相加，给出联合时间账本
->   `dt*∑(J2+J3) + dt*∑J7 + dt*∑|J4diff|`，右端为 `09v` 的原账本加上显式 `dt*CT*∑Tdiss(j+1) + dt*CH*∑HmacroNext j + dt*(r*CD)`。这首次把 `J4diff` 接入主 `J2+J3+J7` 时间账本；仍显式条件于 `BoundarySBPData`、各层 `DwC2Local` 数据包和逐层归纳假设。
+>   `dt*∑(J2+J3) + dt*∑J7 + dt*∑|J4diff|`，右端为 `09v` 的原账本加上显式 `dt*CT*∑Tdiss(j+1) + dt*CH*∑HmacroNext j + dt*(r*CD)`。这首次把 `J4diff` 接入主 `J2+J3+J7` 时间账本；仍显式条件于 `BoundarySBPData`、各层 `DwC2Local` 数据包和逐层归纳假设。`sum_J2_J3_J7_J4diff_clean_single` 进一步把子集 `Tdiss`/`HmacroNext` 项吸收到主系数中，仅保留额外的 `dt*(r*CD)` 余项，右端只剩两个非负系数 `C,E` 及 `CD`。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -110,7 +110,7 @@
 - `09x_CleanJ4SumExists.lean`：`sum_J4diff_exists`
   （逐层取三元组并求和得统一 `CT,CH,CD` 的 `J4diff` 求和界；仍条件于 `DwC2Local` 数据包）。
 - `09y_CleanJ237J4Sum.lean`：`sum_J2_J3_J7_J4diff_clean`
-  （将吸收后的 `J4diff` 求和并入 `J2+J3+J7` 清洁联合时间账本；仍条件于 `BoundarySBPData` 与 `DwC2Local` 数据包）。
+  （将吸收后的 `J4diff` 求和并入 `J2+J3+J7` 清洁联合时间账本；`sum_J2_J3_J7_J4diff_clean_single` 给出合并主子集项后的单系数版本。仍条件于 `BoundarySBPData` 与 `DwC2Local` 数据包）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
