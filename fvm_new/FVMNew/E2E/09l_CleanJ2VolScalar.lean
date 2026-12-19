@@ -308,5 +308,212 @@ theorem j2VolScalarMajorant_nonneg (hyp : H1H2H3 m pm)
       + j2VolRad (m := m) (pm := pm) ex S k (j + 1) := by linarith
   nlinarith [mul_nonneg hct htriple, mul_nonneg hcw hW, mul_nonneg hcr hrad]
 
+theorem j2MuTRate_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    j2MuTRate (m := m) (pm := pm) hyp ex S reg k i
+      ≤ (hyp.Cg3 * (reg.ETt + reg.ECat) / (hyp.lamMin * (1 - pm.eps0))
+          + hyp.alphaTMax * ((1 + hyp.epsMax) * hyp.lamLip
+              + hyp.lamMax * hyp.epsLip * reg.EWt)
+              / (hyp.lamMin * (1 - pm.eps0)) ^ 2)
+        + (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0))
+            + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+                / (hyp.lamMin * (1 - pm.eps0)) ^ 2)
+          * (|dtErrT m ex S k i| + |dtErrCa m ex S k i| + |dtErrW m ex S k i|) := by
+  unfold j2MuTRate
+  have hd : 0 < hyp.lamMin * (1 - pm.eps0) :=
+    mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans hyp.alphaTMin_pos.le hyp.alphaTMin_le
+  have hlamMax : 0 ≤ hyp.lamMax := le_trans hyp.lamMin_pos.le hyp.lamMin_le
+  have haTW : 0 ≤ hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+      / (hyp.lamMin * (1 - pm.eps0)) ^ 2 :=
+    div_nonneg (mul_nonneg (mul_nonneg hTmax hlamMax) hyp.epsLip_nonneg)
+      (pow_pos hd 2).le
+  have haTT : 0 ≤ hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)) :=
+    div_nonneg hyp.Cg3_nonneg hd.le
+  have haT := abs_nonneg (dtErrT m ex S k i)
+  have haC := abs_nonneg (dtErrCa m ex S k i)
+  have haW := abs_nonneg (dtErrW m ex S k i)
+  nlinarith [mul_nonneg haTW (add_nonneg haT haC), mul_nonneg haTT haW]
+
+theorem j2MuCRate_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    j2MuCRate (m := m) (pm := pm) hyp ex S reg k i
+      ≤ (hyp.Cg3 * (reg.ETt + reg.ECat) / (1 - pm.eps0)
+          + hyp.alphaCaMax * hyp.epsLip * reg.EWt / (1 - pm.eps0) ^ 2)
+        + (hyp.Cg3 / (1 - pm.eps0)
+            + hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2)
+          * (|dtErrT m ex S k i| + |dtErrCa m ex S k i| + |dtErrW m ex S k i|) := by
+  unfold j2MuCRate
+  have hCpos : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+  have hCmax : 0 ≤ hyp.alphaCaMax :=
+    le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le
+  have haCW : 0 ≤ hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2 :=
+    div_nonneg (mul_nonneg hCmax hyp.epsLip_nonneg) (pow_pos hCpos 2).le
+  have haCT : 0 ≤ hyp.Cg3 / (1 - pm.eps0) := div_nonneg hyp.Cg3_nonneg hCpos.le
+  have haT := abs_nonneg (dtErrT m ex S k i)
+  have haC := abs_nonneg (dtErrCa m ex S k i)
+  have haW := abs_nonneg (dtErrW m ex S k i)
+  nlinarith [mul_nonneg haCW (add_nonneg haT haC), mul_nonneg haCT haW]
+
+theorem j2KeRate_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    j2KeRate (m := m) (pm := pm) hyp ex S reg k i
+      ≤ hyp.KeLip * (reg.EWt
+          + (2 / m.Rf ^ 2) * reg.ECradt * j2VolRadSum (m := m))
+        + hyp.KeLip * |dtErrW m ex S k i|
+        + (hyp.KeLip * (2 / m.Rf ^ 2)) * j2VolRad (m := m) (pm := pm) ex S k i := by
+  unfold j2KeRate j2VolRad j2VolRadSum
+  have hsplit : (∑ r ∈ Finset.range (m.Mr + 1),
+        e2eRadW m r * (reg.ECradt + |dtErrEta m ex S k i r|))
+      = reg.ECradt * (∑ r ∈ Finset.range (m.Mr + 1), e2eRadW m r)
+        + (∑ r ∈ Finset.range (m.Mr + 1), e2eRadW m r * |dtErrEta m ex S k i r|) := by
+    rw [Finset.mul_sum]
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro r hr
+    ring
+  rw [hsplit]
+  apply le_of_eq
+  ring
+
+theorem j2DFaceRate_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    j2DFaceRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ (pm.Da / pm.tau) * hyp.epsLip
+          * (reg.EWt + |dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) := by
+  unfold j2DFaceRate
+  have ha := abs_nonneg (dtErrW m ex S k j)
+  have hb := abs_nonneg (dtErrW m ex S k (j + 1))
+  have hcoef : 0 ≤ (pm.Da / pm.tau) * hyp.epsLip :=
+    mul_nonneg (div_nonneg hyp.Da_pos.le hyp.tau_pos.le) hyp.epsLip_nonneg
+  nlinarith [mul_nonneg hcoef (add_nonneg ha hb)]
+
+theorem j2DwFaceRate_bound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    j2DwFaceRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ hyp.DwLip * (reg.EWt + |dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) := by
+  unfold j2DwFaceRate
+  have ha := abs_nonneg (dtErrW m ex S k j)
+  have hb := abs_nonneg (dtErrW m ex S k (j + 1))
+  have hcoef : 0 ≤ hyp.DwLip := hyp.DwLip_nonneg
+  nlinarith [mul_nonneg hcoef (add_nonneg ha hb)]
+
+theorem j2WeightCoeffRate_le_majorant (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k j : ℕ) :
+    j2WeightCoeffRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ j2VolScalarMajorant (m := m) (pm := pm) hyp ex S reg k j := by
+  let dT : ℝ := hyp.lamMin * (1 - pm.eps0)
+  let dC : ℝ := 1 - pm.eps0
+  let A0T : ℝ := hyp.Cg3 * (reg.ETt + reg.ECat) / dT
+    + hyp.alphaTMax * ((1 + hyp.epsMax) * hyp.lamLip
+        + hyp.lamMax * hyp.epsLip * reg.EWt) / dT ^ 2
+  let A0C : ℝ := hyp.Cg3 * (reg.ETt + reg.ECat) / dC
+    + hyp.alphaCaMax * hyp.epsLip * reg.EWt / dC ^ 2
+  let bMT : ℝ := hyp.Cg3 / dT + hyp.alphaTMax * hyp.lamMax * hyp.epsLip / dT ^ 2
+  let bMC : ℝ := hyp.Cg3 / dC + hyp.alphaCaMax * hyp.epsLip / dC ^ 2
+  let BKe : ℝ := hyp.KeLip * (reg.EWt
+    + (2 / m.Rf ^ 2) * reg.ECradt * j2VolRadSum (m := m))
+  let bKeW : ℝ := hyp.KeLip
+  let bKeRad : ℝ := hyp.KeLip * (2 / m.Rf ^ 2)
+  let Dcoef : ℝ := (pm.Da / pm.tau) * hyp.epsLip
+  let K1 : ℝ := hyp.KeMax
+  let K2 : ℝ := hyp.alphaTMax / dT
+  let K3 : ℝ := pm.Da / pm.tau * hyp.epsMax
+  let K4 : ℝ := hyp.alphaCaMax / dC
+  let trj : ℝ := |dtErrT m ex S k j| + |dtErrCa m ex S k j| + |dtErrW m ex S k j|
+  let trj1 : ℝ := |dtErrT m ex S k (j + 1)| + |dtErrCa m ex S k (j + 1)|
+    + |dtErrW m ex S k (j + 1)|
+  let wj : ℝ := |dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|
+  let rj : ℝ := j2VolRad (m := m) (pm := pm) ex S k j
+    + j2VolRad (m := m) (pm := pm) ex S k (j + 1)
+  have hMuTj : j2MuTRate (m := m) (pm := pm) hyp ex S reg k j ≤ A0T + bMT * trj := by
+    simpa only [A0T, bMT, dT, trj] using j2MuTRate_bound (m := m) (pm := pm) hyp ex S reg k j
+  have hMuTj1 : j2MuTRate (m := m) (pm := pm) hyp ex S reg k (j + 1)
+      ≤ A0T + bMT * trj1 := by
+    simpa only [A0T, bMT, dT, trj1] using j2MuTRate_bound (m := m) (pm := pm) hyp ex S reg k (j + 1)
+  have hMuCj : j2MuCRate (m := m) (pm := pm) hyp ex S reg k j ≤ A0C + bMC * trj := by
+    simpa only [A0C, bMC, dC, trj] using j2MuCRate_bound (m := m) (pm := pm) hyp ex S reg k j
+  have hMuCj1 : j2MuCRate (m := m) (pm := pm) hyp ex S reg k (j + 1)
+      ≤ A0C + bMC * trj1 := by
+    simpa only [A0C, bMC, dC, trj1] using j2MuCRate_bound (m := m) (pm := pm) hyp ex S reg k (j + 1)
+  have hKej : j2KeRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ BKe + bKeW * |dtErrW m ex S k j|
+        + bKeRad * j2VolRad (m := m) (pm := pm) ex S k j := by
+    simpa only [BKe, bKeW, bKeRad] using j2KeRate_bound (m := m) (pm := pm) hyp ex S reg k j
+  have hKej1 : j2KeRate (m := m) (pm := pm) hyp ex S reg k (j + 1)
+      ≤ BKe + bKeW * |dtErrW m ex S k (j + 1)|
+        + bKeRad * j2VolRad (m := m) (pm := pm) ex S k (j + 1) := by
+    simpa only [BKe, bKeW, bKeRad] using j2KeRate_bound (m := m) (pm := pm) hyp ex S reg k (j + 1)
+  have hDF : j2DFaceRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ Dcoef * (reg.EWt + wj) := by
+    simpa only [Dcoef, wj, add_assoc] using j2DFaceRate_bound (m := m) (pm := pm) hyp ex S reg k j
+  have hDW : j2DwFaceRate (m := m) (pm := pm) hyp ex S reg k j
+      ≤ hyp.DwLip * (reg.EWt + wj) := by
+    simpa only [wj, add_assoc] using j2DwFaceRate_bound (m := m) (pm := pm) hyp ex S reg k j
+  have htrj_nn : 0 ≤ trj := by dsimp only [trj]; positivity
+  have htrj1_nn : 0 ≤ trj1 := by dsimp only [trj1]; positivity
+  have hwj_nn : 0 ≤ wj := by dsimp only [wj]; positivity
+  have hTavg : (j2MuTRate (m := m) (pm := pm) hyp ex S reg k j
+        + j2MuTRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2
+      ≤ 2 * A0T + bMT * (trj + trj1) := by
+    have hnn := add_nonneg (j2MuTRate_nonneg hyp ex S reg k j)
+      (j2MuTRate_nonneg hyp ex S reg k (j + 1))
+    nlinarith
+  have hCavg : (j2MuCRate (m := m) (pm := pm) hyp ex S reg k j
+        + j2MuCRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2
+      ≤ 2 * A0C + bMC * (trj + trj1) := by
+    have hnn := add_nonneg (j2MuCRate_nonneg hyp ex S reg k j)
+      (j2MuCRate_nonneg hyp ex S reg k (j + 1))
+    nlinarith
+  have hKeAvg : (j2KeRate (m := m) (pm := pm) hyp ex S reg k j
+        + j2KeRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2
+      ≤ 2 * BKe + bKeW * wj + bKeRad * rj := by
+    have hnn := add_nonneg (j2KeRate_nonneg hyp ex S reg k j)
+      (j2KeRate_nonneg hyp ex S reg k (j + 1))
+    have hw1 : |dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)| = wj := rfl
+    dsimp only [rj]
+    nlinarith
+  have hK1nn : 0 ≤ K1 := by dsimp only [K1]; exact le_trans hyp.KeMin_pos.le hyp.KeMin_le
+  have hK2nn : 0 ≤ K2 := by
+    dsimp only [K2]
+    have hdTpos : 0 < dT := mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+    exact div_nonneg (le_trans hyp.alphaTMin_pos.le hyp.alphaTMin_le) hdTpos.le
+  have hK3nn : 0 ≤ K3 := by
+    dsimp only [K3]
+    exact mul_nonneg (div_nonneg hyp.Da_pos.le hyp.tau_pos.le)
+      (le_trans hyp.epsMin_pos.le hyp.epsMin_le)
+  have hK4nn : 0 ≤ K4 := by
+    dsimp only [K4]
+    exact div_nonneg (le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le)
+      (sub_pos.mpr hyp.eps0_lt_one).le
+  have hDwnn : 0 ≤ hyp.DwLip := hyp.DwLip_nonneg
+  have hterm1 := mul_le_mul_of_nonneg_right hTavg hK1nn
+  have hterm2 := mul_le_mul_of_nonneg_left hKeAvg hK2nn
+  have hterm3 := mul_le_mul_of_nonneg_right hCavg hK3nn
+  have hterm4 := mul_le_mul_of_nonneg_left hDF hK4nn
+  have hterm5 := hDW
+  have hsum := add_le_add (add_le_add (add_le_add (add_le_add hterm1 hterm2) hterm3) hterm4) hterm5
+  have hweight_eq : j2WeightCoeffRate (m := m) (pm := pm) hyp ex S reg k j
+      = ((j2MuTRate (m := m) (pm := pm) hyp ex S reg k j
+          + j2MuTRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2) * hyp.KeMax
+        + (hyp.alphaTMax / dT)
+            * ((j2KeRate (m := m) (pm := pm) hyp ex S reg k j
+              + j2KeRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2)
+        + ((j2MuCRate (m := m) (pm := pm) hyp ex S reg k j
+          + j2MuCRate (m := m) (pm := pm) hyp ex S reg k (j + 1)) / 2)
+            * (pm.Da / pm.tau * hyp.epsMax)
+        + (hyp.alphaCaMax / dC) * j2DFaceRate (m := m) (pm := pm) hyp ex S reg k j
+        + j2DwFaceRate (m := m) (pm := pm) hyp ex S reg k j := by
+    unfold j2WeightCoeffRate
+    dsimp only [dC]
+  rw [hweight_eq]
+  have hsum' := hsum
+  dsimp only [K1, K2, K3, K4] at hsum'
+  refine hsum'.trans (le_of_eq ?_)
+  dsimp only [j2VolScalarMajorant, j2VolC0, j2VolCT, j2VolCW, j2VolCR,
+    A0T, A0C, BKe, bKeW, bKeRad, bMT, bMC, Dcoef, dT, dC,
+    trj, trj1, wj, rj]
+  ring
+
 end E2E
 end FVMNew
