@@ -40,7 +40,7 @@
 > - `09u_CleanJ7Small.lean`：`boundaryErrSq_le_small` 用 `apriori_Linf_all` 证明每层 `boundaryErrSq t ≤ 6*(deltaA*sqrt(dx))²`；`sum_J7_sbp_le_small` 在 `BoundarySBPData` 下进一步把 `sum_J7_sbp_le` 中的边界误差平方全部替换成显式 `O(alpha*dx)`：
 >   `dt*∑_{k≤r} J7^k ≤ alpha*6*(deltaA*sqrt(dx))²*(1+r*dt) + 6*(c*rho)²*(1+Te)/(4*alpha)`。`BoundarySBPData` 的残差解析桥仍未完成，但最终右端已无边界误差变量。
 > - `09v_CleanJ237Sum.lean`：`sum_J2_J3_J7_clean` 将 `sum_J2_J3_clean`（取 `r+1` 并乘 `dt`）与 `sum_J7_sbp_le_small` 相加，给出 `dt*∑(J2+J3)+dt*∑J7` 的统一账本：右端为 `-(HmacroNext(r+1)-HmacroNext 0) + dt*η*(∑Tdiss^k+∑Tdiss^(k+1)) + dt*C*dx + dt*C*(∑HmacroNext^k+∑HmacroNext^(k+1)) + alpha*6*(deltaA*sqrt dx)²*(1+r dt) + 6*(c rho)²*(1+Te)/(4alpha)`。这是在显式 `BoundarySBPData` 数据包下，将三个已清洁 `J2,J3,J7` 项真正合并的首个时间账本。
-> - `09w_CleanJ4Absorb.lean`：`normDxSq_eq_dx_sum_dxDiff_sq` 与 `normDxSq_le_two_Hmacro` 把 `errW^k` 的无权 `H¹` 半范数控制到 `2*HmacroNext(k-1)/DwMin`；`abs_J4diff_le_clean_absorbed` 把 `09t` 的小 `d0` 界重写为 `∃ CT CH CD≥0, |J4diff^k| ≤ CT*Tdiss^k + CH*HmacroNext(k-1) + CD`。`J4diff` 的单步界现在与 `Tdiss`/`HmacroNext` 同型（`k≥1`，需上一层 box）；`J4conv` 和 `DwC2Local` 的局部 `C²` 构造仍待完成。
+> - `09w_CleanJ4Absorb.lean`：`normDxSq_eq_dx_sum_dxDiff_sq` 与 `normDxSq_le_two_Hmacro` 把 `errW^k` 的无权 `H¹` 半范数控制到 `2*HmacroNext(k-1)/DwMin`；`abs_J4diff_le_clean_absorbed` 把 `09t` 的小 `d0` 界重写为 `∃ CT CH CD≥0, |J4diff^k| ≤ CT*Tdiss^k + CH*HmacroNext(k-1) + CD`，另有 `δ=1` 的 `abs_J4diff_le_clean_absorbed_const`。`J4diff` 的单步界现在与 `Tdiss`/`HmacroNext` 同型（`k≥1`，需上一层 box）；`J4conv` 和 `DwC2Local` 的局部 `C²` 构造仍待完成。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -138,13 +138,13 @@
 
 ## 尚未完成的关键缺口
 
-1. ~~未完成 `macroWeightDiffBound` 的粗吸收证明~~ **已完成**（`d78e15b`）：`macroWeightCoarse(E0)` 只依赖网格、模型常数、精确解正则常数与 E0，`J2_succ_le_with_macroWeightCoarse` 已去掉逐层 `hD` 假设。
-2. **J1、J4、J5 未定义或未估计**；J4 仅有分解恒等式 `J4_eq_sub`。J6 只有定义、`LxDiff` 的 SBP 恒等式及体积和分解，尚无定量估计与时间求和。
-3. **J7/J2/J3 尚未组装成** 模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；模块 11 的 E2E 版主存储求和、ε/η 反馈账本和归纳步尚未完成。J3、J2weight 已有干净的 `09a`/`09b` 接口，但旧的 `09`/`10` 发散估计仍不能进入装配。
-4. **模块 07 的单步存在性/唯一性、统一可解性** 尚未在 E2E 中完成（只有齐次宏–径向结构及零解存在）。
-5. **尚无 `FVMNew/E2E/12_Theorem1E2E.lean`**，也尚无最终 Theorem 1 陈述及其证明。
-6. 最终还需全量公理/占位符审计与语义对照审计；不能将本状态视为定理已证完。
+1. **J2 审计链已在单步和有限时间求和层面闭合**：`09a`–`09r` 给出无未来层、无网格负幂的清洁单步 `J2_clean_step_final` 和 `sum_J2_clean_steps_exists`。旧 `10` 中带 `hmainNext` / 粗系数 / `sqrt(2/dx)` 的历史定理仍在源文件中，但**不可用于最终闭合**。
+2. **J3、J4**：`abs_J3_clean_eps`、`sum_J3_clean_eps`、`sum_J2_J3_clean` 已完成；`J4diff` 的 `1/dx²` 问题已由 `09c` 恒等式消除，`09t` 代入 `d0`，`09w` 吸收成 `CT*Tdiss^k + CH*HmacroNext(k-1) + CD`（仍需 `DwC2Local` 数据假设）。**未完成**：`DwC2Local` 中 `M1,M2,P2,DP` 由 `Dw_smooth` 的局部 `C²` 构造；`J4conv` 的旧系数估计尚未做保留误差因子的清洁改写与和式吸收。
+3. **J1、J5、J6**：E2E 目录尚无 `J1/J5` 的完整定义与清洁定量估计；`J6` 只有定义、`J6vol_sbp` 的 SBP 恒等式及体积/边界分解，尚无定量估计与时间求和。旧顶层 `JDefs` 的 `J1/J5/J6` 定义不属于 E2E 语义，不能直接拼接。
+4. **J7**：`sum_J7_sbp_le` 与 `sum_J7_sbp_le_small` 已完成时间 SBP–Young 吸收与边界误差显式化，`sum_J2_J3_J7_clean` 已与 `J2+J3` 合并；但 `BoundarySBPData` 六个系数序列的 `O(ρ)`、时间差分 `O(dt·ρ)` 及其与真实半单元残差的解析桥仍未完成。
+5. **总装未完成**：尚未在 E2E 中构造出模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；E2E 版主存储求和、ε/η 反馈账本、`MasterSummed` 的清洁来源和归纳步尚未闭合。旧 `PreAbsorbGlue`/`10` 中依赖旧 `H,E,T` 或失效估计的链路不能当作 E2E 闭合证明。
+6. **模块 07 的单步存在性/唯一性、统一可解性** 尚未在 E2E 中完成（只有齐次宏–径向结构及零解存在）。**尚无 `FVMNew/E2E/12_Theorem1E2E.lean`**，也无最终 Theorem 1 陈述与证明；最终仍需全量公理/占位符审计与语义对照。
 
 ## 下一步建议
 
-`macroWeightDiffBound` 的粗吸收已经闭合。接下来集中处理 J1/J4/J5/J6 的组合估计，最后补齐模块 11 的归纳与模块 12 的主定理。
+优先顺序：① `J4conv` 清洁吸收与 `DwC2Local` 解析构造；② `J1/J5/J6` 的 E2E 定量估计及时间求和；③ `BoundarySBPData` 残差解析桥；④ 把 `sum_J2_J3_J7_clean` 与 `J1/J4/J5/J6` 全部接入 E2E 主恒等式并完成 Gronwall 归纳；⑤ 补齐模块 07 与模块 12 的最终 Theorem 1。当前不能标记 goal 完成。

@@ -182,5 +182,25 @@ theorem abs_J4diff_le_clean_absorbed (hyp : H1H2H3 m pm)
     exact h
   linarith [hsmallEq, hA', hBC]
 
+/-- The same absorbed `J4diff` bound with the Young parameter fixed to `δ=1`. -/
+theorem abs_J4diff_le_clean_absorbed_const (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k + 1 < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hk1 : 1 ≤ k) (hboxPrev : LayerInExpanded m pm hyp S (k - 1))
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (htPrev : 0 ≤ ((k - 1 : ℕ) : ℝ) * m.dt)
+    (htTePrev : ((k - 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    (data : DwC2Local m pm hyp ex S k) :
+    ∃ CT CH CD : ℝ, 0 ≤ CT ∧ 0 ≤ CH ∧ 0 ≤ CD ∧
+      |J4diff m pm ex S k|
+        ≤ CT * Tdiss m ex S k + CH * HmacroNext m pm ex S (k - 1) + CD :=
+  abs_J4diff_le_clean_absorbed (m := m) (pm := pm) hyp tb ex S reg hrange hE0
+    hmain hcond hdx1 hk hbox hk1 hboxPrev hx htPrev htTePrev data
+    (δ := 1) one_pos
+
 end E2E
 end FVMNew
