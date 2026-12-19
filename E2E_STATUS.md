@@ -64,6 +64,7 @@
   `DwC2Local` 局部 `C²` 假设包、`abs_J4diff_le_clean_raw`（无 `1/dx²` 的原始界）与
   `abs_J4diff_le_clean_energy`（Young 吸收到 `errW^k` 梯度平方与时间差范数；`d0` 仍为显式参数）。
 - `09d_CleanJ7.lean`：单通道 `sbp_channel_le` 与六通道 `sum_J7_sbp_le`，将实际 `J7` 的时间 SBP 项吸收成边界误差端点平方、时间平方和与 `O((dx²+dt)²/α)` 项。
+  另有 `BoundarySBPData.restrict`：把时间区间 `0..r` 的边界 SBP 数据限制到任意前缀 `r'≤r`。
 - `09e_CleanJ2corr.lean`：`Dnode_sub_Dface_eq` / `Dnode_succ_sub_Dface_eq`、`abs_J2corr_le_grad_raw` 与
   `abs_J2corr_clean_energy`、`abs_J2corr_clean_tdiss`（无未来层、无 `sqrt(2/dx)` 的 `HmacroNext + Tdiss` 吸收界）。
 - `09f_CleanJ2BndWeight.lean`：`endpoint_weight_clean` 与 `bndWeightDiffBound_le_clean`

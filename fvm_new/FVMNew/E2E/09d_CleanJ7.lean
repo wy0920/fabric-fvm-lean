@@ -185,6 +185,39 @@ structure BoundarySBPData (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
   diff_WL : ∀ k < r, |aWL (k + 1) - aWL k| ≤ c * m.dt * rho
   diff_WR : ∀ k < r, |aWR (k + 1) - aWR k| ≤ c * m.dt * rho
 
+/-- Restrict boundary SBP data to a shorter time prefix. -/
+def BoundarySBPData.restrict {r r' : ℕ} (data : BoundarySBPData m pm hyp ex S r)
+    (hr : r' ≤ r) : BoundarySBPData m pm hyp ex S r' where
+  c := data.c
+  c_nonneg := data.c_nonneg
+  aTL := data.aTL
+  aTR := data.aTR
+  aCL := data.aCL
+  aCR := data.aCR
+  aWL := data.aWL
+  aWR := data.aWR
+  aTL_eq := fun k hk => data.aTL_eq k (le_trans hk hr)
+  aTR_eq := fun k hk => data.aTR_eq k (le_trans hk hr)
+  aCL_eq := fun k hk => data.aCL_eq k (le_trans hk hr)
+  aCR_eq := fun k hk => data.aCR_eq k (le_trans hk hr)
+  aWL_eq := fun k hk => data.aWL_eq k (le_trans hk hr)
+  aWR_eq := fun k hk => data.aWR_eq k (le_trans hk hr)
+  rho := data.rho
+  rho_def := data.rho_def
+  rho_nonneg := data.rho_nonneg
+  abs_TL := fun k hk => data.abs_TL k (le_trans hk hr)
+  abs_TR := fun k hk => data.abs_TR k (le_trans hk hr)
+  abs_CL := fun k hk => data.abs_CL k (le_trans hk hr)
+  abs_CR := fun k hk => data.abs_CR k (le_trans hk hr)
+  abs_WL := fun k hk => data.abs_WL k (le_trans hk hr)
+  abs_WR := fun k hk => data.abs_WR k (le_trans hk hr)
+  diff_TL := fun k hk => data.diff_TL k (lt_of_lt_of_le hk hr)
+  diff_TR := fun k hk => data.diff_TR k (lt_of_lt_of_le hk hr)
+  diff_CL := fun k hk => data.diff_CL k (lt_of_lt_of_le hk hr)
+  diff_CR := fun k hk => data.diff_CR k (lt_of_lt_of_le hk hr)
+  diff_WL := fun k hk => data.diff_WL k (lt_of_lt_of_le hk hr)
+  diff_WR := fun k hk => data.diff_WR k (lt_of_lt_of_le hk hr)
+
 theorem errT_zero_of_initialMatch {ex : ExactSolutionData m pm}
     {S : FourVarSolution m pm} (hmatch : InitialMatch ex S) {j : ℕ} (hj : j ≤ m.M) :
     errT ex S 0 j = 0 := by
