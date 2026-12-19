@@ -131,5 +131,28 @@ theorem Y_eq_Hshift_add_E0 (ex : ExactSolutionData m pm) (S : FourVarSolution m 
   | zero => simp [Y, Hshift]
   | succ k => simp [Y, Hshift]
 
+theorem Hshift_zero (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) :
+    Hshift m pm ex S 0 = 0 := rfl
+
+theorem Hshift_succ_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ Hshift m pm ex S (k + 1) := by
+  simpa [Hshift] using Hnext_nonneg hyp ex S k hbox hx0 hxL ht0 htTe
+
+theorem Hshift_le_Y (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (k : ℕ) :
+    Hshift m pm ex S k ≤ Y m pm ex S k := by
+  cases k with
+  | zero => simp [Hshift, Y, E0_nonneg ex S 0]
+  | succ k =>
+      rw [Y_eq_Hshift_add_E0]
+      simp only [Hshift]
+      have := E0_nonneg ex S (k + 1)
+      linarith
+
 end E2E
 end FVMNew
