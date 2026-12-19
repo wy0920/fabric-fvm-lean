@@ -116,5 +116,20 @@ theorem Hnext_le_Y_succ (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
   have := E0_nonneg ex S (k + 1)
   linarith
 
+/-- Shifted macroscopic energy: `Hshift 0 = 0`, `Hshift (k+1) = Hnext k`.
+This is the indexing used by `sumStep_of_preAbsorb`, so that the resulting
+energy sequence is exactly `Y`. -/
+def Hshift (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) : ℕ → ℝ
+  | 0 => 0
+  | k + 1 => Hnext m pm ex S k
+
+theorem Y_eq_Hshift_add_E0 (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) :
+    Y m pm ex S = fun k => Hshift m pm ex S k + E0 m ex S k := by
+  funext k
+  cases k with
+  | zero => simp [Y, Hshift]
+  | succ k => simp [Y, Hshift]
+
 end E2E
 end FVMNew
