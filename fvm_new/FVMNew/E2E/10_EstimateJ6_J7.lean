@@ -360,6 +360,59 @@ theorem abs_dxDiff_numW_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       ≤ |dxDiff m.dx (ex.Wex k) j| + |dxDiff m.dx (errW ex S k) j| := abs_sub _ _
     _ ≤ reg.EW + 1 := add_le_add hex he
 
+/-- Boundary-correction estimate with both water differences replaced by the
+uniform numerical slope bound. -/
+theorem abs_J2corr_le_slope (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |J2corr m pm ex S k|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (m.dx * (reg.EW + 1))
+              * (|dtErrCa m ex S k 0| + |dtErrCa m ex S k m.M|)) := by
+  have hbase := abs_J2corr_le hyp tb ex S hE0 hmainNext hcond hk hbox
+  have hkLe : k ≤ m.N := le_of_lt hk
+  have hM2 : 2 ≤ m.M := m.hM
+  have h0 : |S.W k 0 - S.W k 1| ≤ m.dx * (reg.EW + 1) := by
+    have hs := abs_sub_le_dx_mul_slope m.dx_pos
+      (abs_dxDiff_numW_le hyp tb ex S reg hE0 hkLe hmain hcond (by omega : 0 < m.M))
+    simpa using hs
+  have hM : |S.W k (m.M - 1) - S.W k m.M| ≤ m.dx * (reg.EW + 1) := by
+    have hs := abs_sub_le_dx_mul_slope m.dx_pos
+      (abs_dxDiff_numW_le hyp tb ex S reg hE0 hkLe hmain hcond (j := m.M - 1) (by omega))
+    have hm1 : m.M - 1 + 1 = m.M := Nat.sub_add_cancel (by omega : 1 ≤ m.M)
+    simpa [hm1] using hs
+  have hinner : (hyp.alphaCaMax / (1 - pm.eps0))
+        * (|S.W k 0 - S.W k 1| * |dtErrCa m ex S k 0|
+          + |S.W k (m.M - 1) - S.W k m.M| * |dtErrCa m ex S k m.M|)
+      ≤ (hyp.alphaCaMax / (1 - pm.eps0))
+        * ((m.dx * (reg.EW + 1))
+          * (|dtErrCa m ex S k 0| + |dtErrCa m ex S k m.M|)) := by
+    have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+      have hmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+      exact div_nonneg hmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+    have hdt0 : 0 ≤ |dtErrCa m ex S k 0| := abs_nonneg _
+    have hdtM : 0 ≤ |dtErrCa m ex S k m.M| := abs_nonneg _
+    have hW0 := mul_le_mul_of_nonneg_right h0 hdt0
+    have hWM := mul_le_mul_of_nonneg_right hM hdtM
+    have hsum := add_le_add hW0 hWM
+    have hcomb : (m.dx * (reg.EW + 1)) * |dtErrCa m ex S k 0|
+          + (m.dx * (reg.EW + 1)) * |dtErrCa m ex S k m.M|
+        = (m.dx * (reg.EW + 1))
+          * (|dtErrCa m ex S k 0| + |dtErrCa m ex S k m.M|) := by ring
+    rw [← hcomb]
+    exact mul_le_mul_of_nonneg_left hsum hCmax
+  have hcoef : 0 ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2) :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (div_nonneg hyp.epsLip_nonneg (by norm_num))
+  have h := mul_le_mul_of_nonneg_left hinner hcoef
+  refine hbase.trans ?_
+  simpa [mul_assoc] using h
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
