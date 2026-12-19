@@ -4297,6 +4297,14 @@ noncomputable def volWeightCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m p
     + (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0
     + dwFaceTimeSumCoarse hyp reg E0
 
+noncomputable def bndWeightCoarse (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (E0 : ℝ) : ℝ :=
+  4 * mainRHS m E0 / m.dx ^ 2 *
+    (muTTimeSumCoarse hyp reg E0 / pm.Rt0
+      + muTTimeSumCoarse hyp reg E0 / (pm.Rt1 + 1 / pm.ht)
+      + muCTimeSumCoarse hyp reg E0 / pm.Rd0
+      + muCTimeSumCoarse hyp reg E0 / (pm.Rd1 + 1 / pm.hc))
+
 /-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
 noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
@@ -5043,6 +5051,123 @@ theorem volWeightDiffBound_le_coarse (hyp : H1H2H3 m pm) (ex : ExactSolutionData
       exact hDW'
     linarith [hμT'', hKe'', hμC'', hDF'', hDW'']
   simpa [volWeightCoarse] using hcomb
+
+/-- Coarse bound for the four Robin boundary weight-difference terms. -/
+theorem bndWeightDiffBound_le_coarse (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    bndWeightDiffBound hyp ex S reg n ≤ bndWeightCoarse hyp reg E0 := by
+  have hM1 : 1 ≤ m.M := by have hM2 := m.hM; omega
+  have hCT := sum_muTTimeBound_le hyp ex S reg h
+  have hCT' : (m.dx / 2) * (∑ j ∈ Finset.range m.M,
+        (muTTimeBound hyp ex S reg n j + muTTimeBound hyp ex S reg n (j + 1)) / 2)
+      ≤ muTTimeSumCoarse hyp reg E0 := by
+    simpa [muTTimeSumCoarse] using hCT
+  have hCC := sum_muCTimeBound_le hyp ex S reg h
+  have hCC' : (m.dx / 2) * (∑ j ∈ Finset.range m.M,
+        (muCTimeBound hyp ex S reg n j + muCTimeBound hyp ex S reg n (j + 1)) / 2)
+      ≤ muCTimeSumCoarse hyp reg E0 := by
+    simpa [muCTimeSumCoarse] using hCC
+  have hB0 := endpoint_le_of_sum_avg_bound
+    (fun i => muTTimeBound hyp ex S reg n i) (fun i => muTTimeBound_nonneg hyp ex S reg n i)
+    m.M hM1 m.dx_pos hCT' 0 (Or.inl rfl)
+  have hBM := endpoint_le_of_sum_avg_bound
+    (fun i => muTTimeBound hyp ex S reg n i) (fun i => muTTimeBound_nonneg hyp ex S reg n i)
+    m.M hM1 m.dx_pos hCT' m.M (Or.inr rfl)
+  have hC0 := endpoint_le_of_sum_avg_bound
+    (fun i => muCTimeBound hyp ex S reg n i) (fun i => muCTimeBound_nonneg hyp ex S reg n i)
+    m.M hM1 m.dx_pos hCC' 0 (Or.inl rfl)
+  have hCM := endpoint_le_of_sum_avg_bound
+    (fun i => muCTimeBound hyp ex S reg n i) (fun i => muCTimeBound_nonneg hyp ex S reg n i)
+    m.M hM1 m.dx_pos hCC' m.M (Or.inr rfl)
+  have hCTnonneg : 0 ≤ muTTimeSumCoarse hyp reg E0 := by
+    apply le_trans _ hCT'
+    apply mul_nonneg (div_nonneg (le_of_lt m.dx_pos) (by norm_num))
+    apply Finset.sum_nonneg
+    intro j hj
+    apply div_nonneg
+    · exact add_nonneg (muTTimeBound_nonneg hyp ex S reg n j)
+        (muTTimeBound_nonneg hyp ex S reg n (j + 1))
+    · norm_num
+  have hCCnonneg : 0 ≤ muCTimeSumCoarse hyp reg E0 := by
+    apply le_trans _ hCC'
+    apply mul_nonneg (div_nonneg (le_of_lt m.dx_pos) (by norm_num))
+    apply Finset.sum_nonneg
+    intro j hj
+    apply div_nonneg
+    · exact add_nonneg (muCTimeBound_nonneg hyp ex S reg n j)
+        (muCTimeBound_nonneg hyp ex S reg n (j + 1))
+    · norm_num
+  have hRT0 : 0 < 2 * pm.Rt0 := mul_pos (by norm_num) hyp.Rt0_pos
+  have hRT1 : 0 < pm.Rt1 + 1 / pm.ht := add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos)
+  have hRD0 : 0 < 2 * pm.Rd0 := mul_pos (by norm_num) hyp.Rd0_pos
+  have hRD1 : 0 < pm.Rd1 + 1 / pm.hc := add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos)
+  have hRT1' : 0 < 2 * (pm.Rt1 + 1 / pm.ht) := mul_pos (by norm_num) hRT1
+  have hRD1' : 0 < 2 * (pm.Rd1 + 1 / pm.hc) := mul_pos (by norm_num) hRD1
+  have he0 := MainH1Bound_errT_sq_le ex S h (j := 0) (Nat.zero_le _)
+  have heM := MainH1Bound_errT_sq_le ex S h (j := m.M) le_rfl
+  have hc0 := MainH1Bound_errCa_sq_le ex S h (j := 0) (Nat.zero_le _)
+  have hcM := MainH1Bound_errCa_sq_le ex S h (j := m.M) le_rfl
+  have h4dx : 0 ≤ 4 / m.dx := div_nonneg (by norm_num) (le_of_lt m.dx_pos)
+  have hdxne : m.dx ≠ 0 := ne_of_gt m.dx_pos
+  have hterm0 : muTTimeBound hyp ex S reg n 0 / (2 * pm.Rt0)
+        * (errT ex S (n + 1) 0) ^ 2
+      ≤ 4 * muTTimeSumCoarse hyp reg E0 * mainRHS m E0
+          / (m.dx ^ 2 * pm.Rt0) := by
+    have hbd := div_le_div_of_nonneg_right hB0 (le_of_lt hRT0)
+    have hprod := mul_le_mul hbd he0 (sq_nonneg _)
+      (div_nonneg (mul_nonneg h4dx hCTnonneg) (le_of_lt hRT0))
+    have hsimp : ((4 / m.dx) * muTTimeSumCoarse hyp reg E0 / (2 * pm.Rt0))
+          * ((2 / m.dx) * mainRHS m E0)
+        = 4 * muTTimeSumCoarse hyp reg E0 * mainRHS m E0
+            / (m.dx ^ 2 * pm.Rt0) := by
+      field_simp [hdxne]
+    exact hprod.trans (le_of_eq hsimp)
+  have hterm1 : muTTimeBound hyp ex S reg n m.M
+          / (2 * (pm.Rt1 + 1 / pm.ht)) * (errT ex S (n + 1) m.M) ^ 2
+      ≤ 4 * muTTimeSumCoarse hyp reg E0 * mainRHS m E0
+          / (m.dx ^ 2 * (pm.Rt1 + 1 / pm.ht)) := by
+    have hbd := div_le_div_of_nonneg_right hBM (le_of_lt hRT1')
+    have hprod := mul_le_mul hbd heM (sq_nonneg _)
+      (div_nonneg (mul_nonneg h4dx hCTnonneg) (le_of_lt hRT1'))
+    have hsimp : ((4 / m.dx) * muTTimeSumCoarse hyp reg E0
+            / (2 * (pm.Rt1 + 1 / pm.ht))) * ((2 / m.dx) * mainRHS m E0)
+        = 4 * muTTimeSumCoarse hyp reg E0 * mainRHS m E0
+            / (m.dx ^ 2 * (pm.Rt1 + 1 / pm.ht)) := by
+      field_simp [hdxne]
+    exact hprod.trans (le_of_eq hsimp)
+  have hterm2 : muCTimeBound hyp ex S reg n 0 / (2 * pm.Rd0)
+        * (errCa ex S (n + 1) 0) ^ 2
+      ≤ 4 * muCTimeSumCoarse hyp reg E0 * mainRHS m E0
+          / (m.dx ^ 2 * pm.Rd0) := by
+    have hbd := div_le_div_of_nonneg_right hC0 (le_of_lt hRD0)
+    have hprod := mul_le_mul hbd hc0 (sq_nonneg _)
+      (div_nonneg (mul_nonneg h4dx hCCnonneg) (le_of_lt hRD0))
+    have hsimp : ((4 / m.dx) * muCTimeSumCoarse hyp reg E0 / (2 * pm.Rd0))
+          * ((2 / m.dx) * mainRHS m E0)
+        = 4 * muCTimeSumCoarse hyp reg E0 * mainRHS m E0
+            / (m.dx ^ 2 * pm.Rd0) := by
+      field_simp [hdxne]
+    exact hprod.trans (le_of_eq hsimp)
+  have hterm3 : muCTimeBound hyp ex S reg n m.M
+          / (2 * (pm.Rd1 + 1 / pm.hc)) * (errCa ex S (n + 1) m.M) ^ 2
+      ≤ 4 * muCTimeSumCoarse hyp reg E0 * mainRHS m E0
+          / (m.dx ^ 2 * (pm.Rd1 + 1 / pm.hc)) := by
+    have hbd := div_le_div_of_nonneg_right hCM (le_of_lt hRD1')
+    have hprod := mul_le_mul hbd hcM (sq_nonneg _)
+      (div_nonneg (mul_nonneg h4dx hCCnonneg) (le_of_lt hRD1'))
+    have hsimp : ((4 / m.dx) * muCTimeSumCoarse hyp reg E0
+            / (2 * (pm.Rd1 + 1 / pm.hc))) * ((2 / m.dx) * mainRHS m E0)
+        = 4 * muCTimeSumCoarse hyp reg E0 * mainRHS m E0
+            / (m.dx ^ 2 * (pm.Rd1 + 1 / pm.hc)) := by
+      field_simp [hdxne]
+    exact hprod.trans (le_of_eq hsimp)
+  unfold bndWeightDiffBound
+  have hsum := add_le_add (add_le_add (add_le_add hterm0 hterm1) hterm2) hterm3
+  refine hsum.trans (le_of_eq ?_)
+  unfold bndWeightCoarse
+  field_simp [hdxne]
 
 
 end E2E
