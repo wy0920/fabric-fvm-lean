@@ -4128,6 +4128,63 @@ theorem sum_keTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     nlinarith [hWpart, hdxrad]
   exact hdxstep.trans (by simpa [mul_add, mul_assoc, add_assoc] using hfinal)
 
+/-- Named coarse right side of the summed `muTTimeBound` estimate. -/
+noncomputable def muTTimeSumCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  m.dt * ((m.dx / 2) * (m.M : ℝ)
+      * (hyp.Cg3 * (reg.ETt + reg.ECat) / (hyp.lamMin * (1 - pm.eps0))
+        + hyp.alphaTMax *
+            ((1 + hyp.epsMax) * hyp.lamLip
+              + hyp.lamMax * hyp.epsLip * reg.EWt)
+            / (hyp.lamMin * (1 - pm.eps0)) ^ 2
+        + 2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+        + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+            / (hyp.lamMin * (1 - pm.eps0)) ^ 2))
+    + 2 * mainRHS m E0 *
+        (2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+          + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+              / (hyp.lamMin * (1 - pm.eps0)) ^ 2)
+
+noncomputable def muCTimeSumCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  m.dt * ((m.dx / 2) * (m.M : ℝ)
+      * (hyp.Cg3 * (reg.ETt + reg.ECat) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * reg.EWt / (1 - pm.eps0) ^ 2
+        + 2 * (hyp.Cg3 / (1 - pm.eps0))
+        + hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2))
+    + 2 * mainRHS m E0 *
+        (2 * (hyp.Cg3 / (1 - pm.eps0))
+          + hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2)
+
+noncomputable def keTimeSumCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  hyp.KeLip *
+    (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1)
+        + m.dx * (m.M + 1 : ℝ) * (reg.ECradt + 1))
+      + 4 * mainRHS m E0)
+
+noncomputable def dFaceTimeSumCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  (pm.Da / pm.tau) * hyp.epsLip *
+    (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+      + 2 * mainRHS m E0)
+
+noncomputable def dwFaceTimeSumCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  hyp.DwLip *
+    (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+      + 2 * mainRHS m E0)
+
+/-- Coarse bound for the full volume weight-difference coefficient sum. -/
+noncomputable def volWeightCoarse (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex)
+    (E0 : ℝ) : ℝ :=
+  hyp.KeMax * muTTimeSumCoarse hyp reg E0
+    + (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+        * keTimeSumCoarse hyp reg E0
+    + (pm.Da / pm.tau * hyp.epsMax) * muCTimeSumCoarse hyp reg E0
+    + (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0
+    + dwFaceTimeSumCoarse hyp reg E0
+
 /-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
 noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
@@ -4745,6 +4802,136 @@ theorem HmacroNext_le_Hnext (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     mul_nonneg (div_nonneg (le_of_lt hyp.df_pos) (sq_nonneg _))
       (normDrXRSq_nonneg m _)
   linarith
+
+theorem volWeightDiffBound_le_coarse (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    volWeightDiffBound hyp ex S reg n ≤ volWeightCoarse hyp reg E0 := by
+  have hμT := sum_muTTimeBound_le hyp ex S reg h
+  have hμC := sum_muCTimeBound_le hyp ex S reg h
+  have hKe := sum_keTimeBound_le hyp ex S reg h
+  have hDF := sum_dFaceTimeBound_le hyp ex S reg h
+  have hDW := sum_dwFaceTimeBound_le hyp ex S reg h
+  have hKeMax : 0 ≤ hyp.KeMax :=
+    le_trans (le_of_lt hyp.KeMin_pos) hyp.KeMin_le
+  have hTmax : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+    · exact mul_nonneg (le_of_lt hyp.lamMin_pos) (by linarith [hyp.eps0_lt_one])
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    apply div_nonneg
+    · exact le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    · linarith [hyp.eps0_lt_one]
+  have hDmax : 0 ≤ pm.Da / pm.tau * hyp.epsMax := by
+    apply mul_nonneg
+    · exact div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos)
+    · exact le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le
+  have hcomb : volWeightDiffBound hyp ex S reg n
+      ≤ hyp.KeMax * muTTimeSumCoarse hyp reg E0
+        + (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * keTimeSumCoarse hyp reg E0
+        + (pm.Da / pm.tau * hyp.epsMax) * muCTimeSumCoarse hyp reg E0
+        + (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0
+        + dwFaceTimeSumCoarse hyp reg E0 := by
+    unfold volWeightDiffBound weightCoeffTimeBound avgMuTKeCoeffBound
+      avgMuCDcoeffBound
+    rw [Finset.mul_sum]
+    simp only [mul_add, Finset.sum_add_distrib]
+    have h1 := mul_le_mul_of_nonneg_left hμT hKeMax
+    have h2 := mul_le_mul_of_nonneg_left hKe hTmax
+    have h3 := mul_le_mul_of_nonneg_left hμC hDmax
+    have h4 := mul_le_mul_of_nonneg_left hDF hCmax
+    have h5 := mul_le_mul_of_nonneg_left hDW hyp.DwLip_nonneg
+    have hμT' : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+          (muTTimeBound hyp ex S reg n j + muTTimeBound hyp ex S reg n (j + 1))
+            / 2 * hyp.KeMax
+        ≤ hyp.KeMax * muTTimeSumCoarse hyp reg E0 := by
+      calc (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+            (muTTimeBound hyp ex S reg n j + muTTimeBound hyp ex S reg n (j + 1))
+              / 2 * hyp.KeMax
+          = hyp.KeMax * ((m.dx / 2) * ∑ j ∈ Finset.range m.M,
+              (muTTimeBound hyp ex S reg n j + muTTimeBound hyp ex S reg n (j + 1))
+                / 2) := by
+              rw [← Finset.sum_mul]
+              ring
+        _ ≤ hyp.KeMax * muTTimeSumCoarse hyp reg E0 :=
+              mul_le_mul_of_nonneg_left hμT hKeMax
+    have hKe' : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+          (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * ((keTimeBound hyp ex S reg n j + keTimeBound hyp ex S reg n (j + 1)) / 2)
+        ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * keTimeSumCoarse hyp reg E0 := by
+      calc (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+            (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * ((keTimeBound hyp ex S reg n j + keTimeBound hyp ex S reg n (j + 1)) / 2)
+          = (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * ((m.dx / 2) * ∑ j ∈ Finset.range m.M,
+                (keTimeBound hyp ex S reg n j + keTimeBound hyp ex S reg n (j + 1)) / 2) := by
+              rw [← Finset.mul_sum]
+              ring
+        _ ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * keTimeSumCoarse hyp reg E0 :=
+              mul_le_mul_of_nonneg_left hKe hTmax
+    have hμC' : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+          (muCTimeBound hyp ex S reg n j + muCTimeBound hyp ex S reg n (j + 1))
+            / 2 * (pm.Da / pm.tau * hyp.epsMax)
+        ≤ (pm.Da / pm.tau * hyp.epsMax) * muCTimeSumCoarse hyp reg E0 := by
+      calc (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+            (muCTimeBound hyp ex S reg n j + muCTimeBound hyp ex S reg n (j + 1))
+              / 2 * (pm.Da / pm.tau * hyp.epsMax)
+          = (pm.Da / pm.tau * hyp.epsMax) * ((m.dx / 2) * ∑ j ∈ Finset.range m.M,
+              (muCTimeBound hyp ex S reg n j + muCTimeBound hyp ex S reg n (j + 1)) / 2) := by
+              rw [← Finset.sum_mul]
+              ring
+        _ ≤ (pm.Da / pm.tau * hyp.epsMax) * muCTimeSumCoarse hyp reg E0 :=
+              mul_le_mul_of_nonneg_left hμC hDmax
+    have hDF' : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+          (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeBound hyp ex S reg n j
+        ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0 := by
+      calc (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+            (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeBound hyp ex S reg n j
+          = (hyp.alphaCaMax / (1 - pm.eps0)) * ((m.dx / 2)
+              * ∑ j ∈ Finset.range m.M, dFaceTimeBound hyp ex S reg n j) := by
+              rw [← Finset.mul_sum]
+              ring
+        _ ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0 :=
+              mul_le_mul_of_nonneg_left hDF hCmax
+    have hDW' : (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+          dwFaceTimeBound hyp ex S reg n j
+        ≤ dwFaceTimeSumCoarse hyp reg E0 := by
+      simpa [dwFaceTimeSumCoarse] using hDW
+    have hμT'' : (∑ x ∈ Finset.range m.M, m.dx / 2 *
+          ((muTTimeBound hyp ex S reg n x + muTTimeBound hyp ex S reg n (x + 1))
+            / 2 * hyp.KeMax))
+        ≤ hyp.KeMax * muTTimeSumCoarse hyp reg E0 := by
+      rw [← Finset.mul_sum]
+      exact hμT'
+    have hKe'' : (∑ x ∈ Finset.range m.M, m.dx / 2 *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * ((keTimeBound hyp ex S reg n x + keTimeBound hyp ex S reg n (x + 1)) / 2)))
+        ≤ (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+            * keTimeSumCoarse hyp reg E0 := by
+      rw [← Finset.mul_sum]
+      exact hKe'
+    have hμC'' : (∑ x ∈ Finset.range m.M, m.dx / 2 *
+          ((muCTimeBound hyp ex S reg n x + muCTimeBound hyp ex S reg n (x + 1))
+            / 2 * (pm.Da / pm.tau * hyp.epsMax)))
+        ≤ (pm.Da / pm.tau * hyp.epsMax) * muCTimeSumCoarse hyp reg E0 := by
+      rw [← Finset.mul_sum]
+      exact hμC'
+    have hDF'' : (∑ x ∈ Finset.range m.M, m.dx / 2 *
+          ((hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeBound hyp ex S reg n x))
+        ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeSumCoarse hyp reg E0 := by
+      rw [← Finset.mul_sum]
+      exact hDF'
+    have hDW'' : (∑ x ∈ Finset.range m.M,
+          m.dx / 2 * dwFaceTimeBound hyp ex S reg n x)
+        ≤ dwFaceTimeSumCoarse hyp reg E0 := by
+      rw [← Finset.mul_sum]
+      exact hDW'
+    linarith [hμT'', hKe'', hμC'', hDF'', hDW'']
+  simpa [volWeightCoarse] using hcomb
+
 
 end E2E
 end FVMNew
