@@ -240,6 +240,8 @@ structure ExactSolutionData (m : MeshSpec) (pm : PhysModel) where
   Wex : ℕ → ℕ → ℝ
   Cfex : ℕ → ℕ → ℕ → ℝ
   qsex : ℕ → ℕ → ℝ
+  surface : ∀ k j, k < m.N → j ≤ m.M →
+    Cfex (k + 1) j m.Mr = pm.g (Tex (k + 1) j) (Caex (k + 1) j)
 
 end E2E
 end FVMNew

@@ -619,5 +619,22 @@ theorem lemma3_q_eta_bound_sqrt2 (S : FourVarSolution m pm) (hs : FourVarSchemeE
   rw [q_coeff_sqrt2 m] at h
   exact h
 
+/-- The boundary tangent residual `R_b` of equation `eq:tan_dt_split`. -/
+def Rtan (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  dtErrEta m ex S k j m.Mr
+    - (pm.alphaCa (S.T k j) (S.Ca k j) * dtErrCa m ex S k j
+      - pm.alphaT (S.T k j) (S.Ca k j) * dtErrT m ex S k j)
+
+/-- Algebra of equation `eq:tan_dt_split`. -/
+theorem lemma3_tan_dt_split (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    dtErrEta m ex S k j m.Mr
+      = pm.alphaCa (S.T k j) (S.Ca k j) * dtErrCa m ex S k j
+        - pm.alphaT (S.T k j) (S.Ca k j) * dtErrT m ex S k j
+        + Rtan m pm ex S k j := by
+  unfold Rtan
+  ring
+
 end E2E
 end FVMNew
