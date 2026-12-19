@@ -6531,5 +6531,30 @@ theorem epsFaceDiffBound_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m p
   exact mul_le_mul_of_nonneg_left hcore hyp.epsLip_nonneg
 
 
+theorem uDiscDiffBound_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {k : ℕ} (h : MainH1Bound m pm ex S E0 k)
+    {j : ℕ} (hj : j < m.M) :
+    uDiscDiffBound hyp ex S k j
+      ≤ |pm.Kx_mu * pm.Rv| *
+        (2 * (Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0))
+          * (TBoundAbs hyp + CaBoundAbs hyp) / m.dx) := by
+  let A := Real.sqrt (2 / m.dx) * Real.sqrt (mainRHS m E0)
+  have hA : 0 ≤ A := by positivity
+  have ht0 := MainH1Bound_abs_errT_le hyp ex S h (j := j) (le_of_lt hj)
+  have ht1 := MainH1Bound_abs_errT_le hyp ex S h (j := j + 1) (Nat.succ_le_of_lt hj)
+  have hc0 := MainH1Bound_abs_errCa_le hyp ex S h (j := j) (le_of_lt hj)
+  have hc1 := MainH1Bound_abs_errCa_le hyp ex S h (j := j + 1) (Nat.succ_le_of_lt hj)
+  have hT := TBoundAbs_nonneg hyp
+  have hC := CaBoundAbs_nonneg hyp
+  have hnum : TBoundAbs hyp * (|errCa ex S k j| + |errCa ex S k (j + 1)|)
+        + CaBoundAbs hyp * (|errT ex S k j| + |errT ex S k (j + 1)|)
+      ≤ 2 * A * (TBoundAbs hyp + CaBoundAbs hyp) := by
+    dsimp only [A]
+    nlinarith [ht0, ht1, hc0, hc1, hA, hT, hC]
+  have hdiv := div_le_div_of_nonneg_right hnum (le_of_lt m.dx_pos)
+  have hmul := mul_le_mul_of_nonneg_left hdiv (abs_nonneg (pm.Kx_mu * pm.Rv))
+  exact hmul
+
+
 end E2E
 end FVMNew
