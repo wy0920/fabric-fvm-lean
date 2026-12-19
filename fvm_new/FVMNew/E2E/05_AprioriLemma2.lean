@@ -1,0 +1,84 @@
+import FVMNew.E2E.«04_ErrorEquations»
+import FVMNew.SobolevDisc
+
+/-!
+# E2E 05: a priori Lemma 2
+
+Blueprint module 5.  This file defines the paper's small-mesh constants and
+induction predicate, converts the new norms to the existing `l2sq/slopeSq`
+lemmas, and starts the pointwise `L^infty` and slope conclusions of Lemma 2.
+-/
+
+noncomputable section
+
+open FVM
+open scoped BigOperators
+
+namespace FVMNew
+namespace E2E
+
+variable {m : MeshSpec} {pm : PhysModel}
+
+/-- The paper's macro range margin `δ`. -/
+def deltaA (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) : ℝ :=
+  min 1 (min (hyp.Tmin / 2)
+    (min (hyp.Camin / 2) (min (hyp.Wmin / 2)
+      (1 / 2 * (pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0)) - hyp.Wmax)))))
+
+/-- The paper's bound-water margin `δ_f`. -/
+def deltaF (hyp : H1H2H3 m pm) : ℝ :=
+  min 1 (hyp.Cfmin / 2)
+
+/-- `s_0 = sqrt(E_0) (dx^2 + dt + dr^2)`. -/
+def s0 (m : MeshSpec) (E0 : ℝ) : ℝ :=
+  Real.sqrt E0 * (m.dx ^ 2 + m.dt + m.dr ^ 2)
+
+/-- Apriori step condition `eq:apriori_cond`. -/
+def AprioriStepCond (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (E0 : ℝ) : Prop :=
+  s0 m E0 / Real.sqrt m.dx ≤
+      min (deltaA m pm hyp / Real.sqrt (1 + 1 / m.L))
+        (min 1 (m.Rf * deltaF hyp / 4)) ∧
+  tb.cavg * m.dr ^ 2 ≤ deltaF hyp / 2
+
+/-- Right-hand side `E_0 (dx^2 + dt + dr^2)^2`. -/
+def mainRHS (m : MeshSpec) (E0 : ℝ) : ℝ :=
+  E0 * (m.dx ^ 2 + m.dt + m.dr ^ 2) ^ 2
+
+/-- The paper's discrete `H^1` bound at layer `n`. -/
+def MainH1Bound (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (E0 : ℝ) (n : ℕ) : Prop :=
+  normH1Sq m (errT ex S n) + normH1Sq m (errCa ex S n)
+      + normH1Sq m (errW ex S n)
+      + normXRSq m (fun j => errEta ex S n j)
+      + normDrXRSq m (fun j => errEta ex S n j)
+      + m.dt * ∑ k ∈ Finset.range n,
+          (Tdiss m ex S k + normL2Sq m (fun j => qEta m pm ex S k j))
+    ≤ mainRHS m E0
+
+/-- Induction hypothesis `IndHyp E0 l`. -/
+def IndHyp (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (E0 : ℝ) (l : ℕ) : Prop :=
+  ∀ n ≤ l, MainH1Bound m pm ex S E0 n
+
+/-- New macro `L²` norm equals the existing Sobolev `l2sq`. -/
+theorem normL2Sq_eq_l2sq (m : MeshSpec) (v : Grid) :
+    normL2Sq m v = FVMNew.l2sq m.M m.dx v := by
+  unfold normL2Sq FVM.ip FVMNew.l2sq FVMNew.wMac FVM.trapW
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  split_ifs <;> ring
+
+/-- New macro `H¹` semi-norm equals the existing `slopeSq`. -/
+theorem normDxSq_eq_slopeSq (hm : m.dx ≠ 0) (v : Grid) :
+    normDxSq m v = FVMNew.slopeSq m.M m.dx v := by
+  unfold normDxSq FVM.ipGrad FVMNew.slopeSq FVM.dxDiff
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  field_simp [hm]
+
+end E2E
+end FVMNew
