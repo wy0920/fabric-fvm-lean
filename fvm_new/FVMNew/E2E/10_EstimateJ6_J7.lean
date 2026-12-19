@@ -163,6 +163,141 @@ theorem LxDiff_sbp (m : MeshSpec) (a v w : ℕ → ℝ) :
   rw [← hright]
   simpa only [A] using hpart
 
+/-- Volume part of `J_6`. -/
+def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range (m.M + 1),
+      FVM.trapW m.M j
+        * (LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+            * muT m pm S k j * dtErrT m ex S k j
+          + LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+            * dtErrW m ex S k j)
+
+/-- Boundary correction part of `J_6`. -/
+def J6bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  ((Dnode pm S.W k 0 - Dnode pm ex.Wex k 0)
+        - (Dface pm S.W k 0 - Dface pm ex.Wex k 0))
+      * dxDiff m.dx (ex.Caex (k + 1)) 0
+      * muC m pm S k 0 * dtErrCa m ex S k 0
+  - ((Dnode pm S.W k m.M - Dnode pm ex.Wex k m.M)
+        - (Dface pm S.W k (m.M - 1) - Dface pm ex.Wex k (m.M - 1)))
+      * dxDiff m.dx (ex.Caex (k + 1)) (m.M - 1)
+      * muC m pm S k m.M * dtErrCa m ex S k m.M
+
+theorem J6_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    J6 m pm ex S k = J6vol m pm ex S k + J6bnd m pm ex S k := by
+  unfold J6 J6vol J6bnd
+  ring
+
+/-- Summation by parts for the three volume terms of `J_6`. -/
+theorem J6vol_sbp (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    J6vol m pm ex S k
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaKeFace m pm ex S k j
+            * dxDiff m.dx (ex.Tex (k + 1)) j
+            * dxDiff m.dx (fun i => muT m pm S k i * dtErrT m ex S k i) j)
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaDface m pm ex S k j
+            * dxDiff m.dx (ex.Caex (k + 1)) j
+            * dxDiff m.dx (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaDwFace m pm ex S k j
+            * dxDiff m.dx (ex.Wex (k + 1)) j
+            * dxDiff m.dx (fun i => dtErrW m ex S k i) j) := by
+  have h1 := LxDiff_sbp m (fun i => DeltaKeFace m pm ex S k i)
+    (ex.Tex (k + 1)) (fun i => muT m pm S k i * dtErrT m ex S k i)
+  have h2 := LxDiff_sbp m (fun i => DeltaDface m pm ex S k i)
+    (ex.Caex (k + 1)) (fun i => muC m pm S k i * dtErrCa m ex S k i)
+  have h3 := LxDiff_sbp m (fun i => DeltaDwFace m pm ex S k i)
+    (ex.Wex (k + 1)) (fun i => dtErrW m ex S k i)
+  let t1 : ℕ → ℝ := fun j => FVM.trapW m.M j
+    * (LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+        * muT m pm S k j * dtErrT m ex S k j)
+  let t2 : ℕ → ℝ := fun j => FVM.trapW m.M j
+    * (LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+        * muC m pm S k j * dtErrCa m ex S k j)
+  let t3 : ℕ → ℝ := fun j => FVM.trapW m.M j
+    * (LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+        * dtErrW m ex S k j)
+  have hsplit : (∑ j ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M j
+          * (LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+              * muT m pm S k j * dtErrT m ex S k j
+            + LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+              * muC m pm S k j * dtErrCa m ex S k j
+            + LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+              * dtErrW m ex S k j))
+      = (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        + (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        + (∑ j ∈ Finset.range (m.M + 1), t3 j) := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    dsimp only [t1, t2, t3]
+    ring
+  unfold J6vol
+  rw [hsplit]
+  have h1' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t1 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaKeFace m pm ex S k j
+            * dxDiff m.dx (ex.Tex (k + 1)) j
+            * dxDiff m.dx (fun i => muT m pm S k i * dtErrT m ex S k i) j) := by
+    have e1 : (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j
+              * LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+              * (muT m pm S k j * dtErrT m ex S k j) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t1]
+      ring
+    rw [e1]
+    simpa only [neg_mul] using h1
+  have h2' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t2 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaDface m pm ex S k j
+            * dxDiff m.dx (ex.Caex (k + 1)) j
+            * dxDiff m.dx (fun i => muC m pm S k i * dtErrCa m ex S k i) j) := by
+    have e2 : (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j
+              * LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+              * (muC m pm S k j * dtErrCa m ex S k j) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t2]
+      ring
+    rw [e2]
+    simpa only [neg_mul] using h2
+  have h3' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t3 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          DeltaDwFace m pm ex S k j
+            * dxDiff m.dx (ex.Wex (k + 1)) j
+            * dxDiff m.dx (fun i => dtErrW m ex S k i) j) := by
+    have e3 : (∑ j ∈ Finset.range (m.M + 1), t3 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j
+              * LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+              * (dtErrW m ex S k j) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t3]
+      ring
+    rw [e3]
+    simpa only [neg_mul] using h3
+  calc m.dx * ((∑ j ∈ Finset.range (m.M + 1), t1 j)
+          + (∑ j ∈ Finset.range (m.M + 1), t2 j)
+          + (∑ j ∈ Finset.range (m.M + 1), t3 j))
+      = m.dx * (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        + m.dx * (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        + m.dx * (∑ j ∈ Finset.range (m.M + 1), t3 j) := by ring
+    _ = _ := by rw [h1', h2', h3']; ring
+
 /-- Time-summed absolute boundary-remainder estimate. -/
 theorem sum_J7_abs_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
