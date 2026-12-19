@@ -70,6 +70,12 @@ def slopeEc (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
   let Dwd : ℝ := hyp.DwLip * (reg.EW + 1)
   1 + |U| + |Am| + |Bm| + |muCd| + |muTd| + |Dd| + |Dwd| + |Dd| + |Dwd|
 
+theorem slopeEc_nonneg (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (reg : ExactRegularity m pm ex) :
+    0 ≤ slopeEc m pm hyp ex reg := by
+  unfold slopeEc
+  positivity
+
 
 /-- **Lemma 2(4), `apriori_slope_bounds`.** All nine mesh-dependent
 coefficient/difference-quotient quantities are bounded by `slopeEc`. -/
