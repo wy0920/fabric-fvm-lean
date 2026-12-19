@@ -605,6 +605,72 @@ theorem J2main_le_energy (m : MeshSpec) (pm : PhysModel)
   rw [← neg_div] at hneg
   exact hneg
 
+/-- Discharge the nonnegative face-weight hypotheses used by
+`J2main_le_energy` from the expanded-box assumptions. -/
+theorem J2main_weight_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (∀ j < m.M, 0 ≤ avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j)
+    ∧ (∀ j < m.M, 0 ≤ avg (fun i => muC m pm S k i) j * Dface pm S.W k j)
+    ∧ (∀ j < m.M, 0 ≤ dwFace pm S.W k j) := by
+  have havg_nn : ∀ f : ℕ → ℝ, ∀ j, 0 ≤ f j → 0 ≤ f (j + 1) → 0 ≤ avg f j := by
+    intro f j h0 h1
+    unfold avg
+    positivity
+  have hke : ∀ i ≤ m.M, 0 ≤ keN m pm S.W S.Cfp k i := by
+    intro i hi
+    have h := hyp.Ke_ge (S.W k i) (cfAvg m S.Cfp k i)
+      (hbox.W_low i hi) (hbox.W_high i hi) (hbox.Cf_low i hi) (hbox.Cf_high i hi)
+    exact le_trans (le_of_lt hyp.KeMin_pos) h
+  have hD : ∀ i ≤ m.M, 0 ≤ Dnode pm S.W k i := by
+    intro i hi
+    have he := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k i
+      (hbox.W_low i hi) (hbox.W_high i hi)).1
+    rw [Dnode]
+    exact div_nonneg
+      (mul_nonneg (le_of_lt hyp.Da_pos) (le_trans (le_of_lt hyp.epsMin_pos) he))
+      (le_of_lt hyp.tau_pos)
+  have hw : ∀ i ≤ m.M, 0 ≤ dwN pm S.W k i := by
+    intro i hi
+    have h := hyp.Dw_ge (S.W k i) (hbox.W_low i hi) (hbox.W_high i hi)
+    exact le_trans (le_of_lt hyp.DwMin_pos) h
+  refine ⟨?_, ?_, ?_⟩
+  · intro j hj
+    have hjM : j ≤ m.M := le_of_lt hj
+    have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+    have hμ0 := (muT_pos (m := m) (pm := pm) hyp S k j
+      (hbox.T_low j hjM) (hbox.T_high j hjM)
+      (hbox.Ca_low j hjM) (hbox.Ca_high j hjM)
+      (hbox.W_low j hjM) (hbox.W_high j hjM)
+      (hx0 j hjM) (hxL j hjM) ht0 htTe).le
+    have hμ1 := (muT_pos (m := m) (pm := pm) hyp S k (j + 1)
+      (hbox.T_low (j+1) hjn) (hbox.T_high (j+1) hjn)
+      (hbox.Ca_low (j+1) hjn) (hbox.Ca_high (j+1) hjn)
+      (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)
+      (hx0 (j+1) hjn) (hxL (j+1) hjn) ht0 htTe).le
+    exact mul_nonneg (havg_nn _ j hμ0 hμ1)
+      (havg_nn (fun i => keN m pm S.W S.Cfp k i) j (hke j hjM) (hke (j+1) hjn))
+  · intro j hj
+    have hjM : j ≤ m.M := le_of_lt hj
+    have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+    have hμ0 := (muC_pos (m := m) (pm := pm) hyp S k j
+      (hbox.T_low j hjM) (hbox.T_high j hjM)
+      (hbox.Ca_low j hjM) (hbox.Ca_high j hjM)
+      (hbox.W_low j hjM) (hbox.W_high j hjM)).le
+    have hμ1 := (muC_pos (m := m) (pm := pm) hyp S k (j + 1)
+      (hbox.T_low (j+1) hjn) (hbox.T_high (j+1) hjn)
+      (hbox.Ca_low (j+1) hjn) (hbox.Ca_high (j+1) hjn)
+      (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)).le
+    exact mul_nonneg (havg_nn _ j hμ0 hμ1)
+      (havg_nn (fun i => Dnode pm S.W k i) j (hD j hjM) (hD (j+1) hjn))
+  · intro j hj
+    have hjM : j ≤ m.M := le_of_lt hj
+    have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+    exact havg_nn (fun i => dwN pm S.W k i) j (hw j hjM) (hw (j+1) hjn)
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
