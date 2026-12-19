@@ -624,6 +624,71 @@ theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
     simpa only [pow_two, mul_assoc] using hcalc3
   linarith
 
+/-- Radial weighted absolute sums are bounded by a constant plus the `x,r`
+norm squared. -/
+theorem dx_weighted_radial_abs_le (m : MeshSpec) (U : ℕ → FVM.Grid) :
+    m.dx * (∑ j ∈ Finset.range (m.M + 1),
+        ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * |U j i|)
+      ≤ m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+        + 2 * normXRSq m U := by
+  have hinner : ∀ j ∈ Finset.range (m.M + 1),
+      (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * |U j i|)
+        ≤ m.Rf ^ 2 / 2 + normRadSq m (U j) := by
+    intro j hj
+    calc (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * |U j i|)
+        ≤ ∑ i ∈ Finset.range (m.Mr + 1),
+            e2eRadW m i * (1 + U j i ^ 2) := by
+          apply Finset.sum_le_sum
+          intro i hi
+          exact mul_le_mul_of_nonneg_left (abs_le_one_add_sq (U j i))
+            (e2eRadW_nonneg m (by have := Finset.mem_range.mp hi; omega))
+      _ = (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i)
+            + ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * U j i ^ 2 := by
+          rw [← Finset.sum_add_distrib]
+          apply Finset.sum_congr rfl
+          intro i hi
+          ring
+      _ = m.Rf ^ 2 / 2 + normRadSq m (U j) := by
+          rw [e2eRadW_sum]
+          rfl
+  have hsum := Finset.sum_le_sum hinner
+  have hsum' : (∑ j ∈ Finset.range (m.M + 1),
+        ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * |U j i|)
+      ≤ (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+        + ∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j) := by
+    refine hsum.trans (le_of_eq ?_)
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    push_cast
+    ring
+  have hmul := mul_le_mul_of_nonneg_left hsum' (le_of_lt m.dx_pos)
+  have hhalf : (1 / 2 : ℝ) *
+        ∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j)
+      ≤ ∑ j ∈ Finset.range (m.M + 1),
+          FVM.trapW m.M j * normRadSq m (U j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j hj
+    exact mul_le_mul_of_nonneg_right (FVM.trapW_ge_half m.M j)
+      (normRadSq_nonneg m (U j))
+  have h2 : m.dx * (∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j))
+      ≤ 2 * normXRSq m U := by
+    unfold normXRSq
+    have hh := mul_le_mul_of_nonneg_left hhalf (le_of_lt m.dx_pos)
+    calc m.dx * (∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j))
+        = 2 * (m.dx * ((1 / 2 : ℝ) *
+            ∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j))) := by ring
+      _ ≤ 2 * (m.dx * ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j * normRadSq m (U j)) :=
+        mul_le_mul_of_nonneg_left hh (by norm_num)
+  calc m.dx * (∑ j ∈ Finset.range (m.M + 1),
+        ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * |U j i|)
+      ≤ m.dx * ((m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+          + ∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j)) := hmul
+    _ = m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+          + m.dx * ∑ j ∈ Finset.range (m.M + 1), normRadSq m (U j) := by ring
+    _ ≤ m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+          + 2 * normXRSq m U := add_le_add le_rfl h2
+
 /-- The last layer's dissipation is bounded by the `MainH1Bound` right side at
 the next layer. -/
 theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
