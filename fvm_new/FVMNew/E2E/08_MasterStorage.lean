@@ -42,6 +42,18 @@ def storageLhs (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
         * (dtErrCa m ex S k j) ^ 2
       + rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2)
 
+/-- Pointwise expanded-box membership at one layer. -/
+structure LayerInExpanded (m : MeshSpec) (pm : PhysModel)
+    (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k : ℕ) : Prop where
+  T_low : ∀ j ≤ m.M, hyp.Tmin - deltaA m pm hyp ≤ S.T k j
+  T_high : ∀ j ≤ m.M, S.T k j ≤ hyp.Tmax + deltaA m pm hyp
+  Ca_low : ∀ j ≤ m.M, hyp.Camin - deltaA m pm hyp ≤ S.Ca k j
+  Ca_high : ∀ j ≤ m.M, S.Ca k j ≤ hyp.Camax + deltaA m pm hyp
+  W_low : ∀ j ≤ m.M, hyp.Wmin - deltaA m pm hyp ≤ S.W k j
+  W_high : ∀ j ≤ m.M, S.W k j ≤ hyp.Wmax + deltaA m pm hyp
+  Cf_low : ∀ j ≤ m.M, hyp.Cfmin - deltaF hyp ≤ cfAvg m S.Cfp k j
+  Cf_high : ∀ j ≤ m.M, cfAvg m S.Cfp k j ≤ hyp.Cfmax + deltaF hyp
+
 /-- Pointwise lower bound for the three storage coefficients at layer `k`. -/
 theorem storage_coeff_ge (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
     (k j : ℕ)
