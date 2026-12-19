@@ -362,6 +362,27 @@ theorem J2vol_sbp (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (fun i => muC m pm S k i * dtErrCa m ex S k i) (fun i => dtErrW m ex S k i)
   simpa [J2vol, mul_assoc] using h
 
+/-- Product-rule expansion of the time-difference factors in `J2vol`. -/
+theorem J2vol_product_rule (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    J2vol m pm ex S k
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          keFace m pm S.W S.Cfp k j
+            * dxDiff m.dx (errT ex S (k + 1)) j
+            * (avg (dtErrT m ex S k) j * dxDiff m.dx (fun i => muT m pm S k i) j
+              + avg (fun i => muT m pm S k i) j * dxDiff m.dx (dtErrT m ex S k) j))
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          Dface pm S.W k j
+            * dxDiff m.dx (errCa ex S (k + 1)) j
+            * (avg (dtErrCa m ex S k) j * dxDiff m.dx (fun i => muC m pm S k i) j
+              + avg (fun i => muC m pm S k i) j * dxDiff m.dx (dtErrCa m ex S k) j))
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          dwFace pm S.W k j
+            * dxDiff m.dx (errW ex S (k + 1)) j
+            * dxDiff m.dx (dtErrW m ex S k) j) := by
+  rw [J2vol_sbp]
+  simp_rw [dxDiff_mul_eq]
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
