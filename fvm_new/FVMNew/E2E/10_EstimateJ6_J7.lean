@@ -629,6 +629,47 @@ theorem sum_abs_avg_le (x : ℕ → ℝ) (M : ℕ) :
     simp [Finset.sum_const, nsmul_eq_mul]
   linarith
 
+/-- Summed two-point averages of a linear combination of three absolute
+sequences. -/
+theorem sum_avg_affine_abs_le (c0 c1 c2 c3 : ℝ)
+    (hc1 : 0 ≤ c1) (hc2 : 0 ≤ c2) (hc3 : 0 ≤ c3)
+    (x y z : ℕ → ℝ) (M : ℕ) :
+    (∑ j ∈ Finset.range M,
+      ((c0 + c1 * |x j| + c2 * |y j| + c3 * |z j|)
+        + (c0 + c1 * |x (j + 1)| + c2 * |y (j + 1)| + c3 * |z (j + 1)|)) / 2)
+      ≤ (M : ℝ) * c0
+        + c1 * ((M : ℝ) + 2 * ∑ i ∈ Finset.range (M + 1), x i ^ 2)
+        + c2 * ((M : ℝ) + 2 * ∑ i ∈ Finset.range (M + 1), y i ^ 2)
+        + c3 * ((M : ℝ) + 2 * ∑ i ∈ Finset.range (M + 1), z i ^ 2) := by
+  have hid : (∑ j ∈ Finset.range M,
+      ((c0 + c1 * |x j| + c2 * |y j| + c3 * |z j|)
+        + (c0 + c1 * |x (j + 1)| + c2 * |y (j + 1)| + c3 * |z (j + 1)|)) / 2)
+      = (M : ℝ) * c0
+        + c1 * (∑ j ∈ Finset.range M, (|x j| + |x (j + 1)|) / 2)
+        + c2 * (∑ j ∈ Finset.range M, (|y j| + |y (j + 1)|) / 2)
+        + c3 * (∑ j ∈ Finset.range M, (|z j| + |z (j + 1)|) / 2) := by
+    have hpt : ∀ j ∈ Finset.range M,
+        ((c0 + c1 * |x j| + c2 * |y j| + c3 * |z j|)
+          + (c0 + c1 * |x (j + 1)| + c2 * |y (j + 1)|
+            + c3 * |z (j + 1)|)) / 2
+        = c0 + c1 * ((|x j| + |x (j + 1)|) / 2)
+          + c2 * ((|y j| + |y (j + 1)|) / 2)
+          + c3 * ((|z j| + |z (j + 1)|) / 2) := by
+      intro j hj
+      ring
+    rw [Finset.sum_congr rfl hpt]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
+  rw [hid]
+  have hx := sum_abs_avg_le x M
+  have hy := sum_abs_avg_le y M
+  have hz := sum_abs_avg_le z M
+  have h1 := mul_le_mul_of_nonneg_left hx hc1
+  have h2 := mul_le_mul_of_nonneg_left hy hc2
+  have h3 := mul_le_mul_of_nonneg_left hz hc3
+  linarith
+
 /-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
 `L²` norm squared. -/
 theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
