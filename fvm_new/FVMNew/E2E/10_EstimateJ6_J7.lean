@@ -91,6 +91,78 @@ theorem LxDiff_interior (m : MeshSpec) (a v : ℕ → ℝ) {j : ℕ}
   have hjt : j ≠ m.M := by omega
   simp [LxDiff, hj0, hjt]
 
+/-- Summation by parts for the boundary-extended diffusion operator. -/
+theorem LxDiff_sbp (m : MeshSpec) (a v w : ℕ → ℝ) :
+    m.dx * (∑ j ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M j * LxDiff m a v j * w j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          a j * dxDiff m.dx v j * dxDiff m.dx w j) := by
+  have hM1 : 1 ≤ m.M := by have := m.hM; omega
+  have hdx : m.dx ≠ 0 := ne_of_gt m.dx_pos
+  let A : ℕ → ℝ := fun j => a j * dxDiff m.dx v j
+  let f : ℕ → ℝ := fun j => FVM.trapW m.M j * LxDiff m a v j * w j
+  have hpart := FVM.sum_by_parts A w m.M hM1
+  have hright : (∑ j ∈ Finset.range m.M, A j * (w j - w (j + 1)))
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          a j * dxDiff m.dx v j * dxDiff m.dx w j) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    dsimp only [A]
+    unfold dxDiff
+    field_simp [hdx]
+    ring
+  have hsplit := FVM.sum_range_split f hM1
+  have hf0 : m.dx * f 0 = A 0 * w 0 := by
+    dsimp only [f]
+    rw [LxDiff_zero]
+    have ht0 : FVM.trapW m.M 0 = (1 / 2 : ℝ) := by
+      simp [FVM.trapW]
+    rw [ht0]
+    field_simp [hdx]
+    dsimp only [A]
+    ring
+  have hfM : m.dx * f m.M = -A (m.M - 1) * w m.M := by
+    dsimp only [f]
+    rw [LxDiff_top]
+    have htM : FVM.trapW m.M m.M = (1 / 2 : ℝ) := by
+      simp [FVM.trapW]
+    rw [htM]
+    field_simp [hdx]
+    dsimp only [A]
+    ring
+  have hint : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), f j)
+      = ∑ j ∈ Finset.Icc 1 (m.M - 1), (A j - A (j - 1)) * w j := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+    have hjU : j ≤ m.M - 1 := (Finset.mem_Icc.mp hj).2
+    have hjM : j < m.M := by omega
+    have hjt : j ≠ m.M := by omega
+    have hj0 : j ≠ 0 := by omega
+    dsimp only [f, A]
+    rw [LxDiff_interior m a v hj1 hjM]
+    have htw : FVM.trapW m.M j = 1 := by
+      simp [FVM.trapW, hj0, hjt]
+    rw [htw]
+    unfold diffDiv divX
+    field_simp [hdx]
+  have hweighted : m.dx * (∑ j ∈ Finset.range (m.M + 1), f j)
+      = A 0 * w 0
+        + (∑ j ∈ Finset.Icc 1 (m.M - 1), (A j - A (j - 1)) * w j)
+        - A (m.M - 1) * w m.M := by
+    rw [hsplit]
+    have := congrArg (fun z => m.dx * z) hsplit
+    calc
+      m.dx * (f 0 + (∑ j ∈ Finset.Icc 1 (m.M - 1), f j) + f m.M)
+          = m.dx * f 0 + m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), f j)
+              + m.dx * f m.M := by ring
+      _ = _ := by rw [hf0, hint, hfM]; ring
+  rw [hweighted]
+  rw [← hright]
+  simpa only [A] using hpart
+
 /-- Time-summed absolute boundary-remainder estimate. -/
 theorem sum_J7_abs_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (r : ℕ) (hr : r + 1 ≤ m.N)
