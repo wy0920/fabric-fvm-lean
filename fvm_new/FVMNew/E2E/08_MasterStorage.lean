@@ -225,5 +225,30 @@ theorem storageLhs_ge_of_apriori (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       Cf_high := fun j hj => (apriori_domain_Cf (n := k) (j := j) hyp tb ex S hrange hE0 hmain hj hcond hquad hk).2 }
   exact storageLhs_ge hyp ex S k hbox hx0 hxL ht0 htTe
 
+/-- Summed storage lower bound up to layer `r`. -/
+theorem sum_storageLhs_ge_of_apriori (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0) (r : ℕ)
+    (hmain : ∀ k ≤ r, MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (hN : r ≤ m.N)
+    (ht0 : ∀ k ≤ r, 0 ≤ (k : ℝ) * m.dt)
+    (htTe : ∀ k ≤ r, (k : ℝ) * m.dt ≤ m.Te) :
+    cmac hyp * (∑ k ∈ Finset.range (r + 1),
+        (normL2Sq m (dtErrT m ex S k)
+          + normL2Sq m (dtErrCa m ex S k)
+          + normL2Sq m (dtErrW m ex S k)))
+      ≤ ∑ k ∈ Finset.range (r + 1), storageLhs m pm ex S k := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro k hkrange
+  have hk : k ≤ r := by have := Finset.mem_range.mp hkrange; omega
+  have hkN : k ≤ m.N := le_trans hk hN
+  exact storageLhs_ge_of_apriori hyp tb ex S reg hrange hquad hE0
+    (hmain k hk) hkN hcond hdx1 hx0 hxL (ht0 k hk) (htTe k hk)
+
 end E2E
 end FVMNew
