@@ -2210,5 +2210,26 @@ theorem HmacroPrevCur_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   unfold HmacroPrevCur
   linarith
 
+theorem Hnext_eq_macro_add_radial (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    Hnext m pm ex S k
+      = HmacroNext m pm ex S k
+        + (pm.df / m.Rf ^ 2) * normDrXRSq m (fun j => errEta ex S (k + 1) j) := rfl
+
+/-- Full weighted energy including the radial gradient is nonnegative. -/
+theorem Hnext_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ Hnext m pm ex S k := by
+  rw [Hnext_eq_macro_add_radial]
+  have h1 := HmacroNext_nonneg hyp ex S k hbox hx0 hxL ht0 htTe
+  have h2 : 0 ≤ (pm.df / m.Rf ^ 2) * normDrXRSq m (fun j => errEta ex S (k + 1) j) :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.df_pos) (sq_nonneg _))
+      (normDrXRSq_nonneg m _)
+  linarith
+
 end E2E
 end FVMNew
