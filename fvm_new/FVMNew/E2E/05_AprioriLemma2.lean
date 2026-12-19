@@ -80,5 +80,31 @@ theorem normDxSq_eq_slopeSq (hm : m.dx ≠ 0) (v : Grid) :
   intro j _
   field_simp [hm]
 
+/-- The macro range margin is strictly positive. -/
+theorem deltaA_pos (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) :
+    0 < deltaA m pm hyp := by
+  unfold deltaA
+  have hgap : 0 < pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0)) - hyp.Wmax := by
+    have hden : 0 < pm.rho * (1 - pm.eps0) :=
+      mul_pos hyp.rho_pos (by linarith [hyp.eps0_lt_one])
+    rw [sub_pos]
+    exact hyp.Wgap
+  refine lt_min (by norm_num) (lt_min ?_ (lt_min ?_ (lt_min ?_ ?_)))
+  · linarith [hyp.Tmin_pos]
+  · linarith [hyp.Camin_pos]
+  · linarith [hyp.Wmin_pos]
+  · linarith
+
+/-- The bound-water margin is strictly positive. -/
+theorem deltaF_pos (hyp : H1H2H3 m pm) : 0 < deltaF hyp := by
+  unfold deltaF
+  exact lt_min (by norm_num) (by linarith [hyp.Cfmin_pos])
+
+/-- `s_0` is nonnegative. -/
+theorem s0_nonneg (m : MeshSpec) {E0 : ℝ} (hE0 : 0 ≤ E0) : 0 ≤ s0 m E0 := by
+  unfold s0
+  have hdt : 0 ≤ m.dt := le_of_lt m.dt_pos
+  positivity
+
 end E2E
 end FVMNew
