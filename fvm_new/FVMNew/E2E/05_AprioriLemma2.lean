@@ -124,5 +124,10 @@ theorem normDxSq_nonneg (m : MeshSpec) (v : Grid) : 0 ≤ normDxSq m v := by
   intro j _
   exact mul_self_nonneg _
 
+/-- The macro discrete `H¹` norm squared is nonnegative. -/
+theorem normH1Sq_nonneg (m : MeshSpec) (v : Grid) : 0 ≤ normH1Sq m v := by
+  unfold normH1Sq
+  exact add_nonneg (normL2Sq_nonneg m v) (normDxSq_nonneg m v)
+
 end E2E
 end FVMNew
