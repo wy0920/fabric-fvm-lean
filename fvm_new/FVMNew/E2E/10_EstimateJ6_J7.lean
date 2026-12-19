@@ -712,6 +712,34 @@ theorem sq_le_two_div_dx_mul_normL2Sq (m : MeshSpec) (v : FVM.Grid)
   ring_nf at hmul' ⊢
   nlinarith [hmul']
 
+theorem normL2Sq_le_normH1Sq (m : MeshSpec) (v : FVM.Grid) :
+    normL2Sq m v ≤ normH1Sq m v := by
+  unfold normH1Sq
+  have h := normDxSq_nonneg m v
+  linarith
+
+theorem MainH1Bound_errT_sq_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) {j : ℕ} (hj : j ≤ m.M) :
+    (errT ex S n j) ^ 2
+      ≤ (2 / m.dx) * mainRHS m E0 := by
+  have h1 := sq_le_two_div_dx_mul_normL2Sq m (errT ex S n) hj
+  have h2 := normL2Sq_le_normH1Sq m (errT ex S n)
+  have h3 := MainH1Bound_errT ex S h
+  have hdx : 0 ≤ 2 / m.dx := div_nonneg (by norm_num) (le_of_lt m.dx_pos)
+  exact h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) hdx)
+
+theorem MainH1Bound_errCa_sq_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) {j : ℕ} (hj : j ≤ m.M) :
+    (errCa ex S n j) ^ 2
+      ≤ (2 / m.dx) * mainRHS m E0 := by
+  have h1 := sq_le_two_div_dx_mul_normL2Sq m (errCa ex S n) hj
+  have h2 := normL2Sq_le_normH1Sq m (errCa ex S n)
+  have h3 := MainH1Bound_errCa ex S h
+  have hdx : 0 ≤ 2 / m.dx := div_nonneg (by norm_num) (le_of_lt m.dx_pos)
+  exact h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) hdx)
+
 /-- The last layer's dissipation is bounded by the `MainH1Bound` right side at
 the next layer. -/
 theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
