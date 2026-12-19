@@ -116,5 +116,64 @@ theorem abs_sq_sub_le_edgeAbsSum (M : ℕ) (v : Grid) {j k : ℕ}
         · intro i _ _
           exact abs_nonneg _
 
+/-- Splitting off the new endpoint in the trapezoidal `L²` norm. -/
+theorem l2sq_succ (M : ℕ) (hM : 1 ≤ M) (dx : ℝ) (v : Grid) :
+    FVMNew.l2sq (M + 1) dx v
+      = FVMNew.l2sq M dx v + dx / 2 * v M ^ 2 + dx / 2 * v (M + 1) ^ 2 := by
+  have hsame : (∑ j ∈ Finset.range M,
+      FVMNew.wMac (M + 1) dx j * v j ^ 2)
+      = ∑ j ∈ Finset.range M, FVMNew.wMac M dx j * v j ^ 2 := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hjM : j < M := Finset.mem_range.mp hj
+    unfold FVMNew.wMac
+    by_cases h0 : j = 0
+    · subst j
+      simp
+    · have h1 : j ≠ M := by omega
+      have h2 : j ≠ M + 1 := by omega
+      simp [h0, h1, h2]
+  have hnewM : FVMNew.wMac (M + 1) dx M = dx := by
+    unfold FVMNew.wMac
+    have hne0 : M ≠ 0 := by omega
+    have hne : M ≠ M + 1 := by omega
+    simp [hne0, hne]
+  have holdM : FVMNew.wMac M dx M = dx / 2 := by
+    unfold FVMNew.wMac
+    simp
+  have hnewLast : FVMNew.wMac (M + 1) dx (M + 1) = dx / 2 := by
+    unfold FVMNew.wMac
+    simp
+  unfold FVMNew.l2sq
+  rw [Finset.sum_range_succ (fun j => FVMNew.wMac (M + 1) dx j * v j ^ 2) (M + 1)]
+  have hleft : (∑ j ∈ Finset.range (M + 1), FVMNew.wMac (M + 1) dx j * v j ^ 2)
+      = (∑ j ∈ Finset.range (M + 1), FVMNew.wMac M dx j * v j ^ 2)
+        + dx / 2 * v M ^ 2 := by
+    rw [Finset.sum_range_succ (fun j => FVMNew.wMac (M + 1) dx j * v j ^ 2) M,
+      Finset.sum_range_succ (fun j => FVMNew.wMac M dx j * v j ^ 2) M,
+      hsame, hnewM, holdM]
+    ring
+  rw [hnewLast, hleft]
+
+/-- Adjacent-square sum equals four times the trapezoidal `L²` energy. -/
+theorem adj_sq_sum_eq (M : ℕ) (hM : 1 ≤ M) (dx : ℝ) (v : Grid) :
+    2 * dx * (∑ i ∈ Finset.range M, (v i ^ 2 + v (i + 1) ^ 2))
+      = 4 * FVMNew.l2sq M dx v := by
+  induction M, hM using Nat.le_induction with
+  | base =>
+      unfold FVMNew.l2sq FVMNew.wMac
+      norm_num [Finset.sum_range_succ]
+      ring
+  | succ M hM ih =>
+      have hrec := l2sq_succ M hM dx v
+      have hsplit : (∑ i ∈ Finset.range (M + 1),
+          (v i ^ 2 + v (i + 1) ^ 2))
+          = (∑ i ∈ Finset.range M, (v i ^ 2 + v (i + 1) ^ 2))
+            + v M ^ 2 + v (M + 1) ^ 2 := by
+        rw [Finset.sum_range_succ]
+        ring
+      rw [hsplit, hrec]
+      nlinarith [ih]
+
 end E2E
 end FVMNew
