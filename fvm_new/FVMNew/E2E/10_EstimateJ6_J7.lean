@@ -5331,5 +5331,66 @@ theorem abs_epsFace_sub_ex_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   convert hstep using 1 <;> ring
 
 
+theorem abs_S_T_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k) (hj : j ≤ m.M) :
+    |S.T k j| ≤ hyp.Tmin + hyp.Tmax + 2 * hyp.delta := by
+  apply abs_le.mpr
+  constructor
+  · have h := hbox.T_low j hj
+    unfold deltaA at h
+    have hT := hyp.Tmin_le
+    have hd := le_of_lt hyp.delta_pos
+    have ht := le_of_lt hyp.Tmin_pos
+    nlinarith [h, hT, hd, ht]
+  · have h := hbox.T_high j hj
+    unfold deltaA at h
+    have hT := hyp.Tmin_le
+    have hd := le_of_lt hyp.delta_pos
+    have ht := le_of_lt hyp.Tmin_pos
+    nlinarith [h, hT, hd, ht]
+
+theorem abs_S_Ca_le (hyp : H1H2H3 m pm) (S : FourVarSolution m pm) (k j : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k) (hj : j ≤ m.M) :
+    |S.Ca k j| ≤ hyp.Camin + hyp.Camax + 2 * hyp.delta := by
+  apply abs_le.mpr
+  constructor
+  · have h := hbox.Ca_low j hj
+    unfold deltaA at h
+    have hC := hyp.Camin_le
+    have hd := le_of_lt hyp.delta_pos
+    have hc := le_of_lt hyp.Camin_pos
+    nlinarith [h, hC, hd, hc]
+  · have h := hbox.Ca_high j hj
+    unfold deltaA at h
+    have hC := hyp.Camin_le
+    have hd := le_of_lt hyp.delta_pos
+    have hc := le_of_lt hyp.Camin_pos
+    nlinarith [h, hC, hd, hc]
+
+theorem abs_ex_T_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k ≤ m.N)
+    {j : ℕ} (hj : j ≤ m.M) :
+    |ex.Tex k j| ≤ hyp.Tmax := by
+  apply abs_le.mpr
+  constructor
+  · have h := (hrange.T_mem k hk j hj).1
+    have hT := hyp.Tmin_le
+    have ht := le_of_lt hyp.Tmin_pos
+    linarith
+  · exact (hrange.T_mem k hk j hj).2
+
+theorem abs_ex_Ca_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k ≤ m.N)
+    {j : ℕ} (hj : j ≤ m.M) :
+    |ex.Caex k j| ≤ hyp.Camax := by
+  apply abs_le.mpr
+  constructor
+  · have h := (hrange.Ca_mem k hk j hj).1
+    have hC := hyp.Camin_le
+    have hc := le_of_lt hyp.Camin_pos
+    linarith
+  · exact (hrange.Ca_mem k hk j hj).2
+
+
 end E2E
 end FVMNew
