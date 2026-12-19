@@ -77,5 +77,22 @@ theorem sum_masterLHS (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m 
   congr 1
   rw [← Finset.mul_sum, sum_radial_gradient_difference (m := m) ex S r]
 
+/-- A lower version of the master left side in which only the nonnegative
+next-layer radial gradient is kept. -/
+theorem masterLHS_lower (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    storageLhs m pm ex S k
+      + (2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+      - (pm.df / (m.Rf ^ 2 * m.dt)) *
+          normDrXRSq m (fun j => errEta ex S k j)
+      ≤ masterLHS m pm ex S k := by
+  have hnext := normDrXRSq_nonneg m (fun j => errEta ex S (k + 1) j)
+  have hcoef : 0 ≤ pm.df / (m.Rf ^ 2 * m.dt) := by
+    apply div_nonneg (le_of_lt hyp.df_pos)
+    exact mul_nonneg (sq_nonneg _) (le_of_lt m.dt_pos)
+  unfold masterLHS
+  have hm := mul_le_mul_of_nonneg_left hnext hcoef
+  nlinarith [hm]
+
 end E2E
 end FVMNew
