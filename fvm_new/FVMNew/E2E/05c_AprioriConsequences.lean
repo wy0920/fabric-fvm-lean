@@ -1026,6 +1026,119 @@ theorem muT_pos (S : FourVarSolution m pm) (k j : ℕ)
   exact div_pos (lt_of_lt_of_le hyp.alphaTMin_pos ha)
     (mul_pos (lt_of_lt_of_le hyp.lamMin_pos hlam) he)
 
+theorem abs_muC_sub_le (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp) :
+    |muC m pm S k j - muC m pm S k (j + 1)|
+      ≤ hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+            + |S.Ca k j - S.Ca k (j + 1)|) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)|
+            / (1 - pm.eps0) ^ 2 := by
+  let d : ℝ := 1 - epsN pm S.W k j
+  let e : ℝ := 1 - epsN pm S.W k (j + 1)
+  let a : ℝ := pm.alphaCa (S.T k j) (S.Ca k j)
+  let b : ℝ := pm.alphaCa (S.T k (j + 1)) (S.Ca k (j + 1))
+  let D0 : ℝ := 1 - pm.eps0
+  have hD0 : 0 < D0 := sub_pos.mpr hyp.eps0_lt_one
+  have hd : 0 < d := one_sub_epsN_pos (m := m) (pm := pm) hyp S k j hW1j hW2j
+  have he : 0 < e := one_sub_epsN_pos (m := m) (pm := pm) hyp S k (j + 1) hW1n hW2n
+  have hdD : D0 ≤ d := by
+    dsimp only [d, D0]
+    have hb := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j hW1j hW2j).2
+    have hle : epsN pm S.W k j ≤ pm.eps0 := hb.trans hyp.epsMax_le_eps0
+    linarith
+  have heD : D0 ≤ e := by
+    dsimp only [e, D0]
+    have hb := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k (j + 1) hW1n hW2n).2
+    have hle : epsN pm S.W k (j + 1) ≤ pm.eps0 := hb.trans hyp.epsMax_le_eps0
+    linarith
+  have ha := alphaCa_bounds (m := m) (pm := pm) hyp S k j hT1j hT2j hC1j hC2j
+  have hb := alphaCa_bounds (m := m) (pm := pm) hyp S k (j + 1) hT1n hT2n hC1n hC2n
+  have hann : 0 ≤ a := le_trans (le_of_lt hyp.alphaCaMin_pos) ha.1
+  have hbnn : 0 ≤ b := le_trans (le_of_lt hyp.alphaCaMin_pos) hb.1
+  have habs : |b| ≤ hyp.alphaCaMax := by
+    rw [abs_of_nonneg hbnn]
+    exact hb.2
+  have hlipal := hyp.alphaCa_lip (S.T k j) (S.Ca k j)
+    (S.T k (j + 1)) (S.Ca k (j + 1)) hT1j hT2j hC1j hC2j hT1n hT2n hC1n hC2n
+  have hlip : |a - b| ≤ hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+      + |S.Ca k j - S.Ca k (j + 1)|) := by
+    simpa [a, b] using hlipal
+  have hlipW0 := hyp.eps_lip (S.W k j) (S.W k (j + 1)) hW1j hW2j hW1n hW2n
+  have hlipW : |pm.eps (S.W k j) - pm.eps (S.W k (j + 1))|
+      ≤ hyp.epsLip * |S.W k j - S.W k (j + 1)| := hlipW0
+  have hid : muC m pm S k j - muC m pm S k (j + 1)
+      = (a - b) / d + b * (1 / d - 1 / e) := by
+    unfold muC
+    dsimp only [a, b, d, e, epsN]
+    field_simp [ne_of_gt hd, ne_of_gt he]
+    ring
+  have hd1 : 1 / d ≤ 1 / D0 := one_div_le_one_div_of_le hD0 hdD
+  have hde : 1 / d - 1 / e = (e - d) / (d * e) := by
+    field_simp [ne_of_gt hd, ne_of_gt he]
+  have hpart1 : |(a - b) / d| ≤
+      hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+        + |S.Ca k j - S.Ca k (j + 1)|) / D0 := by
+    rw [abs_div, abs_of_pos hd]
+    have hB : 0 ≤ hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+        + |S.Ca k j - S.Ca k (j + 1)|) :=
+      mul_nonneg hyp.Cg3_nonneg (add_nonneg (abs_nonneg _) (abs_nonneg _))
+    have hm := mul_le_mul hlip hd1 (le_of_lt (one_div_pos.mpr hd)) hB
+    calc |a - b| / d = |a - b| * (1 / d) := by ring
+      _ ≤ hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+            + |S.Ca k j - S.Ca k (j + 1)|) * (1 / D0) := hm
+      _ = hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+            + |S.Ca k j - S.Ca k (j + 1)|) / D0 := by ring
+  have hpart2 : |b * (1 / d - 1 / e)|
+      ≤ hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)| / D0 ^ 2 := by
+    rw [abs_mul, hde, abs_div, abs_of_pos (mul_pos hd he)]
+    have hden : D0 ^ 2 ≤ d * e := by
+      have hm := mul_le_mul hdD heD (le_of_lt hD0) (le_trans (le_of_lt hD0) hdD)
+      nlinarith [hm]
+    have hdenpos : 0 < D0 ^ 2 := sq_pos_of_ne_zero (ne_of_gt hD0)
+    have h1 : |b| * |e - d| / (d * e) ≤ |b| * |e - d| / D0 ^ 2 :=
+      div_le_div_of_nonneg_left (mul_nonneg (abs_nonneg b) (abs_nonneg (e - d)))
+        hdenpos hden
+    have hed : |e - d| = |pm.eps (S.W k j) - pm.eps (S.W k (j + 1))| := by
+      congr 1
+      dsimp only [e, d, epsN]
+      ring
+    have hle2 : |b| * |e - d| / D0 ^ 2
+        ≤ hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)| / D0 ^ 2 := by
+      rw [hed]
+      have hstep1 := mul_le_mul_of_nonneg_left hlipW (abs_nonneg b)
+      have hstep2 := mul_le_mul_of_nonneg_right habs
+        (mul_nonneg hyp.epsLip_nonneg (abs_nonneg (S.W k j - S.W k (j + 1))))
+      have hstep2' : |b| * (hyp.epsLip * |S.W k j - S.W k (j + 1)|)
+          ≤ hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)| := by
+        simpa [mul_assoc] using hstep2
+      exact div_le_div_of_nonneg_right (hstep1.trans hstep2') (le_of_lt hdenpos)
+    calc |b| * (|e - d| / (d * e))
+        = |b| * |e - d| / (d * e) := by ring
+      _ ≤ |b| * |e - d| / D0 ^ 2 := h1
+      _ ≤ hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)| / D0 ^ 2 := hle2
+  have hsum := add_le_add hpart1 hpart2
+  calc |muC m pm S k j - muC m pm S k (j + 1)|
+      = |(a - b) / d + b * (1 / d - 1 / e)| := by rw [hid]
+    _ ≤ |(a - b) / d| + |b * (1 / d - 1 / e)| := abs_add_le _ _
+    _ ≤ hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+          + |S.Ca k j - S.Ca k (j + 1)|) / D0
+        + hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)| / D0 ^ 2 := hsum
+    _ = hyp.Cg3 * (|S.T k j - S.T k (j + 1)|
+          + |S.Ca k j - S.Ca k (j + 1)|) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)|
+            / (1 - pm.eps0) ^ 2 := by rfl
+
 end CoefficientBounds
 
 end E2E
