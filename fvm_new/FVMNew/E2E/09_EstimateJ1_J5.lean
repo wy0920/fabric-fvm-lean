@@ -70,6 +70,35 @@ theorem abs_mul3_le {a b c A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 �
   exact mul_le_mul (mul_le_mul ha hb (abs_nonneg _) hA) hc (abs_nonneg _)
     (mul_nonneg hA hB)
 
+/-- The weighted gradient energy identity behind the `J_2` split. -/
+theorem gradient_energy_identity (w a b : ℝ) :
+    w * a * (a - b)
+      = (w / 2) * (a ^ 2 - b ^ 2) + (w / 2) * (a - b) ^ 2 := by
+  ring
+
+theorem gradient_energy_lower {w a b : ℝ} (hw : 0 ≤ w) :
+    (w / 2) * (a ^ 2 - b ^ 2) ≤ w * a * (a - b) := by
+  have hsq : 0 ≤ (w / 2) * (a - b) ^ 2 :=
+    mul_nonneg (by linarith) (sq_nonneg _)
+  rw [gradient_energy_identity]
+  linarith
+
+/-- Error-weight version with `a-b = Δt δ_t a`. -/
+theorem gradient_energy_dt_lower {w a b dt : ℝ} (hw : 0 ≤ w)
+    (hdt : 0 ≤ dt) :
+    (w / (2 * dt)) * (a ^ 2 - b ^ 2)
+      ≤ w * a * ((a - b) / dt) := by
+  have h := gradient_energy_lower (w := w) (a := a) (b := b) hw
+  by_cases hd : dt = 0
+  · subst dt
+    simp
+  · have hdtpos : 0 < dt := lt_of_le_of_ne hdt (Ne.symm hd)
+    have hdiv := div_le_div_of_nonneg_right h hdtpos.le
+    calc (w / (2 * dt)) * (a ^ 2 - b ^ 2)
+        = ((w / 2) * (a ^ 2 - b ^ 2)) / dt := by field_simp [hd]
+      _ ≤ (w * a * (a - b)) / dt := by simpa [div_eq_mul_inv, mul_assoc] using hdiv
+      _ = w * a * ((a - b) / dt) := by ring
+
 theorem mesh_dx_mul_M (m : MeshSpec) : (m.M : ℝ) * m.dx = m.L := by
   have hMpos : (0 : ℝ) < (m.M : ℝ) := by
     exact_mod_cast (by have := m.hM; omega : 0 < m.M)
