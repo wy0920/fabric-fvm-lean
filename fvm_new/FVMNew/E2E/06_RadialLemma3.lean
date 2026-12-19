@@ -764,5 +764,68 @@ theorem radialSBP_bilinear_at {Mr : ℕ} {Rf df dr : ℝ}
   rw [hbound]
   field_simp [hdr]
 
+/-- Radial-flux error equals the conservative flux of the radial error grid. -/
+theorem qEta_eq_qHat_errEta (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    qEta m pm ex S k j
+      = qHat m pm (fun l j i => errEta ex S l j i) k j := by
+  unfold qEta qHat errEta radDiff
+  ring
+
+/-- Weighted sum of squared time differences from one radial error step. -/
+theorem radial_error_test_sum (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    (∑ i ∈ Finset.range m.Mr, e2eRadW m i *
+        (dtErrEta m ex S k j i) ^ 2)
+      = (pm.df * ((m.Mr : ℝ) - 1 / 2) *
+            (errEta ex S (k + 1) j m.Mr - errEta ex S (k + 1) j (m.Mr - 1))
+            * dtErrEta m ex S k j m.Mr)
+        - pm.df * radGradBilin m (dtErrEta m ex S k j) (errEta ex S (k + 1) j)
+        + (∑ i ∈ Finset.range m.Mr,
+            e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i) := by
+  let a : Grid := dtErrEta m ex S k j
+  let u : Grid := errEta ex S (k + 1) j
+  have hpoint : ∀ i < m.Mr, a i = radLap pm.df m.dr u i + R4exInt m pm ex k j i := by
+    intro i hi
+    by_cases hi0 : i = 0
+    · subst i
+      have h0 := radial_center_error S hs ex hk hj
+      dsimp only [a, u]
+      rw [h0]
+      have hRL : radLap pm.df m.dr (errEta ex S (k + 1) j) 0
+          = radOp0 pm.df m.dr (errEta ex S (k + 1) j) := by
+        unfold radLap
+        simp
+      rw [hRL]
+      unfold R4exInt R4exCenter
+      simp [radLap]
+    · have hi1 : 1 ≤ i := by omega
+      have hiM : i ≤ m.Mr - 1 := by omega
+      exact radial_interior_error S hs ex hk hj hi1 hiM
+  have hreplace : (∑ i ∈ Finset.range m.Mr, e2eRadW m i * a i ^ 2)
+      = (∑ i ∈ Finset.range m.Mr, e2eRadW m i * a i * radLap pm.df m.dr u i)
+        + (∑ i ∈ Finset.range m.Mr,
+            e2eRadW m i * R4exInt m pm ex k j i * a i) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hiM : i < m.Mr := Finset.mem_range.mp hi
+    have hp := hpoint i hiM
+    rw [show a i ^ 2 = a i * (radLap pm.df m.dr u i + R4exInt m pm ex k j i) by
+      rw [← hp]; ring]
+    ring
+  have hsbp := radialSBP_bilinear_at (Rf := m.Rf) (df := pm.df) (dr := m.dr)
+    m.hMr (ne_of_gt m.dr_pos) a u
+  have hsbp' : (∑ i ∈ Finset.range m.Mr,
+        e2eRadW m i * a i * radLap pm.df m.dr u i)
+      = pm.df * a m.Mr * (((m.Mr : ℝ) - 1 / 2) *
+          (u m.Mr - u (m.Mr - 1))) - pm.df * radGradBilin m a u := by
+    simpa [e2eRadW, e2eRadWAt, radGradBilin, e2eRadGradBilinAt] using hsbp
+  rw [hreplace, hsbp']
+  dsimp only [a, u]
+  ring
+
+
 end E2E
 end FVMNew
