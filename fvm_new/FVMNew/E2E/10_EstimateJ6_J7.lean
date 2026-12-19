@@ -148,6 +148,105 @@ def J2bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
         * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
         * muC m pm S k m.M * dtErrCa m ex S k m.M
 
+def J2robin (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  - muT m pm S k 0 / pm.Rt0 * errT ex S (k + 1) 0 * dtErrT m ex S k 0
+    - muT m pm S k m.M / (pm.Rt1 + 1 / pm.ht)
+        * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
+    - muC m pm S k 0 / pm.Rd0 * errCa ex S (k + 1) 0 * dtErrCa m ex S k 0
+    - muC m pm S k m.M / (pm.Rd1 + 1 / pm.hc)
+        * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
+
+def J2corr (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  (Dnode pm S.W k 0 - Dface pm S.W k 0)
+      * dxDiff m.dx (errCa ex S (k + 1)) 0
+      * muC m pm S k 0 * dtErrCa m ex S k 0
+  - (Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+      * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+      * muC m pm S k m.M * dtErrCa m ex S k m.M
+
+theorem J2bnd_eq_robin_add_corr (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J2bnd m pm ex S k = J2robin m pm ex S k + J2corr m pm ex S k := by
+  unfold J2bnd J2robin J2corr
+  ring
+
+/-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
+def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S (k + 1) 0) ^ 2
+    + (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+        * (errT ex S (k + 1) m.M) ^ 2
+    + (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2
+    + (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+        * (errCa ex S (k + 1) m.M) ^ 2
+
+/-- Previous-layer Robin boundary energy evaluated with layer-`k` weights. -/
+def HmacroBndPrevCur (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S k 0) ^ 2
+    + (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+        * (errT ex S k m.M) ^ 2
+    + (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S k 0) ^ 2
+    + (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+        * (errCa ex S k m.M) ^ 2
+
+/-- Robin boundary part of `J2` is bounded by the negative difference of
+Robin boundary energies. -/
+theorem J2robin_le_energy (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+    (hwT0 : 0 ≤ muT m pm S k 0 / pm.Rt0)
+    (hwTM : 0 ≤ muT m pm S k m.M / (pm.Rt1 + 1 / pm.ht))
+    (hwC0 : 0 ≤ muC m pm S k 0 / pm.Rd0)
+    (hwCM : 0 ≤ muC m pm S k m.M / (pm.Rd1 + 1 / pm.hc)) :
+    J2robin m pm ex S k
+      ≤ -(HmacroBndNext m pm ex S k - HmacroBndPrevCur m pm ex S k) / m.dt := by
+  let aT0 := errT ex S (k + 1) 0
+  let bT0 := errT ex S k 0
+  let aTM := errT ex S (k + 1) m.M
+  let bTM := errT ex S k m.M
+  let aC0 := errCa ex S (k + 1) 0
+  let bC0 := errCa ex S k 0
+  let aCM := errCa ex S (k + 1) m.M
+  let bCM := errCa ex S k m.M
+  let wT0 := muT m pm S k 0 / pm.Rt0
+  let wTM := muT m pm S k m.M / (pm.Rt1 + 1 / pm.ht)
+  let wC0 := muC m pm S k 0 / pm.Rd0
+  let wCM := muC m pm S k m.M / (pm.Rd1 + 1 / pm.hc)
+  have hdt : 0 ≤ m.dt := le_of_lt m.dt_pos
+  have h1 := gradient_energy_dt_lower (w := wT0) (a := aT0) (b := bT0)
+    (dt := m.dt) (by simpa [wT0] using hwT0) hdt
+  have h2 := gradient_energy_dt_lower (w := wTM) (a := aTM) (b := bTM)
+    (dt := m.dt) (by simpa [wTM] using hwTM) hdt
+  have h3 := gradient_energy_dt_lower (w := wC0) (a := aC0) (b := bC0)
+    (dt := m.dt) (by simpa [wC0] using hwC0) hdt
+  have h4 := gradient_energy_dt_lower (w := wCM) (a := aCM) (b := bCM)
+    (dt := m.dt) (by simpa [wCM] using hwCM) hdt
+  have hsum := add_le_add (add_le_add (add_le_add h1 h2) h3) h4
+  have hJ : J2robin m pm ex S k
+      = -(wT0 * aT0 * ((aT0 - bT0) / m.dt)
+        + wTM * aTM * ((aTM - bTM) / m.dt)
+        + wC0 * aC0 * ((aC0 - bC0) / m.dt)
+        + wCM * aCM * ((aCM - bCM) / m.dt)) := by
+    unfold J2robin dtErrT dtErrCa
+    dsimp only [wT0, wTM, wC0, wCM, aT0, bT0, aTM, bTM, aC0, bC0, aCM, bCM]
+    ring
+  have hEq : (wT0 / (2 * m.dt)) * (aT0 ^ 2 - bT0 ^ 2)
+        + (wTM / (2 * m.dt)) * (aTM ^ 2 - bTM ^ 2)
+        + (wC0 / (2 * m.dt)) * (aC0 ^ 2 - bC0 ^ 2)
+        + (wCM / (2 * m.dt)) * (aCM ^ 2 - bCM ^ 2)
+      = (HmacroBndNext m pm ex S k - HmacroBndPrevCur m pm ex S k) / m.dt := by
+    unfold HmacroBndNext HmacroBndPrevCur
+    dsimp only [wT0, wTM, wC0, wCM, aT0, bT0, aTM, bTM, aC0, bC0, aCM, bCM]
+    field_simp [ne_of_gt m.dt_pos]
+    ring
+  have hneg := neg_le_neg hsum
+  rw [hEq] at hneg
+  rw [hJ]
+  rw [← neg_div] at hneg
+  exact hneg
+
 theorem J2_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) :
     J2 m pm ex S k = J2vol m pm ex S k + J2bnd m pm ex S k := by
