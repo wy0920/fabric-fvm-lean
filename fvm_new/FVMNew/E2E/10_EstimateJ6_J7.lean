@@ -1,5 +1,7 @@
 import FVMNew.E2E.«09_EstimateJ1_J5»
 
+set_option maxHeartbeats 1000000
+
 /-!
 # E2E 10: time-summed estimates for J6 and J7
 
@@ -1808,6 +1810,64 @@ theorem J2_full_decomposition (m : MeshSpec) (pm : PhysModel)
         + J2robin m pm ex S k + J2corr m pm ex S k := by
   rw [J2_eq_vol_add_bnd, J2vol_eq_weight_add_main, J2bnd_eq_robin_add_corr]
   ring
+
+/-- Combined absorbed bound for the whole diffusivity term `J2`, up to the
+energy evaluated with current weights. -/
+theorem J2_le_energy_plus_absorb (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      J2 m pm ex S k
+        ≤ -(HmacroNext m pm ex S k - HmacroPrevCur m pm ex S k) / m.dt
+          + ε * (normL2Sq m (dtErrT m ex S k)
+              + normL2Sq m (dtErrCa m ex S k))
+          + C / ε := by
+  let Cw := slopeEc m pm hyp ex reg *
+      (hyp.KeMax + pm.Da / pm.tau * hyp.epsMax) *
+      ((m.L + m.dx) * Real.sqrt (2 / m.dx))
+  let Cc := (pm.Da / pm.tau) * (hyp.epsLip / 2)
+      * (hyp.alphaCaMax / (1 - pm.eps0))
+      * (m.dx * (reg.EW + 1))
+      * Real.sqrt (2 / m.dx)
+  have hhalf : 0 < ε / 2 := half_pos hε
+  have hmainR := J2main_robin_le_energy_of_expanded hyp ex S k hbox hx0 hxL ht0 htTe
+  have hw := abs_J2weight_le_absorb hyp tb ex S reg hrange hE0 hmain hmainNext
+    hcond hdx1 hk hbox hhalf
+  have hc := abs_J2corr_le_absorb hyp tb ex S reg hE0 hmain hmainNext
+    hcond hk hbox hhalf
+  have hw' : J2weight m pm ex S k
+      ≤ (ε / 2) * (normL2Sq m (dtErrT m ex S k)
+            + normL2Sq m (dtErrCa m ex S k))
+          + Cw ^ 2 / (ε / 2) := le_trans (le_abs_self _) hw
+  have hc' : J2corr m pm ex S k
+      ≤ (ε / 2) * normL2Sq m (dtErrCa m ex S k) + Cc ^ 2 / (ε / 2) :=
+    le_trans (le_abs_self _) hc
+  refine ⟨2 * (Cw ^ 2 + Cc ^ 2), by positivity, ?_⟩
+  have hdecomp := J2_full_decomposition m pm ex S k
+  have hsum := add_le_add (add_le_add hmainR hw') hc'
+  have hbound : J2 m pm ex S k
+      ≤ -(HmacroNext m pm ex S k - HmacroPrevCur m pm ex S k) / m.dt
+        + ((ε / 2) * (normL2Sq m (dtErrT m ex S k)
+              + normL2Sq m (dtErrCa m ex S k))
+          + Cw ^ 2 / (ε / 2))
+        + ((ε / 2) * normL2Sq m (dtErrCa m ex S k) + Cc ^ 2 / (ε / 2)) := by
+    rw [hdecomp]
+    have h4 := add_le_add (add_le_add hmainR hw') hc'
+    simpa only [add_assoc, add_comm, add_left_comm] using h4
+  refine hbound.trans ?_
+  have hNT : 0 ≤ normL2Sq m (dtErrT m ex S k) := normL2Sq_nonneg m _
+  field_simp [ne_of_gt hε]
+  ring_nf
+  nlinarith [mul_nonneg (sq_nonneg ε) hNT]
 
 end E2E
 end FVMNew
