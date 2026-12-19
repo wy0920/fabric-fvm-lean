@@ -40,6 +40,7 @@
 > - `09u_CleanJ7Small.lean`：`boundaryErrSq_le_small` 用 `apriori_Linf_all` 证明每层 `boundaryErrSq t ≤ 6*(deltaA*sqrt(dx))²`；`sum_J7_sbp_le_small` 在 `BoundarySBPData` 下进一步把 `sum_J7_sbp_le` 中的边界误差平方全部替换成显式 `O(alpha*dx)`：
 >   `dt*∑_{k≤r} J7^k ≤ alpha*6*(deltaA*sqrt(dx))²*(1+r*dt) + 6*(c*rho)²*(1+Te)/(4*alpha)`。`BoundarySBPData` 的残差解析桥仍未完成，但最终右端已无边界误差变量。
 > - `09v_CleanJ237Sum.lean`：`sum_J2_J3_J7_clean` 将 `sum_J2_J3_clean`（取 `r+1` 并乘 `dt`）与 `sum_J7_sbp_le_small` 相加，给出 `dt*∑(J2+J3)+dt*∑J7` 的统一账本：右端为 `-(HmacroNext(r+1)-HmacroNext 0) + dt*η*(∑Tdiss^k+∑Tdiss^(k+1)) + dt*C*dx + dt*C*(∑HmacroNext^k+∑HmacroNext^(k+1)) + alpha*6*(deltaA*sqrt dx)²*(1+r dt) + 6*(c rho)²*(1+Te)/(4alpha)`。这是在显式 `BoundarySBPData` 数据包下，将三个已清洁 `J2,J3,J7` 项真正合并的首个时间账本。
+> - `09w_CleanJ4Absorb.lean`：`normDxSq_eq_dx_sum_dxDiff_sq` 与 `normDxSq_le_two_Hmacro` 把 `errW^k` 的无权 `H¹` 半范数控制到 `2*HmacroNext(k-1)/DwMin`；`abs_J4diff_le_clean_absorbed` 把 `09t` 的小 `d0` 界重写为 `∃ CT CH CD≥0, |J4diff^k| ≤ CT*Tdiss^k + CH*HmacroNext(k-1) + CD`。`J4diff` 的单步界现在与 `Tdiss`/`HmacroNext` 同型（`k≥1`，需上一层 box）；`J4conv` 和 `DwC2Local` 的局部 `C²` 构造仍待完成。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -100,6 +101,9 @@
   （把清洁 J7 界的边界误差平方替换为显式 `O(alpha*dx)`；`BoundarySBPData` 解析桥仍待完成）。
 - `09v_CleanJ237Sum.lean`：`sum_J2_J3_J7_clean`
   （合并清洁 `J2+J3` 与 `J7` 的单一代数时间账本；仍显式条件于 `BoundarySBPData` 与各层归纳假设）。
+- `09w_CleanJ4Absorb.lean`：`normDxSq_eq_dx_sum_dxDiff_sq`、`normDxSq_le_two_Hmacro`、
+  `abs_J4diff_le_clean_absorbed`（`J4diff` 小 `d0` 界吸收为 `CT*Tdiss^k+CH*HmacroNext(k-1)+CD`；
+  `J4conv`、局部 `C²` 构造及最终装配仍待完成）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
