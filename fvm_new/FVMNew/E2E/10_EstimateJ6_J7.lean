@@ -6451,5 +6451,24 @@ theorem abs_J4_le_young (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   nlinarith [hsum, hT, hC, hW, heps]
 
 
+noncomputable def J4YoungConst (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  J4convYoungConst hyp ex S reg k + J4diffYoungConst hyp ex S reg k
+
+theorem J4YoungConst_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    0 ≤ J4YoungConst hyp ex S reg k := by
+  unfold J4YoungConst J4convYoungConst J4diffYoungConst
+  apply add_nonneg
+  · apply mul_nonneg (div_nonneg (le_of_lt m.dx_pos) (by norm_num))
+    apply Finset.sum_nonneg
+    intro j hj
+    positivity
+  · apply mul_nonneg (div_nonneg (le_of_lt m.dx_pos) (by norm_num))
+    apply Finset.sum_nonneg
+    intro j hj
+    positivity
+
+
 end E2E
 end FVMNew
