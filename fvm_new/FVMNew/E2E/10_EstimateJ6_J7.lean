@@ -1693,6 +1693,52 @@ theorem abs_muT_time_step_le (hyp : H1H2H3 m pm)
     (le_of_lt (mul_pos hmT hmT))
   exact add_le_add h1 h2
 
+/-- Time increment of the face-averaged temperature weight. -/
+theorem abs_avg_muT_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L) :
+    |avg (fun i => muT m pm S (k + 1) i) j - avg (fun i => muT m pm S k i) j|
+      ≤
+        ((hyp.Cg3 * m.dt
+              * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|))
+            / (hyp.lamMin * (1 - pm.eps0))
+          + hyp.alphaTMax *
+              ((1 + hyp.epsMax) * (hyp.lamLip * m.dt)
+                + hyp.lamMax *
+                  (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|))))
+            / ((hyp.lamMin * (1 - pm.eps0)) *
+                (hyp.lamMin * (1 - pm.eps0)))
+        + (hyp.Cg3 * m.dt
+              * (reg.ETt + reg.ECat + |dtErrT m ex S k (j + 1)|
+                + |dtErrCa m ex S k (j + 1)|))
+            / (hyp.lamMin * (1 - pm.eps0))
+          + hyp.alphaTMax *
+              ((1 + hyp.epsMax) * (hyp.lamLip * m.dt)
+                + hyp.lamMax *
+                  (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k (j + 1)|))))
+            / ((hyp.lamMin * (1 - pm.eps0)) *
+                (hyp.lamMin * (1 - pm.eps0)))) / 2 := by
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hEq : avg (fun i => muT m pm S (k + 1) i) j
+        - avg (fun i => muT m pm S k i) j
+      = avg (fun i => muT m pm S (k + 1) i - muT m pm S k i) j := by
+    unfold avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => muT m pm S (k + 1) i - muT m pm S k i) j
+  have h0 := abs_muT_time_step_le hyp ex S reg hk hj0 hbox0 hbox1
+    (hx0 j hj0) (hxL j hj0)
+  have h1 := abs_muT_time_step_le hyp ex S reg hk hjn hbox0 hbox1
+    (hx0 (j + 1) hjn) (hxL (j + 1) hjn)
+  refine h.trans ?_
+  convert div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num : (0 : ℝ) ≤ 2) using 1
+  ring
+
 /-- Time increment of the vapor weight `μ_C` at a fixed node. -/
 theorem abs_muC_time_step_le (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
