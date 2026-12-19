@@ -1,6 +1,6 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `803e3a9`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`，最新 Lean 提交 `d78e15b`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
 ## 已完成且已编译的部分
 
@@ -30,8 +30,7 @@
 
 ## 尚未完成的关键缺口
 
-1. **未完成 `macroWeightDiffBound` 的粗吸收证明**：还需将上面已备的范数界汇总，证明对每一层
-   `macroWeightDiffBound_k ≤ Δt · D₀(E₀)`（或蓝图形式的反馈估计），从而实例化 `J2_succ_le_...` 的 `hD`。
+1. ~~未完成 `macroWeightDiffBound` 的粗吸收证明~~ **已完成**（`d78e15b`）：`macroWeightCoarse(E0)` 只依赖网格、模型常数、精确解正则常数与 E0，`J2_succ_le_with_macroWeightCoarse` 已去掉逐层 `hD` 假设。
 2. **J1、J4、J5 未定义或未估计**；J4 仅有分解恒等式 `J4_eq_sub`。J6 只有定义、`LxDiff` 的 SBP 恒等式及体积和分解，尚无定量估计与时间求和。
 3. **J7/J2/J3 尚未组装成** 模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；模块 11 的 E2E 版主存储求和、ε/η 反馈账本和归纳步尚未完成。
 4. **模块 07 的单步存在性/唯一性、统一可解性** 尚未在 E2E 中完成（只有齐次宏–径向结构及零解存在）。
@@ -40,4 +39,4 @@
 
 ## 下一步建议
 
-先把 `macroWeightDiffBound` 的表示展开并用已有的 `abs_le_one_add_sq` 和四个 `dtErr` 范数界做粗吸收，得到显式的与层无关 `D₀`。随后处理 J1/J4/J5/J6 的组合估计，最后补齐模块 11 的归纳与模块 12 的主定理。
+`macroWeightDiffBound` 的粗吸收已经闭合。接下来集中处理 J1/J4/J5/J6 的组合估计，最后补齐模块 11 的归纳与模块 12 的主定理。
