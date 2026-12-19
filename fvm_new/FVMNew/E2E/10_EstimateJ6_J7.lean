@@ -94,6 +94,60 @@ theorem abs_J4_le (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
   rw [J4_eq_sub]
   exact abs_sub _ _
 
+/-- Expanded absolute-value bound for `J4`, exposing every factor so that
+coefficient, exact-gradient and time-error estimates can be substituted. -/
+theorem abs_J4_le_expanded (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    |J4 m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.range m.M,
+          (|DeltaAcoef m pm ex S k j| * |dxDiff m.dx (ex.Tex (k + 1)) j|
+              * |avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+            + |DeltaBcoef m pm ex S k j|
+              * |dxDiff m.dx (ex.Caex (k + 1)) j|
+              * |avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|))
+        + m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (|divX m.dx (fun i => DeltaDface m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Caex (k + 1)) j|
+              * |muC m pm S k j * dtErrCa m ex S k j|
+            + |divX m.dx (fun i => DeltaDwFace m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Wex (k + 1)) j|
+              * |dtErrW m ex S k j|)) := by
+  rw [J4_eq_sub]
+  refine (abs_sub _ _).trans ?_
+  have hconv : |J4conv m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.range m.M,
+          (|DeltaAcoef m pm ex S k j| * |dxDiff m.dx (ex.Tex (k + 1)) j|
+              * |avg (fun i => muT m pm S k i * dtErrT m ex S k i) j|
+            + |DeltaBcoef m pm ex S k j|
+              * |dxDiff m.dx (ex.Caex (k + 1)) j|
+              * |avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j|)) := by
+    unfold J4conv
+    rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+    apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j hj
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_mul, abs_mul]
+  have hdiff : |J4diff m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (|divX m.dx (fun i => DeltaDface m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Caex (k + 1)) j|
+              * |muC m pm S k j * dtErrCa m ex S k j|
+            + |divX m.dx (fun i => DeltaDwFace m pm ex S k i) j|
+              * |DeltaX m.dx (ex.Wex (k + 1)) j|
+              * |dtErrW m ex S k j|)) := by
+    unfold J4diff
+    rw [abs_mul, abs_of_nonneg (le_of_lt m.dx_pos)]
+    apply mul_le_mul_of_nonneg_left _ (le_of_lt m.dx_pos)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j hj
+    refine (abs_add_le _ _).trans ?_
+    simp only [abs_mul, mul_assoc]
+    rfl
+  linarith
+
 /-- Boundary-extended diffusion operator `L_x(a,v)` from the paper. -/
 def LxDiff (m : MeshSpec) (a v : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j = 0 then
