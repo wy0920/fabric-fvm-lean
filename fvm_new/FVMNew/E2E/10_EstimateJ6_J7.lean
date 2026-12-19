@@ -1304,6 +1304,49 @@ theorem dxDiff_dtErrW (m : MeshSpec) (ex : ExactSolutionData m pm)
   field_simp [ne_of_gt m.dt_pos]
   ring
 
+/-- Time increment of the numerical water content between two layers. -/
+theorem abs_W_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M) :
+    |S.W (k + 1) j - S.W k j|
+      ≤ m.dt * (reg.EWt + |dtErrW m ex S k j|) := by
+  have hdt : dtErrW m ex S k j * m.dt
+      = errW ex S (k + 1) j - errW ex S k j := by
+    unfold dtErrW
+    field_simp [ne_of_gt m.dt_pos]
+  have hrel : S.W (k + 1) j - S.W k j
+      = (ex.Wex (k + 1) j - ex.Wex k j)
+        - (errW ex S (k + 1) j - errW ex S k j) := by
+    unfold errW
+    ring
+  rw [hrel, ← hdt]
+  calc |(ex.Wex (k + 1) j - ex.Wex k j) - dtErrW m ex S k j * m.dt|
+      ≤ |ex.Wex (k + 1) j - ex.Wex k j|
+        + |dtErrW m ex S k j * m.dt| := abs_sub _ _
+    _ ≤ m.dt * reg.EWt + |dtErrW m ex S k j| * m.dt := by
+      have ht := reg.W_time k hk j hj
+      have h2 : |dtErrW m ex S k j * m.dt| = |dtErrW m ex S k j| * m.dt := by
+        rw [abs_mul, abs_of_pos m.dt_pos]
+      rw [h2]
+      exact add_le_add ht (le_refl _)
+    _ = m.dt * (reg.EWt + |dtErrW m ex S k j|) := by ring
+
+/-- Time increment of porosity at a fixed node. -/
+theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |epsN pm S.W (k + 1) j - epsN pm S.W k j|
+      ≤ hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|)) := by
+  have h1 := hbox0.W_low j hj
+  have h2 := hbox0.W_high j hj
+  have h3 := hbox1.W_low j hj
+  have h4 := hbox1.W_high j hj
+  have hl := hyp.eps_lip (S.W (k + 1) j) (S.W k j) h3 h4 h1 h2
+  have hw := abs_W_time_step_le m ex S reg hk hj
+  simpa [epsN] using hl.trans (mul_le_mul_of_nonneg_left hw hyp.epsLip_nonneg)
+
 /-- Main gradient part of `J2` is bounded by the negative time difference of
 the weighted macro gradient energy. -/
 theorem J2main_le_energy (m : MeshSpec) (pm : PhysModel)
