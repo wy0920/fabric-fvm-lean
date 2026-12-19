@@ -998,6 +998,154 @@ def J2main (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
         * dxDiff m.dx (errW ex S (k + 1)) j
         * dxDiff m.dx (dtErrW m ex S k) j)
 
+/-- Collapsed absolute-sum bound for `J2weight`. -/
+theorem abs_J2weight_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) :
+    |J2weight m pm ex S k|
+      ≤ m.dx * slopeEc m pm hyp ex reg *
+          (hyp.KeMax * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + (pm.Da / pm.tau * hyp.epsMax)
+              * (2 * ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)) := by
+  let Tsum := ∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|
+  let Csum := ∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|
+  have hE := slopeEc_nonneg m pm hyp ex reg
+  have hKmax : 0 ≤ hyp.KeMax := le_trans (le_of_lt hyp.KeMin_pos) hyp.KeMin_le
+  have hDmax : 0 ≤ pm.Da / pm.tau * hyp.epsMax :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+  have hpairT : (∑ j ∈ Finset.range m.M,
+        (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|)) ≤ 2 * Tsum := by
+    simpa [Tsum] using sum_pairs_abs_le m.M (fun j => dtErrT m ex S k j)
+  have hpairC : (∑ j ∈ Finset.range m.M,
+        (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|)) ≤ 2 * Csum := by
+    simpa [Csum] using sum_pairs_abs_le m.M (fun j => dtErrCa m ex S k j)
+  have hTsum : (∑ j ∈ Finset.range m.M,
+      |keFace m pm S.W S.Cfp k j
+        * dxDiff m.dx (errT ex S (k + 1)) j
+        * (avg (dtErrT m ex S k) j
+          * dxDiff m.dx (fun i => muT m pm S k i) j)|)
+      ≤ slopeEc m pm hyp ex reg * (hyp.KeMax * (2 * Tsum)) := by
+    have hterm : ∀ j ∈ Finset.range m.M,
+        |keFace m pm S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * (avg (dtErrT m ex S k) j
+            * dxDiff m.dx (fun i => muT m pm S k i) j)|
+        ≤ slopeEc m pm hyp ex reg * (hyp.KeMax
+          * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|)) := by
+      intro j hj
+      have h := abs_J2weight_T_term_le hyp tb ex S reg hrange hE0 hmain hmainNext
+        hcond hdx1 hk hbox (Finset.mem_range.mp hj)
+      refine h.trans (mul_le_mul_of_nonneg_left ?_ hE)
+      have hnn : 0 ≤ |dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)| := by positivity
+      nlinarith [mul_nonneg hKmax hnn]
+    have hs := Finset.sum_le_sum hterm
+    have hs' : (∑ j ∈ Finset.range m.M,
+          slopeEc m pm hyp ex reg * (hyp.KeMax
+            * (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|)))
+        = slopeEc m pm hyp ex reg * (hyp.KeMax * (∑ j ∈ Finset.range m.M,
+            (|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|))) := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+    rw [hs'] at hs
+    refine hs.trans (mul_le_mul_of_nonneg_left ?_ hE)
+    exact mul_le_mul_of_nonneg_left hpairT hKmax
+  have hCsum : (∑ j ∈ Finset.range m.M,
+      |Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j)|)
+      ≤ slopeEc m pm hyp ex reg * ((pm.Da / pm.tau * hyp.epsMax) * (2 * Csum)) := by
+    have hterm : ∀ j ∈ Finset.range m.M,
+        |Dface pm S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * (avg (dtErrCa m ex S k) j
+            * dxDiff m.dx (fun i => muC m pm S k i) j)|
+        ≤ slopeEc m pm hyp ex reg * ((pm.Da / pm.tau * hyp.epsMax)
+          * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|)) := by
+      intro j hj
+      have h := abs_J2weight_C_term_le hyp tb ex S reg hrange hE0 hmain hmainNext
+        hcond hdx1 hk hbox (Finset.mem_range.mp hj)
+      refine h.trans (mul_le_mul_of_nonneg_left ?_ hE)
+      have hnn : 0 ≤ |dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)| := by positivity
+      nlinarith [mul_nonneg hDmax hnn]
+    have hs := Finset.sum_le_sum hterm
+    have hs' : (∑ j ∈ Finset.range m.M,
+          slopeEc m pm hyp ex reg * ((pm.Da / pm.tau * hyp.epsMax)
+            * (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|)))
+        = slopeEc m pm hyp ex reg * ((pm.Da / pm.tau * hyp.epsMax)
+            * (∑ j ∈ Finset.range m.M,
+              (|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|))) := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+    rw [hs'] at hs
+    refine hs.trans (mul_le_mul_of_nonneg_left ?_ hE)
+    exact mul_le_mul_of_nonneg_left hpairC hDmax
+  have hEq : J2weight m pm ex S k
+      = -(m.dx * (∑ j ∈ Finset.range m.M,
+          keFace m pm S.W S.Cfp k j
+            * dxDiff m.dx (errT ex S (k + 1)) j
+            * (avg (dtErrT m ex S k) j
+              * dxDiff m.dx (fun i => muT m pm S k i) j))
+        + m.dx * (∑ j ∈ Finset.range m.M,
+          Dface pm S.W k j
+            * dxDiff m.dx (errCa ex S (k + 1)) j
+            * (avg (dtErrCa m ex S k) j
+              * dxDiff m.dx (fun i => muC m pm S k i) j))) := by
+    unfold J2weight
+    ring
+  rw [hEq, abs_neg]
+  have htri := abs_add_le
+    (m.dx * (∑ j ∈ Finset.range m.M,
+      keFace m pm S.W S.Cfp k j
+        * dxDiff m.dx (errT ex S (k + 1)) j
+        * (avg (dtErrT m ex S k) j
+          * dxDiff m.dx (fun i => muT m pm S k i) j)))
+    (m.dx * (∑ j ∈ Finset.range m.M,
+      Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j)))
+  refine htri.trans ?_
+  simp_rw [abs_mul, abs_of_pos m.dx_pos]
+  have h1 := mul_le_mul_of_nonneg_left
+    (Finset.abs_sum_le_sum_abs (s := Finset.range m.M)
+      (f := fun j => keFace m pm S.W S.Cfp k j
+        * dxDiff m.dx (errT ex S (k + 1)) j
+        * (avg (dtErrT m ex S k) j
+          * dxDiff m.dx (fun i => muT m pm S k i) j)))
+    (le_of_lt m.dx_pos)
+  have h2 := mul_le_mul_of_nonneg_left
+    (Finset.abs_sum_le_sum_abs (s := Finset.range m.M)
+      (f := fun j => Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j)))
+    (le_of_lt m.dx_pos)
+  have hsum := add_le_add h1 h2
+  have hTscaled := mul_le_mul_of_nonneg_left hTsum (le_of_lt m.dx_pos)
+  have hCscaled := mul_le_mul_of_nonneg_left hCsum (le_of_lt m.dx_pos)
+  have hsum' : m.dx * |∑ j ∈ Finset.range m.M,
+        keFace m pm S.W S.Cfp k j
+          * dxDiff m.dx (errT ex S (k + 1)) j
+          * (avg (dtErrT m ex S k) j
+            * dxDiff m.dx (fun i => muT m pm S k i) j)|
+      + m.dx * |∑ j ∈ Finset.range m.M,
+        Dface pm S.W k j
+          * dxDiff m.dx (errCa ex S (k + 1)) j
+          * (avg (dtErrCa m ex S k) j
+            * dxDiff m.dx (fun i => muC m pm S k i) j)|
+      ≤ m.dx * (slopeEc m pm hyp ex reg * (hyp.KeMax * (2 * Tsum)))
+        + m.dx * (slopeEc m pm hyp ex reg *
+          ((pm.Da / pm.tau * hyp.epsMax) * (2 * Csum))) :=
+    add_le_add (h1.trans hTscaled) (h2.trans hCscaled)
+  refine hsum'.trans (le_of_eq ?_)
+  dsimp only [Tsum, Csum]
+  ring
+
 theorem J2vol_eq_weight_add_main (m : MeshSpec) (pm : PhysModel)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
     J2vol m pm ex S k = J2weight m pm ex S k + J2main m pm ex S k := by
