@@ -3088,6 +3088,59 @@ theorem abs_dwFace_time_step_le_bound (hyp : H1H2H3 m pm)
       ≤ dwFaceTimeBound hyp ex S reg k j := by
   simpa [dwFaceTimeBound] using abs_dwFace_time_step_le hyp ex S reg hk hj hbox0 hbox1
 
+/-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
+noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  ((muTTimeBound hyp ex S reg k j + muTTimeBound hyp ex S reg k (j + 1)) / 2)
+      * hyp.KeMax
+    + (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+      * ((keTimeBound hyp ex S reg k j + keTimeBound hyp ex S reg k (j + 1)) / 2)
+
+/-- Time-increment bound for the vapor coefficient `avg(muC)*Dface`. -/
+noncomputable def avgMuCDcoeffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  ((muCTimeBound hyp ex S reg k j + muCTimeBound hyp ex S reg k (j + 1)) / 2)
+      * (pm.Da / pm.tau * hyp.epsMax)
+    + (hyp.alphaCaMax / (1 - pm.eps0)) * dFaceTimeBound hyp ex S reg k j
+
+/-- Total coefficient time-increment bound multiplying the squared gradient at
+face `j`. -/
+noncomputable def weightCoeffTimeBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k j : ℕ) : ℝ :=
+  avgMuTKeCoeffBound hyp ex S reg k j
+    + avgMuCDcoeffBound hyp ex S reg k j
+    + dwFaceTimeBound hyp ex S reg k j
+
+theorem abs_avgMuT_keFace_diff_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |avg (fun i => muT m pm S (k + 1) i) j
+          * keFace m pm S.W S.Cfp (k + 1) j
+        - avg (fun i => muT m pm S k i) j
+          * keFace m pm S.W S.Cfp k j|
+      ≤ avgMuTKeCoeffBound hyp ex S reg k j := by
+  simpa [avgMuTKeCoeffBound] using
+    abs_avgMuT_keFace_diff_le hyp ex S reg hk hj hbox0 hbox1 hx0 hxL ht0 htTe
+
+theorem abs_avgMuC_Dface_diff_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |avg (fun i => muC m pm S (k + 1) i) j * Dface pm S.W (k + 1) j
+        - avg (fun i => muC m pm S k i) j * Dface pm S.W k j|
+      ≤ avgMuCDcoeffBound hyp ex S reg k j := by
+  simpa [avgMuCDcoeffBound, dFaceTimeBound] using
+    abs_avgMuC_Dface_diff_le hyp ex S reg hk hj hbox0 hbox1
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
