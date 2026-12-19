@@ -457,5 +457,239 @@ theorem abs_J4diff_le_clean_raw (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   dsimp only [C1]
   ring
 
+/-- Generic interior Young bound for a term `c * |a j| * |b j|`, with the
+`dx`-weighted `ℓ²` sums retained on both sides. -/
+theorem dx_sum_abs_mul_young (m : MeshSpec) {a b : ℕ → ℝ} {c δ : ℝ}
+    (hc : 0 ≤ c) (hδ : 0 < δ) :
+    m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), c * |a j| * |b j|)
+      ≤ c * (δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), a j ^ 2))
+          + (1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), b j ^ 2))) := by
+  have hpt : ∀ j ∈ Finset.Icc 1 (m.M - 1),
+      c * |a j| * |b j| ≤ c * (δ / 2 * a j ^ 2 + b j ^ 2 / (2 * δ)) := by
+    intro j hj
+    have hy := abs_mul_le_weighted_young (δ := δ) (w := 1) (a := a j) (b := b j)
+      hδ one_pos
+    have hy' : |a j| * |b j| ≤ δ / 2 * a j ^ 2 + b j ^ 2 / (2 * δ) := by
+      simpa using hy
+    calc c * |a j| * |b j| = c * (|a j| * |b j|) := by ring
+      _ ≤ c * (δ / 2 * a j ^ 2 + b j ^ 2 / (2 * δ)) :=
+        mul_le_mul_of_nonneg_left hy' hc
+  have hs := Finset.sum_le_sum hpt
+  have hsc := mul_le_mul_of_nonneg_left hs (le_of_lt m.dx_pos)
+  refine hsc.trans (le_of_eq ?_)
+  have hsplit : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        c * (δ / 2 * a j ^ 2 + b j ^ 2 / (2 * δ)))
+      = c * (δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), a j ^ 2))
+          + (1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), b j ^ 2))) := by
+    have hdist : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          c * (δ / 2 * a j ^ 2 + b j ^ 2 / (2 * δ)))
+        = ∑ j ∈ Finset.Icc 1 (m.M - 1),
+            (c * (δ / 2 * a j ^ 2) + c * (b j ^ 2 / (2 * δ))) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    rw [hdist, Finset.sum_add_distrib, mul_add]
+    have h1 : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), c * (δ / 2 * a j ^ 2))
+        = c * (δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), a j ^ 2))) := by
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    have h2 : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), c * (b j ^ 2 / (2 * δ)))
+        = c * ((1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), b j ^ 2))) := by
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    rw [h1, h2]
+    ring
+  exact hsplit
+
+/-- **Absorbed clean `J4diff` bound.**  This is the Young-absorbed form of
+`abs_J4diff_le_clean_raw`: all terms are either `Tdiss`-type time norms or the
+`dx`-weighted squared gradient of `errW^k`.  No `1/dx`, `1/dx²` or future-layer
+hypothesis occurs.  The final constant is multiplied by `data.d0^2` through
+`cK`, so `d0` must still be replaced by an error-dependent bound in the global
+induction. -/
+theorem abs_J4diff_le_clean_energy (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k + 1 < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (data : DwC2Local m pm hyp ex S k) {δ : ℝ} (hδ : 0 < δ) :
+    |J4diff m pm ex S k|
+      ≤ δ / 2 * (
+          ((pm.Da / pm.tau) * hyp.epsSlope * reg.ECa
+              * (hyp.alphaCaMax / (1 - pm.eps0)))
+            + reg.EW * (data.M1 + data.M2 * data.d0))
+          * (m.dx * (∑ i ∈ Finset.range m.M,
+              (dxDiff m.dx (errW ex S k) i) ^ 2))
+        + (((pm.Da / pm.tau) * hyp.epsSlope * reg.ECa
+              * (hyp.alphaCaMax / (1 - pm.eps0))) / (2 * δ))
+            * normL2Sq m (dtErrCa m ex S k)
+        + (reg.EW * (data.M1 + data.M2 * data.d0) / (2 * δ) + δ)
+            * normL2Sq m (dtErrW m ex S k)
+        + m.L * (reg.EW * (data.M2 * data.d0 * (reg.EW + 1))) ^ 2 / (4 * δ) := by
+  let cA : ℝ := (pm.Da / pm.tau) * hyp.epsSlope * reg.ECa
+    * (hyp.alphaCaMax / (1 - pm.eps0))
+  let C1 : ℝ := data.M1 + data.M2 * data.d0
+  let cB : ℝ := reg.EW * C1
+  let cK : ℝ := reg.EW * (data.M2 * data.d0 * (reg.EW + 1))
+  let E : ℕ → ℝ := fun i => dxDiff m.dx (errW ex S k) i
+  let G : ℝ := m.dx * (∑ i ∈ Finset.range m.M, (E i) ^ 2)
+  let NC : ℝ := normL2Sq m (dtErrCa m ex S k)
+  let NW : ℝ := normL2Sq m (dtErrW m ex S k)
+  have hDaTau : 0 ≤ pm.Da / pm.tau := div_nonneg hyp.Da_pos.le hyp.tau_pos.le
+  have haC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg (le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le)
+      (sub_nonneg.mpr hyp.eps0_lt_one.le)
+  have hcA : 0 ≤ cA := by
+    dsimp only [cA]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hDaTau hyp.epsSlope_nonneg)
+      reg.ECa_nonneg) haC
+  have hC1 : 0 ≤ C1 := by
+    dsimp only [C1]
+    linarith [data.M1_nonneg, mul_nonneg data.M2_nonneg data.d0_nonneg]
+  have hcB : 0 ≤ cB := mul_nonneg reg.EW_nonneg hC1
+  have hEW1 : 0 ≤ reg.EW + 1 := by linarith [reg.EW_nonneg]
+  have hcK : 0 ≤ cK :=
+    mul_nonneg reg.EW_nonneg
+      (mul_nonneg (mul_nonneg data.M2_nonneg data.d0_nonneg) hEW1)
+
+  have hraw := abs_J4diff_le_clean_raw (m := m) (pm := pm) hyp tb ex S reg hrange
+    hE0 hmain hcond hdx1 hk hbox data
+  have hraw' : |J4diff m pm ex S k|
+      ≤ m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (cA * |DeltaX m.dx (errW ex S k) j| * |dtErrCa m ex S k j|
+            + cB * ((|E j| + |E (j - 1)|) / 2) * |dtErrW m ex S k j|
+            + cK * |dtErrW m ex S k j|)) := by
+    refine hraw.trans (le_of_eq ?_)
+    congr 1
+
+  have hDeltaG : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (DeltaX m.dx (errW ex S k) j) ^ 2) ≤ G := by
+    have h := mul_le_mul_of_nonneg_left
+      (sum_center_sq_le_grad m (errW ex S k)) (le_of_lt m.dx_pos)
+    simpa only [G, E] using h
+  have hNCI : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (dtErrCa m ex S k j) ^ 2) ≤ NC := by
+    simpa only [NC] using dx_sum_Icc_sq_le_normL2Sq m (dtErrCa m ex S k)
+  have hNWI : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (dtErrW m ex S k j) ^ 2) ≤ NW := by
+    simpa only [NW] using dx_sum_Icc_sq_le_normL2Sq m (dtErrW m ex S k)
+
+  -- Vapor coefficient-difference term.
+  have hA0 := dx_sum_abs_mul_young (m := m)
+    (a := fun j => DeltaX m.dx (errW ex S k) j)
+    (b := dtErrCa m ex S k) (c := cA) (δ := δ) hcA hδ
+  have hA : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        cA * |DeltaX m.dx (errW ex S k) j| * |dtErrCa m ex S k j|)
+      ≤ cA * (δ / 2 * G + (1 / (2 * δ)) * NC) := by
+    have hinside : δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (DeltaX m.dx (errW ex S k) j) ^ 2))
+        + (1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (dtErrCa m ex S k j) ^ 2))
+        ≤ δ / 2 * G + (1 / (2 * δ)) * NC :=
+      add_le_add (mul_le_mul_of_nonneg_left hDeltaG (by positivity))
+        (mul_le_mul_of_nonneg_left hNCI (by positivity))
+    exact hA0.trans (mul_le_mul_of_nonneg_left hinside hcA)
+
+  -- Water-gradient variation term.
+  let a1 : ℕ → ℝ := fun j => (|E j| + |E (j - 1)|) / 2
+  have hB0 := dx_sum_abs_mul_young (m := m)
+    (a := a1) (b := dtErrW m ex S k) (c := cB) (δ := δ) hcB hδ
+  have hB0' : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        cB * a1 j * |dtErrW m ex S k j|)
+      ≤ cB * (δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), (a1 j) ^ 2))
+          + (1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+              (dtErrW m ex S k j) ^ 2))) := by
+    have heq : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          cB * a1 j * |dtErrW m ex S k j|)
+        = m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            cB * |a1 j| * |dtErrW m ex S k j|) := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro j hj
+      have ha1 : |a1 j| = a1 j := abs_of_nonneg (by
+        dsimp only [a1]
+        positivity)
+      rw [ha1]
+    rw [heq]
+    exact hB0
+  have havgG : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), (a1 j) ^ 2) ≤ G := by
+    have h := mul_le_mul_of_nonneg_left
+      (sum_absEdgeAvg_sq_le_grad m E) (le_of_lt m.dx_pos)
+    simpa only [G, a1] using h
+  have hB : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        cB * a1 j * |dtErrW m ex S k j|)
+      ≤ cB * (δ / 2 * G + (1 / (2 * δ)) * NW) := by
+    have hinside : δ / 2 * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), (a1 j) ^ 2))
+        + (1 / (2 * δ)) * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            (dtErrW m ex S k j) ^ 2))
+        ≤ δ / 2 * G + (1 / (2 * δ)) * NW :=
+      add_le_add (mul_le_mul_of_nonneg_left havgG (by positivity))
+        (mul_le_mul_of_nonneg_left hNWI (by positivity))
+    exact hB0'.trans (mul_le_mul_of_nonneg_left hinside hcB)
+
+  -- Constant weighted-gradient term.
+  have hB2pt : ∀ j ∈ Finset.Icc 1 (m.M - 1),
+      cK * |dtErrW m ex S k j|
+        ≤ δ * (dtErrW m ex S k j) ^ 2 + cK ^ 2 / (4 * δ) := by
+    intro j hj
+    have hy := young_abs_le (eps := δ) hδ (a := dtErrW m ex S k j) (b := cK)
+    have hleft : cK * |dtErrW m ex S k j| = |dtErrW m ex S k j * cK| := by
+      rw [abs_mul, abs_of_nonneg hcK]
+      ring
+    rw [hleft]
+    exact hy
+  have hB2sum := Finset.sum_le_sum hB2pt
+  have hB2sc := mul_le_mul_of_nonneg_left hB2sum (le_of_lt m.dx_pos)
+  have hB2rhs : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (δ * (dtErrW m ex S k j) ^ 2 + cK ^ 2 / (4 * δ)))
+      = δ * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            (dtErrW m ex S k j) ^ 2))
+        + (m.dx * ((Finset.Icc 1 (m.M - 1)).card : ℝ))
+            * (cK ^ 2 / (4 * δ)) := by
+    rw [Finset.sum_add_distrib, mul_add]
+    have h1 : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          δ * (dtErrW m ex S k j) ^ 2)
+        = δ * (m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            (dtErrW m ex S k j) ^ 2)) := by
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    rw [h1]
+    congr 1
+    rw [Finset.sum_const, nsmul_eq_mul]
+    ring
+  have hcard := dx_card_Icc_le_L m
+  have hcoef : 0 ≤ cK ^ 2 / (4 * δ) := div_nonneg (sq_nonneg _) (by positivity)
+  have hB2 : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        cK * |dtErrW m ex S k j|)
+      ≤ δ * NW + m.L * (cK ^ 2 / (4 * δ)) := by
+    have hsc' := hB2sc.trans (le_of_eq hB2rhs)
+    have h1 := mul_le_mul_of_nonneg_left hNWI hδ.le
+    have h2 := mul_le_mul_of_nonneg_right hcard hcoef
+    linarith [hsc', h1, h2]
+
+  have hfold : m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (cA * |DeltaX m.dx (errW ex S k) j| * |dtErrCa m ex S k j|
+          + cB * a1 j * |dtErrW m ex S k j|
+          + cK * |dtErrW m ex S k j|))
+      = m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            cA * |DeltaX m.dx (errW ex S k) j| * |dtErrCa m ex S k j|)
+        + m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            cB * a1 j * |dtErrW m ex S k j|)
+        + m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            cK * |dtErrW m ex S k j|) := by
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, mul_add, mul_add]
+  have hraw'' := hraw'.trans (le_of_eq hfold)
+  have hsum := add_le_add (add_le_add hA hB) hB2
+  refine hraw''.trans (hsum.trans (le_of_eq ?_))
+  dsimp only [cA, cB, cK, C1, E, G, NC, NW, a1]
+  ring
+
 end E2E
 end FVMNew
