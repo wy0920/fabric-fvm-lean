@@ -1,6 +1,7 @@
 import FVMNew.E2E.«05_AprioriLemma2»
 import FVM.Discrete.SBP
 import FVMNew.Notation
+import FVMNew.WeightedCS
 
 /-!
 # Radial energy identity with the JSC261208_NEW weights
@@ -495,6 +496,128 @@ theorem qEta_rep (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
   rw [hA]
   ring
 
+/-- Positivity of a single paper radial weight. -/
+theorem e2eRadW_nonneg (m : MeshSpec) {i : ℕ} (hi : i ≤ m.Mr) :
+    0 ≤ e2eRadW m i := by
+  rw [e2eRadW_eq_wR]
+  unfold wR
+  exact mul_nonneg (le_of_lt m.dr_pos)
+    (le_of_lt (FVMNew.radW_pos (Mr := m.Mr) (dr := m.dr) m.dr_pos hi))
+
+/-- Weighted C-S form of the radial flux-error bound `eq:q_eta_bound`. -/
+theorem lemma3_q_eta_bound (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (ex : ExactSolutionData m pm) {k j : ℕ}
+    (hk : k < m.N) (hj : j ≤ m.M) :
+    |qEta m pm ex S k j|
+      ≤ (2 / m.Rf ^ 2) * Real.sqrt (m.Rf ^ 2 / 2) *
+          (Real.sqrt (normRadSq m (dtErrEta m ex S k j))
+            + Real.sqrt (∑ i ∈ Finset.range m.Mr,
+                e2eRadW m i * (R4exInt m pm ex k j i) ^ 2)) := by
+  let w : ℕ → ℝ := e2eRadW m
+  let sAll : Finset ℕ := Finset.range (m.Mr + 1)
+  let sInt : Finset ℕ := Finset.range m.Mr
+  let a : ℕ → ℝ := dtErrEta m ex S k j
+  let b : ℕ → ℝ := fun i => R4exInt m pm ex k j i
+  have hw : ∀ i ∈ sAll, 0 ≤ w i := by
+    intro i hi
+    have hiM : i ≤ m.Mr := by
+      have := Finset.mem_range.mp hi
+      omega
+    exact e2eRadW_nonneg m hiM
+  have hwInt : ∀ i ∈ sInt, 0 ≤ w i := by
+    intro i hi
+    have hiM : i ≤ m.Mr := by
+      have := Finset.mem_range.mp hi
+      omega
+    exact e2eRadW_nonneg m hiM
+  have hWAll_nn : 0 ≤ ∑ i ∈ sAll, w i := by
+    dsimp only [sAll, w]
+    rw [e2eRadW_sum m]
+    positivity
+  have hWInt_nn : 0 ≤ ∑ i ∈ sInt, w i := by
+    dsimp only [sInt, w]
+    exact Finset.sum_nonneg (fun i hi => e2eRadW_nonneg m (by
+      have := Finset.mem_range.mp hi
+      omega))
+  have hA_nn : 0 ≤ ∑ i ∈ sAll, w i * a i ^ 2 := by
+    exact Finset.sum_nonneg (fun i hi => mul_nonneg (hw i hi) (sq_nonneg _))
+  have hB_nn : 0 ≤ ∑ i ∈ sInt, w i * b i ^ 2 := by
+    exact Finset.sum_nonneg (fun i hi => mul_nonneg (hwInt i hi) (sq_nonneg _))
+  have hAcs := weighted_cs_abs sAll w a hw hWAll_nn hA_nn
+  have hBcs := weighted_cs_abs sInt w b hwInt hWInt_nn hB_nn
+  have hWInt_le : (∑ i ∈ sInt, w i) ≤ (∑ i ∈ sAll, w i) := by
+    dsimp only [sInt, sAll]
+    rw [Finset.sum_range_succ (fun i => w i) m.Mr]
+    exact le_add_of_nonneg_right (e2eRadW_nonneg m (le_refl _))
+  have hWAll_eq : (∑ i ∈ sAll, w i) = m.Rf ^ 2 / 2 := by
+    dsimp only [sAll, w]
+    exact e2eRadW_sum m
+  have hA_bound : |∑ i ∈ sAll, w i * a i|
+      ≤ Real.sqrt (m.Rf ^ 2 / 2) * Real.sqrt (normRadSq m a) := by
+    rw [← hWAll_eq]
+    exact hAcs
+  have hB_bound : |∑ i ∈ sInt, w i * b i|
+      ≤ Real.sqrt (m.Rf ^ 2 / 2) * Real.sqrt (∑ i ∈ sInt, w i * b i ^ 2) := by
+    have hsqrtle : Real.sqrt (∑ i ∈ sInt, w i) ≤ Real.sqrt (m.Rf ^ 2 / 2) := by
+      apply Real.sqrt_le_sqrt
+      rw [← hWAll_eq]
+      exact hWInt_le
+    calc |∑ i ∈ sInt, w i * b i|
+        ≤ Real.sqrt (∑ i ∈ sInt, w i) * Real.sqrt (∑ i ∈ sInt, w i * b i ^ 2) := hBcs
+      _ ≤ Real.sqrt (m.Rf ^ 2 / 2) * Real.sqrt (∑ i ∈ sInt, w i * b i ^ 2) := by
+        exact mul_le_mul_of_nonneg_right hsqrtle (Real.sqrt_nonneg _)
+  have hc : 0 ≤ 2 / m.Rf ^ 2 := by positivity
+  calc |qEta m pm ex S k j|
+      = |(2 / m.Rf ^ 2) * (∑ i ∈ sAll, w i * a i) -
+          (2 / m.Rf ^ 2) * (∑ i ∈ sInt, w i * b i)| := by
+        rw [qEta_rep S hs ex hk hj]
+        rfl
+    _ = |(2 / m.Rf ^ 2) *
+          ((∑ i ∈ sAll, w i * a i) - (∑ i ∈ sInt, w i * b i))| := by ring_nf
+    _ = (2 / m.Rf ^ 2) *
+          |(∑ i ∈ sAll, w i * a i) - (∑ i ∈ sInt, w i * b i)| :=
+        by rw [abs_mul, abs_of_nonneg hc]
+    _ ≤ (2 / m.Rf ^ 2) *
+          (|∑ i ∈ sAll, w i * a i| + |∑ i ∈ sInt, w i * b i|) := by
+        exact mul_le_mul_of_nonneg_left (abs_sub _ _) hc
+    _ ≤ (2 / m.Rf ^ 2) *
+          (Real.sqrt (m.Rf ^ 2 / 2) * Real.sqrt (normRadSq m a)
+            + Real.sqrt (m.Rf ^ 2 / 2) *
+                Real.sqrt (∑ i ∈ sInt, w i * b i ^ 2)) := by
+        exact mul_le_mul_of_nonneg_left (add_le_add hA_bound hB_bound) hc
+    _ = (2 / m.Rf ^ 2) * Real.sqrt (m.Rf ^ 2 / 2) *
+          (Real.sqrt (normRadSq m a)
+            + Real.sqrt (∑ i ∈ sInt, w i * b i ^ 2)) := by ring
+    _ = (2 / m.Rf ^ 2) * Real.sqrt (m.Rf ^ 2 / 2) *
+          (Real.sqrt (normRadSq m (dtErrEta m ex S k j))
+            + Real.sqrt (∑ i ∈ Finset.range m.Mr,
+                e2eRadW m i * (R4exInt m pm ex k j i) ^ 2)) := by rfl
+
+/-- The weighted coefficient simplifies to `sqrt 2 / R_f`. -/
+theorem q_coeff_sqrt2 (m : MeshSpec) :
+    (2 / m.Rf ^ 2) * Real.sqrt (m.Rf ^ 2 / 2) = Real.sqrt 2 / m.Rf := by
+  have hsq : (m.Rf / Real.sqrt 2) ^ 2 = m.Rf ^ 2 / 2 := by
+    rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  have hsqrt : Real.sqrt (m.Rf ^ 2 / 2) = m.Rf / Real.sqrt 2 := by
+    rw [← hsq, Real.sqrt_sq (div_nonneg (le_of_lt m.hRf) (Real.sqrt_nonneg 2))]
+  rw [hsqrt]
+  have hs2 : Real.sqrt 2 ≠ 0 := by positivity
+  field_simp [ne_of_gt m.hRf, hs2]
+  ring_nf
+  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
+/-- The manuscript's `sqrt 2 / R_f` form of `lemma3_q_eta_bound`. -/
+theorem lemma3_q_eta_bound_sqrt2 (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (ex : ExactSolutionData m pm) {k j : ℕ}
+    (hk : k < m.N) (hj : j ≤ m.M) :
+    |qEta m pm ex S k j|
+      ≤ Real.sqrt 2 / m.Rf *
+          (Real.sqrt (normRadSq m (dtErrEta m ex S k j))
+            + Real.sqrt (∑ i ∈ Finset.range m.Mr,
+                e2eRadW m i * (R4exInt m pm ex k j i) ^ 2)) := by
+  have h := lemma3_q_eta_bound S hs ex hk hj
+  rw [q_coeff_sqrt2 m] at h
+  exact h
 
 end E2E
 end FVMNew
