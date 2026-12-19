@@ -13,6 +13,14 @@ estimate with 96 explicit hypotheses.  It does not include the final
 unconditional H^1/L^infty error theorem, the continuous PDE solution theory, or
 the four-variable radial tangent-scheme error analysis.
 
+The active `e2e-blueprint` branch contains a separate, audited E2E clean chain
+under `fvm_new/FVMNew/E2E` (clean `J2`/`J3`, absorbed `J4diff`, conditional
+`J7`, and the combined ledger).  It is still **not** an E2E proof of
+Theorem 1.  The exact proved/open boundary, including the unresolved `J4conv`
+weighted/unweighted scale gap and the missing E2E `J1/J5/J6`, analytic and
+existence bridges, is recorded in `E2E_AUDIT_MANIFEST.md`; the detailed
+round-by-round proof ledger is `E2E_STATUS.md`.
+
 What is machine-checked:
 
 * the radial geometry, M-matrix/positivity facts, flux recursion and static
