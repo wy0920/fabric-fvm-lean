@@ -1092,5 +1092,93 @@ theorem abs_J7_le_sqrt (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
             + (hres.r3L + hres.r3R) * BW) := by ring
     _ = _ := by rfl
 
+/-- Young-absorbed boundary-remainder estimate for `J_7`. -/
+theorem abs_J7_le_absorb (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hres : BoundaryResidualBounds m pm ex)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    |J7 m pm ex S k|
+      ≤ ε * (normL2Sq m (dtErrT m ex S k)
+          + normL2Sq m (dtErrCa m ex S k)
+          + normL2Sq m (dtErrW m ex S k))
+        + ((m.dx / 2 * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+                * (hres.r1L + hres.r1R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+                * (hres.r2L + hres.r2R) * Real.sqrt (2 / m.dx)) ^ 2
+            + (m.dx / 2 * (hres.r3L + hres.r3R)
+                * Real.sqrt (2 / m.dx)) ^ 2) / (4 * ε) := by
+  have hbase := abs_J7_le_sqrt hyp ex S k hk hbox hres ht0 htTe
+  let NT := normL2Sq m (dtErrT m ex S k)
+  let NC := normL2Sq m (dtErrCa m ex S k)
+  let NW := normL2Sq m (dtErrW m ex S k)
+  let s2 := Real.sqrt (2 / m.dx)
+  let CT := m.dx / 2 * (hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+      * (hres.r1L + hres.r1R) * s2
+  let CC := m.dx / 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+      * (hres.r2L + hres.r2R) * s2
+  let CW := m.dx / 2 * (hres.r3L + hres.r3R) * s2
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hmuT : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) :=
+    div_nonneg hTmax (mul_nonneg (le_of_lt hyp.lamMin_pos)
+      (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one)))
+  have hmuC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hdx2 : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hs2 : 0 ≤ s2 := Real.sqrt_nonneg _
+  have hr1sum : 0 ≤ hres.r1L + hres.r1R := add_nonneg hres.r1L_nonneg hres.r1R_nonneg
+  have hr2sum : 0 ≤ hres.r2L + hres.r2R := add_nonneg hres.r2L_nonneg hres.r2R_nonneg
+  have hr3sum : 0 ≤ hres.r3L + hres.r3R := add_nonneg hres.r3L_nonneg hres.r3R_nonneg
+  have hCT : 0 ≤ CT := by
+    dsimp only [CT]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hdx2 hmuT) hr1sum) hs2
+  have hCC : 0 ≤ CC := by
+    dsimp only [CC]
+    exact mul_nonneg (mul_nonneg (mul_nonneg hdx2 hmuC) hr2sum) hs2
+  have hCW : 0 ≤ CW := by
+    dsimp only [CW]
+    exact mul_nonneg (mul_nonneg hdx2 hr3sum) hs2
+  have hNT : 0 ≤ NT := normL2Sq_nonneg m _
+  have hNC : 0 ≤ NC := normL2Sq_nonneg m _
+  have hNW : 0 ≤ NW := normL2Sq_nonneg m _
+  have hyT := young_abs_le hε (a := Real.sqrt NT) (b := CT)
+  have hyC := young_abs_le hε (a := Real.sqrt NC) (b := CC)
+  have hyW := young_abs_le hε (a := Real.sqrt NW) (b := CW)
+  have hpT : |Real.sqrt NT * CT| = Real.sqrt NT * CT := by
+    rw [abs_of_nonneg]; positivity
+  have hpC : |Real.sqrt NC * CC| = Real.sqrt NC * CC := by
+    rw [abs_of_nonneg]; positivity
+  have hpW : |Real.sqrt NW * CW| = Real.sqrt NW * CW := by
+    rw [abs_of_nonneg]; positivity
+  rw [hpT] at hyT
+  rw [hpC] at hyC
+  rw [hpW] at hyW
+  rw [Real.sq_sqrt hNT] at hyT
+  rw [Real.sq_sqrt hNC] at hyC
+  rw [Real.sq_sqrt hNW] at hyW
+  have hyT' : CT * Real.sqrt NT ≤ ε * NT + CT ^ 2 / (4 * ε) := by
+    simpa [mul_comm] using hyT
+  have hyC' : CC * Real.sqrt NC ≤ ε * NC + CC ^ 2 / (4 * ε) := by
+    simpa [mul_comm] using hyC
+  have hyW' : CW * Real.sqrt NW ≤ ε * NW + CW ^ 2 / (4 * ε) := by
+    simpa [mul_comm] using hyW
+  have hsum := add_le_add (add_le_add hyT' hyC') hyW'
+  have hbound : m.dx / 2 *
+        ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+              ((hres.r1L + hres.r1R) * (s2 * Real.sqrt NT))
+          + (hyp.alphaCaMax / (1 - pm.eps0)) *
+              ((hres.r2L + hres.r2R) * (s2 * Real.sqrt NC))
+          + (hres.r3L + hres.r3R) * (s2 * Real.sqrt NW))
+      = CT * Real.sqrt NT + CC * Real.sqrt NC + CW * Real.sqrt NW := by
+    dsimp only [CT, CC, CW]
+    ring
+  refine hbase.trans ?_
+  rw [hbound]
+  refine hsum.trans (le_of_eq ?_)
+  dsimp only [NT, NC, NW, CT, CC, CW]
+  ring
+
 end E2E
 end FVMNew
