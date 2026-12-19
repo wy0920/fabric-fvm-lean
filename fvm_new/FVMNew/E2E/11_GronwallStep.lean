@@ -86,5 +86,16 @@ theorem zero_init_L2_absorb_step {v : ℕ → ℝ} {dt eps : ℝ}
           (∑ k ∈ Finset.range m, ((v (k + 1)) ^ 2 + (v k) ^ 2)) :=
   FVMNew.zero_init_L2_absorb hdt heps hv0
 
+theorem Y_succ_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ Y m pm ex S (k + 1) := by
+  unfold Y
+  exact add_nonneg (Hnext_nonneg hyp ex S k hbox hx0 hxL ht0 htTe)
+    (E0_nonneg ex S (k + 1))
+
 end E2E
 end FVMNew
