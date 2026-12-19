@@ -1,5 +1,24 @@
 # Verification record (goal round 24 / repository round 329)
 
+## 2026-12-19 cleanup checkpoint (Route 1)
+
+The exploratory Route A/Route B Lean files and the broken `261208` modeling
+drafts were removed from `main` and archived on the local branch
+`archive/routeA-routeB-attempt-20261219`.  The `Red1`-`Red34` iteration copies
+and 274 compilation logs were also deleted.  This record below is historical;
+the current clean baseline reports:
+
+* `lake build`: `Build completed successfully (18668 jobs)`;
+* `FVMNew` theorems: `853`; all `FVM` + `FVMNew` theorems: `1075`;
+* `sorry=0`, custom `axioms=0`;
+* all fourteen conditional endpoint audits `OK`;
+* every endpoint's `#print axioms` is `[propext, Classical.choice, Quot.sound]`.
+
+The only exported Theorem-1 statement remains the **conditional**
+`FVMNew.theorem1_endpoint` (96 explicit hypotheses), not an unconditional
+continuous-to-discrete H^1/L^infty theorem.  See `README.md` and
+`BRIDGE_TODO.md` for the exact scope boundary.
+
 Repository: `paper-fvm-formalization`
 Lean package: `fvm_new` (Lean 4 / Mathlib v4.36.0)
 

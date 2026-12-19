@@ -1,4 +1,4 @@
-import FVMNew.Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed35
+import FVMNew.Theorem1WeightedBase
 
 namespace FVMNew
 

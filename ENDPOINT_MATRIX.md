@@ -1,5 +1,11 @@
 # Theorem 1 endpoint matrix (updated at goal round 17 / repository round 323)
 
+> 2026-12-19 cleanup: the historical `Red1`-`Red34` iterations were removed
+> and the base module `Red35` was renamed to `Theorem1WeightedBase.lean`.
+> The final conditional endpoint file `...VarRed36.lean` and all alias names
+> remain unchanged.  This matrix is a conditional-interface inventory, not a
+> claim of an unconditional end-to-end proof of the manuscript's Theorem 1.
+
 All counts use the Unicode-aware `scripts/audit_binder_count.ps1` and are
 checked by `scripts/verify_endpoints.ps1`.
 
