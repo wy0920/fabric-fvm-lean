@@ -123,6 +123,37 @@ def J2 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
         * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
         * muC m pm S k m.M * dtErrCa m ex S k m.M
 
+/-- Split `J_2` into its bulk diffusion and boundary parts. -/
+def J2vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range (m.M + 1),
+      FVM.trapW m.M j
+        * (LxDiff m (fun i => keFace m pm S.W S.Cfp k i) (errT ex S (k + 1)) j
+            * muT m pm S k j * dtErrT m ex S k j
+          + LxDiff m (fun i => Dface pm S.W k i) (errCa ex S (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + LxDiff m (fun i => dwFace pm S.W k i) (errW ex S (k + 1)) j
+            * dtErrW m ex S k j)
+
+def J2bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  - muT m pm S k 0 / pm.Rt0 * errT ex S (k + 1) 0 * dtErrT m ex S k 0
+    - muT m pm S k m.M / pm.Rt1 * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
+    - muC m pm S k 0 / pm.Rd0 * errCa ex S (k + 1) 0 * dtErrCa m ex S k 0
+    - muC m pm S k m.M / pm.Rd1 * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
+    + (Dnode pm S.W k 0 - Dface pm S.W k 0)
+        * dxDiff m.dx (errCa ex S (k + 1)) 0
+        * muC m pm S k 0 * dtErrCa m ex S k 0
+    - (Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+        * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+        * muC m pm S k m.M * dtErrCa m ex S k m.M
+
+theorem J2_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    J2 m pm ex S k = J2vol m pm ex S k + J2bnd m pm ex S k := by
+  unfold J2 J2vol J2bnd
+  ring
+
 /-- Diffusivity error contribution `J_6^k` of the master tested inequality. -/
 def J6 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
