@@ -39,6 +39,34 @@ theorem young_abs_le {eps a b : ℝ} (he : 0 < eps) :
   rw [abs_le]
   constructor <;> nlinarith [hnonneg, hnonneg2]
 
+/-- A face average is controlled by the two adjacent nodal values. -/
+theorem abs_avg_le (v : Grid) (j : ℕ) :
+    |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by
+  unfold avg
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact div_le_div_of_nonneg_right (abs_add_le _ _) (by norm_num)
+
+/-- Bound for a face average of a pointwise product from uniform coefficient
+and individual nodal bounds. -/
+theorem abs_avg_mul_le {a b : Grid} {B : ℝ}
+    (ha : ∀ i, |a i| ≤ B) (j : ℕ) :
+    |avg (fun i => a i * b i) j|
+      ≤ B * (|b j| + |b (j + 1)|) / 2 := by
+  have h := abs_avg_le (fun i => a i * b i) j
+  have h0 : |a j * b j| ≤ B * |b j| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (ha j) (abs_nonneg _)
+  have h1 : |a (j + 1) * b (j + 1)| ≤ B * |b (j + 1)| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right (ha (j + 1)) (abs_nonneg _)
+  have hB : 0 ≤ B := le_trans (abs_nonneg _) (ha 0)
+  calc |avg (fun i => a i * b i) j|
+      ≤ (|a j * b j| + |a (j + 1) * b (j + 1)|) / 2 := by
+        simpa [mul_comm] using h
+    _ ≤ (B * |b j| + B * |b (j + 1)|) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
+    _ = B * (|b j| + |b (j + 1)|) / 2 := by ring
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
