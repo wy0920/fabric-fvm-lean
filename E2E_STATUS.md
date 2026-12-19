@@ -1,0 +1,43 @@
+# JSC261208_NEW Theorem 1 严格 E2E 形式化状态
+
+当前分支 `e2e-blueprint`，最新 Lean 提交 `803e3a9`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+
+## 已完成且已编译的部分
+
+- E2E 数据、四变量离散格式、误差范数、误差方程（模块 01–06）。
+- 主存储恒等式、`LayerInExpanded` 的若干场估计、J3 的完整吸收估计、J7 的残差定义及逐层/时间求和估计。
+- `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
+- J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
+  `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
+  `J2_succ_le_telescoped_of_weight_feedback`、`J2_succ_le_with_macroWeightBound`。
+- `HmacroNext`、`Hnext`、`Y` 的非负性；`InitialMatch` 下 `E0^0 = 0`、`Y^0 = 0`。
+- 权重差能量时间增量的显式估计链：
+  - `abs_W_time_step_le`、`abs_T_time_step_le`、`abs_Ca_time_step_le`；
+  - `abs_epsN_time_step_le`、`abs_alphaT_time_step_le`、`abs_alphaCa_time_step_le`；
+  - `abs_Dnode_time_step_le`、`abs_Dface_time_step_le`、`abs_dwFace_time_step_le`；
+  - `abs_keN_time_step_le`、`abs_keFace_time_step_le`；
+  - `abs_muT_time_step_le`、`abs_muC_time_step_le`；
+  - 面平均版本 `abs_avg_muT_time_step_le`、`abs_avg_muC_time_step_le`；
+  - 体积系数与边界项的全部组合界；
+  - `abs_HmacroVol_diff_le_weightCoeff`、`abs_HmacroBnd_diff_le_bound`、
+    `HmacroPrevCur_sub_HmacroNext_le_bound`、`abs_HmacroPrevCur_sub_HmacroNext_le_bound`。
+- 粗吸收所需工具已备：`abs_le_one_add_sq`、`dx_sum_abs_le_norm`、`dx_weighted_radial_abs_le`、
+  `sq_le_two_div_dx_mul_normL2Sq`、`MainH1Bound_dt_tdiss_le_mainRHS`、
+  四个 `MainH1Bound_dt_norm...dtErr..._le`、`MainH1Bound_errT_sq_le`、`MainH1Bound_errCa_sq_le`。
+- `FVMNew/E2E/11_GronwallStep.lean`：Gronwall、零初值吸收、常数账本 `c0E2E`/`epsE2E`、
+  `E0_nonneg`、`Tdiss_nonneg_e2e`、`Y_succ_nonneg`、`Y_zero_of_initialMatch`、
+  `Hnext_le_Y_succ`。
+
+## 尚未完成的关键缺口
+
+1. **未完成 `macroWeightDiffBound` 的粗吸收证明**：还需将上面已备的范数界汇总，证明对每一层
+   `macroWeightDiffBound_k ≤ Δt · D₀(E₀)`（或蓝图形式的反馈估计），从而实例化 `J2_succ_le_...` 的 `hD`。
+2. **J1、J4、J5 未定义或未估计**；J4 仅有分解恒等式 `J4_eq_sub`。J6 只有定义、`LxDiff` 的 SBP 恒等式及体积和分解，尚无定量估计与时间求和。
+3. **J7/J2/J3 尚未组装成** 模块 11 所需的 `pre_absorb_step` / 单步 `eq:pre_absorb`；模块 11 的 E2E 版主存储求和、ε/η 反馈账本和归纳步尚未完成。
+4. **模块 07 的单步存在性/唯一性、统一可解性** 尚未在 E2E 中完成（只有齐次宏–径向结构及零解存在）。
+5. **尚无 `FVMNew/E2E/12_Theorem1E2E.lean`**，也尚无最终 Theorem 1 陈述及其证明。
+6. 最终还需全量公理/占位符审计与语义对照审计；不能将本状态视为定理已证完。
+
+## 下一步建议
+
+先把 `macroWeightDiffBound` 的表示展开并用已有的 `abs_le_one_add_sq` 和四个 `dtErr` 范数界做粗吸收，得到显式的与层无关 `D₀`。随后处理 J1/J4/J5/J6 的组合估计，最后补齐模块 11 的归纳与模块 12 的主定理。
