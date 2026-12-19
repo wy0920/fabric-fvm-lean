@@ -3361,6 +3361,50 @@ theorem muTTimeBound_eq_dt_affine (hyp : H1H2H3 m pm)
   field_simp [ne_of_gt hDpos]
   ring
 
+theorem muTTimeBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    0 ≤ muTTimeBound hyp ex S reg k i := by
+  rw [muTTimeBound_eq_dt_affine hyp ex S reg k i]
+  apply mul_nonneg (le_of_lt m.dt_pos)
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hlam : 0 ≤ hyp.lamMax := le_trans (le_of_lt hyp.lamMin_pos) hyp.lamMin_le
+  have hepsMax : 0 ≤ hyp.epsMax :=
+    le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le
+  have hlamLip := hyp.lamLip_nonneg
+  have hepsLip := hyp.epsLip_nonneg
+  have hEWt := reg.EWt_nonneg
+  have hETt := reg.ETt_nonneg
+  have hECat := reg.ECat_nonneg
+  have hD : 0 < hyp.lamMin * (1 - pm.eps0) :=
+    mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+  have hA1 : 0 ≤ hyp.Cg3 * (reg.ETt + reg.ECat)
+      / (hyp.lamMin * (1 - pm.eps0)) :=
+    div_nonneg (mul_nonneg hyp.Cg3_nonneg (add_nonneg hETt hECat)) (le_of_lt hD)
+  have hA2 : 0 ≤ hyp.alphaTMax *
+        ((1 + hyp.epsMax) * hyp.lamLip
+          + hyp.lamMax * hyp.epsLip * reg.EWt)
+        / (hyp.lamMin * (1 - pm.eps0)) ^ 2 := by
+    apply div_nonneg
+    · apply mul_nonneg hTmax
+      apply add_nonneg
+      · exact mul_nonneg (by linarith) hlamLip
+      · exact mul_nonneg (mul_nonneg hlam hepsLip) hEWt
+    · positivity
+  have hA3 : 0 ≤ (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+        * |dtErrT m ex S k i| :=
+    mul_nonneg (div_nonneg hyp.Cg3_nonneg (le_of_lt hD)) (abs_nonneg _)
+  have hA4 : 0 ≤ (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+        * |dtErrCa m ex S k i| :=
+    mul_nonneg (div_nonneg hyp.Cg3_nonneg (le_of_lt hD)) (abs_nonneg _)
+  have hA5 : 0 ≤ (hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+          / (hyp.lamMin * (1 - pm.eps0)) ^ 2)
+        * |dtErrW m ex S k i| := by
+    apply mul_nonneg _ (abs_nonneg _)
+    apply div_nonneg
+    · exact mul_nonneg (mul_nonneg hTmax hlam) hepsLip
+    · positivity
+  linarith
+
 /-- Summed `muTTimeBound` is bounded by data constants and `mainRHS`. -/
 theorem sum_muTTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
@@ -3511,6 +3555,32 @@ theorem muCTimeBound_eq_dt_affine (hyp : H1H2H3 m pm)
   unfold muCTimeBound
   field_simp [ne_of_gt hDpos]
   ring
+
+theorem muCTimeBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    0 ≤ muCTimeBound hyp ex S reg k i := by
+  rw [muCTimeBound_eq_dt_affine hyp ex S reg k i]
+  apply mul_nonneg (le_of_lt m.dt_pos)
+  have hCmax : 0 ≤ hyp.alphaCaMax :=
+    le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hepsLip := hyp.epsLip_nonneg
+  have hEWt := reg.EWt_nonneg
+  have hETt := reg.ETt_nonneg
+  have hECat := reg.ECat_nonneg
+  have hD : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+  have hA1 : 0 ≤ hyp.Cg3 * (reg.ETt + reg.ECat) / (1 - pm.eps0) :=
+    div_nonneg (mul_nonneg hyp.Cg3_nonneg (add_nonneg hETt hECat)) (le_of_lt hD)
+  have hA2 : 0 ≤ hyp.alphaCaMax * hyp.epsLip * reg.EWt / (1 - pm.eps0) ^ 2 :=
+    div_nonneg (mul_nonneg (mul_nonneg hCmax hepsLip) hEWt) (by positivity)
+  have hA3 : 0 ≤ (hyp.Cg3 / (1 - pm.eps0)) * |dtErrT m ex S k i| :=
+    mul_nonneg (div_nonneg hyp.Cg3_nonneg (le_of_lt hD)) (abs_nonneg _)
+  have hA4 : 0 ≤ (hyp.Cg3 / (1 - pm.eps0)) * |dtErrCa m ex S k i| :=
+    mul_nonneg (div_nonneg hyp.Cg3_nonneg (le_of_lt hD)) (abs_nonneg _)
+  have hA5 : 0 ≤ (hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2)
+        * |dtErrW m ex S k i| := by
+    apply mul_nonneg _ (abs_nonneg _)
+    exact div_nonneg (mul_nonneg hCmax hepsLip) (by positivity)
+  linarith
 
 /-- Summed `muCTimeBound` is bounded by data constants and `mainRHS`. -/
 theorem sum_muCTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
