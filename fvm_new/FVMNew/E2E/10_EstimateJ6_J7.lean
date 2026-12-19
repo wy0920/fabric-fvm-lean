@@ -825,6 +825,40 @@ theorem J2main_le_energy_of_expanded (hyp : H1H2H3 m pm) (ex : ExactSolutionData
   have hw := J2main_weight_nonneg hyp ex S k hbox hx0 hxL ht0 htTe
   exact J2main_le_energy m pm ex S k hw.1 hw.2.1 hw.2.2
 
+/-- Previous-layer macro energy evaluated with the current layer's weights. -/
+def HmacroPrevCur (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  HmacroVolPrevCur m pm ex S k + HmacroBndPrevCur m pm ex S k
+
+theorem HmacroNext_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    HmacroNext m pm ex S k
+      = HmacroVolNext m pm ex S k + HmacroBndNext m pm ex S k := by
+  unfold HmacroBndNext
+  simpa [add_assoc] using HmacroNext_eq_vol_add_robin m pm ex S k
+
+/-- Combined volume and Robin part of `J2` is bounded by the negative
+macroscopic energy difference. -/
+theorem J2main_robin_le_energy_of_expanded (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    J2main m pm ex S k + J2robin m pm ex S k
+      ≤ -(HmacroNext m pm ex S k - HmacroPrevCur m pm ex S k) / m.dt := by
+  have hV := J2main_le_energy_of_expanded hyp ex S k hbox hx0 hxL ht0 htTe
+  have hB := J2robin_le_energy_of_expanded hyp ex S k hbox hx0 hxL ht0 htTe
+  have hsum := add_le_add hV hB
+  rw [HmacroNext_eq_vol_add_bnd]
+  unfold HmacroPrevCur
+  have hEq : -(HmacroVolNext m pm ex S k - HmacroVolPrevCur m pm ex S k) / m.dt
+        + -(HmacroBndNext m pm ex S k - HmacroBndPrevCur m pm ex S k) / m.dt
+      = -((HmacroVolNext m pm ex S k + HmacroBndNext m pm ex S k)
+          - (HmacroVolPrevCur m pm ex S k + HmacroBndPrevCur m pm ex S k)) / m.dt := by
+    ring
+  rwa [hEq] at hsum
+
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
