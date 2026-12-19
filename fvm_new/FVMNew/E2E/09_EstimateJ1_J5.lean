@@ -76,6 +76,20 @@ theorem mesh_dx_mul_M (m : MeshSpec) : (m.M : ℝ) * m.dx = m.L := by
   unfold MeshSpec.dx
   field_simp [ne_of_gt hMpos]
 
+/-- Pointwise discrete Sobolev bound in the form used for boundary terms. -/
+theorem abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq (m : MeshSpec) {v : Grid}
+    {j : ℕ} (hj : j ≤ m.M) :
+    |v j| ≤ Real.sqrt (2 / m.dx) * Real.sqrt (normL2Sq m v) := by
+  have hN : 0 ≤ normL2Sq m v := normL2Sq_nonneg m v
+  have h := FVMNew.sobolev_linf (M := m.M) m.dx_pos (v := v) (j := j) hj
+  rw [← normL2Sq_eq_l2sq m v] at h
+  have hle : v j ^ 2 ≤ (2 / m.dx) * (Real.sqrt (normL2Sq m v)) ^ 2 := by
+    rw [Real.sq_sqrt hN]
+    exact h
+  exact abs_le_sqrt_mul_of_sq_le
+    (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt m.dx_pos))
+    (Real.sqrt_nonneg _) hle
+
 /-- Weighted `ℓ¹`-`ℓ²` Young bound for the macro time-difference arrays. -/
 theorem dx_sum_abs_le_young (m : MeshSpec) {v : Grid} {eps : ℝ} (he : 0 < eps) :
     m.dx * (∑ j ∈ Finset.range m.M, |v j|)
