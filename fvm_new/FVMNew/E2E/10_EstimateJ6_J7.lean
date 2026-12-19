@@ -2822,6 +2822,48 @@ theorem abs_weighted_square_difference (w1 w0 a den : ℝ) (hden : 0 < den) :
       = (w1 - w0) / den * a ^ 2 := by ring
   rw [hEq, abs_mul, abs_div, abs_of_pos hden, abs_of_nonneg (sq_nonneg a)]
 
+/-- Explicit time-increment bound used for the temperature weight `μ_T`. -/
+noncomputable def muTTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) : ℝ :=
+  hyp.Cg3 * m.dt
+      * (reg.ETt + reg.ECat + |dtErrT m ex S k i| + |dtErrCa m ex S k i|)
+      / (hyp.lamMin * (1 - pm.eps0))
+    + hyp.alphaTMax *
+        ((1 + hyp.epsMax) * (hyp.lamLip * m.dt)
+          + hyp.lamMax *
+            (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k i|))))
+      / ((hyp.lamMin * (1 - pm.eps0)) *
+          (hyp.lamMin * (1 - pm.eps0)))
+
+/-- Explicit time-increment bound used for the vapor weight `μ_C`. -/
+noncomputable def muCTimeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k i : ℕ) : ℝ :=
+  hyp.Cg3 * m.dt
+      * (reg.ETt + reg.ECat + |dtErrT m ex S k i| + |dtErrCa m ex S k i|)
+      / (1 - pm.eps0)
+    + hyp.alphaCaMax *
+        (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k i|)))
+      / ((1 - pm.eps0) * (1 - pm.eps0))
+
+theorem abs_muT_time_step_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : 0 ≤ (j : ℝ) * m.dx) (hxL : (j : ℝ) * m.dx ≤ m.L) :
+    |muT m pm S (k + 1) j - muT m pm S k j|
+      ≤ muTTimeBound hyp ex S reg k j := by
+  simpa [muTTimeBound] using abs_muT_time_step_le hyp ex S reg hk hj hbox0 hbox1 hx0 hxL
+
+theorem abs_muC_time_step_le_bound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |muC m pm S (k + 1) j - muC m pm S k j|
+      ≤ muCTimeBound hyp ex S reg k j := by
+  simpa [muCTimeBound] using abs_muC_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
