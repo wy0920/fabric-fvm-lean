@@ -32,6 +32,7 @@
 > - `09p_CleanJ2FinalStep.lean`：`J2_clean_step_final` 将 `J2_clean_step_volGradRate` 与 `volWeightGradRate_young` 接合，得到完整清洁单步
 >   `J2^(k+1) ≤ -ΔHmacroNext/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`。
 >   该结论只依赖当前层 `MainH1Bound ... (k+1)`，无未来层前提，无 `sqrt(2/dx)`、`1/dx`、`1/dt` 或残留体积权重速率。这是 `J2` 估计审计失效项在单步层面的形式化闭合。
+> - `09q_CleanJ2Sum.lean`：`sum_J2_clean_steps` 对统一步长系数 `C` 的 `J2_clean_step_final` 界在 `k = 0..r-1` 上求和，利用 `Finset.sum_range_sub` 得到 `HmacroNext r - HmacroNext 0` 的标准望远镜及 `Tdiss^k/Tdiss^(k+1)`、`HmacroNext^k/HmacroNext^(k+1)` 的逐层和、`r*C*dx` 余项。目前是条件求和接口（`hstep` 为统一 `C` 的逐层单步事实）；从逐层存在量词提取统一 `C` 的有限最大值尚待补。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -80,6 +81,8 @@
   （`∀η>0, ∃C≥0, volWeightGradRate ≤ η*Tdiss + C*HmacroNext`，完成体积权重速率的全部 Young 吸收）。
 - `09p_CleanJ2FinalStep.lean`：`J2_clean_step_final`
   （当前层假设下、完全吸收的 `J2` 望远镜单步：`-ΔH/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`）。
+- `09q_CleanJ2Sum.lean`：`sum_J2_clean_steps`
+  （统一步长系数 `C` 下的 `J2` 时间求和望远镜；统一 `C` 的有限最大值提取尚未形式化）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
