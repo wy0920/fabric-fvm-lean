@@ -1139,6 +1139,90 @@ theorem abs_muC_sub_le (S : FourVarSolution m pm) (k j : ℕ)
         + hyp.alphaCaMax * hyp.epsLip * |S.W k j - S.W k (j + 1)|
             / (1 - pm.eps0) ^ 2 := by rfl
 
+/-- Difference-quotient bound for the vapor chemical-potential weight. -/
+theorem abs_dxDiff_muC_le (S : FourVarSolution m pm) (k j : ℕ)
+    (hT1j : hyp.Tmin - deltaA m pm hyp ≤ S.T k j)
+    (hT2j : S.T k j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1j : hyp.Camin - deltaA m pm hyp ≤ S.Ca k j)
+    (hC2j : S.Ca k j ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1j : hyp.Wmin - deltaA m pm hyp ≤ S.W k j)
+    (hW2j : S.W k j ≤ hyp.Wmax + deltaA m pm hyp)
+    (hT1n : hyp.Tmin - deltaA m pm hyp ≤ S.T k (j + 1))
+    (hT2n : S.T k (j + 1) ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1n : hyp.Camin - deltaA m pm hyp ≤ S.Ca k (j + 1))
+    (hC2n : S.Ca k (j + 1) ≤ hyp.Camax + deltaA m pm hyp)
+    (hW1n : hyp.Wmin - deltaA m pm hyp ≤ S.W k (j + 1))
+    (hW2n : S.W k (j + 1) ≤ hyp.Wmax + deltaA m pm hyp)
+    (hST : |dxDiff m.dx (S.T k) j| ≤ ET + 1)
+    (hSCa : |dxDiff m.dx (S.Ca k) j| ≤ ECa + 1)
+    (hSW : |dxDiff m.dx (S.W k) j| ≤ EW + 1) :
+    |dxDiff m.dx (fun i => muC m pm S k i) j|
+      ≤ hyp.Cg3 * ((ET + 1) + (ECa + 1)) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * (EW + 1) / (1 - pm.eps0) ^ 2 := by
+  have hdx : 0 < m.dx := m.dx_pos
+  have hsub := abs_muC_sub_le (m := m) (pm := pm) hyp S k j
+    hT1j hT2j hC1j hC2j hW1j hW2j hT1n hT2n hC1n hC2n hW1n hW2n
+  have hdiffT : |S.T k j - S.T k (j + 1)| = m.dx * |dxDiff m.dx (S.T k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  have hdiffCa : |S.Ca k j - S.Ca k (j + 1)|
+      = m.dx * |dxDiff m.dx (S.Ca k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  have hdiffW : |S.W k j - S.W k (j + 1)|
+      = m.dx * |dxDiff m.dx (S.W k) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+    field_simp [ne_of_gt hdx]
+  rw [hdiffT, hdiffCa, hdiffW] at hsub
+  have hTs : |dxDiff m.dx (S.T k) j| ≤ ET + 1 := hST
+  have hCas : |dxDiff m.dx (S.Ca k) j| ≤ ECa + 1 := hSCa
+  have hWs : |dxDiff m.dx (S.W k) j| ≤ EW + 1 := hSW
+  have hD0 : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+  have hsumdiff : m.dx * |dxDiff m.dx (S.T k) j|
+      + m.dx * |dxDiff m.dx (S.Ca k) j|
+      ≤ m.dx * ((ET + 1) + (ECa + 1)) := by
+    calc m.dx * |dxDiff m.dx (S.T k) j| + m.dx * |dxDiff m.dx (S.Ca k) j|
+        = m.dx * (|dxDiff m.dx (S.T k) j| + |dxDiff m.dx (S.Ca k) j|) := by ring
+      _ ≤ m.dx * ((ET + 1) + (ECa + 1)) :=
+        mul_le_mul_of_nonneg_left (add_le_add hTs hCas) (le_of_lt hdx)
+  have hpartT : hyp.Cg3 * (m.dx * |dxDiff m.dx (S.T k) j|
+        + m.dx * |dxDiff m.dx (S.Ca k) j|) / (1 - pm.eps0)
+      ≤ hyp.Cg3 * (m.dx * ((ET + 1) + (ECa + 1))) / (1 - pm.eps0) := by
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hsumdiff hyp.Cg3_nonneg) (le_of_lt hD0)
+  have hpartW : hyp.alphaCaMax * hyp.epsLip
+        * (m.dx * |dxDiff m.dx (S.W k) j|) / (1 - pm.eps0) ^ 2
+      ≤ hyp.alphaCaMax * hyp.epsLip * (m.dx * (EW + 1))
+          / (1 - pm.eps0) ^ 2 := by
+    have hmaxnn : 0 ≤ hyp.alphaCaMax :=
+      le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    have hcoef : 0 ≤ hyp.alphaCaMax * hyp.epsLip :=
+      mul_nonneg hmaxnn hyp.epsLip_nonneg
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hWs (le_of_lt hdx)) hcoef)
+      (sq_nonneg (1 - pm.eps0))
+  have hbound := hsub.trans (add_le_add hpartT hpartW)
+  have hdived := div_le_div_of_nonneg_right hbound (le_of_lt hdx)
+  have hleft : |muC m pm S k j - muC m pm S k (j + 1)| / m.dx
+      = |dxDiff m.dx (fun i => muC m pm S k i) j| := by
+    rw [abs_sub_comm]
+    unfold dxDiff
+    rw [abs_div, abs_of_pos hdx]
+  rw [hleft] at hdived
+  have hright : (hyp.Cg3 * (m.dx * ((ET + 1) + (ECa + 1))) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * (m.dx * (EW + 1)) / (1 - pm.eps0) ^ 2)
+        / m.dx
+      = hyp.Cg3 * ((ET + 1) + (ECa + 1)) / (1 - pm.eps0)
+        + hyp.alphaCaMax * hyp.epsLip * (EW + 1) / (1 - pm.eps0) ^ 2 := by
+    field_simp [ne_of_gt hdx, ne_of_gt hD0]
+  rwa [hright] at hdived
+
 end CoefficientBounds
 
 end E2E
