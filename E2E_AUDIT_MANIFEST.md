@@ -59,7 +59,11 @@ be cited as a proof of that bound.
    `DwC2Local` fields. `09ag_CleanJ4NoData.lean` uses this constructor to
    remove the `data` parameter from
    `sum_J2_J3_J7_J4diff_clean_single_of_smooth` (the only remaining local
-   hypothesis here is the strict `dx < 1` mesh regime).
+   hypothesis here is the strict `dx < 1` mesh regime). Then
+   `09aj_CleanJ237J4NoPackages.lean` also substitutes the finite-prefix
+   `BoundarySBPData` construction, eliminating both explicit data packages
+   from the combined ledger; the boundary coefficient is an explicit finite
+   ratio whose uniform bound is still open.
 2. Analytic construction of `BoundarySBPData` from the semi-cell boundary
    residuals (including time-difference of the six boundary coefficient
    sequences). The finite-sum uniform bounds for the old six residuals are
