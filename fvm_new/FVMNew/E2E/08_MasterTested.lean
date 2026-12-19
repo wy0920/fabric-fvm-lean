@@ -1,0 +1,54 @@
+import FVMNew.E2E.«08_MasterStorage»
+
+/-!
+# E2E 08b: master tested inequality definitions
+
+The left-hand side of `eq:master_tested` is assembled from the macro storage
+term `storageLhs`, the radial time-difference term, and the radial-gradient
+difference.  The boundary remainder contribution `J_7` is also defined here.
+-/
+
+noncomputable section
+
+open FVM
+open scoped BigOperators
+
+namespace FVMNew
+namespace E2E
+
+variable {m : MeshSpec} {pm : PhysModel}
+
+/-- Left-hand side of the master tested inequality `eq:master_tested`. -/
+def masterLHS (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  storageLhs m pm ex S k
+    + (2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+    + (pm.df / (m.Rf ^ 2 * m.dt)) *
+        (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+          - normDrXRSq m (fun j => errEta ex S k j))
+
+/-- Boundary truncation contribution `J_7^k` with the factor `Δx/2`. -/
+def J7 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  muT m pm S k 0 * (m.dx / 2 * R1Lex m pm ex k) * dtErrT m ex S k 0
+    + muT m pm S k m.M * (m.dx / 2 * R1Rex m pm ex k)
+        * dtErrT m ex S k m.M
+    + muC m pm S k 0 * (m.dx / 2 * R2Lex m pm ex k) * dtErrCa m ex S k 0
+    + muC m pm S k m.M * (m.dx / 2 * R2Rex m pm ex k)
+        * dtErrCa m ex S k m.M
+    + (m.dx / 2 * R3Lex m pm ex k) * dtErrW m ex S k 0
+    + (m.dx / 2 * R3Rex m pm ex k) * dtErrW m ex S k m.M
+
+/-- The master left side is the storage lower-bound term plus the two radial
+energy terms. -/
+theorem masterLHS_eq (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    masterLHS m pm ex S k
+      = storageLhs m pm ex S k
+        + (2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+        + (pm.df / (m.Rf ^ 2 * m.dt)) *
+            (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+              - normDrXRSq m (fun j => errEta ex S k j)) := rfl
+
+end E2E
+end FVMNew
