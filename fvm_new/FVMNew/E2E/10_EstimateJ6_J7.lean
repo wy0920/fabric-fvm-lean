@@ -586,6 +586,12 @@ theorem abs_mul_sub_mul_le (a b c d : ℝ) :
       ≤ |(a - c) * b| + |c * (b - d)| := abs_add_le _ _
     _ = |a - c| * |b| + |c| * |b - d| := by rw [abs_mul, abs_mul]
 
+/-- Elementary absorption of an absolute value by a constant plus its square. -/
+theorem abs_le_one_add_sq (x : ℝ) : |x| ≤ 1 + x ^ 2 := by
+  have h := sq_nonneg (|x| - 1)
+  have hx := abs_nonneg x
+  nlinarith [sq_abs x]
+
 /-- Pointwise temperature-channel bound for `J2weight`. -/
 theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
