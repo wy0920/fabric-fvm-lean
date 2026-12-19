@@ -17,7 +17,7 @@
 > - `09f_CleanJ2BndWeight.lean`：`endpoint_weight_clean` 保留 Lemma 2 端点误差界中的 `sqrt(dx)` 因子并与端点时间差的 `sqrt(2/dx)` 精确相消；`bndWeightDiffBound_le_clean` 给出
 >   `∃ C≥0, bndWeightDiffBound / dt ≤ η*Tdiss + C*dx`，消除了原 `bndWeightCoarse` 的 `4*mainRHS/dx²` 尺度爆炸。**注意**：目前仍用 `MainH1Bound ... (k+1)` 得到层 `k+1` 的端点误差小量，前向依赖尚未移除，故不能视为彻底无循环的 J2 边界估计。
 > - `09g_CleanJ2Step.lean`：`J2_clean_step` 组装 `J2_full_decomposition`、`J2main_robin_le_energy_of_expanded`、`abs_J2weight_clean_eps`、`abs_J2corr_clean_tdiss`，给出
->   `J2^k ≤ -(HmacroNext k - HmacroPrevCur k)/dt + η*Tdiss^k + (C/η)*HmacroNext k`。该定理**只使用**第 `k` 层 `MainH1Bound ... k`，没有 `MainH1Bound (k+1)`/`(k+2)`；尚未消除的是当前权重能量 `HmacroPrevCur k` 的时间望远镜权重差。
+>   `J2^k ≤ -(HmacroNext k - HmacroPrevCur k)/dt + η*Tdiss^k + (j2StepC/η)*HmacroNext k`，其中 `j2StepC` 是与时间层无关的显式常数，并已证 `j2StepC_nonneg`。该定理**只使用**第 `k` 层 `MainH1Bound ... k`，没有 `MainH1Bound (k+1)`/`(k+2)`；尚未消除的是当前权重能量 `HmacroPrevCur k` 的时间望远镜权重差。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -38,7 +38,7 @@
   `abs_J2corr_clean_energy`、`abs_J2corr_clean_tdiss`（无未来层、无 `sqrt(2/dx)` 的 `HmacroNext + Tdiss` 吸收界）。
 - `09f_CleanJ2BndWeight.lean`：`endpoint_weight_clean` 与 `bndWeightDiffBound_le_clean`
   （边界权重差 `≤ η*Tdiss + C*dx`；尚未去掉 `MainH1Bound ... (k+1)` 的前向引用）。
-- `09g_CleanJ2Step.lean`：`J2_clean_step`（只依赖第 `k` 层 `MainH1Bound` 的完整单步 `J2` 能量吸收界，
+- `09g_CleanJ2Step.lean`：`j2StepC` / `j2StepC_nonneg` 与 `J2_clean_step`（只依赖第 `k` 层 `MainH1Bound` 的完整单步 `J2` 能量吸收界，使用统一显式常数 `j2StepC`；
   当前权重能量 `HmacroPrevCur k` 仍显式保留）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：

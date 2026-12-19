@@ -27,6 +27,35 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
+/-- Uniform macro-energy coefficient produced by the clean one-step `J2`
+assembly; it is independent of the time layer. -/
+noncomputable def j2StepC (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (reg : ExactRegularity m pm ex) : ℝ :=
+  2 * slopeEc m pm hyp ex reg * (slopeEc m pm hyp ex reg + 1)
+      * j2WeightCH (m := m) (pm := pm) hyp * j2WeightCT (m := m) (pm := pm) hyp
+    + 2 * ((((pm.Da / pm.tau) * hyp.epsSlope * (reg.EW + 1)
+        * (hyp.alphaCaMax / (1 - pm.eps0))) ^ 2 + 1)
+      / j3KappaC (m := m) (pm := pm) hyp)
+
+theorem j2StepC_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (reg : ExactRegularity m pm ex) :
+    0 ≤ j2StepC (m := m) (pm := pm) hyp ex reg := by
+  unfold j2StepC
+  have hM := slopeEc_nonneg m pm hyp ex reg
+  have hM1 : 0 ≤ slopeEc m pm hyp ex reg + 1 := by linarith
+  have hCH := j2WeightCH_nonneg (m := m) (pm := pm) hyp
+  have hCT := j2WeightCT_pos (m := m) (pm := pm) hyp
+  have hκ := j3KappaC_pos (m := m) (pm := pm) hyp
+  have hDaTau : 0 ≤ pm.Da / pm.tau := div_nonneg hyp.Da_pos.le hyp.tau_pos.le
+  have hdC : 0 ≤ 1 - pm.eps0 := sub_nonneg.mpr hyp.eps0_lt_one.le
+  have haC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg (le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le) hdC
+  have hC0 : 0 ≤ (pm.Da / pm.tau) * hyp.epsSlope * (reg.EW + 1)
+      * (hyp.alphaCaMax / (1 - pm.eps0)) :=
+    mul_nonneg (mul_nonneg (mul_nonneg hDaTau hyp.epsSlope_nonneg)
+      (by linarith [reg.EW_nonneg])) haC
+  positivity
+
 /-- **Clean one-step `J2` bound.**  It uses only `MainH1Bound ... k` and has
 the ledger form
 `-(HmacroNext k - HmacroPrevCur k)/dt + eta*Tdiss + C*HmacroNext/eta`. -/
@@ -41,11 +70,11 @@ theorem J2_clean_step (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
     (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
     {η : ℝ} (hη : 0 < η) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      J2 m pm ex S k
+    J2 m pm ex S k
         ≤ -(HmacroNext m pm ex S k - HmacroPrevCur m pm ex S k) / m.dt
           + η * Tdiss m ex S k
-          + (C / η) * HmacroNext m pm ex S k := by
+          + ((j2StepC (m := m) (pm := pm) hyp ex reg / η)
+              * HmacroNext m pm ex S k) := by
   let M : ℝ := slopeEc m pm hyp ex reg
   let CH : ℝ := j2WeightCH (m := m) (pm := pm) hyp
   let CT : ℝ := j2WeightCT (m := m) (pm := pm) hyp
@@ -136,7 +165,10 @@ theorem J2_clean_step (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   have hmainrobin := J2main_robin_le_energy_of_expanded (m := m) (pm := pm) hyp ex S k
     hbox hx0 hxL ht0 htTe
   have hdecomp := J2_full_decomposition (m := m) (pm := pm) ex S k
-  refine ⟨C, hCnonneg, ?_⟩
+  have hCdef : C = j2StepC (m := m) (pm := pm) hyp ex reg := by
+    dsimp only [C, j2StepC, Cw, Ccorr, C0, M, CH, CT, dC, κC]
+    ring
+  rw [← hCdef]
   calc J2 m pm ex S k
       = J2weight m pm ex S k + (J2main m pm ex S k + J2robin m pm ex S k)
           + J2corr m pm ex S k := by
