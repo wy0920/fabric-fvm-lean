@@ -259,5 +259,74 @@ theorem abs_dxDiff_errW_le_one (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     |dxDiff m.dx (errW ex S n) j| ≤ 1 :=
   abs_dxDiff_le_one_of_mainH1_bound hyp tb hE0 (MainH1Bound_errW ex S hmain) hcond hj
 
+/-- The sampled exact solution lies in the paper's physical ranges (H1). -/
+structure ExactInRanges (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) : Prop where
+  T_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
+    hyp.Tmin ≤ ex.Tex k j ∧ ex.Tex k j ≤ hyp.Tmax
+  Ca_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
+    hyp.Camin ≤ ex.Caex k j ∧ ex.Caex k j ≤ hyp.Camax
+  W_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
+    hyp.Wmin ≤ ex.Wex k j ∧ ex.Wex k j ≤ hyp.Wmax
+  Cf_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
+    hyp.Cfmin ≤ cfAvg m ex.Cfex k j ∧ cfAvg m ex.Cfex k j ≤ hyp.Cfmax
+
+theorem delta_mul_sqrt_le_delta (m : MeshSpec) {hyp : H1H2H3 m pm}
+    (hdx1 : m.dx ≤ 1) :
+    deltaA m pm hyp * Real.sqrt m.dx ≤ deltaA m pm hyp := by
+  have hδ : 0 ≤ deltaA m pm hyp := le_of_lt (deltaA_pos m pm hyp)
+  have hsqrt : Real.sqrt m.dx ≤ 1 := by
+    have hsq := Real.sq_sqrt (le_of_lt m.dx_pos)
+    nlinarith [Real.sqrt_nonneg m.dx]
+  exact mul_le_of_le_one_right hδ hsqrt
+
+theorem apriori_domain_T (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hn : n ≤ m.N) :
+    hyp.Tmin - deltaA m pm hyp ≤ S.T n j
+      ∧ S.T n j ≤ hyp.Tmax + deltaA m pm hyp := by
+  have h := abs_errT_le_delta hyp tb ex S hE0 hmain hj hcond
+  have h' : |ex.Tex n j - S.T n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+    simpa [errT] using h
+  have hle := delta_mul_sqrt_le_delta (hyp := hyp) (pm := pm) m hdx1
+  have hrange' := hrange.T_mem n hn j hj
+  have herr := abs_le.mp (h'.trans hle)
+  constructor <;> linarith
+
+theorem apriori_domain_Ca (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hn : n ≤ m.N) :
+    hyp.Camin - deltaA m pm hyp ≤ S.Ca n j
+      ∧ S.Ca n j ≤ hyp.Camax + deltaA m pm hyp := by
+  have h := abs_errCa_le_delta hyp tb ex S hE0 hmain hj hcond
+  have h' : |ex.Caex n j - S.Ca n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+    simpa [errCa] using h
+  have hle := delta_mul_sqrt_le_delta (hyp := hyp) (pm := pm) m hdx1
+  have hrange' := hrange.Ca_mem n hn j hj
+  have herr := abs_le.mp (h'.trans hle)
+  constructor <;> linarith
+
+theorem apriori_domain_W (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hn : n ≤ m.N) :
+    hyp.Wmin - deltaA m pm hyp ≤ S.W n j
+      ∧ S.W n j ≤ hyp.Wmax + deltaA m pm hyp := by
+  have h := abs_errW_le_delta hyp tb ex S hE0 hmain hj hcond
+  have h' : |ex.Wex n j - S.W n j| ≤ deltaA m pm hyp * Real.sqrt m.dx := by
+    simpa [errW] using h
+  have hle := delta_mul_sqrt_le_delta (hyp := hyp) (pm := pm) m hdx1
+  have hrange' := hrange.W_mem n hn j hj
+  have herr := abs_le.mp (h'.trans hle)
+  constructor <;> linarith
+
 end E2E
 end FVMNew
