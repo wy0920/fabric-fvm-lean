@@ -2776,6 +2776,44 @@ theorem HmacroPrevCur_sub_HmacroNext (m : MeshSpec) (pm : PhysModel)
     ring
   linear_combination hv
 
+/-- Volume part of the weight-difference energy, expanded coefficient by
+coefficient. -/
+theorem HmacroVolPrevCur_sub_HmacroVolNext (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    HmacroVolPrevCur m pm ex S (k + 1) - HmacroVolNext m pm ex S k
+      = (m.dx / 2) * (∑ j ∈ Finset.range m.M,
+          ((avg (fun i => muT m pm S (k + 1) i) j * keFace m pm S.W S.Cfp (k + 1) j
+                - avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j)
+              * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
+            + (avg (fun i => muC m pm S (k + 1) i) j * Dface pm S.W (k + 1) j
+                - avg (fun i => muC m pm S k i) j * Dface pm S.W k j)
+              * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
+            + (dwFace pm S.W (k + 1) j - dwFace pm S.W k j)
+              * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2)) := by
+  unfold HmacroVolPrevCur HmacroVolNext
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  ring
+
+/-- Boundary part of the weight-difference energy. -/
+theorem HmacroBndPrevCur_sub_HmacroBndNext (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    HmacroBndPrevCur m pm ex S (k + 1) - HmacroBndNext m pm ex S k
+      = ((muT m pm S (k + 1) 0 - muT m pm S k 0) / (2 * pm.Rt0))
+            * (errT ex S (k + 1) 0) ^ 2
+        + ((muT m pm S (k + 1) m.M - muT m pm S k m.M)
+              / (2 * (pm.Rt1 + 1 / pm.ht)))
+            * (errT ex S (k + 1) m.M) ^ 2
+        + ((muC m pm S (k + 1) 0 - muC m pm S k 0) / (2 * pm.Rd0))
+            * (errCa ex S (k + 1) 0) ^ 2
+        + ((muC m pm S (k + 1) m.M - muC m pm S k m.M)
+              / (2 * (pm.Rd1 + 1 / pm.hc)))
+            * (errCa ex S (k + 1) m.M) ^ 2 := by
+  unfold HmacroBndPrevCur HmacroBndNext
+  ring
+
 /-- `J2` at layer `n+1` with the macroscopic energy written in true
 time-difference form plus an explicit weight-difference remainder. -/
 theorem J2_succ_le_telescoped (hyp : H1H2H3 m pm) (tb : TruncationBounds)
