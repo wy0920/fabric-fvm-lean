@@ -1800,6 +1800,42 @@ theorem abs_muC_time_step_le (hyp : H1H2H3 m pm)
     (le_of_lt (mul_pos hmC hmC))
   exact add_le_add h1 h2
 
+/-- Time increment of the face-averaged vapor weight. -/
+theorem abs_avg_muC_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |avg (fun i => muC m pm S (k + 1) i) j - avg (fun i => muC m pm S k i) j|
+      ≤
+        ((hyp.Cg3 * m.dt
+              * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|))
+            / (1 - pm.eps0)
+          + hyp.alphaCaMax *
+              (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|)))
+            / ((1 - pm.eps0) * (1 - pm.eps0))
+        + (hyp.Cg3 * m.dt
+              * (reg.ETt + reg.ECat + |dtErrT m ex S k (j + 1)|
+                + |dtErrCa m ex S k (j + 1)|))
+            / (1 - pm.eps0)
+          + hyp.alphaCaMax *
+              (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k (j + 1)|)))
+            / ((1 - pm.eps0) * (1 - pm.eps0))) / 2 := by
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hEq : avg (fun i => muC m pm S (k + 1) i) j
+        - avg (fun i => muC m pm S k i) j
+      = avg (fun i => muC m pm S (k + 1) i - muC m pm S k i) j := by
+    unfold avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => muC m pm S (k + 1) i - muC m pm S k i) j
+  have h0 := abs_muC_time_step_le hyp ex S reg hk hj0 hbox0 hbox1
+  have h1 := abs_muC_time_step_le hyp ex S reg hk hjn hbox0 hbox1
+  refine h.trans ?_
+  convert div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num : (0 : ℝ) ≤ 2) using 1
+  ring
+
 /-- Time increment of one radial fiber concentration sample. -/
 theorem abs_Cfp_time_step_le (m : MeshSpec) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
