@@ -811,6 +811,68 @@ theorem dx_weighted_radial_abs_le (m : MeshSpec) (U : ℕ → FVM.Grid) :
     _ ≤ m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
           + 2 * normXRSq m U := add_le_add le_rfl h2
 
+/-- Radial absolute-error part of the conductivity time-increment bound. -/
+noncomputable def keRadialBound (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (n i : ℕ) : ℝ :=
+  reg.ECradt
+    + (2 / m.Rf ^ 2) * ∑ r ∈ Finset.range (m.Mr + 1),
+        e2eRadW m r * |dtErrEta m ex S n i r|
+
+theorem keRadialBound_nonneg (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (n i : ℕ) :
+    0 ≤ keRadialBound m ex S reg n i := by
+  unfold keRadialBound
+  refine add_nonneg reg.ECradt_nonneg ?_
+  apply mul_nonneg (div_nonneg (by norm_num) (sq_nonneg _))
+  apply Finset.sum_nonneg
+  intro r hr
+  exact mul_nonneg (e2eRadW_nonneg m (by have := Finset.mem_range.mp hr; omega))
+    (abs_nonneg _)
+
+theorem sum_keRadialBound_le (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (n : ℕ) :
+    (∑ i ∈ Finset.range (m.M + 1), keRadialBound m ex S reg n i)
+      ≤ (m.M + 1 : ℝ) * (reg.ECradt + 1)
+        + (4 / (m.dx * m.Rf ^ 2))
+            * normXRSq m (fun j => dtErrEta m ex S n j) := by
+  let Wsum := ∑ i ∈ Finset.range (m.M + 1),
+    ∑ r ∈ Finset.range (m.Mr + 1),
+      e2eRadW m r * |dtErrEta m ex S n i r|
+  have hW := dx_weighted_radial_abs_le m (fun j => dtErrEta m ex S n j)
+  have hdxpos := m.dx_pos
+  let N := normXRSq m (fun j => dtErrEta m ex S n j)
+  have hWle : Wsum ≤ (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+      + (2 / m.dx) * N := by
+    have h2 : m.dx * Wsum ≤ m.dx * ((m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+        + (2 / m.dx) * N) := by
+      have h22 : m.dx * ((m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+          + (2 / m.dx) * N)
+          = m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2) + 2 * N := by
+        field_simp [ne_of_gt hdxpos]
+      rw [h22]
+      exact hW
+    exact le_of_mul_le_mul_left h2 hdxpos
+  have hsumEq : (∑ i ∈ Finset.range (m.M + 1), keRadialBound m ex S reg n i)
+      = (m.M + 1 : ℝ) * reg.ECradt + (2 / m.Rf ^ 2) * Wsum := by
+    unfold keRadialBound
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    push_cast
+    rfl
+  rw [hsumEq]
+  have hcoef : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+  have hstep := mul_le_mul_of_nonneg_left hWle hcoef
+  have hRfne : m.Rf ≠ 0 := ne_of_gt m.hRf
+  have hdxne : m.dx ≠ 0 := ne_of_gt hdxpos
+  have hright : (m.M + 1 : ℝ) * reg.ECradt
+        + (2 / m.Rf ^ 2) * ((m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
+          + (2 / m.dx) * N)
+      = (m.M + 1 : ℝ) * (reg.ECradt + 1)
+        + (4 / (m.dx * m.Rf ^ 2)) * N := by
+    field_simp [hRfne, hdxne]
+    ring
+  linarith
+
 /-- A single nodal square is bounded by the discrete `L²` norm squared. -/
 theorem sq_le_two_div_dx_mul_normL2Sq (m : MeshSpec) (v : FVM.Grid)
     {j : ℕ} (hj : j ≤ m.M) :
