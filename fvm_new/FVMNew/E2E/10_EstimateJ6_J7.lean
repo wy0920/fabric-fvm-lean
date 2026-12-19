@@ -565,6 +565,58 @@ theorem abs_J2weight_T_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       = slopeEc m pm hyp ex reg *
         (hyp.KeMax * ((|dtErrT m ex S k j| + |dtErrT m ex S k (j + 1)|) / 2)) by ring]
 
+/-- Pointwise vapor-channel bound for `J2weight`. -/
+theorem abs_J2weight_C_term_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) {j : ℕ} (hj : j < m.M) :
+    |Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j)|
+      ≤ slopeEc m pm hyp ex reg *
+          ((pm.Da / pm.tau * hyp.epsMax)
+            * ((|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2)) := by
+  have hkLe : k ≤ m.N := le_of_lt hk
+  have hE := slopeEc_nonneg m pm hyp ex reg
+  have hDmax : 0 ≤ pm.Da / pm.tau * hyp.epsMax :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le)
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hD := abs_Dface_le (m := m) (pm := pm) hyp S k j
+    (hbox.W_low j hjM) (hbox.W_high j hjM)
+    (hbox.W_low (j + 1) hjn) (hbox.W_high (j + 1) hjn)
+  have hdx := abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond hj
+  have hμ := abs_dxDiff_muC_le_slopeEc hyp tb ex S reg hrange hE0 hmain hcond hdx1 hkLe hj
+  have havg := abs_avg_le (dtErrCa m ex S k) j
+  have hDavg := mul_le_mul hD havg (abs_nonneg _) hDmax
+  have hdxμ := mul_le_mul hdx hμ (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
+  have hdxμ' : |dxDiff m.dx (errCa ex S (k + 1)) j|
+        * |dxDiff m.dx (fun i => muC m pm S k i) j| ≤ slopeEc m pm hyp ex reg := by
+    simpa using hdxμ
+  rw [show Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j)
+      = (Dface pm S.W k j * avg (dtErrCa m ex S k) j)
+        * (dxDiff m.dx (errCa ex S (k + 1)) j
+          * dxDiff m.dx (fun i => muC m pm S k i) j) by ring]
+  rw [abs_mul, abs_mul, abs_mul]
+  refine (mul_le_mul hDavg hdxμ'
+    (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+    (mul_nonneg hDmax (by positivity))).trans ?_
+  rw [show (pm.Da / pm.tau * hyp.epsMax)
+          * ((|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2)
+          * slopeEc m pm hyp ex reg
+      = slopeEc m pm hyp ex reg *
+        ((pm.Da / pm.tau * hyp.epsMax)
+          * ((|dtErrCa m ex S k j| + |dtErrCa m ex S k (j + 1)|) / 2)) by ring]
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
