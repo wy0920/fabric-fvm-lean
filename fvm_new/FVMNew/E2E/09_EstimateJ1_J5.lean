@@ -17,6 +17,29 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
+/-- Uniform truncation bounds for the six macro boundary residuals, used in
+the `J_7` estimate. -/
+structure BoundaryResidualBounds (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) where
+  r1L : ℝ
+  r1R : ℝ
+  r2L : ℝ
+  r2R : ℝ
+  r3L : ℝ
+  r3R : ℝ
+  r1L_nonneg : 0 ≤ r1L
+  r1R_nonneg : 0 ≤ r1R
+  r2L_nonneg : 0 ≤ r2L
+  r2R_nonneg : 0 ≤ r2R
+  r3L_nonneg : 0 ≤ r3L
+  r3R_nonneg : 0 ≤ r3R
+  R1L_bound : ∀ k < m.N, |R1Lex m pm ex k| ≤ r1L
+  R1R_bound : ∀ k < m.N, |R1Rex m pm ex k| ≤ r1R
+  R2L_bound : ∀ k < m.N, |R2Lex m pm ex k| ≤ r2L
+  R2R_bound : ∀ k < m.N, |R2Rex m pm ex k| ≤ r2R
+  R3L_bound : ∀ k < m.N, |R3Lex m pm ex k| ≤ r3L
+  R3R_bound : ∀ k < m.N, |R3Rex m pm ex k| ≤ r3R
+
 /-- Standard Young inequality in the form used for the `J_r` absorption. -/
 theorem young_abs_le {eps a b : ℝ} (he : 0 < eps) :
     |a * b| ≤ eps * a ^ 2 + b ^ 2 / (4 * eps) := by
