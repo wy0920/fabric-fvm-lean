@@ -1347,6 +1347,68 @@ theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   have hw := abs_W_time_step_le m ex S reg hk hj
   simpa [epsN] using hl.trans (mul_le_mul_of_nonneg_left hw hyp.epsLip_nonneg)
 
+/-- Time increment of the node diffusivity. -/
+theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |Dnode pm S.W (k + 1) j - Dnode pm S.W k j|
+      ≤ (pm.Da / pm.tau) * hyp.epsLip
+          * (m.dt * (reg.EWt + |dtErrW m ex S k j|)) := by
+  have he := abs_epsN_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  have hEq : Dnode pm S.W (k + 1) j - Dnode pm S.W k j
+      = (pm.Da / pm.tau) * (epsN pm S.W (k + 1) j - epsN pm S.W k j) := by
+    unfold Dnode
+    ring
+  rw [hEq, abs_mul, abs_of_nonneg
+    (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))]
+  simpa [mul_assoc] using mul_le_mul_of_nonneg_left he
+    (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+
+/-- Time increment of the averaged face diffusivity. -/
+theorem abs_Dface_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |Dface pm S.W (k + 1) j - Dface pm S.W k j|
+      ≤ (pm.Da / pm.tau) * hyp.epsLip * m.dt
+          * (reg.EWt
+            + (|dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) / 2) := by
+  have hEq : Dface pm S.W (k + 1) j - Dface pm S.W k j
+      = avg (fun i => Dnode pm S.W (k + 1) i - Dnode pm S.W k i) j := by
+    unfold Dface avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => Dnode pm S.W (k + 1) i - Dnode pm S.W k i) j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := abs_Dnode_time_step_le hyp ex S reg hk hj0 hbox0 hbox1
+  have h1 := abs_Dnode_time_step_le hyp ex S reg hk hjn hbox0 hbox1
+  let A := pm.Da / pm.tau * hyp.epsLip * m.dt
+  have hA : 0 ≤ A := by
+    dsimp only [A]
+    exact mul_nonneg (mul_nonneg
+      (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      hyp.epsLip_nonneg) (le_of_lt m.dt_pos)
+  have hsum : |Dnode pm S.W (k + 1) j - Dnode pm S.W k j|
+        + |Dnode pm S.W (k + 1) (j + 1) - Dnode pm S.W k (j + 1)|
+      ≤ A * (reg.EWt + |dtErrW m ex S k j|)
+        + A * (reg.EWt + |dtErrW m ex S k (j + 1)|) := by
+    refine add_le_add ?_ ?_
+    · have := h0
+      dsimp only [A] at this ⊢
+      linarith
+    · have := h1
+      dsimp only [A] at this ⊢
+      linarith
+  refine h.trans ?_
+  have hdiv := div_le_div_of_nonneg_right hsum (by norm_num : (0 : ℝ) ≤ 2)
+  refine hdiv.trans (le_of_eq ?_)
+  dsimp only [A]
+  ring
+
 /-- Main gradient part of `J2` is bounded by the negative time difference of
 the weighted macro gradient energy. -/
 theorem J2main_le_energy (m : MeshSpec) (pm : PhysModel)
