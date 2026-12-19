@@ -239,9 +239,23 @@ structure ExactSolutionData (m : MeshSpec) (pm : PhysModel) where
   Caex : ℕ → ℕ → ℝ
   Wex : ℕ → ℕ → ℝ
   Cfex : ℕ → ℕ → ℕ → ℝ
+  /-- Continuous radial average `C_f` sampled at the macro nodes. -/
+  CfMeanEx : ℕ → ℕ → ℝ
   qsex : ℕ → ℕ → ℝ
   surface : ∀ k j, k ≤ m.N → j ≤ m.M →
     Cfex k j m.Mr = pm.g (Tex k j) (Caex k j)
+
+/-- Initial-layer compatibility of a discrete solution with the exact samples. -/
+def InitialMatch (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) : Prop :=
+  (∀ j ≤ m.M, S.T 0 j = ex.Tex 0 j ∧ S.Ca 0 j = ex.Caex 0 j
+    ∧ S.W 0 j = ex.Wex 0 j)
+  ∧ (∀ j ≤ m.M, ∀ i ≤ m.Mr, S.Cfp 0 j i = ex.Cfex 0 j i)
+
+/-- Quadrature-error hypothesis linking the continuous mean to the discrete sample mean. -/
+def ExactCfQuad (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (tb : TruncationBounds) : Prop :=
+  ∀ k ≤ m.N, ∀ j ≤ m.M,
+    |ex.CfMeanEx k j - cfAvg m ex.Cfex k j| ≤ tb.cavg * m.dr ^ 2
 
 end E2E
 end FVMNew

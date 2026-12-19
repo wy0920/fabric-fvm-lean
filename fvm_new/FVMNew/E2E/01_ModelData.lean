@@ -109,6 +109,16 @@ def H1H2H3.tcaBox (Tmin Tmax Camin Camax : ℝ) : Set (ℝ × ℝ) :=
 def H1H2H3.tcwBox (Tmin Tmax Camin Camax Wmin Wmax : ℝ) : Set (ℝ × ℝ × ℝ) :=
   Set.Icc Tmin Tmax ×ˢ (Set.Icc Camin Camax ×ˢ Set.Icc Wmin Wmax)
 
+
+/-- Raw paper macro margin used inside `H1H2H3` (before the structure exists). -/
+def deltaVal (pm : PhysModel) (Tmin Camin Wmin Wmax : ℝ) : ℝ :=
+  min 1 (min (Tmin / 2)
+    (min (Camin / 2) (min (Wmin / 2)
+      (1 / 2 * (pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0)) - Wmax)))))
+
+/-- Raw paper bound-water margin. -/
+def deltaFVal (Cfmin : ℝ) : ℝ := min 1 (Cfmin / 2)
+
 /-- The integrated assumptions (H1)--(H3) on the paper's compact domains,
 with explicit coefficient bounds, Lipschitz constants, derivative bindings
 and the tangent remainder bound used by Lemma 3(ii). -/
@@ -143,11 +153,18 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
   Camin_pos : 0 < Camin
   Wmin_pos : 0 < Wmin
   Cfmin_pos : 0 < Cfmin
-  Tmin_le : Tmin ≤ Tmax
-  Camin_le : Camin ≤ Camax
-  Wmin_le : Wmin ≤ Wmax
-  Cfmin_le : Cfmin ≤ Cfmax
+  Tmin_le : Tmin - delta ≤ Tmax + delta
+  Camin_le : Camin - delta ≤ Camax + delta
+  Wmin_le : Wmin - delta ≤ Wmax + delta
+  Cfmin_le : Cfmin - deltaF ≤ Cfmax + deltaF
   Wgap : Wmax < pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0))
+  /-- Expanded domain margins `δ` and `δ_f`. -/
+  delta : ℝ
+  deltaF : ℝ
+  delta_pos : 0 < delta
+  deltaF_pos : 0 < deltaF
+  delta_eq : delta = deltaVal pm Tmin Camin Wmin Wmax
+  deltaF_eq : deltaF = deltaFVal Cfmin
   /-- (H2) coefficient two-sided bounds. -/
   CvMin : ℝ
   CvMax : ℝ
@@ -165,18 +182,18 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
   KeMin_le : KeMin ≤ KeMax
   DwMin_le : DwMin ≤ DwMax
   epsMin_le : epsMin ≤ epsMax
-  Cv_ge : ∀ W Cf, Wmin ≤ W → W ≤ Wmax → Cfmin ≤ Cf → Cf ≤ Cfmax →
+  Cv_ge : ∀ W Cf, Wmin - delta ≤ W → W ≤ Wmax + delta → Cfmin - deltaF ≤ Cf → Cf ≤ Cfmax + deltaF →
     CvMin ≤ pm.Cv W Cf
-  Cv_le : ∀ W Cf, Wmin ≤ W → W ≤ Wmax → Cfmin ≤ Cf → Cf ≤ Cfmax →
+  Cv_le : ∀ W Cf, Wmin - delta ≤ W → W ≤ Wmax + delta → Cfmin - deltaF ≤ Cf → Cf ≤ Cfmax + deltaF →
     pm.Cv W Cf ≤ CvMax
-  Ke_ge : ∀ W Cf, Wmin ≤ W → W ≤ Wmax → Cfmin ≤ Cf → Cf ≤ Cfmax →
+  Ke_ge : ∀ W Cf, Wmin - delta ≤ W → W ≤ Wmax + delta → Cfmin - deltaF ≤ Cf → Cf ≤ Cfmax + deltaF →
     KeMin ≤ pm.Ke W Cf
-  Ke_le : ∀ W Cf, Wmin ≤ W → W ≤ Wmax → Cfmin ≤ Cf → Cf ≤ Cfmax →
+  Ke_le : ∀ W Cf, Wmin - delta ≤ W → W ≤ Wmax + delta → Cfmin - deltaF ≤ Cf → Cf ≤ Cfmax + deltaF →
     pm.Ke W Cf ≤ KeMax
-  Dw_ge : ∀ W, Wmin ≤ W → W ≤ Wmax → DwMin ≤ pm.Dw W
-  Dw_le : ∀ W, Wmin ≤ W → W ≤ Wmax → pm.Dw W ≤ DwMax
-  eps_ge : ∀ W, Wmin ≤ W → W ≤ Wmax → epsMin ≤ pm.eps W
-  eps_le : ∀ W, Wmin ≤ W → W ≤ Wmax → pm.eps W ≤ epsMax
+  Dw_ge : ∀ W, Wmin - delta ≤ W → W ≤ Wmax + delta → DwMin ≤ pm.Dw W
+  Dw_le : ∀ W, Wmin - delta ≤ W → W ≤ Wmax + delta → pm.Dw W ≤ DwMax
+  eps_ge : ∀ W, Wmin - delta ≤ W → W ≤ Wmax + delta → epsMin ≤ pm.eps W
+  eps_le : ∀ W, Wmin - delta ≤ W → W ≤ Wmax + delta → pm.eps W ≤ epsMax
   /-- Latent heat bounds. -/
   lamMin : ℝ
   lamMax : ℝ
@@ -199,56 +216,111 @@ structure H1H2H3 (m : MeshSpec) (pm : PhysModel) where
   epsLip_nonneg : 0 ≤ epsLip
   lamLip_nonneg : 0 ≤ lamLip
   gLip_nonneg : 0 ≤ gLip
-  Cv_lip : ∀ W1 Cf1 W2 Cf2, Wmin ≤ W1 → W1 ≤ Wmax → Cfmin ≤ Cf1 → Cf1 ≤ Cfmax →
-    Wmin ≤ W2 → W2 ≤ Wmax → Cfmin ≤ Cf2 → Cf2 ≤ Cfmax →
+  Cv_lip : ∀ W1 Cf1 W2 Cf2, Wmin - delta ≤ W1 → W1 ≤ Wmax + delta → Cfmin - deltaF ≤ Cf1 → Cf1 ≤ Cfmax + deltaF →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta → Cfmin - deltaF ≤ Cf2 → Cf2 ≤ Cfmax + deltaF →
       |pm.Cv W1 Cf1 - pm.Cv W2 Cf2| ≤ CvLip * (|W1 - W2| + |Cf1 - Cf2|)
-  Ke_lip : ∀ W1 Cf1 W2 Cf2, Wmin ≤ W1 → W1 ≤ Wmax → Cfmin ≤ Cf1 → Cf1 ≤ Cfmax →
-    Wmin ≤ W2 → W2 ≤ Wmax → Cfmin ≤ Cf2 → Cf2 ≤ Cfmax →
+  Ke_lip : ∀ W1 Cf1 W2 Cf2, Wmin - delta ≤ W1 → W1 ≤ Wmax + delta → Cfmin - deltaF ≤ Cf1 → Cf1 ≤ Cfmax + deltaF →
+    Wmin - delta ≤ W2 → W2 ≤ Wmax + delta → Cfmin - deltaF ≤ Cf2 → Cf2 ≤ Cfmax + deltaF →
       |pm.Ke W1 Cf1 - pm.Ke W2 Cf2| ≤ KeLip * (|W1 - W2| + |Cf1 - Cf2|)
-  Dw_lip : ∀ W1 W2, Wmin ≤ W1 → W1 ≤ Wmax → Wmin ≤ W2 → W2 ≤ Wmax →
+  Dw_lip : ∀ W1 W2, Wmin - delta ≤ W1 → W1 ≤ Wmax + delta → Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
       |pm.Dw W1 - pm.Dw W2| ≤ DwLip * |W1 - W2|
-  eps_lip : ∀ W1 W2, Wmin ≤ W1 → W1 ≤ Wmax → Wmin ≤ W2 → W2 ≤ Wmax →
+  eps_lip : ∀ W1 W2, Wmin - delta ≤ W1 → W1 ≤ Wmax + delta → Wmin - delta ≤ W2 → W2 ≤ Wmax + delta →
       |pm.eps W1 - pm.eps W2| ≤ epsLip * |W1 - W2|
   lam_lip : ∀ x1 t1 x2 t2, 0 ≤ x1 → x1 ≤ m.L → 0 ≤ x2 → x2 ≤ m.L →
       0 ≤ t1 → t1 ≤ m.Te → 0 ≤ t2 → t2 ≤ m.Te →
       |pm.lam x1 t1 - pm.lam x2 t2| ≤ lamLip * (|x1 - x2| + |t1 - t2|)
-  g_lip : ∀ T1 Ca1 T2 Ca2, Tmin ≤ T1 → T1 ≤ Tmax → Camin ≤ Ca1 → Ca1 ≤ Camax →
-    Tmin ≤ T2 → T2 ≤ Tmax → Camin ≤ Ca2 → Ca2 ≤ Camax →
+  g_lip : ∀ T1 Ca1 T2 Ca2, Tmin - delta ≤ T1 → T1 ≤ Tmax + delta → Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta → Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
       |pm.g T1 Ca1 - pm.g T2 Ca2| ≤ gLip * (|T1 - T2| + |Ca1 - Ca2|)
   /-- Smoothness on the compact domains. -/
   Cv_smooth : ContDiffOn ℝ 2 (fun z : ℝ × ℝ => pm.Cv z.1 z.2)
-    (Set.Icc Wmin Wmax ×ˢ Set.Icc Cfmin Cfmax)
+    (Set.Icc (Wmin - delta) (Wmax + delta) ×ˢ Set.Icc (Cfmin - deltaF) (Cfmax + deltaF))
   Ke_smooth : ContDiffOn ℝ 2 (fun z : ℝ × ℝ => pm.Ke z.1 z.2)
-    (Set.Icc Wmin Wmax ×ˢ Set.Icc Cfmin Cfmax)
-  Dw_smooth : ContDiffOn ℝ 2 pm.Dw (Set.Icc Wmin Wmax)
-  eps_smooth : ContDiffOn ℝ 2 pm.eps (Set.Icc Wmin Wmax)
+    (Set.Icc (Wmin - delta) (Wmax + delta) ×ˢ Set.Icc (Cfmin - deltaF) (Cfmax + deltaF))
+  Dw_smooth : ContDiffOn ℝ 2 pm.Dw (Set.Icc (Wmin - delta) (Wmax + delta))
+  eps_smooth : ContDiffOn ℝ 2 pm.eps (Set.Icc (Wmin - delta) (Wmax + delta))
   lam_smooth : ContDiffOn ℝ 2 (fun z : ℝ × ℝ => pm.lam z.1 z.2)
     (Set.Icc 0 m.L ×ˢ Set.Icc 0 m.Te)
   g_smooth : ContDiffOn ℝ 3 (fun z : ℝ × ℝ => pm.g z.1 z.2)
-    (Set.Icc Tmin Tmax ×ˢ Set.Icc Camin Camax)
+    (Set.Icc (Tmin - delta) (Tmax + delta) ×ˢ Set.Icc (Camin - delta) (Camax + delta))
   GamCE_smooth : ContDiffOn ℝ 2
     (fun z : ℝ × ℝ × ℝ => pm.GamCE z.1 z.2.1 z.2.2)
-    (Set.Icc Tmin Tmax ×ˢ (Set.Icc Camin Camax ×ˢ Set.Icc Wmin Wmax))
+    (Set.Icc (Tmin - delta) (Tmax + delta) ×ˢ (Set.Icc (Camin - delta) (Camax + delta) ×ˢ Set.Icc (Wmin - delta) (Wmax + delta)))
   /-- First partial derivatives are bound to the corresponding data maps. -/
-  HGamCE_eq : ∀ T Ca W, Tmin ≤ T → T ≤ Tmax → Camin ≤ Ca → Ca ≤ Camax →
-      Wmin ≤ W → W ≤ Wmax →
+  HGamCE_eq : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta → Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+      Wmin - delta ≤ W → W ≤ Wmax + delta →
       pm.HGamCE T Ca W = deriv (fun s => pm.GamCE T s W) Ca
-  dTGamCE_eq : ∀ T Ca W, Tmin ≤ T → T ≤ Tmax → Camin ≤ Ca → Ca ≤ Camax →
-      Wmin ≤ W → W ≤ Wmax →
+  dTGamCE_eq : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta → Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+      Wmin - delta ≤ W → W ≤ Wmax + delta →
       pm.dTGamCE T Ca W = deriv (fun s => pm.GamCE s Ca W) T
-  alphaCa_eq : ∀ T Ca, Tmin ≤ T → T ≤ Tmax → Camin ≤ Ca → Ca ≤ Camax →
+  alphaCa_eq : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta → Camin - delta ≤ Ca → Ca ≤ Camax + delta →
       pm.alphaCa T Ca = deriv (fun s => pm.g T s) Ca
-  alphaT_eq : ∀ T Ca, Tmin ≤ T → T ≤ Tmax → Camin ≤ Ca → Ca ≤ Camax →
+  alphaT_eq : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta → Camin - delta ≤ Ca → Ca ≤ Camax + delta →
       pm.alphaT T Ca = - deriv (fun s => pm.g s Ca) T
   /-- Tangent remainder constant for `g` (blueprint module 1 / Lemma 3(ii)). -/
   Cg2 : ℝ
   Cg2_nonneg : 0 ≤ Cg2
-  g_tan2 : ∀ T1 Ca1 T2 Ca2, Tmin ≤ T1 → T1 ≤ Tmax → Camin ≤ Ca1 → Ca1 ≤ Camax →
-    Tmin ≤ T2 → T2 ≤ Tmax → Camin ≤ Ca2 → Ca2 ≤ Camax →
+  g_tan2 : ∀ T1 Ca1 T2 Ca2, Tmin - delta ≤ T1 → T1 ≤ Tmax + delta → Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta → Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
       |pm.g T1 Ca1 - pm.g T2 Ca2
           - pm.alphaCa T2 Ca2 * (Ca1 - Ca2)
           + pm.alphaT T2 Ca2 * (T1 - T2)|
         ≤ Cg2 * ((T1 - T2) ^ 2 + (Ca1 - Ca2) ^ 2)
+
+  /-- Extra (H3) constants and Lipschitz/bounds needed by J2, J5 and solvability. -/
+  epsMax_le_eps0 : epsMax ≤ pm.eps0
+  alphaCaMin : ℝ
+  alphaCaMax : ℝ
+  alphaTMin : ℝ
+  alphaTMax : ℝ
+  alphaCaMin_pos : 0 < alphaCaMin
+  alphaTMin_pos : 0 < alphaTMin
+  alphaCaMin_le : alphaCaMin ≤ alphaCaMax
+  alphaTMin_le : alphaTMin ≤ alphaTMax
+  alphaCa_ge : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta → alphaCaMin ≤ pm.alphaCa T Ca
+  alphaCa_le : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta → pm.alphaCa T Ca ≤ alphaCaMax
+  alphaT_ge : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta → alphaTMin ≤ pm.alphaT T Ca
+  alphaT_le : ∀ T Ca, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta → pm.alphaT T Ca ≤ alphaTMax
+  HGamMin : ℝ
+  HGamMax : ℝ
+  dTGamMaxAbs : ℝ
+  GamMin : ℝ
+  GamMax : ℝ
+  HGamMin_pos : 0 < HGamMin
+  dTGamMaxAbs_nonneg : 0 ≤ dTGamMaxAbs
+  HGam_ge : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+    Wmin - delta ≤ W → W ≤ Wmax + delta → HGamMin ≤ pm.HGamCE T Ca W
+  HGam_le : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+    Wmin - delta ≤ W → W ≤ Wmax + delta → pm.HGamCE T Ca W ≤ HGamMax
+  dTGam_abs : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+    Wmin - delta ≤ W → W ≤ Wmax + delta → |pm.dTGamCE T Ca W| ≤ dTGamMaxAbs
+  Gam_ge : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+    Wmin - delta ≤ W → W ≤ Wmax + delta → GamMin ≤ pm.GamCE T Ca W
+  Gam_le : ∀ T Ca W, Tmin - delta ≤ T → T ≤ Tmax + delta →
+    Camin - delta ≤ Ca → Ca ≤ Camax + delta →
+    Wmin - delta ≤ W → W ≤ Wmax + delta → pm.GamCE T Ca W ≤ GamMax
+  Cg3 : ℝ
+  Cg3_nonneg : 0 ≤ Cg3
+  alphaCa_lip : ∀ T1 Ca1 T2 Ca2, Tmin - delta ≤ T1 → T1 ≤ Tmax + delta →
+    Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta →
+    Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
+      |pm.alphaCa T1 Ca1 - pm.alphaCa T2 Ca2|
+        ≤ Cg3 * (|T1 - T2| + |Ca1 - Ca2|)
+  alphaT_lip : ∀ T1 Ca1 T2 Ca2, Tmin - delta ≤ T1 → T1 ≤ Tmax + delta →
+    Camin - delta ≤ Ca1 → Ca1 ≤ Camax + delta →
+    Tmin - delta ≤ T2 → T2 ≤ Tmax + delta →
+    Camin - delta ≤ Ca2 → Ca2 ≤ Camax + delta →
+      |pm.alphaT T1 Ca1 - pm.alphaT T2 Ca2|
+        ≤ Cg3 * (|T1 - T2| + |Ca1 - Ca2|)
 
 end E2E
 end FVMNew

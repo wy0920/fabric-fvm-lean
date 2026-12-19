@@ -1,4 +1,6 @@
 import FVM.Discrete.SBPRadial
+import FVMNew.E2E.«05c_AprioriConsequences»
+import FVMNew.E2E.«07_Solvability»
 import FVM.Model.RadialExistence
 import FVM.Model.WExistence
 import FVM.Model.TCaExistence

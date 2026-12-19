@@ -21,13 +21,11 @@ variable {m : MeshSpec} {pm : PhysModel}
 
 /-- The paper's macro range margin `δ`. -/
 def deltaA (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) : ℝ :=
-  min 1 (min (hyp.Tmin / 2)
-    (min (hyp.Camin / 2) (min (hyp.Wmin / 2)
-      (1 / 2 * (pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0)) - hyp.Wmax)))))
+  hyp.delta
 
 /-- The paper's bound-water margin `δ_f`. -/
 def deltaF (hyp : H1H2H3 m pm) : ℝ :=
-  min 1 (hyp.Cfmin / 2)
+  hyp.deltaF
 
 /-- `s_0 = sqrt(E_0) (dx^2 + dt + dr^2)`. -/
 def s0 (m : MeshSpec) (E0 : ℝ) : ℝ :=
@@ -83,22 +81,11 @@ theorem normDxSq_eq_slopeSq (hm : m.dx ≠ 0) (v : Grid) :
 /-- The macro range margin is strictly positive. -/
 theorem deltaA_pos (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm) :
     0 < deltaA m pm hyp := by
-  unfold deltaA
-  have hgap : 0 < pm.rhow * pm.eps0 / (pm.rho * (1 - pm.eps0)) - hyp.Wmax := by
-    have hden : 0 < pm.rho * (1 - pm.eps0) :=
-      mul_pos hyp.rho_pos (by linarith [hyp.eps0_lt_one])
-    rw [sub_pos]
-    exact hyp.Wgap
-  refine lt_min (by norm_num) (lt_min ?_ (lt_min ?_ (lt_min ?_ ?_)))
-  · linarith [hyp.Tmin_pos]
-  · linarith [hyp.Camin_pos]
-  · linarith [hyp.Wmin_pos]
-  · linarith
+  exact hyp.delta_pos
 
 /-- The bound-water margin is strictly positive. -/
 theorem deltaF_pos (hyp : H1H2H3 m pm) : 0 < deltaF hyp := by
-  unfold deltaF
-  exact lt_min (by norm_num) (by linarith [hyp.Cfmin_pos])
+  exact hyp.deltaF_pos
 
 /-- `s_0` is nonnegative. -/
 theorem s0_nonneg (m : MeshSpec) {E0 : ℝ} (hE0 : 0 ≤ E0) : 0 ≤ s0 m E0 := by

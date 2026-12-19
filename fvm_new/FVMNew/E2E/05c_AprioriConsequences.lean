@@ -269,7 +269,7 @@ structure ExactInRanges (m : MeshSpec) (pm : PhysModel) (hyp : H1H2H3 m pm)
   W_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
     hyp.Wmin ≤ ex.Wex k j ∧ ex.Wex k j ≤ hyp.Wmax
   Cf_mem : ∀ k ≤ m.N, ∀ j ≤ m.M,
-    hyp.Cfmin ≤ cfAvg m ex.Cfex k j ∧ cfAvg m ex.Cfex k j ≤ hyp.Cfmax
+    hyp.Cfmin ≤ ex.CfMeanEx k j ∧ ex.CfMeanEx k j ≤ hyp.Cfmax
 
 theorem delta_mul_sqrt_le_delta (m : MeshSpec) {hyp : H1H2H3 m pm}
     (hdx1 : m.dx ≤ 1) :
@@ -484,20 +484,37 @@ theorem apriori_domain_Cf (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
     (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
-    (hcond : AprioriStepCond m pm hyp tb E0) (hn : n ≤ m.N) :
+    (hcond : AprioriStepCond m pm hyp tb E0) (hquad : ExactCfQuad m pm ex tb)
+    (hn : n ≤ m.N) :
     hyp.Cfmin - deltaF hyp ≤ cfAvg m S.Cfp n j
       ∧ cfAvg m S.Cfp n j ≤ hyp.Cfmax + deltaF hyp := by
   have h := cfAvg_error_abs_le_deltaF hyp tb ex S hE0 hmain hj hcond
-  have heq : cfAvg m S.Cfp n j
-      = cfAvg m ex.Cfex n j - cfAvg m (fun l j i => errEta ex S l j i) n j := by
+  have hquad' := hquad n hn j hj
+  have hquad_le : |cfAvg m ex.Cfex n j - ex.CfMeanEx n j| ≤ deltaF hyp / 2 := by
+    rw [abs_sub_comm]
+    exact hquad'.trans hcond.2
+  have hdiff : |cfAvg m S.Cfp n j - ex.CfMeanEx n j| ≤ deltaF hyp := by
     have hlin := cfAvg_sub (m := m) (pm := pm) ex S n j
-    change cfAvg m (fun l j i => ex.Cfex l j i - S.Cfp l j i) n j
-      = cfAvg m ex.Cfex n j - cfAvg m S.Cfp n j at hlin
-    rw [show (fun l j i => ex.Cfex l j i - S.Cfp l j i)
-        = (fun l j i => errEta ex S l j i) by rfl] at hlin
-    linarith
+    have hdecomp : cfAvg m S.Cfp n j - ex.CfMeanEx n j
+        = -(cfAvg m (fun l j i => errEta ex S l j i) n j)
+          + (cfAvg m ex.Cfex n j - ex.CfMeanEx n j) := by
+      change cfAvg m (fun l j i => ex.Cfex l j i - S.Cfp l j i) n j
+        = cfAvg m ex.Cfex n j - cfAvg m S.Cfp n j at hlin
+      rw [show (fun l j i => ex.Cfex l j i - S.Cfp l j i)
+          = (fun l j i => errEta ex S l j i) by rfl] at hlin
+      linarith
+    rw [hdecomp]
+    calc |-(cfAvg m (fun l j i => errEta ex S l j i) n j)
+            + (cfAvg m ex.Cfex n j - ex.CfMeanEx n j)|
+        ≤ |cfAvg m (fun l j i => errEta ex S l j i) n j|
+            + |cfAvg m ex.Cfex n j - ex.CfMeanEx n j| := by
+          simpa [abs_neg] using abs_add_le
+            (-(cfAvg m (fun l j i => errEta ex S l j i) n j))
+            (cfAvg m ex.Cfex n j - ex.CfMeanEx n j)
+      _ ≤ deltaF hyp / 2 + deltaF hyp / 2 := add_le_add h hquad_le
+      _ = deltaF hyp := by ring
   have hrange' := hrange.Cf_mem n hn j hj
-  have herr := abs_le.mp h
+  have herr := abs_le.mp hdiff
   constructor <;> linarith
 
 /-- Combined macro `apriori_Linf` of Lemma 2. -/
