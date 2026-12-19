@@ -4679,7 +4679,7 @@ theorem J2_succ_le_with_macroWeightBound (hyp : H1H2H3 m pm)
     (le_abs_self _).trans hD
   have hDdiv := div_le_div_of_nonneg_right hDle (le_of_lt m.dt_pos)
   refine ⟨C, hC, hle.trans ?_⟩
-  linarith [hDdiv]
+  nlinarith [hDdiv]
 
 /-- The current-weight previous energy vanishes at the initial layer. -/
 theorem HmacroPrevCur_zero (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
@@ -5168,6 +5168,54 @@ theorem bndWeightDiffBound_le_coarse (hyp : H1H2H3 m pm)
   refine hsum.trans (le_of_eq ?_)
   unfold bndWeightCoarse
   field_simp [hdxne]
+
+noncomputable def macroWeightCoarse (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (E0 : ℝ) : ℝ :=
+  volWeightCoarse hyp reg E0 + bndWeightCoarse hyp reg E0
+
+theorem macroWeightDiffBound_le_coarse (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    macroWeightDiffBound hyp ex S reg n ≤ macroWeightCoarse hyp reg E0 := by
+  have hv := volWeightDiffBound_le_coarse hyp ex S reg h
+  have hb := bndWeightDiffBound_le_coarse hyp ex S reg h
+  unfold macroWeightDiffBound macroWeightCoarse
+  exact add_le_add hv hb
+
+theorem J2_succ_le_with_macroWeightCoarse (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {n : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (n + 1))
+    (hmainNext : MainH1Bound m pm ex S E0 (n + 2))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : n + 1 < m.N)
+    (hbox0 : LayerInExpanded m pm hyp S n)
+    (hbox1 : LayerInExpanded m pm hyp S (n + 1))
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (n : ℝ) * m.dt) (htTe : (n : ℝ) * m.dt ≤ m.Te)
+    (ht0' : 0 ≤ ((n + 1 : ℕ) : ℝ) * m.dt)
+    (htTe' : ((n + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      J2 m pm ex S (n + 1)
+        ≤ -(HmacroNext m pm ex S (n + 1) - HmacroNext m pm ex S n) / m.dt
+          + macroWeightCoarse hyp reg E0 / m.dt
+          + ε * (normL2Sq m (dtErrT m ex S (n + 1))
+              + normL2Sq m (dtErrCa m ex S (n + 1)))
+          + C / ε := by
+  obtain ⟨C, hC, hle⟩ := J2_succ_le_telescoped hyp tb ex S reg hrange hE0
+    hmain hmainNext hcond hdx1 hk hbox1 hx0 hxL ht0' htTe' hε
+  have hDprod := HmacroPrevCur_sub_HmacroNext_le_bound hyp tb ex S reg hE0
+    hmain hcond (by omega : n < m.N) hbox0 hbox1 hx0 hxL ht0 htTe
+  have hDcoarse := macroWeightDiffBound_le_coarse hyp ex S reg hmain
+  have hDle : HmacroPrevCur m pm ex S (n + 1) - HmacroNext m pm ex S n
+      ≤ macroWeightCoarse hyp reg E0 := hDprod.trans hDcoarse
+  have hDdiv := div_le_div_of_nonneg_right hDle (le_of_lt m.dt_pos)
+  refine ⟨C, hC, hle.trans ?_⟩
+  linarith [hDdiv]
 
 
 end E2E
