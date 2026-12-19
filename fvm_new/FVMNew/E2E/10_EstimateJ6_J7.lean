@@ -1409,6 +1409,48 @@ theorem abs_Dface_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   dsimp only [A]
   ring
 
+/-- Time increment of the averaged liquid-diffusivity face coefficient. -/
+theorem abs_dwFace_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j < m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |dwFace pm S.W (k + 1) j - dwFace pm S.W k j|
+      ≤ hyp.DwLip * m.dt
+          * (reg.EWt
+            + (|dtErrW m ex S k j| + |dtErrW m ex S k (j + 1)|) / 2) := by
+  have hEq : dwFace pm S.W (k + 1) j - dwFace pm S.W k j
+      = avg (fun i => dwN pm S.W (k + 1) i - dwN pm S.W k i) j := by
+    unfold dwFace avg
+    ring
+  rw [hEq]
+  have h := abs_avg_le (fun i => dwN pm S.W (k + 1) i - dwN pm S.W k i) j
+  have hj0 : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hnode : ∀ i ≤ m.M,
+      |dwN pm S.W (k + 1) i - dwN pm S.W k i|
+        ≤ hyp.DwLip * m.dt * (reg.EWt + |dtErrW m ex S k i|) := by
+    intro i hi
+    have hw := abs_W_time_step_le m ex S reg hk hi
+    have hl := hyp.Dw_lip (S.W (k + 1) i) (S.W k i)
+      (hbox1.W_low i hi) (hbox1.W_high i hi)
+      (hbox0.W_low i hi) (hbox0.W_high i hi)
+    have hrel : dwN pm S.W (k + 1) i - dwN pm S.W k i
+        = pm.Dw (S.W (k + 1) i) - pm.Dw (S.W k i) := rfl
+    rw [hrel]
+    calc |pm.Dw (S.W (k + 1) i) - pm.Dw (S.W k i)|
+        ≤ hyp.DwLip * |S.W (k + 1) i - S.W k i| := hl
+      _ ≤ hyp.DwLip * (m.dt * (reg.EWt + |dtErrW m ex S k i|)) :=
+        mul_le_mul_of_nonneg_left hw hyp.DwLip_nonneg
+      _ = hyp.DwLip * m.dt * (reg.EWt + |dtErrW m ex S k i|) := by ring
+  have h0 := hnode j hj0
+  have h1 := hnode (j + 1) hjn
+  have hsum := add_le_add h0 h1
+  refine h.trans ?_
+  have hdiv := div_le_div_of_nonneg_right hsum (by norm_num : (0 : ℝ) ≤ 2)
+  refine hdiv.trans (le_of_eq ?_)
+  ring
+
 /-- Main gradient part of `J2` is bounded by the negative time difference of
 the weighted macro gradient energy. -/
 theorem J2main_le_energy (m : MeshSpec) (pm : PhysModel)
