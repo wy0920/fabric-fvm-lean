@@ -13,6 +13,7 @@
 > - `09d_CleanJ7.lean`：新增单通道 `sbp_channel_le` 与六通道聚合 `sum_J7_sbp_le`。在 `|a^k|≤cρ`、`|a^{k+1}-a^k|≤c·dt·ρ`（`ρ=dx²+dt`）的 `BoundarySBPData` 下，对实际 `J7` 使用 `time_sbp_dt` 后吸收为六个边界误差端点平方、其时间平方和与显式 `O(ρ²/α)` 余项，`v^0=0` 由 `InitialMatch` 给出；全式无 `sqrt(2/dx)`、无 `1/dx` 或 `1/dt`。注意：`BoundarySBPData` 中六个系数序列的 `O(ρ)` 及其时间差分 `O(dt·ρ)` 仍须由半单元边界残差假设推出，解析桥尚未完成。
 > - `09e_CleanJ2corr.lean`：用仿射孔隙率精确改写节点—面扩散系数差 `Dnode-Dface`，证明 `abs_J2corr_le_grad_raw`（只依赖 `MainH1Bound ... k`，保留 `dxDiff errCa_{k+1}` 因子）与吸收形式 `abs_J2corr_clean_energy`：
 >   `|J2corr| ≤ (4δ/j3KappaC)*HmacroNext + (C0²/(4δ))*‖dtErrCa‖²`。无未来层前提、无 `sqrt(2/dx)`、无 `1/dx`。
+>   进一步的 `abs_J2corr_clean_tdiss` 给出最终账本形式 `ε*Tdiss + E(ε)*HmacroNext`，其中 `E(ε)=(C0²+1)/(j3KappaC*ε)`。
 >
 > 审计中的其他问题（J2main 的权重换层/边界尺度、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -30,7 +31,7 @@
   `abs_J4diff_le_clean_energy`（Young 吸收到 `errW^k` 梯度平方与时间差范数；`d0` 仍为显式参数）。
 - `09d_CleanJ7.lean`：单通道 `sbp_channel_le` 与六通道 `sum_J7_sbp_le`，将实际 `J7` 的时间 SBP 项吸收成边界误差端点平方、时间平方和与 `O((dx²+dt)²/α)` 项。
 - `09e_CleanJ2corr.lean`：`Dnode_sub_Dface_eq` / `Dnode_succ_sub_Dface_eq`、`abs_J2corr_le_grad_raw` 与
-  `abs_J2corr_clean_energy`（无未来层、无 `sqrt(2/dx)` 的 `HmacroNext + dtErrCa` 吸收界）。
+  `abs_J2corr_clean_energy`、`abs_J2corr_clean_tdiss`（无未来层、无 `sqrt(2/dx)` 的 `HmacroNext + Tdiss` 吸收界）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、

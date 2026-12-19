@@ -341,5 +341,79 @@ theorem abs_J2corr_clean_energy (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   dsimp only [H, N, κC, C0]
   ring
 
+/-- Absorption-form corollary: `J2corr` with `ε*Tdiss` on the time side and
+`E(ε)*HmacroNext` on the energy side. -/
+theorem abs_J2corr_clean_tdiss (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 k)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {ε : ℝ} (hε : 0 < ε) :
+    |J2corr m pm ex S k|
+      ≤ ε * Tdiss m ex S k
+        + ((((pm.Da / pm.tau) * hyp.epsSlope * (reg.EW + 1)
+              * (hyp.alphaCaMax / (1 - pm.eps0))) ^ 2 + 1)
+            / (j3KappaC (m := m) (pm := pm) hyp * ε))
+            * HmacroNext m pm ex S k := by
+  let C0 : ℝ := (pm.Da / pm.tau) * hyp.epsSlope * (reg.EW + 1)
+    * (hyp.alphaCaMax / (1 - pm.eps0))
+  let κC : ℝ := j3KappaC (m := m) (pm := pm) hyp
+  let H : ℝ := HmacroNext m pm ex S k
+  let N : ℝ := normL2Sq m (dtErrCa m ex S k)
+  let δ : ℝ := (C0 ^ 2 + 1) / (4 * ε)
+  have hκ := j3KappaC_pos (m := m) (pm := pm) hyp
+  have hC0 : 0 ≤ C0 := by
+    dsimp only [C0]
+    have hDaTau : 0 ≤ pm.Da / pm.tau := div_nonneg hyp.Da_pos.le hyp.tau_pos.le
+    have haC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+      div_nonneg (le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le)
+        (sub_nonneg.mpr hyp.eps0_lt_one.le)
+    exact mul_nonneg (mul_nonneg (mul_nonneg hDaTau hyp.epsSlope_nonneg)
+      (by linarith [reg.EW_nonneg])) haC
+  have hδ : 0 < δ := by
+    dsimp only [δ]
+    exact div_pos (by nlinarith [sq_nonneg C0]) (by positivity)
+  have hclean := abs_J2corr_clean_energy (m := m) (pm := pm) hyp tb ex S reg hE0
+    hmain hcond hdx1 hk hbox hx0 hxL ht0 htTe (δ := δ) hδ
+  have hclean' : |J2corr m pm ex S k|
+      ≤ (4 * δ / κC) * H + (C0 ^ 2 / (4 * δ)) * N := by
+    simpa only [κC, H, N, C0] using hclean
+  have hA : (4 * δ / κC) * H = ((C0 ^ 2 + 1) / (κC * ε)) * H := by
+    dsimp only [δ]
+    field_simp [ne_of_gt hε, ne_of_gt hκ]
+  have hcoeff : C0 ^ 2 / (4 * δ) ≤ ε := by
+    have hden : 0 < C0 ^ 2 + 1 := by positivity
+    have hδval : 4 * δ = (C0 ^ 2 + 1) / ε := by
+      dsimp only [δ]
+      field_simp [ne_of_gt hε]
+    rw [hδval, div_le_iff₀ (div_pos hden hε)]
+    have hmul : ε * ((C0 ^ 2 + 1) / ε) = C0 ^ 2 + 1 := by
+      field_simp [ne_of_gt hε]
+    rw [hmul]
+    linarith
+  have hB : (C0 ^ 2 / (4 * δ)) * N ≤ ε * N :=
+    mul_le_mul_of_nonneg_right hcoeff (normL2Sq_nonneg m _)
+  have hNT : N ≤ Tdiss m ex S k := by
+    dsimp only [N]
+    unfold Tdiss
+    have hT := normL2Sq_nonneg m (dtErrT m ex S k)
+    have hW := normL2Sq_nonneg m (dtErrW m ex S k)
+    have hr := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+    have hc : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+    nlinarith [mul_nonneg hc hr, hT, hW]
+  calc |J2corr m pm ex S k|
+      ≤ (4 * δ / κC) * H + (C0 ^ 2 / (4 * δ)) * N := hclean'
+    _ ≤ ((C0 ^ 2 + 1) / (κC * ε)) * H + ε * N := by
+        rw [hA]
+        linarith [hB]
+    _ ≤ ((C0 ^ 2 + 1) / (κC * ε)) * H + ε * Tdiss m ex S k := by
+        have := mul_le_mul_of_nonneg_left hNT hε.le
+        linarith
+    _ = ε * Tdiss m ex S k + ((C0 ^ 2 + 1) / (κC * ε)) * H := by ring
+
 end E2E
 end FVMNew
