@@ -657,6 +657,53 @@ theorem radGradBilin_comm (m : MeshSpec) (u v : Grid) :
   intro i _
   ring
 
+theorem radGradBilin_sub_left (m : MeshSpec) (u v w : Grid) :
+    radGradBilin m (fun i => u i - v i) w
+      = radGradBilin m u w - radGradBilin m v w := by
+  unfold radGradBilin radDiff
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem radGradBilin_sub_right (m : MeshSpec) (u v w : Grid) :
+    radGradBilin m u (fun i => v i - w i)
+      = radGradBilin m u v - radGradBilin m u w := by
+  unfold radGradBilin radDiff
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem radGradBilin_smul_left (m : MeshSpec) (c : ℝ) (u v : Grid) :
+    radGradBilin m (fun i => c * u i) v = c * radGradBilin m u v := by
+  unfold radGradBilin radDiff
+  have hsum : (∑ i ∈ Finset.range m.Mr,
+      (((i : ℝ) + 1 / 2) * m.dr) *
+        ((c * u (i + 1) - c * u i) / m.dr) * ((v (i + 1) - v i) / m.dr))
+      = c * (∑ i ∈ Finset.range m.Mr,
+      (((i : ℝ) + 1 / 2) * m.dr) *
+        ((u (i + 1) - u i) / m.dr) * ((v (i + 1) - v i) / m.dr)) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  rw [hsum]
+  ring
+
+theorem radGradBilin_self_nonneg (m : MeshSpec) (u : Grid) :
+    0 ≤ radGradBilin m u u := by
+  rw [← normDrRadSq_eq_radGradBilin]
+  unfold normDrRadSq
+  apply mul_nonneg (le_of_lt m.dr_pos)
+  apply Finset.sum_nonneg
+  intro i _
+  have hi : 0 ≤ ((i : ℝ) + 1 / 2) * m.dr :=
+    mul_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) i]) (le_of_lt m.dr_pos)
+  exact mul_nonneg hi (sq_nonneg _)
+
 /-- Raw-data bilinear radial gradient form used by the summation-by-parts proof. -/
 def e2eRadGradBilinAt (Mr : ℕ) (dr : ℝ) (a g : Grid) : ℝ :=
   dr * ∑ i ∈ Finset.range Mr,
