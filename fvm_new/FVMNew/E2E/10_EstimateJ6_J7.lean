@@ -496,6 +496,32 @@ theorem abs_dxDiff_muC_le_slopeEc (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     |dxDiff m.dx (fun i => muC m pm S k i) j| ≤ slopeEc m pm hyp ex reg := by
   simpa using (apriori_slope_bounds hyp tb ex S reg hrange hE0 hmain hcond hdx1 hk j hj).2.2.2.2.1
 
+/-- Uniform bound for the effective conductivity face coefficient occurring in
+`J2weight`. -/
+theorem abs_keFace_le_KeMax (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    (k : ℕ) (hbox : LayerInExpanded m pm hyp S k) {j : ℕ} (hj : j < m.M) :
+    |keFace m pm S.W S.Cfp k j| ≤ hyp.KeMax := by
+  have hke : ∀ i ≤ m.M, |keN m pm S.W S.Cfp k i| ≤ hyp.KeMax := by
+    intro i hi
+    have hlow := hyp.Ke_ge (S.W k i) (cfAvg m S.Cfp k i)
+      (hbox.W_low i hi) (hbox.W_high i hi) (hbox.Cf_low i hi) (hbox.Cf_high i hi)
+    have hhigh := hyp.Ke_le (S.W k i) (cfAvg m S.Cfp k i)
+      (hbox.W_low i hi) (hbox.W_high i hi) (hbox.Cf_low i hi) (hbox.Cf_high i hi)
+    unfold keN
+    rw [abs_of_nonneg (le_trans (le_of_lt hyp.KeMin_pos) hlow)]
+    exact hhigh
+  unfold keFace
+  have h := abs_avg_le (fun i => keN m pm S.W S.Cfp k i) j
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have h0 := hke j hjM
+  have h1 := hke (j + 1) hjn
+  calc |avg (fun i => keN m pm S.W S.Cfp k i) j|
+      ≤ (|keN m pm S.W S.Cfp k j| + |keN m pm S.W S.Cfp k (j + 1)|) / 2 := h
+    _ ≤ (hyp.KeMax + hyp.KeMax) / 2 :=
+      div_le_div_of_nonneg_right (add_le_add h0 h1) (by norm_num)
+    _ = hyp.KeMax := by ring
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
