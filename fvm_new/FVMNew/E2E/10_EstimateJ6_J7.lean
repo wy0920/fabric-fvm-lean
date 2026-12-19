@@ -1443,6 +1443,38 @@ theorem abs_alphaCa_time_step_le (hyp : H1H2H3 m pm)
       mul_le_mul_of_nonneg_left hsum' hyp.Cg3_nonneg
     _ = _ := by ring
 
+/-- Time increment of the thermal conductivity coefficient `λ(x_j,t)`. -/
+theorem abs_lam_time_step_le (hyp : H1H2H3 m pm) {k j : ℕ}
+    (hk : k < m.N)
+    (hx0 : 0 ≤ (j : ℝ) * m.dx) (hxL : (j : ℝ) * m.dx ≤ m.L) :
+    |pm.lam ((j : ℝ) * m.dx) (((k + 1 : ℕ) : ℝ) * m.dt)
+        - pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt)|
+      ≤ hyp.lamLip * m.dt := by
+  have hk1 : k + 1 ≤ m.N := by omega
+  have hk0 : k ≤ m.N := le_of_lt hk
+  have ht1le := node_t_le m hk1
+  have ht0le := node_t_le m hk0
+  have ht1nonneg : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt :=
+    mul_nonneg (Nat.cast_nonneg _) (le_of_lt m.dt_pos)
+  have ht0nonneg : 0 ≤ (k : ℝ) * m.dt :=
+    mul_nonneg (Nat.cast_nonneg _) (le_of_lt m.dt_pos)
+  have hl := hyp.lam_lip (m := m) ((j : ℝ) * m.dx) (((k + 1 : ℕ) : ℝ) * m.dt)
+    ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) hx0 hxL hx0 hxL
+    ht1nonneg ht1le ht0nonneg ht0le
+  have htime : |((k + 1 : ℕ) : ℝ) * m.dt - (k : ℝ) * m.dt| = m.dt := by
+    have : (((k + 1 : ℕ) : ℝ) * m.dt - (k : ℝ) * m.dt) = m.dt := by
+      push_cast
+      ring
+    rw [this, abs_of_pos m.dt_pos]
+  have h := hl
+  simp only [sub_self, abs_zero, zero_add] at h
+  rw [htime] at h
+  simpa using h
+
+/-- Denominator of `μ_T` at a node. -/
+def muTDen (m : MeshSpec) (pm : PhysModel) (W : ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+  pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) * (1 - epsN pm W k j)
+
 /-- Time increment of porosity at a fixed node. -/
 theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
