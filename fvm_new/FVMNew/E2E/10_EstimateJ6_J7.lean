@@ -3478,6 +3478,77 @@ theorem sum_dwFaceTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     nlinarith
   exact hds.trans (by simpa [mul_assoc] using hfinal)
 
+/-- Generic summed two-point time-increment bound for a nonnegative scalar
+coefficient. -/
+theorem sum_avg_coeff_bound (m : MeshSpec) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1))
+    (c : ℝ) (hc : 0 ≤ c) :
+    (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+        c * m.dt * (reg.EWt
+          + (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+      ≤ c * (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+          + 2 * mainRHS m E0) := by
+  have havg := sum_abs_avg_le (fun i => |dtErrW m ex S n i|) m.M
+  have havg' : (∑ j ∈ Finset.range m.M,
+        (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2)
+      ≤ (m.M : ℝ) + 2 * ∑ i ∈ Finset.range (m.M + 1),
+          (dtErrW m ex S n i) ^ 2 := by
+    simpa [abs_abs] using havg
+  have hsum : (∑ j ∈ Finset.range m.M,
+        c * m.dt * (reg.EWt
+          + (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2))
+      = c * m.dt *
+          ((m.M : ℝ) * reg.EWt
+            + ∑ j ∈ Finset.range m.M,
+                (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2) := by
+    rw [← Finset.mul_sum]
+    congr 1
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  rw [hsum]
+  have hinner : (m.M : ℝ) * reg.EWt
+        + ∑ j ∈ Finset.range m.M,
+            (|dtErrW m ex S n j| + |dtErrW m ex S n (j + 1)|) / 2
+      ≤ (m.M : ℝ) * (reg.EWt + 1)
+        + 2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2 := by
+    nlinarith
+  have hnonneg : 0 ≤ c * m.dt := mul_nonneg hc (le_of_lt m.dt_pos)
+  have hstep := mul_le_mul_of_nonneg_left hinner hnonneg
+  have hdx : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hds := mul_le_mul_of_nonneg_left hstep hdx
+  have hnorm := dx_sum_sq_le_two_norm m (dtErrW m ex S n)
+  have hnormT := normL2Sq_dtErrW_le_Tdiss m ex S n
+  have hdtT := MainH1Bound_dt_tdiss_le_mainRHS ex S h
+  have hdxnorm : m.dt * ((m.dx / 2)
+        * (2 * ∑ i ∈ Finset.range (m.M + 1), (dtErrW m ex S n i) ^ 2))
+      ≤ 2 * mainRHS m E0 := by
+    have h1 := mul_le_mul_of_nonneg_left hnorm (le_of_lt m.dt_pos)
+    have h2 := mul_le_mul_of_nonneg_left hnormT (le_of_lt m.dt_pos)
+    nlinarith
+  have hfinal : m.dx / 2 *
+        (c * m.dt *
+          ((m.M : ℝ) * (reg.EWt + 1)
+            + 2 * ∑ i ∈ Finset.range (m.M + 1),
+                (dtErrW m ex S n i) ^ 2)) ≤
+      c * (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+            + 2 * mainRHS m E0) := by
+    have h := mul_le_mul_of_nonneg_left hdxnorm hc
+    nlinarith
+  exact hds.trans (by simpa [mul_assoc] using hfinal)
+
+theorem sum_dFaceTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    (m.dx / 2) * ∑ j ∈ Finset.range m.M, dFaceTimeBound hyp ex S reg n j
+      ≤ (pm.Da / pm.tau) * hyp.epsLip *
+          (m.dt * ((m.dx / 2) * (m.M : ℝ) * (reg.EWt + 1))
+            + 2 * mainRHS m E0) := by
+  have hc : 0 ≤ (pm.Da / pm.tau) * hyp.epsLip :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      hyp.epsLip_nonneg
+  have := sum_avg_coeff_bound m ex S reg h ((pm.Da / pm.tau) * hyp.epsLip) hc
+  simpa [dFaceTimeBound, mul_assoc] using this
+
 /-- Time-increment bound for the temperature coefficient `avg(muT)*keFace`. -/
 noncomputable def avgMuTKeCoeffBound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
