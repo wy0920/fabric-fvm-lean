@@ -247,6 +247,49 @@ theorem J2robin_le_energy (m : MeshSpec) (pm : PhysModel)
   rw [← neg_div] at hneg
   exact hneg
 
+/-- Robin boundary energy bound with positivity discharged from the model and
+expanded-box assumptions. -/
+theorem J2robin_le_energy_of_expanded (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    J2robin m pm ex S k
+      ≤ -(HmacroBndNext m pm ex S k - HmacroBndPrevCur m pm ex S k) / m.dt := by
+  have h0M : (0 : ℕ) ≤ m.M := Nat.zero_le _
+  have hmx0 : 0 ≤ ((0 : ℕ) : ℝ) * m.dx := by simp
+  have hmxL0 : ((0 : ℕ) : ℝ) * m.dx ≤ m.L := by simpa using le_of_lt m.hL
+  have hmxM : 0 ≤ (m.M : ℝ) * m.dx := by rw [mesh_dx_mul_M]; exact le_of_lt m.hL
+  have hmxLM : (m.M : ℝ) * m.dx ≤ m.L := le_of_eq (mesh_dx_mul_M m)
+  have hT0 := (muT_pos (m := m) (pm := pm) hyp S k 0
+    (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+    (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+    (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)
+    hmx0 hmxL0 ht0 htTe).le
+  have hTM := (muT_pos (m := m) (pm := pm) hyp S k m.M
+    (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+    (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+    (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+    hmxM hmxLM ht0 htTe).le
+  have hC0 := (muC_pos (m := m) (pm := pm) hyp S k 0
+    (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+    (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+    (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)).le
+  have hCM := (muC_pos (m := m) (pm := pm) hyp S k m.M
+    (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+    (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+    (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)).le
+  have hRtR : 0 < pm.Rt1 + 1 / pm.ht :=
+    add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos)
+  have hRdR : 0 < pm.Rd1 + 1 / pm.hc :=
+    add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos)
+  exact J2robin_le_energy m pm ex S k
+    (div_nonneg hT0 (le_of_lt hyp.Rt0_pos))
+    (div_nonneg hTM (le_of_lt hRtR))
+    (div_nonneg hC0 (le_of_lt hyp.Rd0_pos))
+    (div_nonneg hCM (le_of_lt hRdR))
+
 theorem J2_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) :
     J2 m pm ex S k = J2vol m pm ex S k + J2bnd m pm ex S k := by
