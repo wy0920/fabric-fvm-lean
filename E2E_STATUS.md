@@ -44,6 +44,7 @@
 > - `09x_CleanJ4SumExists.lean`：`sum_J4diff_exists` 对每一层 `k∈Icc 1 r` 的 `abs_J4diff_le_clean_absorbed_const` 取 `Classical.choose` 得到三元组 `(CTk,CHk,CDk)`，按坐标求和得统一 `CT,CH,CD`，再利用 `sum_J4diff_le` 得到**不再假设统一系数**的 `J4diff` 时间求和界；仍显式假设每层 `DwC2Local` 数据与上一层 box。
 > - `09y_CleanJ237J4Sum.lean`：`sum_J2_J3_J7_J4diff_clean` 将 `sum_J2_J3_J7_clean` 与乘过 `dt` 的 `sum_J4diff_exists` 相加，给出联合时间账本
 >   `dt*∑(J2+J3) + dt*∑J7 + dt*∑|J4diff|`，右端为 `09v` 的原账本加上显式 `dt*CT*∑Tdiss(j+1) + dt*CH*∑HmacroNext j + dt*(r*CD)`。这首次把 `J4diff` 接入主 `J2+J3+J7` 时间账本；仍显式条件于 `BoundarySBPData`、各层 `DwC2Local` 数据包和逐层归纳假设。`sum_J2_J3_J7_J4diff_clean_single` 进一步把子集 `Tdiss`/`HmacroNext` 项吸收到主系数中，仅保留额外的 `dt*(r*CD)` 余项，右端只剩两个非负系数 `C,E` 及 `CD`。
+> - `09z_CleanJ4conv.lean`：定义 `j4convErrMajorant`（`avg|errW|` 加相邻 `|errCa|,|errT|`）和显式常数 `j4convErrK`，证明 `dx_mul_J4CoeffBound_le`：`m.dx * J4CoeffBound ≤ j4convErrK * j4convErrMajorant`。这先在外层 `dx` 与 `J4CoeffBound` 的 `1/dx` 间精确约分，使旧 `J4conv` 系数界不再含网格负幂；从该逐点界到 `J4conv` 的 Cauchy–Young/Tdiss–E0 吸收仍待完成。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -111,6 +112,9 @@
   （逐层取三元组并求和得统一 `CT,CH,CD` 的 `J4diff` 求和界；仍条件于 `DwC2Local` 数据包）。
 - `09y_CleanJ237J4Sum.lean`：`sum_J2_J3_J7_J4diff_clean`
   （将吸收后的 `J4diff` 求和并入 `J2+J3+J7` 清洁联合时间账本；`sum_J2_J3_J7_J4diff_clean_single` 给出合并主子集项后的单系数版本。仍条件于 `BoundarySBPData` 与 `DwC2Local` 数据包）。
+- `09z_CleanJ4conv.lean`：`j4convErrMajorant`、`j4convErrK` 与
+  `dx_mul_J4CoeffBound_le`（先约去 `J4CoeffBound` 中 `1/dx` 的清洁逐点界；
+  J4conv 本身的 Cauchy–Young 吸收仍待完成）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
