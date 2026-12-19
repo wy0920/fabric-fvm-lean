@@ -402,5 +402,103 @@ theorem normRadSq_le_of_normXRSq (m : MeshSpec) (U : ℕ → Grid) (j : ℕ) (hj
         FVM.trapW m.M k * normRadSq m (U k) by field_simp [ne_of_gt hdx]]
   exact htwice
 
+/-- The `x,r` radial error energy is bounded by the right side of `MainH1Bound`. -/
+theorem MainH1Bound_eta_XR (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 n) :
+    normXRSq m (fun j => errEta ex S n j) ≤ mainRHS m E0 := by
+  unfold MainH1Bound at h
+  have hT := normH1Sq_nonneg m (errT ex S n)
+  have hCa := normH1Sq_nonneg m (errCa ex S n)
+  have hW := normH1Sq_nonneg m (errW ex S n)
+  have hdr := normDrXRSq_nonneg m (fun j => errEta ex S n j)
+  have hsum : 0 ≤ m.dt * ∑ k ∈ Finset.range n,
+      (Tdiss m ex S k + normL2Sq m (fun j => qEta m pm ex S k j)) := by
+    apply mul_nonneg (le_of_lt m.dt_pos)
+    apply Finset.sum_nonneg
+    intro k _
+    have hTk := Tdiss_nonneg ex S k
+    have hq := normL2Sq_nonneg m (fun j => qEta m pm ex S k j)
+    linarith
+  linarith
+
+/-- Pointwise radial-average error bound in terms of `mainRHS`. -/
+theorem cfAvg_error_abs_le (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {E0 : ℝ} {n : ℕ}
+    (h : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M) :
+    |cfAvg m (fun l j i => errEta ex S l j i) n j|
+      ≤ Real.sqrt 2 / m.Rf * Real.sqrt (2 / m.dx * mainRHS m E0) := by
+  rw [cfAvg_eq_radAvgGrid_err]
+  have h1 := radAvgGrid_abs_le m (errEta ex S n j)
+  have h2 := normRadSq_le_of_normXRSq m (fun j => errEta ex S n j) j hj
+  have h3 := MainH1Bound_eta_XR ex S h
+  have hcoef : 0 ≤ Real.sqrt 2 / m.Rf :=
+    div_nonneg (Real.sqrt_nonneg 2) (le_of_lt m.hRf)
+  have h4 := mul_le_mul_of_nonneg_left h3
+    (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt m.dx_pos))
+  have hsqrtle := Real.sqrt_le_sqrt (h2.trans h4)
+  exact h1.trans (mul_le_mul_of_nonneg_left hsqrtle hcoef)
+
+theorem cfAvg_error_abs_le_deltaF (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) :
+    |cfAvg m (fun l j i => errEta ex S l j i) n j| ≤ deltaF hyp / 2 := by
+  have h := cfAvg_error_abs_le ex S hmain hj
+  have hstep : s0 m E0 / Real.sqrt m.dx ≤ m.Rf * deltaF hyp / 4 := by
+    exact le_trans hcond.1 (le_trans (min_le_right _ _) (min_le_right _ _))
+  have hdxpos : 0 < m.dx := m.dx_pos
+  have hRfpos : 0 < m.Rf := m.hRf
+  have hsqrtpos : 0 < Real.sqrt m.dx := Real.sqrt_pos.mpr hdxpos
+  have hs0 := s0_nonneg m hE0
+  have hsqrtEq : Real.sqrt (2 / m.dx * mainRHS m E0)
+      = Real.sqrt 2 * s0 m E0 / Real.sqrt m.dx := by
+    rw [← s0_sq_eq_mainRHS m hE0]
+    have hrad : 0 ≤ Real.sqrt 2 * s0 m E0 / Real.sqrt m.dx :=
+      div_nonneg (mul_nonneg (Real.sqrt_nonneg 2) hs0) (le_of_lt hsqrtpos)
+    rw [show 2 / m.dx * s0 m E0 ^ 2
+        = (Real.sqrt 2 * s0 m E0 / Real.sqrt m.dx) ^ 2 by
+      rw [div_pow, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
+        Real.sq_sqrt (le_of_lt hdxpos)]
+      field_simp [ne_of_gt hdxpos]
+      ]
+    exact Real.sqrt_sq hrad
+  have hbound := h.trans (by rw [hsqrtEq])
+  have hrewrite : Real.sqrt 2 / m.Rf *
+        (Real.sqrt 2 * s0 m E0 / Real.sqrt m.dx)
+      = (2 / m.Rf) * (s0 m E0 / Real.sqrt m.dx) := by
+    field_simp [ne_of_gt hRfpos, ne_of_gt hsqrtpos]
+    rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    ring
+  rw [hrewrite] at hbound
+  have hfac : 0 ≤ 2 / m.Rf :=
+    div_nonneg (by norm_num : (0 : ℝ) ≤ 2) (le_of_lt m.hRf)
+  have hscaled := mul_le_mul_of_nonneg_left hstep hfac
+  have hright : (2 / m.Rf) * (m.Rf * deltaF hyp / 4) = deltaF hyp / 2 := by
+    field_simp [ne_of_gt hRfpos]
+    ring
+  rw [hright] at hscaled
+  exact hbound.trans hscaled
+
+theorem apriori_domain_Cf (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hrange : ExactInRanges m pm hyp ex) {E0 : ℝ} {n j : ℕ} (hE0 : 0 ≤ E0)
+    (hmain : MainH1Bound m pm ex S E0 n) (hj : j ≤ m.M)
+    (hcond : AprioriStepCond m pm hyp tb E0) (hn : n ≤ m.N) :
+    hyp.Cfmin - deltaF hyp ≤ cfAvg m S.Cfp n j
+      ∧ cfAvg m S.Cfp n j ≤ hyp.Cfmax + deltaF hyp := by
+  have h := cfAvg_error_abs_le_deltaF hyp tb ex S hE0 hmain hj hcond
+  have heq : cfAvg m S.Cfp n j
+      = cfAvg m ex.Cfex n j - cfAvg m (fun l j i => errEta ex S l j i) n j := by
+    have hlin := cfAvg_sub (m := m) (pm := pm) ex S n j
+    change cfAvg m (fun l j i => ex.Cfex l j i - S.Cfp l j i) n j
+      = cfAvg m ex.Cfex n j - cfAvg m S.Cfp n j at hlin
+    rw [show (fun l j i => ex.Cfex l j i - S.Cfp l j i)
+        = (fun l j i => errEta ex S l j i) by rfl] at hlin
+    linarith
+  have hrange' := hrange.Cf_mem n hn j hj
+  have herr := abs_le.mp h
+  constructor <;> linarith
+
 end E2E
 end FVMNew
