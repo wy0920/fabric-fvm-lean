@@ -5392,5 +5392,12 @@ theorem abs_ex_Ca_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   · exact (hrange.Ca_mem k hk j hj).2
 
 
+theorem abs_dxDiff_le (m : MeshSpec) (v : Grid) (j : ℕ) :
+    |dxDiff m.dx v j| ≤ (|v (j + 1)| + |v j|) / m.dx := by
+  unfold dxDiff
+  rw [abs_div, abs_of_pos m.dx_pos]
+  apply div_le_div_of_nonneg_right _ (le_of_lt m.dx_pos)
+  exact (abs_sub _ _).trans (by rw [add_comm])
+
 end E2E
 end FVMNew
