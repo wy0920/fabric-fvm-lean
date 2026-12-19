@@ -113,9 +113,9 @@ def J2 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
           + LxDiff m (fun i => dwFace pm S.W k i) (errW ex S (k + 1)) j
             * dtErrW m ex S k j)
     - muT m pm S k 0 / pm.Rt0 * errT ex S (k + 1) 0 * dtErrT m ex S k 0
-    - muT m pm S k m.M / pm.Rt1 * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
+    - muT m pm S k m.M / (pm.Rt1 + 1 / pm.ht) * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
     - muC m pm S k 0 / pm.Rd0 * errCa ex S (k + 1) 0 * dtErrCa m ex S k 0
-    - muC m pm S k m.M / pm.Rd1 * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
+    - muC m pm S k m.M / (pm.Rd1 + 1 / pm.hc) * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
     + (Dnode pm S.W k 0 - Dface pm S.W k 0)
         * dxDiff m.dx (errCa ex S (k + 1)) 0
         * muC m pm S k 0 * dtErrCa m ex S k 0
@@ -138,9 +138,9 @@ def J2vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
 def J2bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
   - muT m pm S k 0 / pm.Rt0 * errT ex S (k + 1) 0 * dtErrT m ex S k 0
-    - muT m pm S k m.M / pm.Rt1 * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
+    - muT m pm S k m.M / (pm.Rt1 + 1 / pm.ht) * errT ex S (k + 1) m.M * dtErrT m ex S k m.M
     - muC m pm S k 0 / pm.Rd0 * errCa ex S (k + 1) 0 * dtErrCa m ex S k 0
-    - muC m pm S k m.M / pm.Rd1 * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
+    - muC m pm S k m.M / (pm.Rd1 + 1 / pm.hc) * errCa ex S (k + 1) m.M * dtErrCa m ex S k m.M
     + (Dnode pm S.W k 0 - Dface pm S.W k 0)
         * dxDiff m.dx (errCa ex S (k + 1)) 0
         * muC m pm S k 0 * dtErrCa m ex S k 0
@@ -382,6 +382,43 @@ theorem J2vol_product_rule (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionDa
             * dxDiff m.dx (dtErrW m ex S k) j) := by
   rw [J2vol_sbp]
   simp_rw [dxDiff_mul_eq]
+
+/-- Weight-variation part of `J2vol_product_rule`. -/
+def J2weight (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  -m.dx * (∑ j ∈ Finset.range m.M,
+      keFace m pm S.W S.Cfp k j
+        * dxDiff m.dx (errT ex S (k + 1)) j
+        * (avg (dtErrT m ex S k) j * dxDiff m.dx (fun i => muT m pm S k i) j))
+    - m.dx * (∑ j ∈ Finset.range m.M,
+      Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (dtErrCa m ex S k) j * dxDiff m.dx (fun i => muC m pm S k i) j))
+
+/-- Main weighted-difference part of `J2vol_product_rule`. -/
+def J2main (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  -m.dx * (∑ j ∈ Finset.range m.M,
+      keFace m pm S.W S.Cfp k j
+        * dxDiff m.dx (errT ex S (k + 1)) j
+        * (avg (fun i => muT m pm S k i) j * dxDiff m.dx (dtErrT m ex S k) j))
+    - m.dx * (∑ j ∈ Finset.range m.M,
+      Dface pm S.W k j
+        * dxDiff m.dx (errCa ex S (k + 1)) j
+        * (avg (fun i => muC m pm S k i) j * dxDiff m.dx (dtErrCa m ex S k) j))
+    - m.dx * (∑ j ∈ Finset.range m.M,
+      dwFace pm S.W k j
+        * dxDiff m.dx (errW ex S (k + 1)) j
+        * dxDiff m.dx (dtErrW m ex S k) j)
+
+theorem J2vol_eq_weight_add_main (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J2vol m pm ex S k = J2weight m pm ex S k + J2main m pm ex S k := by
+  rw [J2vol_product_rule]
+  unfold J2weight J2main
+  simp_rw [mul_add]
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  ring
 
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
