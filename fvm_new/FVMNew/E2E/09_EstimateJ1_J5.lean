@@ -70,6 +70,12 @@ theorem abs_mul3_le {a b c A B C : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 �
   exact mul_le_mul (mul_le_mul ha hb (abs_nonneg _) hA) hc (abs_nonneg _)
     (mul_nonneg hA hB)
 
+theorem mesh_dx_mul_M (m : MeshSpec) : (m.M : ℝ) * m.dx = m.L := by
+  have hMpos : (0 : ℝ) < (m.M : ℝ) := by
+    exact_mod_cast (by have := m.hM; omega : 0 < m.M)
+  unfold MeshSpec.dx
+  field_simp [ne_of_gt hMpos]
+
 /-- Weighted `ℓ¹`-`ℓ²` Young bound for the macro time-difference arrays. -/
 theorem dx_sum_abs_le_young (m : MeshSpec) {v : Grid} {eps : ℝ} (he : 0 < eps) :
     m.dx * (∑ j ∈ Finset.range m.M, |v j|)
@@ -826,6 +832,160 @@ theorem abs_J3_le_absorb_param (hyp : H1H2H3 m pm) (tb : TruncationBounds)
     ring
   refine hbase'.trans (hscaled.trans (le_of_eq ?_))
   dsimp only [a, b, NT, NC, NW, C]
+
+/-- Explicit boundary-remainder estimate for `J_7`. -/
+theorem abs_J7_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hres : BoundaryResidualBounds m pm ex)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J7 m pm ex S k|
+      ≤ m.dx / 2 *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))) *
+                (hres.r1L * |dtErrT m ex S k 0|
+                  + hres.r1R * |dtErrT m ex S k m.M|)
+            + (hyp.alphaCaMax / (1 - pm.eps0)) *
+                (hres.r2L * |dtErrCa m ex S k 0|
+                  + hres.r2R * |dtErrCa m ex S k m.M|)
+            + (hres.r3L * |dtErrW m ex S k 0|
+                + hres.r3R * |dtErrW m ex S k m.M|)) := by
+  have h0M : (0 : ℕ) ≤ m.M := Nat.zero_le _
+  have hx0 : 0 ≤ ((0 : ℕ) : ℝ) * m.dx := by simp
+  have hxL0 : ((0 : ℕ) : ℝ) * m.dx ≤ m.L := by
+    simpa using le_of_lt m.hL
+  have hxM : 0 ≤ (m.M : ℝ) * m.dx := by rw [mesh_dx_mul_M]; exact le_of_lt m.hL
+  have hxLM : (m.M : ℝ) * m.dx ≤ m.L := le_of_eq (mesh_dx_mul_M m)
+  have hT0 := abs_muT_le (m := m) (pm := pm) hyp S k 0
+    (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+    (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+    (hbox.W_low 0 h0M) (hbox.W_high 0 h0M) hx0 hxL0 ht0 htTe
+  have hTM := abs_muT_le (m := m) (pm := pm) hyp S k m.M
+    (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+    (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+    (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl) hxM hxLM ht0 htTe
+  have hC0 := abs_muC_le (m := m) (pm := pm) hyp S k 0
+    (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+    (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+    (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)
+  have hCM := abs_muC_le (m := m) (pm := pm) hyp S k m.M
+    (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+    (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+    (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+  have hTmax : 0 ≤ hyp.alphaTMax := le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+  have hCmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hμT : 0 ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)) :=
+    div_nonneg hTmax (mul_nonneg (le_of_lt hyp.lamMin_pos)
+      (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one)))
+  have hμC : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) :=
+    div_nonneg hCmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hdx2 : 0 ≤ m.dx / 2 := div_nonneg (le_of_lt m.dx_pos) (by norm_num)
+  have hr1L := hres.R1L_bound k hk
+  have hr1R := hres.R1R_bound k hk
+  have hr2L := hres.R2L_bound k hk
+  have hr2R := hres.R2R_bound k hk
+  have hr3L := hres.R3L_bound k hk
+  have hr3R := hres.R3R_bound k hk
+  have hr1Labs : |m.dx / 2 * R1Lex m pm ex k| ≤ m.dx / 2 * hres.r1L := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr1L hdx2
+  have hr1Rabs : |m.dx / 2 * R1Rex m pm ex k| ≤ m.dx / 2 * hres.r1R := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr1R hdx2
+  have hr2Labs : |m.dx / 2 * R2Lex m pm ex k| ≤ m.dx / 2 * hres.r2L := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr2L hdx2
+  have hr2Rabs : |m.dx / 2 * R2Rex m pm ex k| ≤ m.dx / 2 * hres.r2R := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr2R hdx2
+  have hr3Labs : |m.dx / 2 * R3Lex m pm ex k| ≤ m.dx / 2 * hres.r3L := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr3L hdx2
+  have hr3Rabs : |m.dx / 2 * R3Rex m pm ex k| ≤ m.dx / 2 * hres.r3R := by
+    rw [abs_mul, abs_of_nonneg hdx2]
+    exact mul_le_mul_of_nonneg_left hr3R hdx2
+  have ht1 : |muT m pm S k 0 * (m.dx / 2 * R1Lex m pm ex k)
+        * dtErrT m ex S k 0|
+      ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+          * (m.dx / 2 * hres.r1L) * |dtErrT m ex S k 0| :=
+    abs_mul3_le (a := muT m pm S k 0)
+      (b := m.dx / 2 * R1Lex m pm ex k) (c := dtErrT m ex S k 0)
+      (A := hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+      (B := m.dx / 2 * hres.r1L) (C := |dtErrT m ex S k 0|)
+      hμT (mul_nonneg hdx2 hres.r1L_nonneg) (abs_nonneg _)
+      hT0 hr1Labs (le_refl _)
+  have ht2 : |muT m pm S k m.M * (m.dx / 2 * R1Rex m pm ex k)
+        * dtErrT m ex S k m.M|
+      ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+          * (m.dx / 2 * hres.r1R) * |dtErrT m ex S k m.M| :=
+    abs_mul3_le (a := muT m pm S k m.M)
+      (b := m.dx / 2 * R1Rex m pm ex k) (c := dtErrT m ex S k m.M)
+      (A := hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+      (B := m.dx / 2 * hres.r1R) (C := |dtErrT m ex S k m.M|)
+      hμT (mul_nonneg hdx2 hres.r1R_nonneg) (abs_nonneg _)
+      hTM hr1Rabs (le_refl _)
+  have ht3 : |muC m pm S k 0 * (m.dx / 2 * R2Lex m pm ex k)
+        * dtErrCa m ex S k 0|
+      ≤ hyp.alphaCaMax / (1 - pm.eps0)
+          * (m.dx / 2 * hres.r2L) * |dtErrCa m ex S k 0| :=
+    abs_mul3_le (a := muC m pm S k 0)
+      (b := m.dx / 2 * R2Lex m pm ex k) (c := dtErrCa m ex S k 0)
+      (A := hyp.alphaCaMax / (1 - pm.eps0))
+      (B := m.dx / 2 * hres.r2L) (C := |dtErrCa m ex S k 0|)
+      hμC (mul_nonneg hdx2 hres.r2L_nonneg) (abs_nonneg _)
+      hC0 hr2Labs (le_refl _)
+  have ht4 : |muC m pm S k m.M * (m.dx / 2 * R2Rex m pm ex k)
+        * dtErrCa m ex S k m.M|
+      ≤ hyp.alphaCaMax / (1 - pm.eps0)
+          * (m.dx / 2 * hres.r2R) * |dtErrCa m ex S k m.M| :=
+    abs_mul3_le (a := muC m pm S k m.M)
+      (b := m.dx / 2 * R2Rex m pm ex k) (c := dtErrCa m ex S k m.M)
+      (A := hyp.alphaCaMax / (1 - pm.eps0))
+      (B := m.dx / 2 * hres.r2R) (C := |dtErrCa m ex S k m.M|)
+      hμC (mul_nonneg hdx2 hres.r2R_nonneg) (abs_nonneg _)
+      hCM hr2Rabs (le_refl _)
+  have ht5 : |m.dx / 2 * R3Lex m pm ex k * dtErrW m ex S k 0|
+      ≤ (m.dx / 2 * hres.r3L) * |dtErrW m ex S k 0| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right hr3Labs (abs_nonneg _)
+  have ht6 : |m.dx / 2 * R3Rex m pm ex k * dtErrW m ex S k m.M|
+      ≤ (m.dx / 2 * hres.r3R) * |dtErrW m ex S k m.M| := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_right hr3Rabs (abs_nonneg _)
+  let t1 := muT m pm S k 0 * (m.dx / 2 * R1Lex m pm ex k) * dtErrT m ex S k 0
+  let t2 := muT m pm S k m.M * (m.dx / 2 * R1Rex m pm ex k) * dtErrT m ex S k m.M
+  let t3 := muC m pm S k 0 * (m.dx / 2 * R2Lex m pm ex k) * dtErrCa m ex S k 0
+  let t4 := muC m pm S k m.M * (m.dx / 2 * R2Rex m pm ex k) * dtErrCa m ex S k m.M
+  let t5 := m.dx / 2 * R3Lex m pm ex k * dtErrW m ex S k 0
+  let t6 := m.dx / 2 * R3Rex m pm ex k * dtErrW m ex S k m.M
+  change |(((((t1 + t2) + t3) + t4) + t5) + t6)| ≤ _
+  have htri : |(((((t1 + t2) + t3) + t4) + t5) + t6)|
+      ≤ |t1| + |t2| + |t3| + |t4| + |t5| + |t6| := by
+    calc |(((((t1 + t2) + t3) + t4) + t5) + t6)|
+        ≤ |((((t1 + t2) + t3) + t4) + t5)| + |t6| := abs_add_le _ _
+      _ ≤ |(((t1 + t2) + t3) + t4)| + |t5| + |t6| := by
+        have := abs_add_le (((t1 + t2) + t3) + t4) t5
+        linarith
+      _ ≤ |((t1 + t2) + t3)| + |t4| + |t5| + |t6| := by
+        have := abs_add_le ((t1 + t2) + t3) t4
+        linarith
+      _ ≤ |(t1 + t2)| + |t3| + |t4| + |t5| + |t6| := by
+        have := abs_add_le (t1 + t2) t3
+        linarith
+      _ ≤ |t1| + |t2| + |t3| + |t4| + |t5| + |t6| := by
+        have := abs_add_le t1 t2
+        linarith
+  refine htri.trans ?_
+  have ht1' : |t1| ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+      * (m.dx / 2 * hres.r1L) * |dtErrT m ex S k 0| := ht1
+  have ht2' : |t2| ≤ hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0))
+      * (m.dx / 2 * hres.r1R) * |dtErrT m ex S k m.M| := ht2
+  have ht3' : |t3| ≤ hyp.alphaCaMax / (1 - pm.eps0)
+      * (m.dx / 2 * hres.r2L) * |dtErrCa m ex S k 0| := ht3
+  have ht4' : |t4| ≤ hyp.alphaCaMax / (1 - pm.eps0)
+      * (m.dx / 2 * hres.r2R) * |dtErrCa m ex S k m.M| := ht4
+  have ht5' : |t5| ≤ (m.dx / 2 * hres.r3L) * |dtErrW m ex S k 0| := ht5
+  have ht6' : |t6| ≤ (m.dx / 2 * hres.r3R) * |dtErrW m ex S k m.M| := ht6
+  nlinarith [ht1', ht2', ht3', ht4', ht5', ht6']
 
 end E2E
 end FVMNew
