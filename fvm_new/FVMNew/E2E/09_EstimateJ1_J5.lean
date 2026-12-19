@@ -383,6 +383,17 @@ theorem abs_DeltaX_le_one {dx : ℝ} {v : Grid} {M : ℕ}
       div_le_div_of_nonneg_right (add_le_add hcur hprev) (by norm_num)
     _ = 1 := by norm_num
 
+/-- Adjacent nodal difference is the edge slope multiplied by `Δx`. -/
+theorem abs_sub_le_dx_mul_slope {dx : ℝ} (hdx : 0 < dx) {v : Grid} {j : ℕ} {B : ℝ}
+    (h : |dxDiff dx v j| ≤ B) :
+    |v j - v (j + 1)| ≤ dx * B := by
+  have hEq : v j - v (j + 1) = -(dx * dxDiff dx v j) := by
+    unfold dxDiff
+    field_simp [ne_of_gt hdx]
+    ring
+  rw [hEq, abs_neg, abs_mul, abs_of_pos hdx]
+  exact mul_le_mul_of_nonneg_left h (le_of_lt hdx)
+
 /-- The convection/slope contribution `J_3^k` of the paper. -/
 def J3 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
