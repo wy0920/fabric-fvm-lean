@@ -202,5 +202,62 @@ theorem abs_J4diff_le_clean_absorbed_const (hyp : H1H2H3 m pm)
     hmain hcond hdx1 hk hbox hk1 hboxPrev hx htPrev htTePrev data
     (δ := 1) one_pos
 
+/-- Sum for layers `1..r` of a uniform absorbed `J4diff` bound. -/
+theorem sum_J4diff_le (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (r : ℕ) {CT CH CD : ℝ} (hCT : 0 ≤ CT) (hCH : 0 ≤ CH) (hCD : 0 ≤ CD)
+    (hJ4 : ∀ k ∈ Finset.Icc 1 r,
+      |J4diff m pm ex S k|
+        ≤ CT * Tdiss m ex S k + CH * HmacroNext m pm ex S (k - 1) + CD) :
+    (∑ k ∈ Finset.Icc 1 r, |J4diff m pm ex S k|)
+      ≤ CT * (∑ j ∈ Finset.range r, Tdiss m ex S (j + 1))
+        + CH * (∑ j ∈ Finset.range r, HmacroNext m pm ex S j)
+        + (r : ℝ) * CD := by
+  have hsum := Finset.sum_le_sum hJ4
+  have hsplit : (∑ k ∈ Finset.Icc 1 r,
+        (CT * Tdiss m ex S k + CH * HmacroNext m pm ex S (k - 1) + CD))
+      = CT * (∑ k ∈ Finset.Icc 1 r, Tdiss m ex S k)
+        + CH * (∑ k ∈ Finset.Icc 1 r, HmacroNext m pm ex S (k - 1))
+        + (∑ k ∈ Finset.Icc 1 r, CD) := by
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+  have hbijT : (∑ k ∈ Finset.Icc 1 r, Tdiss m ex S k)
+      = ∑ j ∈ Finset.range r, Tdiss m ex S (j + 1) := by
+    apply Finset.sum_bij (fun k _ => k - 1)
+    · intro k hk
+      rw [Finset.mem_Icc] at hk
+      exact Finset.mem_range.mpr (by omega)
+    · intro a ha b hb hab
+      rw [Finset.mem_Icc] at ha hb
+      omega
+    · intro j hj
+      refine ⟨j + 1, ?_, by omega⟩
+      rw [Finset.mem_Icc]
+      have := Finset.mem_range.mp hj
+      omega
+    · intro k hk
+      have hkpos : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+      simpa only [Nat.sub_add_cancel hkpos]
+  have hbijH : (∑ k ∈ Finset.Icc 1 r, HmacroNext m pm ex S (k - 1))
+      = ∑ j ∈ Finset.range r, HmacroNext m pm ex S j := by
+    apply Finset.sum_bij (fun k _ => k - 1)
+    · intro k hk
+      rw [Finset.mem_Icc] at hk
+      exact Finset.mem_range.mpr (by omega)
+    · intro a ha b hb hab
+      rw [Finset.mem_Icc] at ha hb
+      omega
+    · intro j hj
+      refine ⟨j + 1, ?_, by omega⟩
+      rw [Finset.mem_Icc]
+      have := Finset.mem_range.mp hj
+      omega
+    · intro k hk
+      have hkpos : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+      simpa only [Nat.sub_add_cancel hkpos]
+  have hcard : (∑ k ∈ Finset.Icc 1 r, CD) = (r : ℝ) * CD := by
+    rw [Finset.sum_const, Nat.card_Icc]
+    simp
+  rw [hsplit, hbijT, hbijH, hcard] at hsum
+  exact hsum
+
 end E2E
 end FVMNew
