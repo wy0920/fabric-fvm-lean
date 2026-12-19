@@ -599,6 +599,36 @@ theorem abs_avg_two_le (a b : ℝ) :
   have hb := abs_le_one_add_sq b
   nlinarith [sq_nonneg a, sq_nonneg b]
 
+/-- Sum of two-point absolute averages is bounded by the number of faces plus
+twice the full nodal square sum. -/
+theorem sum_abs_avg_le (x : ℕ → ℝ) (M : ℕ) :
+    (∑ j ∈ Finset.range M, (|x j| + |x (j + 1)|) / 2)
+      ≤ M + 2 * ∑ i ∈ Finset.range (M + 1), x i ^ 2 := by
+  have hterm : ∀ j ∈ Finset.range M,
+      (|x j| + |x (j + 1)|) / 2 ≤ 1 + x j ^ 2 + x (j + 1) ^ 2 :=
+    fun j hj => abs_avg_two_le (x j) (x (j + 1))
+  have hs := Finset.sum_le_sum hterm
+  have h1 : (∑ j ∈ Finset.range M, x j ^ 2)
+      ≤ ∑ i ∈ Finset.range (M + 1), x i ^ 2 := by
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      simp only [Finset.mem_range] at hi ⊢
+      omega
+    · intro i hi _
+      exact sq_nonneg _
+  have h2 : (∑ j ∈ Finset.range M, x (j + 1) ^ 2)
+      ≤ ∑ i ∈ Finset.range (M + 1), x i ^ 2 := by
+    rw [Finset.sum_range_succ' (fun i => x i ^ 2) M]
+    have hnonneg : 0 ≤ x 0 ^ 2 := sq_nonneg _
+    rw [add_comm]
+    nlinarith [hnonneg]
+  have hrew : (∑ j ∈ Finset.range M, (1 + x j ^ 2 + x (j + 1) ^ 2))
+      = M + (∑ j ∈ Finset.range M, x j ^ 2)
+        + (∑ j ∈ Finset.range M, x (j + 1) ^ 2) := by
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+    simp [Finset.sum_const, nsmul_eq_mul]
+  linarith
+
 /-- Unweighted absolute nodal sum is bounded by a constant plus the discrete
 `L²` norm squared. -/
 theorem dx_sum_abs_le_norm (m : MeshSpec) (v : FVM.Grid) :
