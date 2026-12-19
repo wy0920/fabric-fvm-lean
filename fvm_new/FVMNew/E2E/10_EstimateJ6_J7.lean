@@ -689,6 +689,29 @@ theorem dx_weighted_radial_abs_le (m : MeshSpec) (U : ℕ → FVM.Grid) :
     _ ≤ m.dx * (m.M + 1 : ℝ) * (m.Rf ^ 2 / 2)
           + 2 * normXRSq m U := add_le_add le_rfl h2
 
+/-- A single nodal square is bounded by the discrete `L²` norm squared. -/
+theorem sq_le_two_div_dx_mul_normL2Sq (m : MeshSpec) (v : FVM.Grid)
+    {j : ℕ} (hj : j ≤ m.M) :
+    (v j) ^ 2 ≤ (2 / m.dx) * normL2Sq m v := by
+  have hmem : j ∈ Finset.range (m.M + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hj)
+  have hterm : (1 / 2 : ℝ) * (v j) ^ 2
+      ≤ FVM.trapW m.M j * (v j) ^ 2 :=
+    mul_le_mul_of_nonneg_right (FVM.trapW_ge_half m.M j) (sq_nonneg _)
+  have hsum : FVM.trapW m.M j * (v j) ^ 2
+      ≤ ∑ i ∈ Finset.range (m.M + 1), FVM.trapW m.M i * (v i) ^ 2 := by
+    exact Finset.single_le_sum (fun i hi =>
+      mul_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 1 / 2)
+        (FVM.trapW_ge_half m.M i)) (sq_nonneg _)) hmem
+  unfold normL2Sq FVM.ip
+  rw [pow_two]
+  have hmul := mul_le_mul_of_nonneg_left (hterm.trans hsum) (le_of_lt m.dx_pos)
+  have hmul' := hmul
+  simp only [pow_two, mul_assoc] at hmul'
+  have hpos := m.dx_pos
+  rw [div_mul_eq_mul_div, le_div_iff₀ hpos]
+  ring_nf at hmul' ⊢
+  nlinarith [hmul']
+
 /-- The last layer's dissipation is bounded by the `MainH1Bound` right side at
 the next layer. -/
 theorem MainH1Bound_dt_tdiss_le_mainRHS (ex : ExactSolutionData m pm)
