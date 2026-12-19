@@ -145,6 +145,23 @@ theorem dx_sum_abs_succ_le_young (m : MeshSpec) {v : Grid} {eps : ℝ} (he : 0 <
     _ = eps * normL2Sq m v
         + ((m.L + m.dx) * Real.sqrt (2 / m.dx)) ^ 2 / (4 * eps) := rfl
 
+/-- A shifted adjacent-pair sum is controlled by twice the full node sum. -/
+theorem sum_pairs_abs_le (M : ℕ) (v : Grid) :
+    (∑ j ∈ Finset.range M, (|v j| + |v (j + 1)|))
+      ≤ 2 * ∑ j ∈ Finset.range (M + 1), |v j| := by
+  have hshift : (∑ j ∈ Finset.range M, |v (j + 1)|)
+      = (∑ j ∈ Finset.range (M + 1), |v j|) - |v 0| := by
+    have h := Finset.sum_range_succ' (fun j => |v j|) M
+    linarith
+  have hplain : (∑ j ∈ Finset.range M, |v j|)
+      = (∑ j ∈ Finset.range (M + 1), |v j|) - |v M| := by
+    have h := Finset.sum_range_succ (fun j => |v j|) M
+    linarith
+  rw [Finset.sum_add_distrib, hshift, hplain]
+  have h0 : 0 ≤ |v 0| := abs_nonneg _
+  have hM : 0 ≤ |v M| := abs_nonneg _
+  linarith
+
 /-- A face average is controlled by the two adjacent nodal values. -/
 theorem abs_avg_le (v : Grid) (j : ℕ) :
     |avg v j| ≤ (|v j| + |v (j + 1)|) / 2 := by
