@@ -1,6 +1,6 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
-当前分支 `e2e-blueprint`，最新 Lean 提交 `07b579e`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
+当前分支 `e2e-blueprint`，最新 Lean 提交 `92e5384`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
 ## 已完成且已编译的部分
 
