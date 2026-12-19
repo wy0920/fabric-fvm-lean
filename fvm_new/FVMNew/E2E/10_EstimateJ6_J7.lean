@@ -1693,6 +1693,67 @@ theorem abs_muT_time_step_le (hyp : H1H2H3 m pm)
     (le_of_lt (mul_pos hmT hmT))
   exact add_le_add h1 h2
 
+/-- Time increment of the vapor weight `μ_C` at a fixed node. -/
+theorem abs_muC_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |muC m pm S (k + 1) j - muC m pm S k j|
+      ≤
+        (hyp.Cg3 * m.dt
+            * (reg.ETt + reg.ECat + |dtErrT m ex S k j| + |dtErrCa m ex S k j|))
+          / (1 - pm.eps0)
+        + hyp.alphaCaMax *
+            (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|)))
+          / ((1 - pm.eps0) * (1 - pm.eps0)) := by
+  let mC := 1 - pm.eps0
+  have hmC : 0 < mC := sub_pos.mpr hyp.eps0_lt_one
+  have hden0 : mC ≤ muCDen pm S.W k j := by
+    have hemax := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j
+      (hbox0.W_low j hj) (hbox0.W_high j hj)).2
+    have he0 : epsN pm S.W k j ≤ pm.eps0 := le_trans hemax hyp.epsMax_le_eps0
+    dsimp only [muCDen, mC]
+    linarith
+  have hden1 : mC ≤ muCDen pm S.W (k + 1) j := by
+    have hemax := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S (k + 1) j
+      (hbox1.W_low j hj) (hbox1.W_high j hj)).2
+    have he0 : epsN pm S.W (k + 1) j ≤ pm.eps0 := le_trans hemax hyp.epsMax_le_eps0
+    dsimp only [muCDen, mC]
+    linarith
+  have ha0 : |pm.alphaCa (S.T k j) (S.Ca k j)| ≤ hyp.alphaCaMax := by
+    have hb := alphaCa_bounds (m := m) (pm := pm) hyp S k j
+      (hbox0.T_low j hj) (hbox0.T_high j hj)
+      (hbox0.Ca_low j hj) (hbox0.Ca_high j hj)
+    rw [abs_of_nonneg (le_trans (le_of_lt hyp.alphaCaMin_pos) hb.1)]
+    exact hb.2
+  have ha1 : |pm.alphaCa (S.T (k + 1) j) (S.Ca (k + 1) j)| ≤ hyp.alphaCaMax := by
+    have hb := alphaCa_bounds (m := m) (pm := pm) hyp S (k + 1) j
+      (hbox1.T_low j hj) (hbox1.T_high j hj)
+      (hbox1.Ca_low j hj) (hbox1.Ca_high j hj)
+    rw [abs_of_nonneg (le_trans (le_of_lt hyp.alphaCaMin_pos) hb.1)]
+    exact hb.2
+  have hMaxNonneg : 0 ≤ hyp.alphaCaMax :=
+    le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+  have hquot := abs_div_sub_div_le_den (m := mC) (A := hyp.alphaCaMax)
+    hmC hden1 hden0 ha1 ha0 hMaxNonneg
+  have hmu1 : muC m pm S (k + 1) j
+      = pm.alphaCa (S.T (k + 1) j) (S.Ca (k + 1) j) / muCDen pm S.W (k + 1) j := rfl
+  have hmu0 : muC m pm S k j
+      = pm.alphaCa (S.T k j) (S.Ca k j) / muCDen pm S.W k j := rfl
+  rw [hmu1, hmu0]
+  refine hquot.trans ?_
+  have ha := abs_alphaCa_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  have hd := abs_muCDen_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  have hd' : |muCDen pm S.W k j - muCDen pm S.W (k + 1) j|
+      ≤ hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|)) := by
+    simpa [abs_sub_comm] using hd
+  have h1 := div_le_div_of_nonneg_right ha (le_of_lt hmC)
+  have h2 := div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hd' hMaxNonneg)
+    (le_of_lt (mul_pos hmC hmC))
+  exact add_le_add h1 h2
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
