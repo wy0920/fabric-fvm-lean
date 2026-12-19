@@ -5970,5 +5970,19 @@ theorem abs_J4diff_le_timeBound (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm
   convert hs using 1 <;> ring
 
 
+theorem abs_J4_le_timeBounds (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k + 1 < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx)
+    (hxL : ∀ i ≤ m.M, (i : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J4 m pm ex S k|
+      ≤ J4convTimeBound hyp ex S reg k + J4diffTimeBound hyp ex S reg k := by
+  have h1 := abs_J4conv_le_timeBound hyp ex S reg hrange hk hbox hx0 hxL ht0 htTe
+  have h2 := abs_J4diff_le_timeBound hyp ex S reg hrange hk hbox
+  exact (abs_J4_le m pm ex S k).trans (add_le_add h1 h2)
+
+
 end E2E
 end FVMNew
