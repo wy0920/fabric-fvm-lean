@@ -154,6 +154,7 @@ theorem J2_eq_vol_add_bnd (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionDat
   unfold J2 J2vol J2bnd
   ring
 
+
 /-- Diffusivity error contribution `J_6^k` of the master tested inequality. -/
 def J6 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
@@ -264,6 +265,102 @@ theorem LxDiff_sbp (m : MeshSpec) (a v w : ℕ → ℝ) :
   rw [hweighted]
   rw [← hright]
   simpa only [A] using hpart
+
+/-- Summation by parts for a sum of three diffusion operators. -/
+theorem sum_three_LxDiff_sbp (m : MeshSpec)
+    (a1 a2 a3 v1 v2 v3 w1 w2 w3 : ℕ → ℝ) :
+    m.dx * (∑ j ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M j *
+          (LxDiff m a1 v1 j * w1 j + LxDiff m a2 v2 j * w2 j
+            + LxDiff m a3 v3 j * w3 j))
+      = -m.dx * (∑ j ∈ Finset.range m.M, a1 j * dxDiff m.dx v1 j * dxDiff m.dx w1 j)
+        - m.dx * (∑ j ∈ Finset.range m.M, a2 j * dxDiff m.dx v2 j * dxDiff m.dx w2 j)
+        - m.dx * (∑ j ∈ Finset.range m.M, a3 j * dxDiff m.dx v3 j * dxDiff m.dx w3 j) := by
+  have h1 := LxDiff_sbp m a1 v1 w1
+  have h2 := LxDiff_sbp m a2 v2 w2
+  have h3 := LxDiff_sbp m a3 v3 w3
+  let t1 : ℕ → ℝ := fun j => FVM.trapW m.M j * (LxDiff m a1 v1 j * w1 j)
+  let t2 : ℕ → ℝ := fun j => FVM.trapW m.M j * (LxDiff m a2 v2 j * w2 j)
+  let t3 : ℕ → ℝ := fun j => FVM.trapW m.M j * (LxDiff m a3 v3 j * w3 j)
+  have hsplit : (∑ j ∈ Finset.range (m.M + 1),
+        FVM.trapW m.M j *
+          (LxDiff m a1 v1 j * w1 j + LxDiff m a2 v2 j * w2 j
+            + LxDiff m a3 v3 j * w3 j))
+      = (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        + (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        + (∑ j ∈ Finset.range (m.M + 1), t3 j) := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    dsimp only [t1, t2, t3]
+    ring
+  have h1' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t1 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          a1 j * dxDiff m.dx v1 j * dxDiff m.dx w1 j) := by
+    have e1 : (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j * LxDiff m a1 v1 j * w1 j := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t1]
+      ring
+    rw [e1]
+    simpa only [neg_mul] using h1
+  have h2' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t2 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          a2 j * dxDiff m.dx v2 j * dxDiff m.dx w2 j) := by
+    have e2 : (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j * LxDiff m a2 v2 j * w2 j := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t2]
+      ring
+    rw [e2]
+    simpa only [neg_mul] using h2
+  have h3' : m.dx * (∑ j ∈ Finset.range (m.M + 1), t3 j)
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          a3 j * dxDiff m.dx v3 j * dxDiff m.dx w3 j) := by
+    have e3 : (∑ j ∈ Finset.range (m.M + 1), t3 j)
+        = ∑ j ∈ Finset.range (m.M + 1),
+            FVM.trapW m.M j * LxDiff m a3 v3 j * w3 j := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      dsimp only [t3]
+      ring
+    rw [e3]
+    simpa only [neg_mul] using h3
+  rw [hsplit]
+  calc m.dx * ((∑ j ∈ Finset.range (m.M + 1), t1 j)
+          + (∑ j ∈ Finset.range (m.M + 1), t2 j)
+          + (∑ j ∈ Finset.range (m.M + 1), t3 j))
+      = m.dx * (∑ j ∈ Finset.range (m.M + 1), t1 j)
+        + m.dx * (∑ j ∈ Finset.range (m.M + 1), t2 j)
+        + m.dx * (∑ j ∈ Finset.range (m.M + 1), t3 j) := by ring
+    _ = _ := by rw [h1', h2', h3']; ring
+
+/-- Summation-by-parts form of the volume part of `J_2`. -/
+theorem J2vol_sbp (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    J2vol m pm ex S k
+      = -m.dx * (∑ j ∈ Finset.range m.M,
+          keFace m pm S.W S.Cfp k j
+            * dxDiff m.dx (errT ex S (k + 1)) j
+            * dxDiff m.dx (fun i => muT m pm S k i * dtErrT m ex S k i) j)
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          Dface pm S.W k j
+            * dxDiff m.dx (errCa ex S (k + 1)) j
+            * dxDiff m.dx (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
+        - m.dx * (∑ j ∈ Finset.range m.M,
+          dwFace pm S.W k j
+            * dxDiff m.dx (errW ex S (k + 1)) j
+            * dxDiff m.dx (fun i => dtErrW m ex S k i) j) := by
+  have h := sum_three_LxDiff_sbp m
+    (fun i => keFace m pm S.W S.Cfp k i) (fun i => Dface pm S.W k i)
+    (fun i => dwFace pm S.W k i) (errT ex S (k + 1)) (errCa ex S (k + 1))
+    (errW ex S (k + 1)) (fun i => muT m pm S k i * dtErrT m ex S k i)
+    (fun i => muC m pm S k i * dtErrCa m ex S k i) (fun i => dtErrW m ex S k i)
+  simpa [J2vol, mul_assoc] using h
 
 /-- Volume part of `J_6`. -/
 def J6vol (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
