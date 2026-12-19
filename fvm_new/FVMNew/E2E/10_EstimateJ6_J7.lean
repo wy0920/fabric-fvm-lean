@@ -3227,6 +3227,30 @@ theorem abs_muT_time_step_le_bound (hyp : H1H2H3 m pm)
       ≤ muTTimeBound hyp ex S reg k j := by
   simpa [muTTimeBound] using abs_muT_time_step_le hyp ex S reg hk hj hbox0 hbox1 hx0 hxL
 
+/-- Explicit affine form of `muTTimeBound` in the three absolute time errors. -/
+theorem muTTimeBound_eq_dt_affine (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    muTTimeBound hyp ex S reg k i
+      = m.dt *
+          (hyp.Cg3 * (reg.ETt + reg.ECat) / (hyp.lamMin * (1 - pm.eps0))
+            + hyp.alphaTMax *
+                ((1 + hyp.epsMax) * hyp.lamLip
+                  + hyp.lamMax * hyp.epsLip * reg.EWt)
+                / (hyp.lamMin * (1 - pm.eps0)) ^ 2
+            + (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+                * |dtErrT m ex S k i|
+            + (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+                * |dtErrCa m ex S k i|
+            + (hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+                / (hyp.lamMin * (1 - pm.eps0)) ^ 2)
+                * |dtErrW m ex S k i|) := by
+  have hDpos : 0 < hyp.lamMin * (1 - pm.eps0) :=
+    mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+  unfold muTTimeBound
+  field_simp [ne_of_gt hDpos]
+  ring
+
 theorem abs_muC_time_step_le_bound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
@@ -3235,6 +3259,23 @@ theorem abs_muC_time_step_le_bound (hyp : H1H2H3 m pm)
     |muC m pm S (k + 1) j - muC m pm S k j|
       ≤ muCTimeBound hyp ex S reg k j := by
   simpa [muCTimeBound] using abs_muC_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
+/-- Explicit affine form of `muCTimeBound` in the three absolute time errors. -/
+theorem muCTimeBound_eq_dt_affine (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k i : ℕ) :
+    muCTimeBound hyp ex S reg k i
+      = m.dt *
+          (hyp.Cg3 * (reg.ETt + reg.ECat) / (1 - pm.eps0)
+            + hyp.alphaCaMax * hyp.epsLip * reg.EWt / (1 - pm.eps0) ^ 2
+            + (hyp.Cg3 / (1 - pm.eps0)) * |dtErrT m ex S k i|
+            + (hyp.Cg3 / (1 - pm.eps0)) * |dtErrCa m ex S k i|
+            + (hyp.alphaCaMax * hyp.epsLip / (1 - pm.eps0) ^ 2)
+                * |dtErrW m ex S k i|) := by
+  have hDpos : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+  unfold muCTimeBound
+  field_simp [ne_of_gt hDpos]
+  ring
 
 /-- Boundary weight-difference energy bounded by the explicit temporal weight
 increments. -/
