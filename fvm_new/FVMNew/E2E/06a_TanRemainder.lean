@@ -470,5 +470,143 @@ theorem lemma3_tan_dt_bound_linear (hyp : H1H2H3 m pm) (tb : TruncationBounds)
       have hm := mul_le_mul_of_nonneg_left hlast hyp.Cg2_nonneg
       nlinarith
 
+/-- The initial-layer (`k=0`) tangent boundary remainder is `O(Δt)`. -/
+theorem lemma3_tan_dt_bound_zero (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hmatch : InitialMatch ex S) {j : ℕ} (hj : j ≤ m.M)
+    (hT1 : hyp.Tmin - deltaA m pm hyp ≤ S.T 0 j)
+    (hT2 : S.T 0 j ≤ hyp.Tmax + deltaA m pm hyp)
+    (hC1 : hyp.Camin - deltaA m pm hyp ≤ S.Ca 0 j)
+    (hC2 : S.Ca 0 j ≤ hyp.Camax + deltaA m pm hyp) :
+    |Rtan m pm ex S 0 j|
+      ≤ (hyp.gLip + hyp.alphaCaMax + hyp.alphaTMax)
+          * (reg.ETt + reg.ECat) := by
+  have hk0 : 0 < m.N := by have := m.hN; omega
+  have hk1 : (0 : ℕ) < m.N := hk0
+  have h0le : 0 ≤ m.N := by omega
+  have h1le : 1 ≤ m.N := by omega
+  have hδ := deltaA_pos m pm hyp
+  have hTex0 := hrange.T_mem 0 h0le j hj
+  have hCex0 := hrange.Ca_mem 0 h0le j hj
+  have hTex1 := hrange.T_mem 1 h1le j hj
+  have hCex1 := hrange.Ca_mem 1 h1le j hj
+  have hTex0l : hyp.Tmin - deltaA m pm hyp ≤ ex.Tex 0 j := by linarith [hTex0.1]
+  have hTex0u : ex.Tex 0 j ≤ hyp.Tmax + deltaA m pm hyp := by linarith [hTex0.2]
+  have hCex0l : hyp.Camin - deltaA m pm hyp ≤ ex.Caex 0 j := by linarith [hCex0.1]
+  have hCex0u : ex.Caex 0 j ≤ hyp.Camax + deltaA m pm hyp := by linarith [hCex0.2]
+  have hTex1l : hyp.Tmin - deltaA m pm hyp ≤ ex.Tex 1 j := by linarith [hTex1.1]
+  have hTex1u : ex.Tex 1 j ≤ hyp.Tmax + deltaA m pm hyp := by linarith [hTex1.2]
+  have hCex1l : hyp.Camin - deltaA m pm hyp ≤ ex.Caex 1 j := by linarith [hCex1.1]
+  have hCex1u : ex.Caex 1 j ≤ hyp.Camax + deltaA m pm hyp := by linarith [hCex1.2]
+  have hTinc := reg.T_time 0 hk0 j hj
+  have hCinc := reg.Ca_time 0 hk0 j hj
+  have hg := hyp.g_lip (ex.Tex 1 j) (ex.Caex 1 j) (ex.Tex 0 j) (ex.Caex 0 j)
+    hTex1l hTex1u hCex1l hCex1u hTex0l hTex0u hCex0l hCex0u
+  have ha := (alphaCa_bounds (m := m) (pm := pm) hyp S 0 j hT1 hT2 hC1 hC2).2
+  have ht := (alphaT_bounds (m := m) (pm := pm) hyp S 0 j hT1 hT2 hC1 hC2).2
+  have hann : 0 ≤ pm.alphaCa (S.T 0 j) (S.Ca 0 j) :=
+    le_trans (le_of_lt hyp.alphaCaMin_pos) (alphaCa_bounds (m := m) (pm := pm) hyp S 0 j hT1 hT2 hC1 hC2).1
+  have htnn : 0 ≤ pm.alphaT (S.T 0 j) (S.Ca 0 j) :=
+    le_trans (le_of_lt hyp.alphaTMin_pos) (alphaT_bounds (m := m) (pm := pm) hyp S 0 j hT1 hT2 hC1 hC2).1
+  let dT := ex.Tex 1 j - ex.Tex 0 j
+  let dCa := ex.Caex 1 j - ex.Caex 0 j
+  have hA : (pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+        - pm.g (ex.Tex 0 j) (ex.Caex 0 j)
+        - pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+        + pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT)
+      = (pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+          - pm.g (ex.Tex 0 j) (ex.Caex 0 j))
+        - (pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+          - pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT) := by ring
+  have hAg : |pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+        - pm.g (ex.Tex 0 j) (ex.Caex 0 j)|
+      ≤ hyp.gLip * (|dT| + |dCa|) := by
+    simpa [dT, dCa] using hg
+  have hAb : |pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+        - pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT|
+      ≤ hyp.alphaCaMax * |dCa| + hyp.alphaTMax * |dT| := by
+    calc |pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+          - pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT|
+        ≤ |pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa|
+            + |pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT| := by
+          simpa [sub_eq_add_neg, abs_neg] using abs_add_le
+            (pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa)
+            (-(pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT))
+      _ ≤ hyp.alphaCaMax * |dCa| + hyp.alphaTMax * |dT| := by
+        have haa : |pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa|
+            ≤ hyp.alphaCaMax * |dCa| := by
+          rw [abs_mul, abs_of_nonneg hann]
+          exact mul_le_mul_of_nonneg_right ha (abs_nonneg _)
+        have htt : |pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT|
+            ≤ hyp.alphaTMax * |dT| := by
+          rw [abs_mul, abs_of_nonneg htnn]
+          exact mul_le_mul_of_nonneg_right ht (abs_nonneg _)
+        exact add_le_add haa htt
+  have hAtri : |(pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+          - pm.g (ex.Tex 0 j) (ex.Caex 0 j))
+        - (pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+          - pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT)|
+      ≤ hyp.gLip * (|dT| + |dCa|)
+        + hyp.alphaCaMax * |dCa| + hyp.alphaTMax * |dT| := by
+    calc _ ≤ |pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+              - pm.g (ex.Tex 0 j) (ex.Caex 0 j)|
+            + |pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+              - pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT| := abs_sub _ _
+      _ ≤ _ := by simpa [add_assoc] using add_le_add hAg hAb
+  have hdtIncs : |dT| + |dCa| ≤ m.dt * (reg.ETt + reg.ECat) := by
+    have h1 : |dT| ≤ m.dt * reg.ETt := by simpa [dT] using hTinc
+    have h2 : |dCa| ≤ m.dt * reg.ECat := by simpa [dCa] using hCinc
+    calc |dT| + |dCa| ≤ m.dt * reg.ETt + m.dt * reg.ECat := add_le_add h1 h2
+      _ = m.dt * (reg.ETt + reg.ECat) := by ring
+  have hnum : |pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+        - pm.g (ex.Tex 0 j) (ex.Caex 0 j)
+        - pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+        + pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT|
+      ≤ (hyp.gLip + hyp.alphaCaMax + hyp.alphaTMax)
+          * (m.dt * (reg.ETt + reg.ECat)) := by
+    rw [hA]
+    have hmaxC : 0 ≤ hyp.alphaCaMax :=
+      le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    have hmaxT : 0 ≤ hyp.alphaTMax :=
+      le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le
+    have h1 := mul_le_mul_of_nonneg_left hdtIncs hyp.gLip_nonneg
+    have hdT : |dT| ≤ m.dt * (reg.ETt + reg.ECat) :=
+      le_trans (le_add_of_nonneg_right (abs_nonneg _)) hdtIncs
+    have hdC : |dCa| ≤ m.dt * (reg.ETt + reg.ECat) :=
+      le_trans (le_add_of_nonneg_left (abs_nonneg _)) hdtIncs
+    have hAb' : hyp.alphaCaMax * |dCa| + hyp.alphaTMax * |dT|
+        ≤ hyp.alphaCaMax * (m.dt * (reg.ETt + reg.ECat))
+          + hyp.alphaTMax * (m.dt * (reg.ETt + reg.ECat)) :=
+      add_le_add (mul_le_mul_of_nonneg_left hdC hmaxC)
+        (mul_le_mul_of_nonneg_left hdT hmaxT)
+    have h12 := add_le_add h1 hAb'
+    have hEq : hyp.gLip * (m.dt * (reg.ETt + reg.ECat))
+        + (hyp.alphaCaMax * (m.dt * (reg.ETt + reg.ECat))
+          + hyp.alphaTMax * (m.dt * (reg.ETt + reg.ECat)))
+        = (hyp.gLip + hyp.alphaCaMax + hyp.alphaTMax)
+          * (m.dt * (reg.ETt + reg.ECat)) := by ring_nf
+    exact hAtri.trans (by simpa [add_assoc] using h12.trans (le_of_eq hEq))
+  have hdecomp := Rtan_decomp ex S hs hk0 hj
+  have hzero := rTanNum_zero_initial ex S hs hmatch hj
+  have hR : Rtan m pm ex S 0 j
+      = (pm.g (ex.Tex 1 j) (ex.Caex 1 j)
+          - pm.g (ex.Tex 0 j) (ex.Caex 0 j)
+          - pm.alphaCa (S.T 0 j) (S.Ca 0 j) * dCa
+          + pm.alphaT (S.T 0 j) (S.Ca 0 j) * dT) / m.dt := by
+    dsimp only [dT, dCa]
+    rw [hdecomp, hzero]
+    simp
+  rw [hR]
+  have hdiv := div_le_div_of_nonneg_right hnum (le_of_lt m.dt_pos)
+  have hright : ((hyp.gLip + hyp.alphaCaMax + hyp.alphaTMax)
+        * (m.dt * (reg.ETt + reg.ECat))) / m.dt
+      = (hyp.gLip + hyp.alphaCaMax + hyp.alphaTMax)
+          * (reg.ETt + reg.ECat) := by
+    field_simp [ne_of_gt m.dt_pos]
+  rw [hright] at hdiv
+  rw [abs_div, abs_of_pos m.dt_pos]
+  exact hdiv
+
 end E2E
 end FVMNew
