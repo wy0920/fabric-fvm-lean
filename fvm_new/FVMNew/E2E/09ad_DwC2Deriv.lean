@@ -42,5 +42,20 @@ theorem exists_dw_derivWithin_lipschitz (hyp : H1H2H3 m pm) :
     simpa [happ, Real.norm_eq_abs] using hnorm
   exact hval.trans hL
 
+/-- A chosen Lipschitz constant for `Dw'` on the expanded interval. -/
+noncomputable def dwDerivLip (hyp : H1H2H3 m pm) : ℝ :=
+  Classical.choose (exists_dw_derivWithin_lipschitz (m := m) (pm := pm) hyp)
+
+theorem dwDerivLip_nonneg (hyp : H1H2H3 m pm) : 0 ≤ dwDerivLip (m := m) (pm := pm) hyp :=
+  (Classical.choose_spec (exists_dw_derivWithin_lipschitz (m := m) (pm := pm) hyp)).1
+
+theorem dwDerivLip_lipschitz (hyp : H1H2H3 m pm) :
+    ∀ x ∈ Set.Icc (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta),
+      ∀ y ∈ Set.Icc (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta),
+        |derivWithin pm.Dw (Set.Icc (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta)) x
+          - derivWithin pm.Dw (Set.Icc (hyp.Wmin - hyp.delta) (hyp.Wmax + hyp.delta)) y|
+        ≤ dwDerivLip (m := m) (pm := pm) hyp * |x - y| :=
+  (Classical.choose_spec (exists_dw_derivWithin_lipschitz (m := m) (pm := pm) hyp)).2
+
 end E2E
 end FVMNew
