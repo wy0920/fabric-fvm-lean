@@ -2,14 +2,14 @@
 
 当前分支 `e2e-blueprint`。`lake build FVMNew` 通过，`FVMNew/E2E` 中无 `sorry`、`admit` 或新增 `axiom`。**尚未完成 Theorem 1，goal 保持 active。**
 
-> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr、J2 边界权重和体积权重速率已有干净替代估计；`J2_clean_step_final` 已把 `J2` 的全部扩散项吸收成只依赖当前层 `MainH1Bound ... (k+1)` 的清洁单步 `-ΔHmacroNext/dt + η*Tdiss^k + η*Tdiss^(k+1) + C*dx + C*HmacroNext^k + (j2StepC/η)*HmacroNext^(k+1)`。J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界（仍依赖显式 `DwC2Local` 假设包及待代入的 `d0`）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）。J2 的剩余问题已收敛为时间求和、其余 `J` 项、J4/J7 解析桥与主恒等式装配。
+> **审计警告（2026-12-20）**：虽全量编译通过且无占位符，不能把下述“已编译”条目视为有效的论文定理证明。用户审计指出 6 类致命问题：孔隙率仿射斜率符号；J3/J2weight/J2 权重估计偷用未来层 `MainH1Bound (k+1)`；由 `sqrt(2/dx)` 导致的 `O(1/dx)` 常数；J4 散度三角不等式造成的 `O(1/dx^2)`；J7 未作时间分部求和；J2 边界权重退化尺度及 06a 零层切线余项阶数失真。J3、J2weight、J2corr、J2 边界权重和体积权重速率已有干净替代估计；`J2_clean_step_final` 已把 `J2` 的全部扩散项吸收成只依赖当前层 `MainH1Bound ... (k+1)` 的清洁单步，`sum_J2_J3_clean` 已给出 `J2+J3` 的统一时间求和账本。J4diff 已有无 `1/dx²` 的原始界与 Young 吸收界，且 `09t` 已用 `apriori_Linf_all` 把 `d0` 代入为 `deltaA*sqrt(dx)`（仍依赖显式 `DwC2Local` 的 `M1,M2,P2,DP` 解析来源）；J7 已有六通道时间 SBP–Young 吸收定理 `sum_J7_sbp_le`（仍依赖显式 `BoundarySBPData` 系数增长/差分假设）。剩余问题已收敛为其余 `J` 项、J4 的局部 `C²` 解析桥、J7 残差解析桥与主恒等式装配。
 >
 > **已在源文件实际修复并验证**：
 > - `bd83b49`：`01_ModelData.lean` 的 `eps_affine` 符号改为 `pm.eps W1 - pm.eps W2 = -epsSlope * (W1-W2)`；
 > - `d91ebd2`：`06a_TanRemainder.lean` 的 `lemma3_tan_dt_bound_zero` 改用 `g_tan2 + InitialMatch`，恢复 `O(Δt)`：`|Rtan 0 j| ≤ Cg2 * dt * (ETt + ECat)^2`。
 > - `09a_CleanJ3.lean`：新增并编译通过无循环版 `abs_J3_clean` / `abs_J3_clean_eps`。它只使用第 `k` 层的 `MainH1Bound ... k` 与斜率界，**没有**任何 `MainH1Bound (k+1)` / `(k+2)` 前提；吸收项只用 `HmacroNext`、三个时间差 `normL2Sq`、`Tdiss` 与 `slopeEc`，右端没有 `1/dx`、`1/dx^2`、`1/dt`、`sqrt(2/dx)` 或裸露 `O(1)` 常数项。`#print axioms` 仅为 `[propext, Classical.choice, Quot.sound]`。旧文件 `09_EstimateJ1_J5.lean` 中带未来层前提的 `abs_J3_le_absorb_param` 等仍保留为失效历史结果，**不可用于 Theorem 1 闭合**。
 > - `09b_CleanJ2weight.lean`：新增并编译通过无循环版 `abs_J2weight_clean` / `abs_J2weight_clean_eps`。它只使用 `MainH1Bound ... k`，保留 `dxDiff (errT/errCa (k+1))` 的梯度因子并吸收到 `HmacroNext`，右端仅有 `HmacroNext`、`Tdiss`、三个时间差范数和固定模型常数，**没有** `sqrt(2/dx)`、`1/dx`、`1/dt` 或未来层归纳假设。`j2WeightCT` 中的 `KeMax^2/KeMin`、`Dmax^2/Dmin` 来自把权重乘入 Young 之后的固定系数，与网格尺寸无关。
-> - `09c_CleanJ4.lean`：新增精确有限差分恒等式 `divX_DeltaDface_eq_DeltaX_errW`、`divX_DeltaDwFace_eq_DeltaX`，并用现有 `c2_diff_quotient` 从 `DwC2Local` 证明 `DwC2Local.dxDiffY_bound`。`abs_J4diff_le_clean_raw` 先在通量层面作差再取绝对值，右端只有 `DeltaX errW^k`、`dxDiff errW^k` 与固定系数，**没有** `1/dx` 或 `1/dx²`，也只依赖第 `k` 层 `MainH1Bound`。`abs_J4diff_le_clean_energy` 进一步将其 Young 吸收为：`dx` 加权的 `errW^k` 梯度平方、`dtErrCa/dtErrW` 的 `L²` 范数、以及含 `d0²` 的常数项，仍无 `1/dx`/`1/dt`。注意：`DwC2Local` 的解析来源（由 `Dw_smooth` 构造局部 `M1,M2,P2,DP`）及把 `d0` 代入误差估计的后续步骤尚未完成；不能把该界当作已经无条件闭合的 J4 项。
+> - `09c_CleanJ4.lean`：新增精确有限差分恒等式 `divX_DeltaDface_eq_DeltaX_errW`、`divX_DeltaDwFace_eq_DeltaX`，并用现有 `c2_diff_quotient` 从 `DwC2Local` 证明 `DwC2Local.dxDiffY_bound`。`abs_J4diff_le_clean_raw` 先在通量层面作差再取绝对值，右端只有 `DeltaX errW^k`、`dxDiff errW^k` 与固定系数，**没有** `1/dx` 或 `1/dx²`，也只依赖第 `k` 层 `MainH1Bound`。`abs_J4diff_le_clean_energy` 进一步将其 Young 吸收为：`dx` 加权的 `errW^k` 梯度平方、`dtErrCa/dtErrW` 的 `L²` 范数、以及含 `d0²` 的常数项，仍无 `1/dx`/`1/dt`。`09t` 已把 `d0` 代入为 `deltaA*sqrt(dx)`。注意：`DwC2Local` 的解析来源（由 `Dw_smooth` 构造局部 `M1,M2,P2,DP`）尚未完成；不能把该界当作已经无条件闭合的 J4 项。
 > - `09d_CleanJ7.lean`：新增单通道 `sbp_channel_le` 与六通道聚合 `sum_J7_sbp_le`。在 `|a^k|≤cρ`、`|a^{k+1}-a^k|≤c·dt·ρ`（`ρ=dx²+dt`）的 `BoundarySBPData` 下，对实际 `J7` 使用 `time_sbp_dt` 后吸收为六个边界误差端点平方、其时间平方和与显式 `O(ρ²/α)` 余项，`v^0=0` 由 `InitialMatch` 给出；全式无 `sqrt(2/dx)`、无 `1/dx` 或 `1/dt`。注意：`BoundarySBPData` 中六个系数序列的 `O(ρ)` 及其时间差分 `O(dt·ρ)` 仍须由半单元边界残差假设推出，解析桥尚未完成。
 > - `09e_CleanJ2corr.lean`：用仿射孔隙率精确改写节点—面扩散系数差 `Dnode-Dface`，证明 `abs_J2corr_le_grad_raw`（只依赖 `MainH1Bound ... k`，保留 `dxDiff errCa_{k+1}` 因子）与吸收形式 `abs_J2corr_clean_energy`：
 >   `|J2corr| ≤ (4δ/j3KappaC)*HmacroNext + (C0²/(4δ))*‖dtErrCa‖²`。无未来层前提、无 `sqrt(2/dx)`、无 `1/dx`。
@@ -36,6 +36,7 @@
 > - `09r_CleanJ2SumExists.lean`：`sum_J2_clean_steps_exists` 对每层存在量词取 `Classical.choose`，定义 `Ck k` 及其非负性和逐层单步界，再取 `C := ∑_{k<r} Ck k`。利用 `Ck k ≤ C` 及 `HmacroNext k ≥ 0`、`dx ≥ 0` 得到统一常数，从而**无条件**得到对 `J2^(k+1), k<r` 求和后的完整望远镜界；`09q` 中的 `hstep` 条件已消除。
 > - `09s_CleanJ3Sum.lean`：`sum_J3_clean_eps` 用统一 Young 参数 `ε` 对清洁 `J3` 估计作时间求和；`sum_J2_J3_clean` 再把 `sum_J2_clean_steps_exists`（取 `η/4`）与 `J3`（取 `ε=η/(4(slopeEc+1))`）合并，证明存在 `C≥0` 使
 >   `∑_{k<r}(J2^(k+1)+J3^(k+1)) ≤ -(HmacroNext r-HmacroNext 0)/dt + η*(∑Tdiss^k+∑Tdiss^(k+1)) + C*dx + C*(∑HmacroNext^k+∑HmacroNext^(k+1))`。该 `J2+J3` 联合界无未来层、无 `dx` 负幂、无网格步长倒数的残留项。
+> - `09t_CleanJ4SmallD0.lean`：`DwC2Local.withSmallD0` 用 `apriori_Linf_all` 重建同一 `DwC2Local` 的 `d0 := deltaA*sqrt(dx)`（保留原 `M1,M2,P2,DP` 分析字段）；`abs_J4diff_le_clean_energy_smallD0` 因此给出不含自由 `d0` 的清洁 `J4diff` Young 吸收界。局部 `C²` 数据 `M1,M2,P2,DP` 的存在性仍为显式未证解析桥。
 >
 > 审计中的其他问题（HmacroPrevCur 跨层权重望远镜、J4 的解析来源与后续代入、J7 系数增长假设的解析桥、主恒等式与归纳闭合）尚未修复；下面历史条目仅表示曾编译通过。
 
@@ -90,6 +91,8 @@
   （用 `Classical.choose` 逐层取系数并求和取得统一 `C`，得到无额外单步假设的 `J2` 时间求和望远镜界）。
 - `09s_CleanJ3Sum.lean`：`Tdiss_nonneg_local`、`sum_J3_clean_eps` 与 `sum_J2_J3_clean`
   （清洁 `J3` 时间求和，以及 `J2+J3` 的统一 `Tdiss`/`HmacroNext` 时间求和联合账本）。
+- `09t_CleanJ4SmallD0.lean`：`DwC2Local.withSmallD0` 与 `abs_J4diff_le_clean_energy_smallD0`
+  （以 `deltaA*sqrt(dx)` 代入 `d0`，消除 `J4diff` 界中的自由 `d0`；`DwC2Local` 解析构造仍待完成）。
 - `masterLHS_lower`、`storageLhs_ge_of_apriori` 及逐层舍入存储下界。
 - J2 的精确分解 `J2 = J2weight + J2main + J2robin + J2corr`；体积项、Robin 项、修正项的显式估计；主能量望远镜：
   `J2_succ_le_telescoped`、`J2_succ_le_telescoped_of_weight_bound`、
