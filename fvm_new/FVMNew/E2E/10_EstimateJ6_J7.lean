@@ -1491,6 +1491,94 @@ theorem abs_epsN_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   have hw := abs_W_time_step_le m ex S reg hk hj
   simpa [epsN] using hl.trans (mul_le_mul_of_nonneg_left hw hyp.epsLip_nonneg)
 
+/-- Time increment of the `μ_T` denominator. -/
+theorem abs_muTDen_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
+    (hx0 : 0 ≤ (j : ℝ) * m.dx) (hxL : (j : ℝ) * m.dx ≤ m.L) :
+    |muTDen m pm S.W (k + 1) j - muTDen m pm S.W k j|
+      ≤ (1 + hyp.epsMax) * (hyp.lamLip * m.dt)
+        + hyp.lamMax *
+          (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|))) := by
+  let lam0 := pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt)
+  let lam1 := pm.lam ((j : ℝ) * m.dx) (((k + 1 : ℕ) : ℝ) * m.dt)
+  let e0 := epsN pm S.W k j
+  let e1 := epsN pm S.W (k + 1) j
+  have hlam := abs_lam_time_step_le (hyp := hyp) (k := k) (j := j) hk hx0 hxL
+  have he := abs_epsN_time_step_le hyp ex S reg hk hj hbox0 hbox1
+  have hk1 : k + 1 ≤ m.N := by omega
+  have ht1le := node_t_le m hk1
+  have ht1nonneg : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt :=
+    mul_nonneg (Nat.cast_nonneg _) (le_of_lt m.dt_pos)
+  have hlamMax := hyp.lam_le (m := m) ((j : ℝ) * m.dx)
+    (((k + 1 : ℕ) : ℝ) * m.dt) hx0 hxL ht1nonneg ht1le
+  have hlamMin := hyp.lam_ge (m := m) ((j : ℝ) * m.dx)
+    (((k + 1 : ℕ) : ℝ) * m.dt) hx0 hxL ht1nonneg ht1le
+  have hlamNonneg : 0 ≤ lam1 := by
+    dsimp only [lam1]
+    exact le_trans (le_of_lt hyp.lamMin_pos) hlamMin
+  have he0le : e0 ≤ hyp.epsMax := by
+    dsimp only [e0]
+    exact (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j
+      (hbox0.W_low j hj) (hbox0.W_high j hj)).2
+  have h1pe : 0 ≤ 1 + e0 := by
+    have hlow := (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j
+      (hbox0.W_low j hj) (hbox0.W_high j hj)).1
+    linarith [le_of_lt hyp.epsMin_pos]
+  have h1peMax : 1 + e0 ≤ 1 + hyp.epsMax := by linarith
+  have he0ge : hyp.epsMin ≤ e0 := by
+    dsimp only [e0]
+    exact (epsN_bounds_of_mem (m := m) (pm := pm) hyp S k j
+      (hbox0.W_low j hj) (hbox0.W_high j hj)).1
+  have h1me : 0 ≤ 1 - e0 := by
+    have hmaxle0 : hyp.epsMax < 1 := by linarith [hyp.epsMax_le_eps0, hyp.eps0_lt_one]
+    linarith
+  have h1meMax : 1 - e0 ≤ 1 + hyp.epsMax := by
+    linarith [le_of_lt hyp.epsMin_pos, he0ge]
+  have hEpsMaxNonneg : 0 ≤ hyp.epsMax :=
+    le_trans (le_of_lt hyp.epsMin_pos) hyp.epsMin_le
+  have hlamMaxNonneg : 0 ≤ hyp.lamMax :=
+    le_trans (le_of_lt hyp.lamMin_pos) hyp.lamMin_le
+  have hEq : muTDen m pm S.W (k + 1) j - muTDen m pm S.W k j
+      = (1 - e0) * (lam1 - lam0) - lam1 * (e1 - e0) := by
+    dsimp only [muTDen, lam0, lam1, e0, e1]
+    ring
+  rw [hEq]
+  have htri := abs_sub ((1 - e0) * (lam1 - lam0)) (lam1 * (e1 - e0))
+  refine htri.trans ?_
+  have h1 : |(1 - e0) * (lam1 - lam0)| ≤ (1 + hyp.epsMax) * (hyp.lamLip * m.dt) := by
+    rw [abs_mul, abs_of_nonneg h1me]
+    have := abs_lam_time_step_le (hyp := hyp) (k := k) (j := j) hk hx0 hxL
+    dsimp only [lam0, lam1]
+    exact mul_le_mul h1meMax this (abs_nonneg _) (by linarith)
+  have h2 : |lam1 * (e1 - e0)| ≤
+      hyp.lamMax * (hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|))) := by
+    rw [abs_mul, abs_of_nonneg hlamNonneg]
+    have := abs_epsN_time_step_le hyp ex S reg hk hj hbox0 hbox1
+    dsimp only [e0, e1] at he ⊢
+    exact mul_le_mul hlamMax he (abs_nonneg _) hlamMaxNonneg
+  exact add_le_add h1 h2
+
+/-- Denominator of `μ_C` at a node. -/
+def muCDen (pm : PhysModel) (W : ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+  1 - epsN pm W k j
+
+/-- Time increment of the `μ_C` denominator. -/
+theorem abs_muCDen_time_step_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
+    (hbox0 : LayerInExpanded m pm hyp S k)
+    (hbox1 : LayerInExpanded m pm hyp S (k + 1)) :
+    |muCDen pm S.W (k + 1) j - muCDen pm S.W k j|
+      ≤ hyp.epsLip * (m.dt * (reg.EWt + |dtErrW m ex S k j|)) := by
+  unfold muCDen
+  have hEq : (1 - epsN pm S.W (k + 1) j) - (1 - epsN pm S.W k j)
+      = -(epsN pm S.W (k + 1) j - epsN pm S.W k j) := by ring
+  rw [hEq, abs_neg]
+  exact abs_epsN_time_step_le hyp ex S reg hk hj hbox0 hbox1
+
 /-- Time increment of the node diffusivity. -/
 theorem abs_Dnode_time_step_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
