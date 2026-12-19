@@ -682,5 +682,47 @@ theorem abs_J3diff_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
         mul_le_mul_of_nonneg_left hle (le_of_lt m.dx_pos)
     _ = _ := by ring
 
+/-- Collapsed full `J_3` absolute bound. -/
+theorem abs_J3_le_sum (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hquad : ExactCfQuad m pm ex tb) {E0 : ℝ} (hE0 : 0 ≤ E0)
+    {k : ℕ} (hmain : MainH1Bound m pm ex S E0 k)
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    |J3 m pm ex S k|
+      ≤ m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
+            + (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) := by
+  have hconv := abs_J3conv_le_sum hyp tb ex S reg hrange hquad hE0 hmain hmainNext
+    hcond hdx1 hk hbox hx0 hxL ht0 htTe
+  have hdiff := abs_J3diff_le_sum hyp tb ex S reg hrange hE0 hmain hmainNext
+    hcond hdx1 hk hbox
+  have htri := abs_J3_le m pm ex S k
+  calc |J3 m pm ex S k| ≤ |J3conv m pm ex S k| + |J3diff m pm ex S k| := htri
+    _ ≤ m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + (hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|))
+        + m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
+            + (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) :=
+      add_le_add hconv hdiff
+    _ = m.dx * slopeEc m pm hyp ex reg *
+          ((hyp.alphaTMax / (hyp.lamMin * (1 - pm.eps0)))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrT m ex S k j|)
+            + 2 * (hyp.alphaCaMax / (1 - pm.eps0))
+              * (∑ j ∈ Finset.range (m.M + 1), |dtErrCa m ex S k j|)
+            + (∑ j ∈ Finset.range (m.M + 1), |dtErrW m ex S k j|)) := by ring
+
 end E2E
 end FVMNew
