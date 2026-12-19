@@ -3251,6 +3251,131 @@ theorem muTTimeBound_eq_dt_affine (hyp : H1H2H3 m pm)
   field_simp [ne_of_gt hDpos]
   ring
 
+/-- Summed `muTTimeBound` is bounded by data constants and `mainRHS`. -/
+theorem sum_muTTimeBound_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex)
+    {E0 : ℝ} {n : ℕ} (h : MainH1Bound m pm ex S E0 (n + 1)) :
+    (m.dx / 2) *
+        (∑ j ∈ Finset.range m.M,
+          (muTTimeBound hyp ex S reg n j
+            + muTTimeBound hyp ex S reg n (j + 1)) / 2)
+      ≤
+        m.dt * ((m.dx / 2) * (m.M : ℝ)
+            * (hyp.Cg3 * (reg.ETt + reg.ECat)
+                  / (hyp.lamMin * (1 - pm.eps0))
+                + hyp.alphaTMax *
+                    ((1 + hyp.epsMax) * hyp.lamLip
+                      + hyp.lamMax * hyp.epsLip * reg.EWt)
+                    / (hyp.lamMin * (1 - pm.eps0)) ^ 2
+                + 2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+                + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+                    / (hyp.lamMin * (1 - pm.eps0)) ^ 2))
+          + 2 * mainRHS m E0 *
+              (2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+                + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+                    / (hyp.lamMin * (1 - pm.eps0)) ^ 2) := by
+  let DT := hyp.lamMin * (1 - pm.eps0)
+  let c0 := hyp.Cg3 * (reg.ETt + reg.ECat) / DT
+    + hyp.alphaTMax *
+        ((1 + hyp.epsMax) * hyp.lamLip
+          + hyp.lamMax * hyp.epsLip * reg.EWt) / DT ^ 2
+  let c1 := hyp.Cg3 / DT
+  let c2 := hyp.Cg3 / DT
+  let c3 := hyp.alphaTMax * hyp.lamMax * hyp.epsLip / DT ^ 2
+  have hDT : 0 < DT := mul_pos hyp.lamMin_pos (sub_pos.mpr hyp.eps0_lt_one)
+  have hc1 : 0 ≤ c1 := div_nonneg hyp.Cg3_nonneg (le_of_lt hDT)
+  have hc2 : 0 ≤ c2 := div_nonneg hyp.Cg3_nonneg (le_of_lt hDT)
+  have hc3 : 0 ≤ c3 := by
+    apply div_nonneg
+    · exact mul_nonneg (mul_nonneg
+        (le_trans (le_of_lt hyp.alphaTMin_pos) hyp.alphaTMin_le)
+        (le_trans (le_of_lt hyp.lamMin_pos) hyp.lamMin_le))
+        hyp.epsLip_nonneg
+    · positivity
+  have hdecomp : ∀ i, muTTimeBound hyp ex S reg n i
+      = m.dt * (c0 + c1 * |dtErrT m ex S n i|
+          + c2 * |dtErrCa m ex S n i| + c3 * |dtErrW m ex S n i|) := by
+    intro i
+    rw [muTTimeBound_eq_dt_affine hyp ex S reg n i]
+  have hsumEq : (∑ j ∈ Finset.range m.M,
+        (muTTimeBound hyp ex S reg n j
+          + muTTimeBound hyp ex S reg n (j + 1)) / 2)
+      = m.dt * (∑ j ∈ Finset.range m.M,
+        ((c0 + c1 * |dtErrT m ex S n j| + c2 * |dtErrCa m ex S n j|
+            + c3 * |dtErrW m ex S n j|)
+          + (c0 + c1 * |dtErrT m ex S n (j + 1)|
+            + c2 * |dtErrCa m ex S n (j + 1)|
+            + c3 * |dtErrW m ex S n (j + 1)|)) / 2) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [hdecomp j, hdecomp (j + 1)]
+    ring
+  rw [hsumEq]
+  have havg := sum_avg_affine_abs_le c0 c1 c2 c3 hc1 hc2 hc3
+    (dtErrT m ex S n) (dtErrCa m ex S n) (dtErrW m ex S n) m.M
+  have hscalar : 0 ≤ m.dt * (m.dx / 2) :=
+    mul_nonneg (le_of_lt m.dt_pos) (div_nonneg (le_of_lt m.dx_pos) (by norm_num))
+  have hmul := mul_le_mul_of_nonneg_left havg hscalar
+  have hnormT := dx_sum_sq_le_two_norm m (dtErrT m ex S n)
+  have hnormC := dx_sum_sq_le_two_norm m (dtErrCa m ex S n)
+  have hnormW := dx_sum_sq_le_two_norm m (dtErrW m ex S n)
+  have hdtT := MainH1Bound_dt_normL2Sq_dtErrT_le ex S h
+  have hdtC := MainH1Bound_dt_normL2Sq_dtErrCa_le ex S h
+  have hdtW := MainH1Bound_dt_normL2Sq_dtErrW_le ex S h
+  have hR1 : m.dt * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+      (dtErrT m ex S n i) ^ 2) ≤ 2 * mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hnormT (le_of_lt m.dt_pos)
+    linarith
+  have hR2 : m.dt * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+      (dtErrCa m ex S n i) ^ 2) ≤ 2 * mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hnormC (le_of_lt m.dt_pos)
+    linarith
+  have hR3 : m.dt * (m.dx * ∑ i ∈ Finset.range (m.M + 1),
+      (dtErrW m ex S n i) ^ 2) ≤ 2 * mainRHS m E0 := by
+    have := mul_le_mul_of_nonneg_left hnormW (le_of_lt m.dt_pos)
+    linarith
+  have hfin : m.dx / 2 *
+        (m.dt * (∑ j ∈ Finset.range m.M,
+          ((c0 + c1 * |dtErrT m ex S n j| + c2 * |dtErrCa m ex S n j|
+              + c3 * |dtErrW m ex S n j|)
+            + (c0 + c1 * |dtErrT m ex S n (j + 1)|
+              + c2 * |dtErrCa m ex S n (j + 1)|
+              + c3 * |dtErrW m ex S n (j + 1)|)) / 2))
+      ≤ m.dt * ((m.dx / 2) * (m.M : ℝ) * (c0 + c1 + c2 + c3))
+        + 2 * mainRHS m E0 * (c1 + c2 + c3) := by
+    have h := hmul
+    have h1 := mul_le_mul_of_nonneg_left hR1 hc1
+    have h2 := mul_le_mul_of_nonneg_left hR2 hc2
+    have h3 := mul_le_mul_of_nonneg_left hR3 hc3
+    nlinarith
+  have hconst : 2 * mainRHS m E0 * (c1 + c2 + c3)
+      = 2 * mainRHS m E0 *
+          (2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+            + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+                / (hyp.lamMin * (1 - pm.eps0)) ^ 2) := by
+    dsimp only [c1, c2, c3, DT]
+    ring
+  have hc0 : c0 = hyp.Cg3 * (reg.ETt + reg.ECat)
+        / (hyp.lamMin * (1 - pm.eps0))
+      + hyp.alphaTMax *
+          ((1 + hyp.epsMax) * hyp.lamLip
+            + hyp.lamMax * hyp.epsLip * reg.EWt)
+          / (hyp.lamMin * (1 - pm.eps0)) ^ 2 := rfl
+  have hcoef : c0 + c1 + c2 + c3
+      = hyp.Cg3 * (reg.ETt + reg.ECat)
+            / (hyp.lamMin * (1 - pm.eps0))
+          + hyp.alphaTMax *
+              ((1 + hyp.epsMax) * hyp.lamLip
+                + hyp.lamMax * hyp.epsLip * reg.EWt)
+              / (hyp.lamMin * (1 - pm.eps0)) ^ 2
+          + 2 * (hyp.Cg3 / (hyp.lamMin * (1 - pm.eps0)))
+          + hyp.alphaTMax * hyp.lamMax * hyp.epsLip
+              / (hyp.lamMin * (1 - pm.eps0)) ^ 2 := by
+    dsimp only [c0, c1, c2, c3, DT]
+    ring
+  simpa [hconst, hcoef] using hfin
+
 theorem abs_muC_time_step_le_bound (hyp : H1H2H3 m pm)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
     (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {j : ℕ} (hj : j ≤ m.M)
