@@ -207,6 +207,140 @@ theorem abs_Dnode_sub_Dface_le (hyp : H1H2H3 m pm)
     _ = (pm.Da / pm.tau) * (hyp.epsLip / 2)
           * |S.W k j - S.W k (j + 1)| := by ring
 
+/-- Right-end node-to-face gap: `D_{j+1}-D_{j+1/2}`. -/
+theorem abs_Dnode_succ_sub_Dface_le (hyp : H1H2H3 m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) (hj : j < m.M)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |Dnode pm S.W k (j + 1) - Dface pm S.W k j|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * |S.W k j - S.W k (j + 1)| := by
+  have hjM : j ≤ m.M := le_of_lt hj
+  have hjn : j + 1 ≤ m.M := Nat.succ_le_of_lt hj
+  have hEq : Dnode pm S.W k (j + 1) - Dface pm S.W k j
+      = (pm.Da / pm.tau) * ((epsN pm S.W k (j + 1) - epsN pm S.W k j) / 2) := by
+    simp only [Dnode, Dface, avg]
+    ring
+  rw [hEq, abs_mul]
+  have hfac : 0 ≤ pm.Da / pm.tau :=
+    div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos)
+  have hl := hyp.eps_lip (S.W k (j + 1)) (S.W k j)
+    (hbox.W_low (j+1) hjn) (hbox.W_high (j+1) hjn)
+    (hbox.W_low j hjM) (hbox.W_high j hjM)
+  have hhalf : |(epsN pm S.W k (j + 1) - epsN pm S.W k j) / 2|
+      = |epsN pm S.W k (j + 1) - epsN pm S.W k j| / 2 := by
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  rw [hhalf]
+  have hlip : |epsN pm S.W k (j + 1) - epsN pm S.W k j|
+      ≤ hyp.epsLip * |S.W k (j + 1) - S.W k j| := by
+    simpa [epsN] using hl
+  have hsym : |S.W k (j + 1) - S.W k j| = |S.W k j - S.W k (j + 1)| := by
+    rw [abs_sub_comm]
+  rw [hsym] at hlip
+  calc |pm.Da / pm.tau| * (|epsN pm S.W k (j + 1) - epsN pm S.W k j| / 2)
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip * |S.W k j - S.W k (j + 1)| / 2) := by
+        rw [abs_of_nonneg hfac]
+        exact mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right hlip (by norm_num)) hfac
+    _ = (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * |S.W k j - S.W k (j + 1)| := by ring
+
+/-- Explicit estimate of the two boundary correction terms in `J2corr`. -/
+theorem abs_J2corr_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmainNext : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0) (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k) :
+    |J2corr m pm ex S k|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (|S.W k 0 - S.W k 1| * |dtErrCa m ex S k 0|
+                + |S.W k (m.M - 1) - S.W k m.M|
+                  * |dtErrCa m ex S k m.M|)) := by
+  have hM1 : 0 < m.M := by have := m.hM; omega
+  have hG : 0 ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2) :=
+    mul_nonneg (div_nonneg (le_of_lt hyp.Da_pos) (le_of_lt hyp.tau_pos))
+      (div_nonneg hyp.epsLip_nonneg (by norm_num))
+  have hCmax : 0 ≤ hyp.alphaCaMax / (1 - pm.eps0) := by
+    have hmax : 0 ≤ hyp.alphaCaMax := le_trans (le_of_lt hyp.alphaCaMin_pos) hyp.alphaCaMin_le
+    exact div_nonneg hmax (sub_nonneg.mpr (le_of_lt hyp.eps0_lt_one))
+  have hgap0 := abs_Dnode_sub_Dface_le hyp S k 0 (by omega) hbox
+  have hgapM : |Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1)|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * |S.W k (m.M - 1) - S.W k m.M| := by
+    have h := abs_Dnode_succ_sub_Dface_le hyp S k (m.M - 1) (by omega) hbox
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ m.M)] at h
+    exact h
+  have hslope0 : |dxDiff m.dx (errCa ex S (k + 1)) 0| ≤ 1 :=
+    abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond (by omega)
+  have hslopeM : |dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)| ≤ 1 :=
+    abs_dxDiff_errCa_le_one hyp tb ex S hE0 hmainNext hcond (by omega)
+  have h0M : (0 : ℕ) ≤ m.M := le_of_lt hM1
+  have hμ0 := abs_muC_le (m := m) (pm := pm) hyp S k 0
+    (hbox.T_low 0 h0M) (hbox.T_high 0 h0M)
+    (hbox.Ca_low 0 h0M) (hbox.Ca_high 0 h0M)
+    (hbox.W_low 0 h0M) (hbox.W_high 0 h0M)
+  have hμM := abs_muC_le (m := m) (pm := pm) hyp S k m.M
+    (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+    (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+    (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+  have hmudt0 : |muC m pm S k 0 * dtErrCa m ex S k 0|
+      ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * |dtErrCa m ex S k 0| := by
+    rw [abs_mul]
+    exact mul_le_mul hμ0 (le_refl _) (abs_nonneg _) hCmax
+  have hmudtM : |muC m pm S k m.M * dtErrCa m ex S k m.M|
+      ≤ (hyp.alphaCaMax / (1 - pm.eps0)) * |dtErrCa m ex S k m.M| := by
+    rw [abs_mul]
+    exact mul_le_mul hμM (le_refl _) (abs_nonneg _) hCmax
+  have ht0 := abs_mul3_le (mul_nonneg hG (abs_nonneg _))
+    (by norm_num : (0 : ℝ) ≤ 1)
+    (mul_nonneg hCmax (abs_nonneg _)) hgap0 hslope0 hmudt0
+  have htM := abs_mul3_le (mul_nonneg hG (abs_nonneg _))
+    (by norm_num : (0 : ℝ) ≤ 1)
+    (mul_nonneg hCmax (abs_nonneg _)) hgapM hslopeM hmudtM
+  have htri := abs_sub
+    ((Dnode pm S.W k 0 - Dface pm S.W k 0)
+        * dxDiff m.dx (errCa ex S (k + 1)) 0
+        * muC m pm S k 0 * dtErrCa m ex S k 0)
+    ((Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+        * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+        * muC m pm S k m.M * dtErrCa m ex S k m.M)
+  refine htri.trans ?_
+  have ht0' : |(Dnode pm S.W k 0 - Dface pm S.W k 0)
+        * dxDiff m.dx (errCa ex S (k + 1)) 0
+        * muC m pm S k 0 * dtErrCa m ex S k 0|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (|S.W k 0 - S.W k 1| * |dtErrCa m ex S k 0|)) := by
+    have hgroup : |(Dnode pm S.W k 0 - Dface pm S.W k 0)
+          * dxDiff m.dx (errCa ex S (k + 1)) 0
+          * muC m pm S k 0 * dtErrCa m ex S k 0|
+        = |(Dnode pm S.W k 0 - Dface pm S.W k 0)
+          * dxDiff m.dx (errCa ex S (k + 1)) 0
+          * (muC m pm S k 0 * dtErrCa m ex S k 0)| := by ring_nf
+    rw [hgroup]
+    refine ht0.trans (le_of_eq ?_)
+    ring
+  have htM' : |(Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+        * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+        * muC m pm S k m.M * dtErrCa m ex S k m.M|
+      ≤ (pm.Da / pm.tau) * (hyp.epsLip / 2)
+          * ((hyp.alphaCaMax / (1 - pm.eps0))
+              * (|S.W k (m.M - 1) - S.W k m.M|
+                * |dtErrCa m ex S k m.M|)) := by
+    have hgroup : |(Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+          * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+          * muC m pm S k m.M * dtErrCa m ex S k m.M|
+        = |(Dnode pm S.W k m.M - Dface pm S.W k (m.M - 1))
+          * dxDiff m.dx (errCa ex S (k + 1)) (m.M - 1)
+          * (muC m pm S k m.M * dtErrCa m ex S k m.M)| := by ring_nf
+    rw [hgroup]
+    refine htM.trans (le_of_eq ?_)
+    ring
+  have hsum := add_le_add ht0' htM'
+  refine hsum.trans (le_of_eq ?_)
+  ring
+
 /-- Robin boundary energy at layer `k+1` with layer-`k` weights. -/
 def HmacroBndNext (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
