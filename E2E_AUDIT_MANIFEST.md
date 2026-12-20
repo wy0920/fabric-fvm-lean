@@ -41,22 +41,19 @@ factor `e ^ 2` instead of replacing both endpoint errors by `deltaA*sqrt(dx)`.
 `muTTimeA0`, `muTTimeAT`, `muTTimeAW`, and `bndWeight_T0_rate_le` instantiate it
 for the actual left temperature `muTTimeBound` term, obtaining
 `eta*Tdiss + C*errT^2` with no `C*dx` remainder. The trace-smallness premise is
-explicit and not yet derived without a future-layer hypothesis; the other
-three endpoints and the absorption of `C*errT^2` into Robin energy are still
-missing. `bndWeight_TM_rate_le` now covers the actual right temperature
-endpoint as well. `muCTimeA0`, `muCTimeACT`, `muCTimeACW`, and
-`bndWeight_C0_rate_le` cover the actual left vapor endpoint. This is still not
-a complete J2 estimate. `bndWeight_CM_rate_le` covers the right vapor endpoint,
-and `bndWeightDiffBound_div_dt_le` sums all four actual endpoint terms into
-four explicit `η*Tdiss + C_i*err_i²` blocks without a `C*dx` remainder. Four
-explicit endpoint-smallness hypotheses remain; their derivation without a
-future-layer hypothesis and absorption into Robin energy are still open.
-`HmacroNext_volume_nonneg` and `HmacroNext_ge_robin_all` now prove that the
-volume gradient part is nonnegative and that `HmacroNext` dominates the sum of
-all four Robin endpoint squares. Individual endpoint domination and replacing
-the four `C_i*err_i^2` blocks by a single `C_H*HmacroNext` term remain to do.
+explicit and not yet derived without a future-layer hypothesis. The actual
+right temperature and left/right vapor endpoint estimates are
+`bndWeight_TM_rate_le`, `bndWeight_C0_rate_le`, and `bndWeight_CM_rate_le`.
+`bndWeightDiffBound_div_dt_le` sums the four actual endpoint terms without a
+`C*dx` remainder. `HmacroNext_volume_nonneg`, `HmacroNext_ge_robin_all`,
 `muT_nonneg_of_expanded`, `muC_nonneg_of_expanded`, and
-`HmacroNext_ge_robin_T0/TM/C0/CM` now give individual endpoint domination.
+`HmacroNext_ge_robin_T0/TM/C0/CM` prove nonnegativity and individual Robin
+domination. Finally `endpoint_coeff_absorb`, `bndWeightEnergyCoeff`, and
+`bndWeightDiffBound_div_dt_le_energy` absorb all four retained endpoint
+squares into one explicit coefficient, giving
+`bndWeightDiffBound / dt ≤ 4η*Tdiss + C_H*HmacroNext`. The four trace-smallness
+hypotheses remain explicit and are not yet derived without a future-layer
+premise.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

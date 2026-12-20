@@ -1393,6 +1393,164 @@ theorem HmacroNext_ge_robin_CM (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
     mul_nonneg (div_nonneg hmuC0 ((mul_pos (by norm_num) hyp.Rd0_pos).le)) (sq_nonneg _)
   nlinarith
 
+theorem endpoint_coeff_absorb {C e term H m : ℝ} (hm : 0 < m)
+    (hbase : m * e ^ 2 ≤ term) (hterm : term ≤ H) :
+    C * e ^ 2 ≤ (max C 0 / m) * H := by
+  have hCmax : C ≤ max C 0 := le_max_left _ _
+  have h0 : 0 ≤ max C 0 := le_max_right _ _
+  have h1 : C * e ^ 2 ≤ max C 0 * e ^ 2 :=
+    mul_le_mul_of_nonneg_right hCmax (sq_nonneg _)
+  have h2 : max C 0 * e ^ 2 = (max C 0 / m) * (m * e ^ 2) := by
+    field_simp [hm.ne']
+  have h3 : (max C 0 / m) * (m * e ^ 2) ≤ (max C 0 / m) * term :=
+    mul_le_mul_of_nonneg_left hbase (div_nonneg h0 hm.le)
+  have h4 : (max C 0 / m) * term ≤ (max C 0 / m) * H :=
+    mul_le_mul_of_nonneg_left hterm (div_nonneg h0 hm.le)
+  linarith
+
+/-- Explicit energy coefficient after absorbing the four retained endpoint
+squares into Robin boundary energy. -/
+noncomputable def bndWeightEnergyCoeff (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  max (bndWeightCoeffT0 (m := m) (pm := pm) hyp reg η) 0
+      / ((hyp.alphaTMin / hyp.lamMax) / (2 * pm.Rt0))
+    + max (bndWeightCoeffTM (m := m) (pm := pm) hyp reg η) 0
+      / ((hyp.alphaTMin / hyp.lamMax) / (2 * (pm.Rt1 + 1 / pm.ht)))
+    + max (bndWeightCoeffC0 (m := m) (pm := pm) hyp reg η) 0
+      / (hyp.alphaCaMin / (2 * pm.Rd0))
+    + max (bndWeightCoeffCM (m := m) (pm := pm) hyp reg η) 0
+      / (hyp.alphaCaMin / (2 * (pm.Rd1 + 1 / pm.hc)))
+
+/-- Fully absorbed boundary-weight estimate: all four retained endpoint
+squares are controlled by a single `bndWeightEnergyCoeff * HmacroNext` term. -/
+theorem bndWeightDiffBound_div_dt_le_energy (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ}
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    (hT0 : |errT ex S (k + 1) 0| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hTM : |errT ex S (k + 1) m.M| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hC0 : |errCa ex S (k + 1) 0| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hCM : |errCa ex S (k + 1) m.M| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    {η : ℝ} (hη : 0 < η) :
+    bndWeightDiffBound hyp ex S reg k / m.dt
+      ≤ 4 * η * Tdiss m ex S k
+        + bndWeightEnergyCoeff (m := m) (pm := pm) hyp reg η
+          * HmacroNext m pm ex S k := by
+  have hsum := bndWeightDiffBound_div_dt_le (m := m) (pm := pm) hyp ex S reg
+    hT0 hTM hC0 hCM hη
+  let mT0 : ℝ := (hyp.alphaTMin / hyp.lamMax) / (2 * pm.Rt0)
+  let mTM : ℝ := (hyp.alphaTMin / hyp.lamMax) / (2 * (pm.Rt1 + 1 / pm.ht))
+  let mC0 : ℝ := hyp.alphaCaMin / (2 * pm.Rd0)
+  let mCM : ℝ := hyp.alphaCaMin / (2 * (pm.Rd1 + 1 / pm.hc))
+  have hTbase : hyp.alphaTMin / hyp.lamMax ≤ muT m pm S k 0 :=
+    muT_ge_alphaTMin_div_lamMax hyp S k 0
+      (hbox.T_low 0 (Nat.zero_le _)) (hbox.T_high 0 (Nat.zero_le _))
+      (hbox.Ca_low 0 (Nat.zero_le _)) (hbox.Ca_high 0 (Nat.zero_le _))
+      (hbox.W_low 0 (Nat.zero_le _)) (hbox.W_high 0 (Nat.zero_le _))
+      (hx 0 (Nat.zero_le _)).1 (hx 0 (Nat.zero_le _)).2 ht htTe
+  have hTMbase : hyp.alphaTMin / hyp.lamMax ≤ muT m pm S k m.M :=
+    muT_ge_alphaTMin_div_lamMax hyp S k m.M
+      (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+      (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+      (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+      (hx m.M le_rfl).1 (hx m.M le_rfl).2 ht htTe
+  have hC0base : hyp.alphaCaMin ≤ muC m pm S k 0 :=
+    muC_ge_alphaCaMin hyp S k 0
+      (hbox.T_low 0 (Nat.zero_le _)) (hbox.T_high 0 (Nat.zero_le _))
+      (hbox.Ca_low 0 (Nat.zero_le _)) (hbox.Ca_high 0 (Nat.zero_le _))
+      (hbox.W_low 0 (Nat.zero_le _)) (hbox.W_high 0 (Nat.zero_le _))
+  have hCMbase : hyp.alphaCaMin ≤ muC m pm S k m.M :=
+    muC_ge_alphaCaMin hyp S k m.M
+      (hbox.T_low m.M le_rfl) (hbox.T_high m.M le_rfl)
+      (hbox.Ca_low m.M le_rfl) (hbox.Ca_high m.M le_rfl)
+      (hbox.W_low m.M le_rfl) (hbox.W_high m.M le_rfl)
+  have hRT0 : 0 < 2 * pm.Rt0 := mul_pos (by norm_num) hyp.Rt0_pos
+  have hRTM : 0 < 2 * (pm.Rt1 + 1 / pm.ht) :=
+    mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))
+  have hRC0 : 0 < 2 * pm.Rd0 := mul_pos (by norm_num) hyp.Rd0_pos
+  have hRCM : 0 < 2 * (pm.Rd1 + 1 / pm.hc) :=
+    mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))
+  have hbaseT0 : mT0 * (errT ex S (k + 1) 0) ^ 2
+      ≤ (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S (k + 1) 0) ^ 2 := by
+    dsimp only [mT0]
+    calc
+      (hyp.alphaTMin / hyp.lamMax) / (2 * pm.Rt0)
+            * (errT ex S (k + 1) 0) ^ 2
+          = (hyp.alphaTMin / hyp.lamMax * (errT ex S (k + 1) 0) ^ 2)
+              / (2 * pm.Rt0) := by ring
+      _ ≤ (muT m pm S k 0 * (errT ex S (k + 1) 0) ^ 2)
+              / (2 * pm.Rt0) :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hTbase (sq_nonneg _)) hRT0.le
+      _ = (muT m pm S k 0 / (2 * pm.Rt0))
+            * (errT ex S (k + 1) 0) ^ 2 := by ring
+  have hbaseTM : mTM * (errT ex S (k + 1) m.M) ^ 2
+      ≤ (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+          * (errT ex S (k + 1) m.M) ^ 2 := by
+    dsimp only [mTM]
+    calc
+      (hyp.alphaTMin / hyp.lamMax) / (2 * (pm.Rt1 + 1 / pm.ht))
+            * (errT ex S (k + 1) m.M) ^ 2
+          = (hyp.alphaTMin / hyp.lamMax * (errT ex S (k + 1) m.M) ^ 2)
+              / (2 * (pm.Rt1 + 1 / pm.ht)) := by ring
+      _ ≤ (muT m pm S k m.M * (errT ex S (k + 1) m.M) ^ 2)
+              / (2 * (pm.Rt1 + 1 / pm.ht)) :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hTMbase (sq_nonneg _)) hRTM.le
+      _ = (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+            * (errT ex S (k + 1) m.M) ^ 2 := by ring
+  have hbaseC0 : mC0 * (errCa ex S (k + 1) 0) ^ 2
+      ≤ (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2 := by
+    dsimp only [mC0]
+    calc
+      hyp.alphaCaMin / (2 * pm.Rd0) * (errCa ex S (k + 1) 0) ^ 2
+          = (hyp.alphaCaMin * (errCa ex S (k + 1) 0) ^ 2) / (2 * pm.Rd0) := by ring
+      _ ≤ (muC m pm S k 0 * (errCa ex S (k + 1) 0) ^ 2) / (2 * pm.Rd0) :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hC0base (sq_nonneg _)) hRC0.le
+      _ = (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2 := by ring
+  have hbaseCM : mCM * (errCa ex S (k + 1) m.M) ^ 2
+      ≤ (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+          * (errCa ex S (k + 1) m.M) ^ 2 := by
+    dsimp only [mCM]
+    calc
+      hyp.alphaCaMin / (2 * (pm.Rd1 + 1 / pm.hc))
+            * (errCa ex S (k + 1) m.M) ^ 2
+          = (hyp.alphaCaMin * (errCa ex S (k + 1) m.M) ^ 2)
+              / (2 * (pm.Rd1 + 1 / pm.hc)) := by ring
+      _ ≤ (muC m pm S k m.M * (errCa ex S (k + 1) m.M) ^ 2)
+              / (2 * (pm.Rd1 + 1 / pm.hc)) :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hCMbase (sq_nonneg _)) hRCM.le
+      _ = (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+            * (errCa ex S (k + 1) m.M) ^ 2 := by ring
+  have hmT0 : 0 < mT0 := by
+    dsimp only [mT0]
+    exact div_pos (div_pos hyp.alphaTMin_pos
+      (lt_of_lt_of_le hyp.lamMin_pos hyp.lamMin_le)) hRT0
+  have hmTM : 0 < mTM := by
+    dsimp only [mTM]
+    exact div_pos (div_pos hyp.alphaTMin_pos
+      (lt_of_lt_of_le hyp.lamMin_pos hyp.lamMin_le)) hRTM
+  have hmC0 : 0 < mC0 := by dsimp only [mC0]; exact div_pos hyp.alphaCaMin_pos hRC0
+  have hmCM : 0 < mCM := by dsimp only [mCM]; exact div_pos hyp.alphaCaMin_pos hRCM
+  have havT0 := endpoint_coeff_absorb
+    (C := bndWeightCoeffT0 (m := m) (pm := pm) hyp reg η) hmT0 hbaseT0
+    (HmacroNext_ge_robin_T0 hyp ex S hbox hx ht htTe)
+  have havTM := endpoint_coeff_absorb
+    (C := bndWeightCoeffTM (m := m) (pm := pm) hyp reg η) hmTM hbaseTM
+    (HmacroNext_ge_robin_TM hyp ex S hbox hx ht htTe)
+  have havC0 := endpoint_coeff_absorb
+    (C := bndWeightCoeffC0 (m := m) (pm := pm) hyp reg η) hmC0 hbaseC0
+    (HmacroNext_ge_robin_C0 hyp ex S hbox hx ht htTe)
+  have havCM := endpoint_coeff_absorb
+    (C := bndWeightCoeffCM (m := m) (pm := pm) hyp reg η) hmCM hbaseCM
+    (HmacroNext_ge_robin_CM hyp ex S hbox hx ht htTe)
+  dsimp only [bndWeightEnergyCoeff, mT0, mTM, mC0, mCM] at havT0 havTM havC0 havCM ⊢
+  nlinarith [hsum, havT0, havTM, havC0, havCM]
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are
