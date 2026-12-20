@@ -158,6 +158,16 @@ requires the slice extensions used by the Taylor lemmas and joint continuity
 of the listed derivatives. It does not build the full exact PDE solution or
 identify the free `qsex` samples. The remaining macro bounds and the boundary
 time-difference estimates are still open.
+`06d_HalfCellTaylor` proves two ingredients for `eq:wucha_bdry_dt`: the
+inward spatial slope has remainder bounded by `M·dx²/6` after its linear
+and quadratic Taylor terms, with time increment bounded by
+`M_t·dx²·dt/6` under the corresponding mixed-derivative bound. The
+old-time storage Taylor defect is `O(dt)` and has a genuine `O(dt²)`
+adjacent-step increment under a third time derivative bound. The module
+identifies the spatial term in both actual scaled free-water boundary
+residuals, including the sign on the right. This does not yet use the
+free-water PDE to bound the remaining old-layer coefficient and source
+terms, nor does it construct mesh-uniform `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
