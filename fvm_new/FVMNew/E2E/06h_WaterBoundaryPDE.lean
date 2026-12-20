@@ -86,7 +86,7 @@ structure MacroExactSamples {m : MeshSpec} {pm : PhysModel} (ex : ExactSolutionD
   vapor : ∀ k ≤ m.N, ∀ j ≤ m.M, ex.Caex k j = V (k * m.dt) (j * m.dx)
   water : ∀ k ≤ m.N, ∀ j ≤ m.M, ex.Wex k j = w (k * m.dt) (j * m.dx)
 
-private theorem waterBoundary_node_coord (m : MeshSpec) (s : WaterSide) :
+theorem waterBoundary_node_coord (m : MeshSpec) (s : WaterSide) :
     (s.node m : ℝ) * m.dx = s.point m := by
   have hM : (m.M : ℝ) ≠ 0 := by exact_mod_cast (show m.M ≠ 0 by have := m.hM; omega)
   cases s
@@ -94,7 +94,7 @@ private theorem waterBoundary_node_coord (m : MeshSpec) (s : WaterSide) :
   · simp only [WaterSide.node, WaterSide.point, MeshSpec.dx]
     field_simp
 
-private theorem waterBoundary_neighbor_coord (m : MeshSpec) (s : WaterSide) :
+theorem waterBoundary_neighbor_coord (m : MeshSpec) (s : WaterSide) :
     (s.neighbor m : ℝ) * m.dx = s.inward m := by
   have hM : (m.M : ℝ) * m.dx = m.L := waterBoundary_node_coord m WaterSide.right
   cases s

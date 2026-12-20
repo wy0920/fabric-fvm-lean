@@ -208,9 +208,16 @@ Fréchet derivative. The chain rule and compactness give the two uniform
 trace bounds for the actual sensitivity maps, and the assembly now uses
 these bounds internally. The exact continuous range, slice extensions,
 mixed partial identities and the wet constitutive agreement remain
-explicit inputs. The temperature and vapor residual channels and their
-numerical weights are not covered; this is not a construction of
-`BoundarySBPData`.
+explicit inputs. `06l_RobinHalfCell` identifies the four actual heat and
+vapor half-cell residuals and cancels their new-layer Robin transfers.
+The heat face-average coefficient is corrected by the signed half-step
+conductivity derivative, paired with the divergence-form `Kₑₓ Tₓ` term;
+vapor uses nodal diffusion and needs no such correction. The conditional
+rate theorem reduces the four unweighted residual rates to bounds on the
+corrected bulk and coefficient terms and the Taylor defect. These inputs
+still need to be derived from the PDE and constitutive laws (including
+the discrete sorption and transport terms); no numerical weight rate or
+construction of `BoundarySBPData` is supplied.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
