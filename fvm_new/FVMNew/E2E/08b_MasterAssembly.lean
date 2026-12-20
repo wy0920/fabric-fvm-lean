@@ -228,6 +228,160 @@ theorem weighted_water_interior_eq (S : FourVarSolution m pm)
           rw [free_water_error_interior (m := m) (pm := pm) S hs ex hk hj'.1 hj'.2]
           ring
 
+/-! ## Weighted boundary error equations -/
+
+theorem weighted_energy_left_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (cvN m pm S.W S.Cfp k 0 * muT m pm S k 0
+        * (dtErrT m ex S k 0) ^ 2)
+      = m.dx / 2 * muT m pm S k 0 * dtErrT m ex S k 0
+        * (rhsTLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsTLeft m pm S.T S.Ca S.W S.Cfp k
+            + (cvN m pm S.W S.Cfp k 0 - cvN m pm ex.Wex ex.Cfex k 0)
+                * dtDiff m.dt ex.Tex k 0
+            + R1Lex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * muT m pm S k 0 * dtErrT m ex S k 0 * x)
+    (energy_error_left (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (cvN m pm S.W S.Cfp k 0 * muT m pm S k 0
+        * (dtErrT m ex S k 0) ^ 2)
+        = (m.dx / 2) * muT m pm S k 0 * dtErrT m ex S k 0
+            * (cvN m pm S.W S.Cfp k 0 * dtErrT m ex S k 0) := by ring
+    _ = (m.dx / 2) * muT m pm S k 0 * dtErrT m ex S k 0
+          * (rhsTLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+              - rhsTLeft m pm S.T S.Ca S.W S.Cfp k
+              + (cvN m pm S.W S.Cfp k 0 - cvN m pm ex.Wex ex.Cfex k 0)
+                  * dtDiff m.dt ex.Tex k 0
+              + R1Lex m pm ex k) := h
+
+theorem weighted_energy_right_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (cvN m pm S.W S.Cfp k m.M * muT m pm S k m.M
+        * (dtErrT m ex S k m.M) ^ 2)
+      = m.dx / 2 * muT m pm S k m.M * dtErrT m ex S k m.M
+        * (rhsTRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsTRight m pm S.T S.Ca S.W S.Cfp k
+            + (cvN m pm S.W S.Cfp k m.M - cvN m pm ex.Wex ex.Cfex k m.M)
+                * dtDiff m.dt ex.Tex k m.M
+            + R1Rex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * muT m pm S k m.M * dtErrT m ex S k m.M * x)
+    (energy_error_right (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (cvN m pm S.W S.Cfp k m.M * muT m pm S k m.M
+        * (dtErrT m ex S k m.M) ^ 2)
+        = (m.dx / 2) * muT m pm S k m.M * dtErrT m ex S k m.M
+            * (cvN m pm S.W S.Cfp k m.M * dtErrT m ex S k m.M) := by ring
+    _ = (m.dx / 2) * muT m pm S k m.M * dtErrT m ex S k m.M
+          * (rhsTRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+              - rhsTRight m pm S.T S.Ca S.W S.Cfp k
+              + (cvN m pm S.W S.Cfp k m.M - cvN m pm ex.Wex ex.Cfex k m.M)
+                  * dtDiff m.dt ex.Tex k m.M
+              + R1Rex m pm ex k) := h
+
+theorem weighted_vapor_left_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (epsN pm S.W k 0 * muC m pm S k 0
+        * (dtErrCa m ex S k 0) ^ 2)
+      = m.dx / 2 * muC m pm S k 0 * dtErrCa m ex S k 0
+        * (rhsCaLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsCaLeft m pm S.T S.Ca S.W S.Cfp k
+            + (epsN pm S.W k 0 - epsN pm ex.Wex k 0)
+                * dtDiff m.dt ex.Caex k 0
+            + R2Lex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * muC m pm S k 0 * dtErrCa m ex S k 0 * x)
+    (vapor_error_left (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (epsN pm S.W k 0 * muC m pm S k 0
+        * (dtErrCa m ex S k 0) ^ 2)
+        = (m.dx / 2) * muC m pm S k 0 * dtErrCa m ex S k 0
+            * (epsN pm S.W k 0 * dtErrCa m ex S k 0) := by ring
+    _ = (m.dx / 2) * muC m pm S k 0 * dtErrCa m ex S k 0
+          * (rhsCaLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+              - rhsCaLeft m pm S.T S.Ca S.W S.Cfp k
+              + (epsN pm S.W k 0 - epsN pm ex.Wex k 0)
+                  * dtDiff m.dt ex.Caex k 0
+              + R2Lex m pm ex k) := h
+
+theorem weighted_vapor_right_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (epsN pm S.W k m.M * muC m pm S k m.M
+        * (dtErrCa m ex S k m.M) ^ 2)
+      = m.dx / 2 * muC m pm S k m.M * dtErrCa m ex S k m.M
+        * (rhsCaRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsCaRight m pm S.T S.Ca S.W S.Cfp k
+            + (epsN pm S.W k m.M - epsN pm ex.Wex k m.M)
+                * dtDiff m.dt ex.Caex k m.M
+            + R2Rex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * muC m pm S k m.M * dtErrCa m ex S k m.M * x)
+    (vapor_error_right (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (epsN pm S.W k m.M * muC m pm S k m.M
+        * (dtErrCa m ex S k m.M) ^ 2)
+        = (m.dx / 2) * muC m pm S k m.M * dtErrCa m ex S k m.M
+            * (epsN pm S.W k m.M * dtErrCa m ex S k m.M) := by ring
+    _ = (m.dx / 2) * muC m pm S k m.M * dtErrCa m ex S k m.M
+          * (rhsCaRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+              - rhsCaRight m pm S.T S.Ca S.W S.Cfp k
+              + (epsN pm S.W k m.M - epsN pm ex.Wex k m.M)
+                  * dtDiff m.dt ex.Caex k m.M
+              + R2Rex m pm ex k) := h
+
+theorem weighted_water_left_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (rhoSN pm S.W k 0 * (dtErrW m ex S k 0) ^ 2)
+      = m.dx / 2 * dtErrW m ex S k 0
+        * (rhsWLeft m pm ex.Tex ex.Caex ex.Wex k
+            - rhsWLeft m pm S.T S.Ca S.W k
+            + (rhoSN pm S.W k 0 - rhoSN pm ex.Wex k 0)
+                * dtDiff m.dt ex.Wex k 0
+            + R3Lex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * dtErrW m ex S k 0 * x)
+    (free_water_error_left (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (rhoSN pm S.W k 0 * (dtErrW m ex S k 0) ^ 2)
+        = (m.dx / 2) * dtErrW m ex S k 0
+            * (rhoSN pm S.W k 0 * dtErrW m ex S k 0) := by ring
+    _ = (m.dx / 2) * dtErrW m ex S k 0
+          * (rhsWLeft m pm ex.Tex ex.Caex ex.Wex k
+              - rhsWLeft m pm S.T S.Ca S.W k
+              + (rhoSN pm S.W k 0 - rhoSN pm ex.Wex k 0)
+                  * dtDiff m.dt ex.Wex k 0
+              + R3Lex m pm ex k) := h
+
+theorem weighted_water_right_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx / 2 * (rhoSN pm S.W k m.M * (dtErrW m ex S k m.M) ^ 2)
+      = m.dx / 2 * dtErrW m ex S k m.M
+        * (rhsWRight m pm ex.Tex ex.Caex ex.Wex k
+            - rhsWRight m pm S.T S.Ca S.W k
+            + (rhoSN pm S.W k m.M - rhoSN pm ex.Wex k m.M)
+                * dtDiff m.dt ex.Wex k m.M
+            + R3Rex m pm ex k) := by
+  have h := congrArg (fun x : ℝ =>
+      (m.dx / 2) * dtErrW m ex S k m.M * x)
+    (free_water_error_right (m := m) (pm := pm) S hs ex hk)
+  calc
+    m.dx / 2 * (rhoSN pm S.W k m.M * (dtErrW m ex S k m.M) ^ 2)
+        = (m.dx / 2) * dtErrW m ex S k m.M
+            * (rhoSN pm S.W k m.M * dtErrW m ex S k m.M) := by ring
+    _ = (m.dx / 2) * dtErrW m ex S k m.M
+          * (rhsWRight m pm ex.Tex ex.Caex ex.Wex k
+              - rhsWRight m pm S.T S.Ca S.W k
+              + (rhoSN pm S.W k m.M - rhoSN pm ex.Wex k m.M)
+                  * dtDiff m.dt ex.Wex k m.M
+              + R3Rex m pm ex k) := h
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are

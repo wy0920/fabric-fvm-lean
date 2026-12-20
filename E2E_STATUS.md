@@ -10,6 +10,8 @@
 
 第 1 步加权内点恒等式（Round 62）：在 `08b_MasterAssembly.lean` 中从 `04_ErrorEquations` 的三条内点误差方程推出 `weighted_energy_interior_eq`、`weighted_vapor_interior_eq`、`weighted_water_interior_eq`。三条等式分别把 `dx∑trapW·cvN·muT·(dtErrT)^2`、`dx∑trapW·epsN·muC·(dtErrCa)^2`、`dx∑trapW·rhoSN·(dtErrW)^2` 严格改写成对应右端通量差、系数差与 `R1ex/R2ex/R3ex` 的加权和。**仍仅是内点部分的恒等式**，尚未加总边界方程、尚未完成 SBP 重排和 `masterLHS ≤ Jsum7` 的证明。
 
+第 1 步加权边界恒等式（Round 63）：新增并编译通过六个边界加权恒等式 `weighted_energy_left_eq/right_eq`、`weighted_vapor_left_eq/right_eq`、`weighted_water_left_eq/right_eq`，逐端从 04 的边界误差方程推出 `dx/2` 加权存储项与右端通量差、系数差及 `R1Lex/R1Rex/R2Lex/R2Rex/R3Lex/R3Rex` 的严格等式。至此已覆盖 3 条内点 + 6 条宏边界误差方程；径向方程和汇总/SBP 仍未完成。
+
 ## 第 0 步之前的历史日志
 
 > **审计警告（2026-12-20，最新）**：虽全量编译通过且无 tactic 占位符/自定义公理，**不能**把下述“已编译”条目视为有效的论文定理证明或 Theorem 1 闭合。六类原始问题已有不同程度的清洁替代：J3 的 `abs_J3_clean`/`sum_J3_clean_eps` 无未来层且无网格负幂；J2 的 `J2_clean_step_final`/`sum_J2_clean_steps_exists` 已清洁；J4diff 经 `09c`/`09t`/`09w`/`09x` 吸收，且 `09af`/`09ag` 已从 `Dw_smooth` 与 apriori 构造 `DwC2Local` 并将它从联合账本参数中删去；J7 的 `sum_J7_sbp_le` 已作时间 SBP–Young，但 `09ai` 仅用有限和构造了“某个”`BoundarySBPData`，其系数 `c=SA/ρ+SD/(dt·ρ)` 的**统一 O(1) 界仍未证明**（等价于真正的边界残差时间差分解析估计）。**J4conv 仍未闭合**：`abs_J4conv_le_err_correlation` 只给未加权相关和，直接 Cauchy 会回到 `sqrt(E0*Tdiss)/dx` 量级；`09ab`/`09ac` 的清洁 `J4conv` 闭合仍是条件接口。此外 E2E 仍缺 `J1/J5/J6` 的清洁定量估计、E2E 模块 07 存在唯一性、主恒等式总装、Gronwall 归纳和 `12_Theorem1E2E.lean`。`09aj` 的联合账本形式上已去掉两个数据包参数，但边界项仍是未证统一有界的有限比值 `c`。**未完成，不得标 goal complete。**

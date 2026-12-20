@@ -23,8 +23,11 @@ unchanged.
 The first proved assembly identities are now in the same file:
 `weighted_energy_interior_eq`, `weighted_vapor_interior_eq`, and
 `weighted_water_interior_eq` are weighted sums of the three interior error
-equations. They cover only the interior nodes; boundary equations, SBP
-rearrangement, and the actual `masterLHS ≤ Jsum7` theorem are still absent.
+equations. Six further boundary identities (`weighted_energy_left_eq`,
+`weighted_energy_right_eq`, `weighted_vapor_left_eq`, `weighted_vapor_right_eq`,
+`weighted_water_left_eq`, `weighted_water_right_eq`) cover the endpoint error
+equations. These nine identities do not yet include the radial equations,
+SBP rearrangement, or the actual `masterLHS ≤ Jsum7` theorem.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
