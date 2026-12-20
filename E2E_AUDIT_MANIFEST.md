@@ -77,6 +77,11 @@ SBP rearrangement is still absent.
 sums. It is applied in `radial_master_terms_le_J1`, which proves the radial
 master-term aggregation from `lemma3_radial_dt_eng` with `J1rad` written as the
 `range m.Mr` residual sum.
+`masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
+`masterLHS_eq` and `storageLhs_eq_raw`, giving
+`masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
+This is only the exact master-left reduction; it does not yet rearrange those
+raw blocks into all of `J1`–`J7`.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

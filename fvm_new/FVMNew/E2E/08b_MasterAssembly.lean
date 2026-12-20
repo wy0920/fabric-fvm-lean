@@ -841,6 +841,18 @@ theorem storageLhs_eq_raw (S : FourVarSolution m pm)
   rw [storageLhs_eq_interior_add_boundary S ex k]
   exact storage_raw_eq S hs ex hk
 
+/-- Master left side reduced to the three raw residual aggregates without
+any SBP-to-`J` rearrangement yet. -/
+theorem masterLHS_le_storage_raw_add_J1flux_rad (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    masterLHS m pm ex S k
+      ≤ storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k
+        + (J1flux m pm ex S k + J1rad m pm ex S k) := by
+  have hrad := radial_master_terms_le_J1 (m := m) (pm := pm) hyp ex S hs hk
+  rw [masterLHS_eq, storageLhs_eq_raw S hs ex hk]
+  linarith
+
 /-! ## Actual left temperature boundary-weight term -/
 
 /-- Coefficient constants of the affine `muTTimeBound` at any endpoint. -/
