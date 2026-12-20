@@ -20,14 +20,18 @@ namespace E2E
 
 variable {m : MeshSpec} {pm : PhysModel}
 
-/-- Right-hand side of the interior temperature equation. -/
-def rhsTInt (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
-    (Cfp : ℕ → ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+/-- Interior temperature stencil, with its sorption source supplied separately. -/
+def rhsTIntWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k j : ℕ) (sorption : ℝ) : ℝ :=
   fluxDiv m.dx (fun i => Acoef m pm T Ca W Cfp k i) (T (k + 1)) j
     - T (k + 1) j * divX m.dx (fun i => Acoef m pm T Ca W Cfp k i) j
     + diffDiv m.dx (fun i => keFace m pm W Cfp k i) (T (k + 1)) j
     + pm.lam (j * m.dx) (k * m.dt) *
-        (gamLin pm T Ca W k j + gamS m pm W Cfp k j)
+        (gamLin pm T Ca W k j + sorption)
+
+def rhsTInt (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+  rhsTIntWithSorption m pm T Ca W Cfp k j (gamS m pm W Cfp k j)
 
 /-- Interior exact defect for the temperature equation. -/
 def R1ex (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
@@ -52,7 +56,7 @@ theorem energy_error_interior (S : FourVarSolution m pm) (hs : FourVarSchemeEqs 
     ring
   have hnum' : cvN m pm S.W S.Cfp k j * dtDiff m.dt S.T k j =
       rhsTInt m pm S.T S.Ca S.W S.Cfp k j := by
-    simpa [rhsTInt] using hnum
+    simpa [rhsTInt, rhsTIntWithSorption] using hnum
   have hex' : rhsTInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j =
       cvN m pm ex.Wex ex.Cfex k j * dtDiff m.dt ex.Tex k j
         - R1ex m pm ex k j := by
@@ -61,14 +65,18 @@ theorem energy_error_interior (S : FourVarSolution m pm) (hs : FourVarSchemeEqs 
   rw [hdt, mul_sub, hnum', hex']
   ring
 
-/-- Right-hand side of the interior vapor equation. -/
-def rhsCaInt (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
-    (Cfp : ℕ → ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+/-- Interior vapor stencil, with its sorption source supplied separately. -/
+def rhsCaIntWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (k j : ℕ) (sorption : ℝ) : ℝ :=
   fluxDiv m.dx (fun i => Bcoef m pm T Ca W k i) (Ca (k + 1)) j
     - Ca (k + 1) j * divX m.dx (fun i => Bcoef m pm T Ca W k i) j
     + diffDiv m.dx (fun i => Dface pm W k i) (Ca (k + 1)) j
     - divX m.dx (fun i => Dface pm W k i) j * DeltaX m.dx (Ca (k + 1)) j
-    - (gamLin pm T Ca W k j + gamS m pm W Cfp k j)
+    - (gamLin pm T Ca W k j + sorption)
+
+def rhsCaInt (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k j : ℕ) : ℝ :=
+  rhsCaIntWithSorption m pm T Ca W k j (gamS m pm W Cfp k j)
 
 def R2ex (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (k j : ℕ) : ℝ :=
@@ -91,7 +99,7 @@ theorem vapor_error_interior (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m
     ring
   have hnum' : epsN pm S.W k j * dtDiff m.dt S.Ca k j =
       rhsCaInt m pm S.T S.Ca S.W S.Cfp k j := by
-    simpa [rhsCaInt] using hnum
+    simpa [rhsCaInt, rhsCaIntWithSorption] using hnum
   have hex' : rhsCaInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j =
       epsN pm ex.Wex k j * dtDiff m.dt ex.Caex k j
         - R2ex m pm ex k j := by
@@ -140,24 +148,32 @@ theorem free_water_error_interior
 
 /-! ## Boundary macro equations -/
 
-def rhsTLeft (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
-    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+def rhsTLeftWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) (sorption : ℝ) : ℝ :=
   Acoef m pm T Ca W Cfp k 0 * dxDiff m.dx (T (k + 1)) 0
     + (2 / m.dx) *
         (keFace m pm W Cfp k 0 * dxDiff m.dx (T (k + 1)) 0
           - (T (k + 1) 0 - pm.Tin (k + 1)) / pm.Rt0)
     + pm.lam 0 (k * m.dt) *
-        (gamLin pm T Ca W k 0 + gamS m pm W Cfp k 0)
+        (gamLin pm T Ca W k 0 + sorption)
 
-def rhsTRight (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+def rhsTLeft (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
     (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+  rhsTLeftWithSorption m pm T Ca W Cfp k (gamS m pm W Cfp k 0)
+
+def rhsTRightWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) (sorption : ℝ) : ℝ :=
   Acoef m pm T Ca W Cfp k (m.M - 1) * dxDiff m.dx (T (k + 1)) (m.M - 1)
     + (2 / m.dx) *
         ((pm.Tenv (k + 1) - T (k + 1) m.M) / (pm.Rt1 + 1 / pm.ht)
           - keFace m pm W Cfp k (m.M - 1) *
               dxDiff m.dx (T (k + 1)) (m.M - 1))
     + pm.lam (m.M * m.dx) (k * m.dt) *
-        (gamLin pm T Ca W k m.M + gamS m pm W Cfp k m.M)
+        (gamLin pm T Ca W k m.M + sorption)
+
+def rhsTRight (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+  rhsTRightWithSorption m pm T Ca W Cfp k (gamS m pm W Cfp k m.M)
 
 def R1Lex (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (k : ℕ) : ℝ :=
@@ -184,7 +200,7 @@ theorem energy_error_left (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm
     ring
   have hnum' : cvN m pm S.W S.Cfp k 0 * dtDiff m.dt S.T k 0 =
       rhsTLeft m pm S.T S.Ca S.W S.Cfp k := by
-    simpa [rhsTLeft] using hnum
+    simpa [rhsTLeft, rhsTLeftWithSorption] using hnum
   have hex' : rhsTLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k =
       cvN m pm ex.Wex ex.Cfex k 0 * dtDiff m.dt ex.Tex k 0
         - R1Lex m pm ex k := by
@@ -208,7 +224,7 @@ theorem energy_error_right (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m p
     ring
   have hnum' : cvN m pm S.W S.Cfp k m.M * dtDiff m.dt S.T k m.M =
       rhsTRight m pm S.T S.Ca S.W S.Cfp k := by
-    simpa [rhsTRight] using hnum
+    simpa [rhsTRight, rhsTRightWithSorption] using hnum
   have hex' : rhsTRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k =
       cvN m pm ex.Wex ex.Cfex k m.M * dtDiff m.dt ex.Tex k m.M
         - R1Rex m pm ex k := by
@@ -217,21 +233,29 @@ theorem energy_error_right (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m p
   rw [hdt, mul_sub, hnum', hex']
   ring
 
-def rhsCaLeft (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
-    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+def rhsCaLeftWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (k : ℕ) (sorption : ℝ) : ℝ :=
   Bcoef m pm T Ca W k 0 * dxDiff m.dx (Ca (k + 1)) 0
     + (2 / m.dx) *
         (Dnode pm W k 0 * dxDiff m.dx (Ca (k + 1)) 0
           - (Ca (k + 1) 0 - pm.Cain (k + 1)) / pm.Rd0)
-    - (gamLin pm T Ca W k 0 + gamS m pm W Cfp k 0)
+    - (gamLin pm T Ca W k 0 + sorption)
 
-def rhsCaRight (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+def rhsCaLeft (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
     (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+  rhsCaLeftWithSorption m pm T Ca W k (gamS m pm W Cfp k 0)
+
+def rhsCaRightWithSorption (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (k : ℕ) (sorption : ℝ) : ℝ :=
   Bcoef m pm T Ca W k (m.M - 1) * dxDiff m.dx (Ca (k + 1)) (m.M - 1)
     + (2 / m.dx) *
         ((pm.Caenv (k + 1) - Ca (k + 1) m.M) / (pm.Rd1 + 1 / pm.hc)
           - Dnode pm W k m.M * dxDiff m.dx (Ca (k + 1)) (m.M - 1))
-    - (gamLin pm T Ca W k m.M + gamS m pm W Cfp k m.M)
+    - (gamLin pm T Ca W k m.M + sorption)
+
+def rhsCaRight (m : MeshSpec) (pm : PhysModel) (T Ca W : ℕ → ℕ → ℝ)
+    (Cfp : ℕ → ℕ → ℕ → ℝ) (k : ℕ) : ℝ :=
+  rhsCaRightWithSorption m pm T Ca W k (gamS m pm W Cfp k m.M)
 
 def R2Lex (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (k : ℕ) : ℝ :=
@@ -242,6 +266,72 @@ def R2Rex (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (k : ℕ) : ℝ :=
   epsN pm ex.Wex k m.M * dtDiff m.dt ex.Caex k m.M
     - rhsCaRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+
+/-- Actual temperature residual at a macro node, including the two half-cells. -/
+def R1exNode (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  if j = 0 then R1Lex m pm ex k
+  else if j = m.M then R1Rex m pm ex k
+  else R1ex m pm ex k j
+
+/-- Actual vapor residual at a macro node, including the two half-cells. -/
+def R2exNode (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) : ℝ :=
+  if j = 0 then R2Lex m pm ex k
+  else if j = m.M then R2Rex m pm ex k
+  else R2ex m pm ex k j
+
+/-- Temperature residual with only its sorption source replaced. -/
+def R1exNodeWithSorption (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) (s : ℝ) : ℝ :=
+  cvN m pm ex.Wex ex.Cfex k j * dtDiff m.dt ex.Tex k j -
+    (if j = 0 then rhsTLeftWithSorption m pm ex.Tex ex.Caex ex.Wex ex.Cfex k s
+     else if j = m.M then rhsTRightWithSorption m pm ex.Tex ex.Caex ex.Wex ex.Cfex k s
+     else rhsTIntWithSorption m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j s)
+
+/-- Vapor residual with only its sorption source replaced. -/
+def R2exNodeWithSorption (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k j : ℕ) (s : ℝ) : ℝ :=
+  epsN pm ex.Wex k j * dtDiff m.dt ex.Caex k j -
+    (if j = 0 then rhsCaLeftWithSorption m pm ex.Tex ex.Caex ex.Wex k s
+     else if j = m.M then rhsCaRightWithSorption m pm ex.Tex ex.Caex ex.Wex k s
+     else rhsCaIntWithSorption m pm ex.Tex ex.Caex ex.Wex k j s)
+
+/-- The sorption residual in the temperature equation has a minus sign
+and is multiplied by the old-time latent heat. -/
+theorem R1exNode_sub_withSorption (ex : ExactSolutionData m pm) (k j : ℕ) (s : ℝ) :
+    R1exNode m pm ex k j - R1exNodeWithSorption m pm ex k j s =
+      -(pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt)) * (gamS m pm ex.Wex ex.Cfex k j - s) := by
+  by_cases h0 : j = 0
+  · subst j
+    simp only [R1exNode, R1exNodeWithSorption, eq_self, if_true, R1Lex, rhsTLeft,
+      rhsTLeftWithSorption, Nat.cast_zero, zero_mul]
+    ring
+  by_cases hM : j = m.M
+  · subst j
+    simp only [R1exNode, R1exNodeWithSorption, if_neg h0, eq_self, if_true, R1Rex, rhsTRight,
+      rhsTRightWithSorption]
+    ring
+  · simp only [R1exNode, R1exNodeWithSorption, if_neg h0, if_neg hM, R1ex, rhsTInt,
+      rhsTIntWithSorption]
+    ring
+
+/-- The vapor equation has the opposite sign for the sorption residual. -/
+theorem R2exNode_sub_withSorption (ex : ExactSolutionData m pm) (k j : ℕ) (s : ℝ) :
+    R2exNode m pm ex k j - R2exNodeWithSorption m pm ex k j s = gamS m pm ex.Wex ex.Cfex k j - s := by
+  by_cases h0 : j = 0
+  · subst j
+    simp only [R2exNode, R2exNodeWithSorption, eq_self, if_true, R2Lex,
+      rhsCaLeft, rhsCaLeftWithSorption]
+    ring
+  by_cases hM : j = m.M
+  · subst j
+    simp only [R2exNode, R2exNodeWithSorption, if_neg h0, eq_self, if_true, R2Rex, rhsCaRight,
+      rhsCaRightWithSorption]
+    ring
+  · simp only [R2exNode, R2exNodeWithSorption, if_neg h0, if_neg hM, R2ex, rhsCaInt,
+      rhsCaIntWithSorption]
+    ring
 
 theorem vapor_error_left (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
     (ex : ExactSolutionData m pm) {k : ℕ} (hk : k < m.N) :
@@ -257,7 +347,7 @@ theorem vapor_error_left (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm 
     ring
   have hnum' : epsN pm S.W k 0 * dtDiff m.dt S.Ca k 0 =
       rhsCaLeft m pm S.T S.Ca S.W S.Cfp k := by
-    simpa [rhsCaLeft] using hnum
+    simpa [rhsCaLeft, rhsCaLeftWithSorption] using hnum
   have hex' : rhsCaLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k =
       epsN pm ex.Wex k 0 * dtDiff m.dt ex.Caex k 0
         - R2Lex m pm ex k := by
@@ -281,7 +371,7 @@ theorem vapor_error_right (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm
     ring
   have hnum' : epsN pm S.W k m.M * dtDiff m.dt S.Ca k m.M =
       rhsCaRight m pm S.T S.Ca S.W S.Cfp k := by
-    simpa [rhsCaRight] using hnum
+    simpa [rhsCaRight, rhsCaRightWithSorption] using hnum
   have hex' : rhsCaRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k =
       epsN pm ex.Wex k m.M * dtDiff m.dt ex.Caex k m.M
         - R2Rex m pm ex k := by

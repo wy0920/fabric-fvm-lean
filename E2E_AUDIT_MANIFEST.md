@@ -134,9 +134,20 @@ spatial term against the storage in the outer half-cell.
 `abs_gamS_sub_surfaceSorption_le` includes the additional `O(dt)` cost of
 freezing exact porosity at `t_k`. These estimates do not identify the
 unconstrained field `ExactSolutionData.qsex` with the continuous flux.
-Constructing the continuous data from the manuscript's full exact-solution
-hypotheses and propagating the sorption consistency bound through the macro
-truncation estimates remain separate obligations.
+`abs_macroDefect_sub_surfaceSorption_le` isolates that source error in the
+actual temperature and vapor residuals at interior nodes and both boundary
+half-cells, without a `1/dx` factor. The temperature perturbation has the
+negative source sign and carries the old-time latent heat; the vapor
+perturbation has the positive source sign. `abs_macroDefect_le_of_surfaceSorption`
+adds the source error to bounds for the residuals with the continuous source.
+In the manuscript (`eq:Gs_err_split`), that same source error is kept in the
+explicit sorption term. When using the raw Lean defects it is instead part of
+the defects; it must not be counted in both places. Replacing only sorption
+does not yet give the paper's `\hat R_m`: `eq:wucha_R1` uses exact interface
+coefficients, while the Lean residuals here still use coefficients obtained
+from exact grid samples by the scheme.
+Deriving those remaining bounds, the time-difference estimates needed at the
+boundary, and the continuous data from the manuscript hypotheses remains open.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

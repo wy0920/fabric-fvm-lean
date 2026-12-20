@@ -429,6 +429,14 @@ def ExactRadialPDEData.surfaceSorption {ex : ExactSolutionData m pm}
     (d : ExactRadialPDEData m pm ex) (k j : ℕ) : ℝ :=
   (1 - epsN pm ex.Wex (k + 1) j) * d.surfaceFlux k j
 
+/-- Uniform bound for replacing the continuous sorption source by the scheme
+source evaluated on exact samples. -/
+def ExactRadialSurfaceData.sorptionErrorBound {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    (hyp : H1H2H3 m pm) (reg : ExactRegularity m pm ex) : ℝ :=
+  s.spatialCoeff * m.dr ^ 2 + (d.Mt2 / 2) * m.dt
+    + (hyp.epsLip * (m.dt * reg.EWt)) * (2 * (s.Mt1 + |pm.df| * s.Mr2))
+
 /-- Consistency of the actual exact-sample sorption formula. Freezing its
 porosity at the old time incurs only `O(dt)`, with no numerical layer input. -/
 theorem abs_gamS_sub_surfaceSorption_le {ex : ExactSolutionData m pm}
@@ -436,8 +444,7 @@ theorem abs_gamS_sub_surfaceSorption_le {ex : ExactSolutionData m pm}
     (hyp : H1H2H3 m pm) (hrange : ExactInRanges m pm hyp ex) (reg : ExactRegularity m pm ex)
     {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
     |gamS m pm ex.Wex ex.Cfex k j - d.surfaceSorption k j|
-      ≤ s.spatialCoeff * m.dr ^ 2 + (d.Mt2 / 2) * m.dt
-        + (hyp.epsLip * (m.dt * reg.EWt)) * (2 * (s.Mt1 + |pm.df| * s.Mr2)) := by
+      ≤ s.sorptionErrorBound hyp reg := by
   let e := epsN pm ex.Wex k j
   let e' := epsN pm ex.Wex (k + 1) j
   let q := qHat m pm ex.Cfex k j
@@ -456,11 +463,60 @@ theorem abs_gamS_sub_surfaceSorption_le {ex : ExactSolutionData m pm}
     exact hL.trans (mul_le_mul_of_nonneg_left (reg.W_time k hk j hj) hyp.epsLip_nonneg)
   change |(1 - e) * q - (1 - e') * Q| ≤ _
   rw [show (1 - e) * q - (1 - e') * Q = (1 - e) * (q - Q) + (e' - e) * Q by ring]
+  unfold ExactRadialSurfaceData.sorptionErrorBound
   refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
   · rw [abs_mul, abs_of_nonneg he0]
     exact (mul_le_of_le_one_left (abs_nonneg _) he1).trans (abs_qHat_sub_surfaceFlux_le s hk hj)
   · rw [abs_mul]
     exact mul_le_mul he' (abs_surfaceFlux_le s hk hj) (abs_nonneg _)
       (mul_nonneg hyp.epsLip_nonneg (mul_nonneg m.dt_pos.le reg.EWt_nonneg))
+
+/-- Replacing the continuous surface source by the conservative scheme source
+in the *actual* temperature and vapor defects costs `O(dr²+dt)`, also at
+both macro boundary half-cells. All other stencil terms are unchanged. -/
+theorem abs_macroDefect_sub_surfaceSorption_le {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    (hyp : H1H2H3 m pm) (hrange : ExactInRanges m pm hyp ex) (reg : ExactRegularity m pm ex)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    |R1exNode m pm ex k j - R1exNodeWithSorption m pm ex k j (d.surfaceSorption k j)|
+        ≤ hyp.lamMax * s.sorptionErrorBound hyp reg ∧
+    |R2exNode m pm ex k j - R2exNodeWithSorption m pm ex k j (d.surfaceSorption k j)|
+        ≤ s.sorptionErrorBound hyp reg := by
+  have hs := abs_gamS_sub_surfaceSorption_le s hyp hrange reg hk hj
+  constructor
+  · have hx0 : 0 ≤ (j : ℝ) * m.dx := mul_nonneg (Nat.cast_nonneg _) m.dx_pos.le
+    have hxL : (j : ℝ) * m.dx ≤ m.L := by
+      have hM : (0 : ℝ) < m.M := by exact_mod_cast (show 0 < m.M from by have := m.hM; omega)
+      have hc : (j : ℝ) ≤ m.M := by exact_mod_cast hj
+      unfold MeshSpec.dx
+      rw [← mul_div_assoc, div_le_iff₀ hM]
+      simpa only [mul_comm] using mul_le_mul_of_nonneg_right hc m.hL.le
+    have ht0 : 0 ≤ (k : ℝ) * m.dt := mul_nonneg (Nat.cast_nonneg _) m.dt_pos.le
+    have htTe := node_t_le m hk.le
+    have hlam0 := hyp.lamMin_pos.le.trans (hyp.lam_ge _ _ hx0 hxL ht0 htTe)
+    have hlam := hyp.lam_le _ _ hx0 hxL ht0 htTe
+    rw [R1exNode_sub_withSorption, abs_mul, abs_neg, abs_of_nonneg hlam0]
+    exact mul_le_mul hlam hs (abs_nonneg _) (hyp.lamMin_pos.le.trans hyp.lamMin_le)
+  · rw [R2exNode_sub_withSorption]
+    exact hs
+
+/-- Transfer truncation bounds for the remaining macro operators to the
+unmodified scheme residuals, adding only the surface-source consistency cost.
+The inputs still require an independent continuous analysis. -/
+theorem abs_macroDefect_le_of_surfaceSorption {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    (hyp : H1H2H3 m pm) (hrange : ExactInRanges m pm hyp ex) (reg : ExactRegularity m pm ex)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) {B1 B2 : ℝ}
+    (h1 : |R1exNodeWithSorption m pm ex k j (d.surfaceSorption k j)| ≤ B1)
+    (h2 : |R2exNodeWithSorption m pm ex k j (d.surfaceSorption k j)| ≤ B2) :
+    |R1exNode m pm ex k j| ≤ B1 + hyp.lamMax * s.sorptionErrorBound hyp reg ∧
+    |R2exNode m pm ex k j| ≤ B2 + s.sorptionErrorBound hyp reg := by
+  have h := abs_macroDefect_sub_surfaceSorption_le s hyp hrange reg hk hj
+  have transfer {a b p q : ℝ} (hb : |b| ≤ p) (hab : |a - b| ≤ q) : |a| ≤ p + q := by
+    calc
+      |a| = |b + (a - b)| := by rw [show b + (a - b) = a by ring]
+      _ ≤ |b| + |a - b| := abs_add_le _ _
+      _ ≤ p + q := add_le_add hb hab
+  exact ⟨transfer h1 h.1, transfer h2 h.2⟩
 
 end FVMNew.E2E

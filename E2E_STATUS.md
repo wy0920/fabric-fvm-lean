@@ -86,6 +86,10 @@
 
 复验：全量 `lake build FVMNew` 通过；三条表面通量及吸湿定理和 `abs_J3_clean_eps` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
+第 1 步宏观截断源项（Round 97）：`R1exNode`/`R2exNode` 汇集温度、蒸气的实际内部与左右边界残差；`R1exNode_sub_withSorption`/`R2exNode_sub_withSorption` 精确拆出吸湿源替换误差，温度项带负号和旧层潜热，蒸气项带正号。`abs_macroDefect_sub_surfaceSorption_le` 对三种节点都给出 `O(dr²+dt)` 扰动界，无 `1/dx`；`abs_macroDefect_le_of_surfaceSorption` 可把它加到使用连续吸湿源的截断界上。尚未从连续 PDE 导出剩余宏观算子的截断界，也未证明边界残差的时间差分界或 Theorem 1。
+
+对照会话工作目录的 `JSC261208_NEW.tex`：`eq:wucha_R1` 使用连续精确界面系数；仅替换吸湿源后的 Lean 残差仍使用格式从精确网格样本算出的系数，不等同于论文的 `\hat R_m`。论文 `eq:Gs_err_split` 已把这项误差放在显式吸湿项中，若使用原始 Lean 残差，不得重复计入。全量 `lake build FVMNew` 通过，四条新恒等式和估计及 `abs_J3_clean_eps` 的公理检查仅列出 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## 第 0 步之前的历史日志
 
 > **审计警告（2026-12-20，最新）**：虽全量编译通过且无 tactic 占位符/自定义公理，**不能**把下述“已编译”条目视为有效的论文定理证明或 Theorem 1 闭合。六类原始问题已有不同程度的清洁替代：J3 的 `abs_J3_clean`/`sum_J3_clean_eps` 无未来层且无网格负幂；J2 的 `J2_clean_step_final`/`sum_J2_clean_steps_exists` 已清洁；J4diff 经 `09c`/`09t`/`09w`/`09x` 吸收，且 `09af`/`09ag` 已从 `Dw_smooth` 与 apriori 构造 `DwC2Local` 并将它从联合账本参数中删去；J7 的 `sum_J7_sbp_le` 已作时间 SBP–Young，但 `09ai` 仅用有限和构造了“某个”`BoundarySBPData`，其系数 `c=SA/ρ+SD/(dt·ρ)` 的**统一 O(1) 界仍未证明**（等价于真正的边界残差时间差分解析估计）。**J4conv 仍未闭合**：`abs_J4conv_le_err_correlation` 只给未加权相关和，直接 Cauchy 会回到 `sqrt(E0*Tdiss)/dx` 量级；`09ab`/`09ac` 的清洁 `J4conv` 闭合仍是条件接口。此外 E2E 仍缺 `J1/J5/J6` 的清洁定量估计、E2E 模块 07 存在唯一性、主恒等式总装、Gronwall 归纳和 `12_Theorem1E2E.lean`。`09aj` 的联合账本形式上已去掉两个数据包参数，但边界项仍是未证统一有界的有限比值 `c`。**未完成，不得标 goal complete。**
