@@ -62,6 +62,31 @@ theorem J1_eq_components (m : MeshSpec) (pm : PhysModel)
     J1 m pm ex S k = J1flux m pm ex S k + J1rad m pm ex S k + J1gam m pm ex S k :=
   rfl
 
+theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : ℝ) :
+    (∑ i ∈ Finset.range N, w i * (α * A i + β * (B i - C i)))
+      = α * (∑ i ∈ Finset.range N, w i * A i)
+        + β * ((∑ i ∈ Finset.range N, w i * B i)
+          - ∑ i ∈ Finset.range N, w i * C i) := by
+  simp_rw [mul_add, mul_sub]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+  have h1 : (∑ x ∈ Finset.range N, w x * (α * A x))
+      = ∑ x ∈ Finset.range N, α * (w x * A x) := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    ring
+  have h2 : (∑ x ∈ Finset.range N, w x * (β * B x))
+      = ∑ x ∈ Finset.range N, β * (w x * B x) := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    ring
+  have h3 : (∑ x ∈ Finset.range N, w x * (β * C x))
+      = ∑ x ∈ Finset.range N, β * (w x * C x) := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    ring
+  rw [h1, h2, h3]
+
 /-- Tangent phase-change error of `eq:Gce_err_def`.  It is the exact-sample
 linearization residual, not the difference between two numerical
 linearizations. -/

@@ -69,6 +69,10 @@ identity, using `divX_neg_fun` and sum-negation.
 SBP rearrangement is still absent.
 `Jsum7Paper` is the same seven-term sum written entirely with the paper-sign
 `J4MasterDirect`/`J6MasterDirect`; `Jsum7_eq_paper` proves it equals `Jsum7`.
+`range_weighted_combination` is a standalone algebraic identity for splitting
+a weighted finite sum into three weighted sums. The attempted application to
+`lemma3_radial_dt_eng` did not compile and was reverted; the radial master-term
+aggregation is still not proved.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
