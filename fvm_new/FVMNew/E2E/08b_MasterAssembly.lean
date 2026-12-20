@@ -1739,6 +1739,97 @@ theorem J4Master_eq_direct (m : MeshSpec) (pm : PhysModel)
   ring
 
 
+/-! ## Paper-sign coefficient errors for the master `J6` -/
+
+def DeltaKeFacePaper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  keFaceEx m pm ex k j - keFace m pm S.W S.Cfp k j
+
+theorem LxDiff_neg_fun (a v : ℕ → ℝ) (j : ℕ) :
+    LxDiff m (fun i => -a i) v j = -LxDiff m a v j := by
+  unfold LxDiff
+  by_cases h0 : j = 0
+  · simp [h0]
+  · by_cases hM : j = m.M
+    · have hM0 : m.M ≠ 0 := by omega
+      simp [h0, hM, hM0]
+    · simp [h0, hM, diffDiv, divX]
+      ring
+
+/-- Paper-sign version of `J6`, written with `Delta = exact - numerical`. -/
+def J6MasterDirect (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range (m.M + 1),
+      FVM.trapW m.M j
+        * (LxDiff m (fun i => DeltaKeFacePaper m pm ex S k i) (ex.Tex (k + 1)) j
+            * muT m pm S k j * dtErrT m ex S k j
+          + LxDiff m (fun i => DeltaDfacePaper m pm ex S k i) (ex.Caex (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + LxDiff m (fun i => DeltaDwFacePaper m pm ex S k i) (ex.Wex (k + 1)) j
+            * dtErrW m ex S k j)
+    + ((Dnode pm ex.Wex k 0 - Dnode pm S.W k 0)
+          - (Dface pm ex.Wex k 0 - Dface pm S.W k 0))
+        * dxDiff m.dx (ex.Caex (k + 1)) 0
+        * muC m pm S k 0 * dtErrCa m ex S k 0
+    - ((Dnode pm ex.Wex k m.M - Dnode pm S.W k m.M)
+          - (Dface pm ex.Wex k (m.M - 1) - Dface pm S.W k (m.M - 1)))
+        * dxDiff m.dx (ex.Caex (k + 1)) (m.M - 1)
+        * muC m pm S k m.M * dtErrCa m ex S k m.M
+
+theorem J6Master_eq_direct (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J6Master m pm ex S k = J6MasterDirect m pm ex S k := by
+  have hK : ∀ j, DeltaKeFacePaper m pm ex S k j
+      = -DeltaKeFace m pm ex S k j := by
+    intro j
+    unfold DeltaKeFacePaper DeltaKeFace
+    ring
+  have hDface : ∀ j, DeltaDfacePaper m pm ex S k j
+      = -DeltaDface m pm ex S k j := by
+    intro j
+    unfold DeltaDfacePaper DeltaDface
+    ring
+  have hDw : ∀ j, DeltaDwFacePaper m pm ex S k j
+      = -DeltaDwFace m pm ex S k j := by
+    intro j
+    unfold DeltaDwFacePaper DeltaDwFace
+    ring
+  have hKf : (fun i => DeltaKeFacePaper m pm ex S k i)
+      = fun i => -DeltaKeFace m pm ex S k i := by
+    funext i
+    exact hK i
+  have hDfacef : (fun i => DeltaDfacePaper m pm ex S k i)
+      = fun i => -DeltaDface m pm ex S k i := by
+    funext i
+    exact hDface i
+  have hDwf : (fun i => DeltaDwFacePaper m pm ex S k i)
+      = fun i => -DeltaDwFace m pm ex S k i := by
+    funext i
+    exact hDw i
+  have hS : (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (LxDiff m (fun i => DeltaKeFacePaper m pm ex S k i) (ex.Tex (k + 1)) j
+              * muT m pm S k j * dtErrT m ex S k j
+            + LxDiff m (fun i => DeltaDfacePaper m pm ex S k i) (ex.Caex (k + 1)) j
+              * muC m pm S k j * dtErrCa m ex S k j
+            + LxDiff m (fun i => DeltaDwFacePaper m pm ex S k i) (ex.Wex (k + 1)) j
+              * dtErrW m ex S k j))
+      = -(∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (LxDiff m (fun i => DeltaKeFace m pm ex S k i) (ex.Tex (k + 1)) j
+              * muT m pm S k j * dtErrT m ex S k j
+            + LxDiff m (fun i => DeltaDface m pm ex S k i) (ex.Caex (k + 1)) j
+              * muC m pm S k j * dtErrCa m ex S k j
+            + LxDiff m (fun i => DeltaDwFace m pm ex S k i) (ex.Wex (k + 1)) j
+              * dtErrW m ex S k j)) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [hKf, hDfacef, hDwf]
+    simp_rw [LxDiff_neg_fun]
+    ring
+  unfold J6Master J6 J6MasterDirect
+  rw [hS]
+  ring
+
 /-- The seven right-hand-side contributions, with the active E2E definitions
 and the paper signs restored for `J4` and `J6`. -/
 def Jsum7 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)

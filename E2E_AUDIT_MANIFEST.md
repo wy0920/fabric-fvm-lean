@@ -63,6 +63,10 @@ The no-future-layer endpoint-smallness step is still open.
 `DeltaDwFacePaper`, and `J4MasterDirect` give the paper-sign `J4` in terms of
 `Delta = exact - numerical`; `J4Master_eq_direct` proves the corrected sign
 identity, using `divX_neg_fun` and sum-negation.
+`DeltaKeFacePaper`, `LxDiff_neg_fun`, `J6MasterDirect`, and
+`J6Master_eq_direct` give the corresponding paper-sign `J6` identity. Thus both
+`J4Master` and `J6Master` match the paper's sign convention; raw-to-`J`
+SBP rearrangement is still absent.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
