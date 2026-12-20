@@ -80,6 +80,10 @@ master-term aggregation from `lemma3_radial_dt_eng` with `J1rad` written as the
 `R4exInt_zero` and `J1rad_eq_center_form` verify that this `range m.Mr` form is
 exactly the former centre term plus `Icc 1 (m.Mr-1)` interior sum, so the
 redefinition did not lose the centre residual.
+`masterLHS_add_J1gam_le_storage_raw_add_J1` rewrites the same master-left
+reduction as `masterLHS + J1gam ≤ storageInteriorRaw + storageBoundaryRaw + J1`,
+using `J1_eq_components`, so the phase-change surface part is isolated for a
+future quantitative estimate.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

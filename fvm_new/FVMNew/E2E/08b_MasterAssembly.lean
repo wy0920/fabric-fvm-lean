@@ -879,6 +879,19 @@ theorem masterLHS_le_storage_raw_add_J1flux_rad (hyp : H1H2H3 m pm)
   rw [masterLHS_eq, storageLhs_eq_raw S hs ex hk]
   linarith
 
+/-- Equivalent form separating the still-unestimated phase-change part
+`J1gam` from `J1`. -/
+theorem masterLHS_add_J1gam_le_storage_raw_add_J1 (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    masterLHS m pm ex S k + J1gam m pm ex S k
+      ≤ storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k
+        + J1 m pm ex S k := by
+  have h := masterLHS_le_storage_raw_add_J1flux_rad (m := m) (pm := pm)
+    hyp ex S hs hk
+  rw [J1_eq_components]
+  linarith
+
 /-! ## Actual left temperature boundary-weight term -/
 
 /-- Coefficient constants of the affine `muTTimeBound` at any endpoint. -/
