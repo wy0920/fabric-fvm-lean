@@ -88,6 +88,11 @@ future quantitative estimate.
 expansion of `masterLHS` into the two raw storage aggregates plus the two
 radial terms, providing the lossless starting point for the still-missing
 term-by-term SBP rearrangement.
+`masterLHS_le_storage_raw_add_J1_sub_J1gam` puts the same reduction in the
+form with `J1 - J1gam` on the right, and
+`masterLHS_le_storage_raw_add_J1_of_J1gam_nonneg` additionally assumes
+`0 ≤ J1gam`. Neither proves the still-missing estimate of `J1` or nonnegativity
+of `J1gam`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

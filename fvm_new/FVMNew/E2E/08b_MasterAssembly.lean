@@ -906,6 +906,27 @@ theorem masterLHS_add_J1gam_le_storage_raw_add_J1 (hyp : H1H2H3 m pm)
   rw [J1_eq_components]
   linarith
 
+theorem masterLHS_le_storage_raw_add_J1_sub_J1gam (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    masterLHS m pm ex S k
+      ≤ storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k
+        + (J1 m pm ex S k - J1gam m pm ex S k) := by
+  have h := masterLHS_add_J1gam_le_storage_raw_add_J1 (m := m) (pm := pm)
+    hyp ex S hs hk
+  linarith
+
+theorem masterLHS_le_storage_raw_add_J1_of_J1gam_nonneg (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N)
+    (hJ1gam : 0 ≤ J1gam m pm ex S k) :
+    masterLHS m pm ex S k
+      ≤ storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k
+        + J1 m pm ex S k := by
+  have h := masterLHS_le_storage_raw_add_J1_sub_J1gam (m := m) (pm := pm)
+    hyp ex S hs hk
+  linarith
+
 /-! ## Actual left temperature boundary-weight term -/
 
 /-- Coefficient constants of the affine `muTTimeBound` at any endpoint. -/
