@@ -236,4 +236,231 @@ theorem abs_R4exInt_le_of_radialPDE {ex : ExactSolutionData m pm}
     (by norm_num : (0 : ℝ) ≤ 4)) m.dt_pos.le
   linarith only [hA, hB]
 
+/-- Extra continuous data used only by the surface half-cell. `equation`
+is the PDE at the surface (e.g. by continuity from the interior). -/
+structure ExactRadialSurfaceData {ex : ExactSolutionData m pm}
+    (d : ExactRadialPDEData m pm ex) where
+  Mr2 : ℝ
+  Mt1 : ℝ
+  Mr2_nonneg : 0 ≤ Mr2
+  Mt1_nonneg : 0 ≤ Mt1
+  radius_second : ∀ j ≤ m.M, ∀ t ∈ Icc 0 m.Te,
+    |iteratedDeriv 2 (d.cf j t) m.Rf| ≤ Mr2
+  time_first : ∀ j ≤ m.M, ∀ t ∈ Icc 0 m.Te,
+    |deriv (fun s => d.cf j s m.Rf) t| ≤ Mt1
+  equation : ∀ j ≤ m.M, ∀ t ∈ Icc 0 m.Te,
+    deriv (fun s => d.cf j s m.Rf) t = radialPDEOp pm.df (d.cf j t) m.Rf
+
+/-- Continuous intrinsic surface flux at the same time as the implicit
+radial stencil, normalized by the fibre cross-sectional area. -/
+def ExactRadialPDEData.surfaceFlux {ex : ExactSolutionData m pm}
+    (d : ExactRadialPDEData m pm ex) (k j : ℕ) : ℝ :=
+  (2 / m.Rf ^ 2) * (pm.df * m.Rf * deriv (d.cf j (((k + 1 : ℕ) : ℝ) * m.dt)) m.Rf)
+
+/-- Mesh-size-independent spatial consistency coefficient for the surface flux. -/
+def ExactRadialSurfaceData.spatialCoeff {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d) : ℝ :=
+  (2 / m.Rf ^ 2) * (|pm.df| * m.Rf * (d.Mr4 * m.Rf / 6)
+    + |pm.df| * s.Mr2 / 4 + s.Mt1 / 8)
+
+private theorem abs_surfaceRadDiff_sub_taylor_le {f : ℝ → ℝ} {R h M : ℝ}
+    (hh : 0 < h) (hhR : h ≤ R) (hf : ContDiff ℝ 4 f)
+    (hM : ∀ z ∈ Icc 0 R, |iteratedDeriv 4 f z| ≤ M)
+    (h3 : iteratedDeriv 3 f 0 = 0) :
+    |(f R - f (R - h)) / h - (deriv f R - h / 2 * iteratedDeriv 2 f R)|
+      ≤ (M * R / 6) * h ^ 2 := by
+  have hR : R ∈ Icc 0 R := ⟨hh.le.trans hhR, le_rfl⟩
+  have hL : R - h ∈ Icc 0 R := ⟨sub_nonneg.mpr hhR, sub_le_self _ hh.le⟩
+  have hs : ∀ k : ℕ, k ≤ 2 → ∀ z, ContDiffAt ℝ (k : WithTop ℕ∞) f z := by
+    intro k hk z
+    exact hf.contDiffAt.of_le (by exact_mod_cast (show k ≤ 4 by omega))
+  have hM0 := (abs_nonneg _).trans (hM R hR)
+  have ht := taylorN_bound (f := f) (M := M * R) (x₀ := R) (x := R - h)
+    (by linarith) hs ((hf.of_le (by norm_num : (3 : WithTop ℕ∞) ≤ 4)).contDiffOn)
+    (fun z hz =>
+      let hzR := in_Icc_of_mem_uIoo hR hL hz
+      (abs_iteratedDeriv_three_le hf hM h3 hzR).trans (mul_le_mul_of_nonneg_left hzR.2 hM0))
+  have hsum : (∑ k ∈ Finset.range (2 + 1),
+      ((Nat.factorial k : ℝ)⁻¹ * (R - h - R) ^ k * iteratedDeriv k f R))
+      = f R - h * deriv f R + h ^ 2 / 2 * iteratedDeriv 2 f R := by
+    norm_num [Finset.sum_range_succ, iteratedDeriv_zero, iteratedDeriv_one, Nat.factorial]
+    ring
+  rw [hsum, show R - h - R = -h by ring, abs_neg, abs_of_pos hh] at ht
+  norm_num [Nat.factorial] at ht
+  have he : (f R - f (R - h)) / h - (deriv f R - h / 2 * iteratedDeriv 2 f R) =
+      -(f (R - h) - (f R - h * deriv f R + h ^ 2 / 2 * iteratedDeriv 2 f R)) / h := by
+    field_simp [hh.ne']
+    ring
+  rw [he, abs_div, abs_neg, abs_of_pos hh, div_le_iff₀ hh]
+  convert ht using 1; ring
+
+/-- The conservative surface flux is second order in radius and first order
+in time. The surface PDE cancels the first-order spatial term from the
+inner-face flux against the surface half-cell storage. -/
+theorem abs_qHat_sub_surfaceFlux_le {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    |qHat m pm ex.Cfex k j - d.surfaceFlux k j|
+      ≤ s.spatialCoeff * m.dr ^ 2 + (d.Mt2 / 2) * m.dt := by
+  let R := m.Rf
+  let h := m.dr
+  let A := R - h / 2
+  let w := (R ^ 2 - A ^ 2) / 2
+  let t : ℝ := (k : ℝ) * m.dt
+  let u : ℝ := ((k + 1 : ℕ) : ℝ) * m.dt
+  let f := d.cf j u
+  let g : ℝ → ℝ := fun v => d.cf j v R
+  let F := deriv f R
+  let D := iteratedDeriv 2 f R
+  let G := deriv g u
+  let eR := (f R - f (R - h)) / h - (F - h / 2 * D)
+  let eT := (g u - g t) / m.dt - G
+  have hMr : 1 ≤ m.Mr := by have := m.hMr; omega
+  have hMr0 : m.Mr ≠ 0 := by omega
+  have hN := Nat.succ_le_of_lt hk
+  have hRh : (m.Mr : ℝ) * h = R := by
+    have hne : (m.Mr : ℝ) ≠ 0 := by exact_mod_cast hMr0
+    dsimp [h, R, MeshSpec.dr]
+    field_simp [hne]
+  have hhR : h ≤ R := by
+    simpa [R, h] using (radialNode_mem (m := m) 1 hMr).2
+  have hA0 : 0 ≤ A := by dsimp [A]; linarith [m.dr_pos]
+  have hAR : A ≤ R := by dsimp [A]; linarith [m.dr_pos]
+  have hw0 : 0 ≤ w := by
+    exact div_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ hA0 hAR 2)) (by norm_num)
+  have hwR : w ≤ R ^ 2 / 2 := by dsimp [w]; linarith [sq_nonneg A]
+  have hr : R ∈ Icc 0 m.Rf := ⟨m.hRf.le, le_rfl⟩
+  have hdu : u - t = m.dt := by dsimp [u, t]; push_cast; ring
+  have htu : t < u := sub_pos.mp (hdu ▸ m.dt_pos)
+  have ht : t ∈ Icc 0 m.Te := ⟨mul_nonneg (Nat.cast_nonneg _) m.dt_pos.le, node_t_le m hk.le⟩
+  have hu : u ∈ Icc 0 m.Te := ⟨ht.1.trans htu.le, node_t_le m hN⟩
+  have hE : |eT| ≤ (d.Mt2 / 2) * m.dt := by
+    have ht' := abs_backwardDiff_sub_deriv_le htu ht hu (d.time_smooth j hj R hr)
+      (d.time_second j hj R hr)
+    rwa [hdu] at ht'
+  have hS : |eR| ≤ (d.Mr4 * R / 6) * h ^ 2 :=
+    abs_surfaceRadDiff_sub_taylor_le m.dr_pos hhR (d.radius_smooth j hj u hu)
+      (d.radius_fourth j hj u hu) (d.axis_third j hj u hu)
+  have hG : G = pm.df * (D + F / R) := by
+    have he := s.equation j hj u hu
+    rw [radialPDEOp, ite_eq_right m.hRf.ne'] at he
+    exact he
+  have hprod : R * G = pm.df * (R * D + F) := by
+    rw [hG]
+    field_simp [show R ≠ 0 from m.hRf.ne']
+
+  have heq : qHat m pm ex.Cfex k j - d.surfaceFlux k j =
+      (2 / R ^ 2) * (pm.df * A * eR + w * eT + h ^ 2 * (pm.df * D / 4 - G / 8)) := by
+    have hPrev : ((m.Mr - 1 : ℕ) : ℝ) * h = R - h := by
+      rw [Nat.cast_sub hMr, Nat.cast_one, sub_mul, hRh, one_mul]
+    have hA : ((m.Mr : ℝ) - 1 / 2) * m.dr = A := by
+      change ((m.Mr : ℝ) - 1 / 2) * h = A
+      rw [sub_mul, hRh]; dsimp [A]; ring
+    unfold qHat ExactRadialPDEData.surfaceFlux e2eRadW radDiff
+    rw [ite_eq_right hMr0, ite_eq_left (show m.Mr = m.Mr from rfl), hA, Nat.sub_add_cancel hMr,
+      d.samples _ hN _ hj _ le_rfl, d.samples _ hN _ hj _ (by omega : m.Mr - 1 ≤ m.Mr),
+      d.samples _ hk.le _ hj _ le_rfl, hRh, hPrev]
+    change 2 / R ^ 2 * (pm.df * A * ((f R - f (R - h)) / h) + w * ((g u - g t) / m.dt))
+      - 2 / R ^ 2 * (pm.df * R * F) = _
+    dsimp only [eR, eT, w, A]
+    linear_combination (2 / R ^ 2 * (h / 2)) * hprod
+  rw [heq, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 / R ^ 2)]
+  have h1 : |pm.df * A * eR| ≤ (|pm.df| * R * (d.Mr4 * R / 6)) * h ^ 2 := by
+    rw [abs_mul, abs_mul, abs_of_nonneg hA0]
+    calc
+      _ ≤ (|pm.df| * R) * ((d.Mr4 * R / 6) * h ^ 2) :=
+         mul_le_mul (mul_le_mul_of_nonneg_left hAR (abs_nonneg _)) hS (abs_nonneg _)
+           (mul_nonneg (abs_nonneg _) m.hRf.le)
+      _ = _ := by ring
+  have h2 : |w * eT| ≤ (R ^ 2 / 2) * ((d.Mt2 / 2) * m.dt) := by
+    rw [abs_mul, abs_of_nonneg hw0]
+    exact mul_le_mul hwR hE (abs_nonneg _) (by positivity)
+  have h3 : |h ^ 2 * (pm.df * D / 4 - G / 8)|
+      ≤ h ^ 2 * (|pm.df| * s.Mr2 / 4 + s.Mt1 / 8) := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg h)]
+    apply mul_le_mul_of_nonneg_left _ (sq_nonneg h)
+    refine (abs_sub _ _).trans ?_
+    simp only [abs_div, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4),
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 8)]
+    exact add_le_add (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (s.radius_second j hj u hu) (abs_nonneg _)) (by norm_num))
+      (div_le_div_of_nonneg_right (s.time_first j hj u hu) (by norm_num))
+  calc
+    _ ≤ (2 / R ^ 2) * ((|pm.df| * R * (d.Mr4 * R / 6)) * h ^ 2
+        + (R ^ 2 / 2) * ((d.Mt2 / 2) * m.dt)
+        + h ^ 2 * (|pm.df| * s.Mr2 / 4 + s.Mt1 / 8)) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add h1 h2)) h3)
+    _ = _ := by
+      unfold ExactRadialSurfaceData.spatialCoeff
+      change _ = (2 / R ^ 2) * (|pm.df| * R * (d.Mr4 * R / 6) + |pm.df| * s.Mr2 / 4 + s.Mt1 / 8)
+        * h ^ 2 + (d.Mt2 / 2) * m.dt
+      field_simp [show R ≠ 0 from m.hRf.ne']
+      ring
+
+/-- The continuous PDE itself supplies a uniform surface flux bound. -/
+theorem abs_surfaceFlux_le {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    |d.surfaceFlux k j| ≤ 2 * (s.Mt1 + |pm.df| * s.Mr2) := by
+  let u : ℝ := ((k + 1 : ℕ) : ℝ) * m.dt
+  let g : ℝ → ℝ := fun v => d.cf j v m.Rf
+  let f := d.cf j u
+  have hu : u ∈ Icc 0 m.Te :=
+    ⟨mul_nonneg (Nat.cast_nonneg _) m.dt_pos.le, node_t_le m (Nat.succ_le_of_lt hk)⟩
+  have hPDE : deriv g u = pm.df * (iteratedDeriv 2 f m.Rf + deriv f m.Rf / m.Rf) := by
+    have he := s.equation j hj u hu
+    rwa [radialPDEOp, ite_eq_right m.hRf.ne'] at he
+  have heq : d.surfaceFlux k j = 2 * (deriv g u - pm.df * iteratedDeriv 2 f m.Rf) := by
+    unfold ExactRadialPDEData.surfaceFlux
+    rw [hPDE]
+    field_simp [m.hRf.ne']
+    ring
+  rw [heq, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  refine (abs_sub _ _).trans ?_
+  rw [abs_mul]
+  exact add_le_add (s.time_first j hj u hu)
+    (mul_le_mul_of_nonneg_left (s.radius_second j hj u hu) (abs_nonneg _))
+
+/-- The continuous sorption rate sampled at the implicit time layer, using
+the exact water content and radial flux at that same layer. -/
+def ExactRadialPDEData.surfaceSorption {ex : ExactSolutionData m pm}
+    (d : ExactRadialPDEData m pm ex) (k j : ℕ) : ℝ :=
+  (1 - epsN pm ex.Wex (k + 1) j) * d.surfaceFlux k j
+
+/-- Consistency of the actual exact-sample sorption formula. Freezing its
+porosity at the old time incurs only `O(dt)`, with no numerical layer input. -/
+theorem abs_gamS_sub_surfaceSorption_le {ex : ExactSolutionData m pm}
+    {d : ExactRadialPDEData m pm ex} (s : ExactRadialSurfaceData d)
+    (hyp : H1H2H3 m pm) (hrange : ExactInRanges m pm hyp ex) (reg : ExactRegularity m pm ex)
+    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    |gamS m pm ex.Wex ex.Cfex k j - d.surfaceSorption k j|
+      ≤ s.spatialCoeff * m.dr ^ 2 + (d.Mt2 / 2) * m.dt
+        + (hyp.epsLip * (m.dt * reg.EWt)) * (2 * (s.Mt1 + |pm.df| * s.Mr2)) := by
+  let e := epsN pm ex.Wex k j
+  let e' := epsN pm ex.Wex (k + 1) j
+  let q := qHat m pm ex.Cfex k j
+  let Q := d.surfaceFlux k j
+  have hw := hrange.W_mem k hk.le j hj
+  have hw' := hrange.W_mem (k + 1) (Nat.succ_le_of_lt hk) j hj
+  have hlo : hyp.Wmin - hyp.delta ≤ ex.Wex k j := by linarith [hyp.delta_pos, hw.1]
+  have hhi : ex.Wex k j ≤ hyp.Wmax + hyp.delta := by linarith [hyp.delta_pos, hw.2]
+  have hge : hyp.epsMin ≤ e := hyp.eps_ge _ hlo hhi
+  have hle : e ≤ hyp.epsMax := hyp.eps_le _ hlo hhi
+  have he0 : 0 ≤ 1 - e := by linarith [hle.trans hyp.epsMax_le_eps0, hyp.eps0_lt_one]
+  have he1 : 1 - e ≤ 1 := by linarith [hyp.epsMin_pos]
+  have he' : |e' - e| ≤ hyp.epsLip * (m.dt * reg.EWt) := by
+    have hL := hyp.eps_lip (ex.Wex (k + 1) j) (ex.Wex k j)
+      (by linarith [hyp.delta_pos, hw'.1]) (by linarith [hyp.delta_pos, hw'.2]) hlo hhi
+    exact hL.trans (mul_le_mul_of_nonneg_left (reg.W_time k hk j hj) hyp.epsLip_nonneg)
+  change |(1 - e) * q - (1 - e') * Q| ≤ _
+  rw [show (1 - e) * q - (1 - e') * Q = (1 - e) * (q - Q) + (e' - e) * Q by ring]
+  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [abs_mul, abs_of_nonneg he0]
+    exact (mul_le_of_le_one_left (abs_nonneg _) he1).trans (abs_qHat_sub_surfaceFlux_le s hk hj)
+  · rw [abs_mul]
+    exact mul_le_mul he' (abs_surfaceFlux_le s hk hj) (abs_nonneg _)
+      (mul_nonneg hyp.epsLip_nonneg (mul_nonneg m.dt_pos.le reg.EWt_nonneg))
+
 end FVMNew.E2E

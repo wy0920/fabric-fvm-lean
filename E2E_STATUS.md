@@ -80,7 +80,11 @@
 
 第 1 步径向一致性（Round 95）：`ExactRadialPDEData` 将实际精确样本与连续径向切片相连，显式要求光滑延拓、物理区间内的时间二阶/径向四阶导数界、径向 PDE（含轴心方程）及轴心一阶和三阶径向导数为零。由三阶 Taylor 展开与 `|∂ᵣ³Cf(r)| ≤ Mr4·r`，`abs_R4exInt_le_of_radialPDE` 对中心及所有内部节点证明 `|R4exInt| ≤ (Mt2/2+|df|·Mr4/4)·(dr²+dt)`。`abs_J1_le_of_radialPDE` 已代入该结论，无需再把离散残差界作为前提。
 
-复验：`lake build FVMNew` 成功；新径向一致性、J1 代入与 `abs_J3_clean_eps` 的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。仍需把论文的连续解假设接到 `ExactRadialPDEData`，证明样本通量对连续表面通量的一致性，并闭合主不等式及 Theorem 1。
+复验：`lake build FVMNew` 成功；新径向一致性、J1 代入与 `abs_J3_clean_eps` 的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。
+
+第 1 步表面通量（Round 96）：在 `ExactRadialSurfaceData` 的表面 PDE 与连续导数界下，`abs_qHat_sub_surfaceFlux_le` 证明实际保守 `qHat` 与第 `k+1` 层连续表面通量之差为 `O(dr²+dt)`。外半单元储存项抵消面通量展开的一阶空间项；`abs_gamS_sub_surfaceSorption_le` 再将第 `k` 层冻结孔隙率改为第 `k+1` 层的额外代价界为 `O(dt)`，不需要数值解先验。这里没有对自由字段 `qsex` 作识别，也没有把表面吸湿截断界代入宏观截断方程；从论文连续假设构造数据、主不等式及 Theorem 1 仍未闭合。
+
+复验：全量 `lake build FVMNew` 通过；三条表面通量及吸湿定理和 `abs_J3_clean_eps` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## 第 0 步之前的历史日志
 

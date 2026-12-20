@@ -125,10 +125,18 @@ fourth radial derivatives on the physical intervals, and states the radial
 PDE and vanishing first and third derivatives at the axis. In the interior,
 `|∂ᵣ³Cf(r)| ≤ Mr4·r` cancels the near-axis radius denominator without a
 loss of spatial order. `abs_J1_le_of_radialPDE` uses the resulting truncation
-bound without assuming it separately. Constructing the continuous data from
-the manuscript's full exact-solution hypotheses and identifying the exact
-sampled flux with the continuous surface flux up to a truncation term are
-separate, remaining obligations.
+bound without assuming it separately. Under `ExactRadialSurfaceData`, which
+states the PDE and continuous derivative bounds at the surface,
+`abs_qHat_sub_surfaceFlux_le` proves an `O(dr²+dt)` bound for the difference
+between the actual conservative `qHat` on exact samples and the continuous
+normalized surface flux at `t_(k+1)`. The surface PDE cancels the first-order
+spatial term against the storage in the outer half-cell.
+`abs_gamS_sub_surfaceSorption_le` includes the additional `O(dt)` cost of
+freezing exact porosity at `t_k`. These estimates do not identify the
+unconstrained field `ExactSolutionData.qsex` with the continuous flux.
+Constructing the continuous data from the manuscript's full exact-solution
+hypotheses and propagating the sorption consistency bound through the macro
+truncation estimates remain separate obligations.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

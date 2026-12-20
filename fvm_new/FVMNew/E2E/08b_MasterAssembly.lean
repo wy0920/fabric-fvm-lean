@@ -62,9 +62,9 @@ theorem J1rad_eq_center_form (m : MeshSpec) (pm : PhysModel)
   rw [hset, Finset.sum_insert h0not, R4exInt_zero]
 
 /-- Sampled exact-minus-discrete surface sorption rate entering `J1`.
-The exact side is the sampled `qHat` data, not a separately declared
-continuous `Γ_s(t)` field; any identification with the paper's continuous
-surface flux still has to be checked in the analytic bridge. -/
+The exact side is the sampled `qHat` data, not the continuous `Γ_s(t)`.
+Their difference is controlled by `abs_gamS_sub_surfaceSorption_le` under
+the continuous radial and surface hypotheses. -/
 def gamSErr (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
   gamS m pm ex.Wex ex.Cfex k j - gamS m pm S.W S.Cfp k j
