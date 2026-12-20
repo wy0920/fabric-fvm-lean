@@ -53,7 +53,9 @@ domination. Finally `endpoint_coeff_absorb`, `bndWeightEnergyCoeff`, and
 squares into one explicit coefficient, giving
 `bndWeightDiffBound / dt ≤ 4η*Tdiss + C_H*HmacroNext`. The four trace-smallness
 hypotheses remain explicit and are not yet derived without a future-layer
-premise.
+premise. `bndWeightDiffBound_div_dt_le_energy_of_hmain` replaces those four
+individual hypotheses by `MainH1Bound ... (k+1)` via `apriori_Linf_all`; this
+is only a packaging corollary and explicitly retains the future-layer premise.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

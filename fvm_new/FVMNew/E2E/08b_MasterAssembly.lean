@@ -1551,6 +1551,28 @@ theorem bndWeightDiffBound_div_dt_le_energy (hyp : H1H2H3 m pm)
   dsimp only [bndWeightEnergyCoeff, mT0, mTM, mC0, mCM] at havT0 havTM havC0 havCM ⊢
   nlinarith [hsum, havT0, havTM, havC0, havCM]
 
+/-- Same absorbed boundary estimate with the four endpoint-smallness premises
+obtained from `apriori_Linf_all`.  This still uses the future-layer hypothesis
+`MainH1Bound ... (k + 1)`; it does not resolve the no-future-layer audit issue. -/
+theorem bndWeightDiffBound_div_dt_le_energy_of_hmain (hyp : H1H2H3 m pm)
+    (tb : TruncationBounds) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) {E0 : ℝ}
+    (hE0 : 0 ≤ E0) {k : ℕ}
+    (hmain : MainH1Bound m pm ex S E0 (k + 1))
+    (hcond : AprioriStepCond m pm hyp tb E0)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
+    {η : ℝ} (hη : 0 < η) :
+    bndWeightDiffBound hyp ex S reg k / m.dt
+      ≤ 4 * η * Tdiss m ex S k
+        + bndWeightEnergyCoeff (m := m) (pm := pm) hyp reg η
+          * HmacroNext m pm ex S k := by
+  have hlin := apriori_Linf_all (m := m) (pm := pm) hyp tb ex S hE0 hmain hcond
+  exact bndWeightDiffBound_div_dt_le_energy (m := m) (pm := pm) hyp ex S reg
+    hbox hx ht htTe (hlin.1 0 (Nat.zero_le _)) (hlin.1 m.M le_rfl)
+    (hlin.2.1 0 (Nat.zero_le _)) (hlin.2.1 m.M le_rfl) hη
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are
