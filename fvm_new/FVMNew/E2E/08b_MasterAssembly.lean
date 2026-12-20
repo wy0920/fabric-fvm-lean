@@ -847,6 +847,88 @@ theorem bndWeight_C0_rate_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   dsimp only [A0, aT, aW, den, muCTimeA0, muCTimeACT, muCTimeACW]
   nlinarith [hkey, hη]
 
+/-- Vapor right-endpoint weight-rate estimate with the retained error. -/
+theorem bndWeight_CM_rate_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) {k : ℕ}
+    (hsmall : |errCa ex S (k + 1) m.M| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    {η : ℝ} (hη : 0 < η) :
+    muCTimeBound hyp ex S reg k m.M * (errCa ex S (k + 1) m.M) ^ 2
+        / (2 * (pm.Rd1 + 1 / pm.hc) * m.dt)
+      ≤ η * Tdiss m ex S k
+        + (muCTimeA0 (m := m) (pm := pm) hyp reg / (2 * (pm.Rd1 + 1 / pm.hc))
+            + deltaA m pm hyp ^ 2
+                * (muCTimeACT hyp ^ 2 + muCTimeACT hyp ^ 2 + muCTimeACW hyp ^ 2)
+              / (2 * η * (2 * (pm.Rd1 + 1 / pm.hc)) ^ 2))
+          * (errCa ex S (k + 1) m.M) ^ 2 := by
+  let A0 : ℝ := muCTimeA0 (m := m) (pm := pm) hyp reg
+  let aT : ℝ := muCTimeACT hyp
+  let aW : ℝ := muCTimeACW hyp
+  let den : ℝ := 2 * (pm.Rd1 + 1 / pm.hc)
+  let NT := normL2Sq m (dtErrT m ex S k)
+  let NC := normL2Sq m (dtErrCa m ex S k)
+  let NW := normL2Sq m (dtErrW m ex S k)
+  have hA0 : 0 ≤ A0 := by
+    dsimp only [A0, muCTimeA0]
+    have hdC : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+    have hCmax : 0 ≤ hyp.alphaCaMax :=
+      le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le
+    apply add_nonneg
+    · exact div_nonneg (mul_nonneg hyp.Cg3_nonneg
+        (add_nonneg reg.ETt_nonneg reg.ECat_nonneg)) hdC.le
+    · exact div_nonneg (mul_nonneg (mul_nonneg hCmax hyp.epsLip_nonneg)
+        reg.EWt_nonneg) (sq_nonneg _)
+  have haT : 0 ≤ aT := by
+    dsimp only [aT, muCTimeACT]
+    exact div_nonneg hyp.Cg3_nonneg
+      (sub_nonneg.mpr hyp.eps0_lt_one.le)
+  have haW : 0 ≤ aW := by
+    dsimp only [aW, muCTimeACW]
+    have hCmax : 0 ≤ hyp.alphaCaMax :=
+      le_trans hyp.alphaCaMin_pos.le hyp.alphaCaMin_le
+    exact div_nonneg
+      (mul_nonneg hCmax hyp.epsLip_nonneg) (sq_nonneg _)
+  have hden : 0 < den := by
+    dsimp only [den]
+    exact mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))
+  have hNT : 0 ≤ NT := normL2Sq_nonneg m _
+  have hNC : 0 ≤ NC := normL2Sq_nonneg m _
+  have hNW : 0 ≤ NW := normL2Sq_nonneg m _
+  have hvT : |dtErrT m ex S k m.M| ≤ Real.sqrt (2 / m.dx) * Real.sqrt NT := by
+    simpa only [NT] using abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m
+      (v := dtErrT m ex S k) (j := m.M) le_rfl
+  have hvC : |dtErrCa m ex S k m.M| ≤ Real.sqrt (2 / m.dx) * Real.sqrt NC := by
+    simpa only [NC] using abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m
+      (v := dtErrCa m ex S k) (j := m.M) le_rfl
+  have hvW : |dtErrW m ex S k m.M| ≤ Real.sqrt (2 / m.dx) * Real.sqrt NW := by
+    simpa only [NW] using abs_le_sqrt_two_div_dx_mul_sqrt_normL2Sq m
+      (v := dtErrW m ex S k) (j := m.M) le_rfl
+  have hbase := muCTimeBound_eq_dt_affine hyp ex S reg k m.M
+  have hEq : muCTimeBound hyp ex S reg k m.M * (errCa ex S (k + 1) m.M) ^ 2
+        / (2 * (pm.Rd1 + 1 / pm.hc) * m.dt)
+      = (A0 + aT * |dtErrT m ex S k m.M| + aT * |dtErrCa m ex S k m.M|
+          + aW * |dtErrW m ex S k m.M|) * (errCa ex S (k + 1) m.M) ^ 2 / den := by
+    dsimp only [A0, aT, aW, den, muCTimeA0, muCTimeACT, muCTimeACW]
+    rw [hbase]
+    field_simp [ne_of_gt m.dt_pos]
+  rw [hEq]
+  have hkey := endpoint_weight_retain (A0 := A0) (aT := aT) (aC := aT) (aW := aW)
+    (deltaA := deltaA m pm hyp) (dx := m.dx) (den := den) (eta := η)
+    (NT := NT) (NC := NC) (NW := NW) (e := errCa ex S (k + 1) m.M)
+    (vT := dtErrT m ex S k m.M) (vC := dtErrCa m ex S k m.M)
+    (vW := dtErrW m ex S k m.M)
+    hA0 haT haT haW (deltaA_pos m pm hyp).le m.dx_pos hden hη
+    hNT hNC hNW hsmall hvT hvC hvW
+  have hTle : NT + NC + NW ≤ Tdiss m ex S k := by
+    dsimp only [NT, NC, NW]
+    unfold Tdiss
+    have hx := normXRSq_nonneg m (fun j => dtErrEta m ex S k j)
+    have hc : 0 ≤ 2 / m.Rf ^ 2 := div_nonneg (by norm_num) (sq_nonneg _)
+    nlinarith [mul_nonneg hc hx]
+  have hη := mul_le_mul_of_nonneg_left hTle hη.le
+  dsimp only [A0, aT, aW, den, muCTimeA0, muCTimeACT, muCTimeACW] at hkey
+  dsimp only [A0, aT, aW, den, muCTimeA0, muCTimeACT, muCTimeACW]
+  nlinarith [hkey, hη]
+
 /-- The actual temperature left-endpoint weight rate after the affine expansion,
 with only one endpoint error factor absorbed by the a-priori trace bound. -/
 theorem bndWeight_T0_rate_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
@@ -1029,6 +1111,120 @@ theorem bndWeight_TM_rate_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
   dsimp only [A0, aT, aW, den, muTTimeA0, muTTimeAT, muTTimeAW] at hkey
   dsimp only [A0, aT, aW, den, muTTimeA0, muTTimeAT, muTTimeAW]
   nlinarith [hkey, hη]
+
+/-- Boundary weight-difference majorant (the four endpoint weight-rate terms). -/
+noncomputable def bndWeightDiffBound (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) (k : ℕ) : ℝ :=
+  muTTimeBound hyp ex S reg k 0 / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2
+    + muTTimeBound hyp ex S reg k m.M
+      / (2 * (pm.Rt1 + 1 / pm.ht)) * (errT ex S (k + 1) m.M) ^ 2
+    + muCTimeBound hyp ex S reg k 0 / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2
+    + muCTimeBound hyp ex S reg k m.M
+      / (2 * (pm.Rd1 + 1 / pm.hc)) * (errCa ex S (k + 1) m.M) ^ 2
+
+/-- Explicit total coefficient produced by the four retained-error endpoint
+estimates at a common Young parameter `eta`. -/
+noncomputable def bndWeightCoeff (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  (muTTimeA0 (m := m) (pm := pm) hyp reg / (2 * pm.Rt0)
+      + deltaA m pm hyp ^ 2
+          * (muTTimeAT hyp ^ 2 + muTTimeAT hyp ^ 2 + muTTimeAW hyp ^ 2)
+        / (2 * η * (2 * pm.Rt0) ^ 2))
+    + (muTTimeA0 (m := m) (pm := pm) hyp reg / (2 * (pm.Rt1 + 1 / pm.ht))
+        + deltaA m pm hyp ^ 2
+            * (muTTimeAT hyp ^ 2 + muTTimeAT hyp ^ 2 + muTTimeAW hyp ^ 2)
+          / (2 * η * (2 * (pm.Rt1 + 1 / pm.ht)) ^ 2))
+    + (muCTimeA0 (m := m) (pm := pm) hyp reg / (2 * pm.Rd0)
+        + deltaA m pm hyp ^ 2
+            * (muCTimeACT hyp ^ 2 + muCTimeACT hyp ^ 2 + muCTimeACW hyp ^ 2)
+          / (2 * η * (2 * pm.Rd0) ^ 2))
+    + (muCTimeA0 (m := m) (pm := pm) hyp reg / (2 * (pm.Rd1 + 1 / pm.hc))
+        + deltaA m pm hyp ^ 2
+            * (muCTimeACT hyp ^ 2 + muCTimeACT hyp ^ 2 + muCTimeACW hyp ^ 2)
+          / (2 * η * (2 * (pm.Rd1 + 1 / pm.hc)) ^ 2))
+
+/-- The four endpoint coefficient blocks, kept separately so that the
+four-term summation identity is definitional. -/
+noncomputable def bndWeightCoeffT0 (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  muTTimeA0 (m := m) (pm := pm) hyp reg / (2 * pm.Rt0)
+    + deltaA m pm hyp ^ 2
+        * (muTTimeAT hyp ^ 2 + muTTimeAT hyp ^ 2 + muTTimeAW hyp ^ 2)
+      / (2 * η * (2 * pm.Rt0) ^ 2)
+
+noncomputable def bndWeightCoeffTM (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  muTTimeA0 (m := m) (pm := pm) hyp reg / (2 * (pm.Rt1 + 1 / pm.ht))
+    + deltaA m pm hyp ^ 2
+        * (muTTimeAT hyp ^ 2 + muTTimeAT hyp ^ 2 + muTTimeAW hyp ^ 2)
+      / (2 * η * (2 * (pm.Rt1 + 1 / pm.ht)) ^ 2)
+
+noncomputable def bndWeightCoeffC0 (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  muCTimeA0 (m := m) (pm := pm) hyp reg / (2 * pm.Rd0)
+    + deltaA m pm hyp ^ 2
+        * (muCTimeACT hyp ^ 2 + muCTimeACT hyp ^ 2 + muCTimeACW hyp ^ 2)
+      / (2 * η * (2 * pm.Rd0) ^ 2)
+
+noncomputable def bndWeightCoeffCM (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) (η : ℝ) : ℝ :=
+  muCTimeA0 (m := m) (pm := pm) hyp reg / (2 * (pm.Rd1 + 1 / pm.hc))
+    + deltaA m pm hyp ^ 2
+        * (muCTimeACT hyp ^ 2 + muCTimeACT hyp ^ 2 + muCTimeACW hyp ^ 2)
+      / (2 * η * (2 * (pm.Rd1 + 1 / pm.hc)) ^ 2)
+
+/-- Combined four-endpoint boundary weight-difference estimate, apart from
+absorbing the retained endpoint squares into `HmacroNext`. -/
+theorem bndWeightDiffBound_div_dt_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ}
+    (hT0 : |errT ex S (k + 1) 0| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hTM : |errT ex S (k + 1) m.M| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hC0 : |errCa ex S (k + 1) 0| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    (hCM : |errCa ex S (k + 1) m.M| ≤ deltaA m pm hyp * Real.sqrt m.dx)
+    {η : ℝ} (hη : 0 < η) :
+    bndWeightDiffBound hyp ex S reg k / m.dt
+      ≤ (η * Tdiss m ex S k
+            + bndWeightCoeffT0 (m := m) (pm := pm) hyp reg η
+              * (errT ex S (k + 1) 0) ^ 2)
+        + (η * Tdiss m ex S k
+            + bndWeightCoeffTM (m := m) (pm := pm) hyp reg η
+              * (errT ex S (k + 1) m.M) ^ 2)
+        + (η * Tdiss m ex S k
+            + bndWeightCoeffC0 (m := m) (pm := pm) hyp reg η
+              * (errCa ex S (k + 1) 0) ^ 2)
+        + (η * Tdiss m ex S k
+            + bndWeightCoeffCM (m := m) (pm := pm) hyp reg η
+              * (errCa ex S (k + 1) m.M) ^ 2) := by
+  have hT0' := bndWeight_T0_rate_le (m := m) (pm := pm) hyp ex S reg hT0 hη
+  have hTM' := bndWeight_TM_rate_le (m := m) (pm := pm) hyp ex S reg hTM hη
+  have hC0' := bndWeight_C0_rate_le (m := m) (pm := pm) hyp ex S reg hC0 hη
+  have hCM' := bndWeight_CM_rate_le (m := m) (pm := pm) hyp ex S reg hCM hη
+  unfold bndWeightDiffBound bndWeightCoeffT0 bndWeightCoeffTM
+    bndWeightCoeffC0 bndWeightCoeffCM
+  have hsum := add_le_add (add_le_add (add_le_add hT0' hTM') hC0') hCM'
+  calc
+    (muTTimeBound hyp ex S reg k 0 / (2 * pm.Rt0)
+          * (errT ex S (k + 1) 0) ^ 2
+        + muTTimeBound hyp ex S reg k m.M / (2 * (pm.Rt1 + 1 / pm.ht))
+          * (errT ex S (k + 1) m.M) ^ 2
+        + muCTimeBound hyp ex S reg k 0 / (2 * pm.Rd0)
+          * (errCa ex S (k + 1) 0) ^ 2
+        + muCTimeBound hyp ex S reg k m.M / (2 * (pm.Rd1 + 1 / pm.hc))
+          * (errCa ex S (k + 1) m.M) ^ 2) / m.dt
+        = muTTimeBound hyp ex S reg k 0 * (errT ex S (k + 1) 0) ^ 2
+              / (2 * pm.Rt0 * m.dt)
+            + muTTimeBound hyp ex S reg k m.M * (errT ex S (k + 1) m.M) ^ 2
+              / (2 * (pm.Rt1 + 1 / pm.ht) * m.dt)
+            + muCTimeBound hyp ex S reg k 0 * (errCa ex S (k + 1) 0) ^ 2
+              / (2 * pm.Rd0 * m.dt)
+            + muCTimeBound hyp ex S reg k m.M * (errCa ex S (k + 1) m.M) ^ 2
+              / (2 * (pm.Rd1 + 1 / pm.hc) * m.dt) := by
+            field_simp [ne_of_gt m.dt_pos]
+    _ ≤ _ := hsum
 
 /-- Paper-sign coefficient-error part of `J4`.
 

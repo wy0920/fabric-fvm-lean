@@ -46,7 +46,11 @@ three endpoints and the absorption of `C*errT^2` into Robin energy are still
 missing. `bndWeight_TM_rate_le` now covers the actual right temperature
 endpoint as well. `muCTimeA0`, `muCTimeACT`, `muCTimeACW`, and
 `bndWeight_C0_rate_le` cover the actual left vapor endpoint. This is still not
-a complete J2 estimate.
+a complete J2 estimate. `bndWeight_CM_rate_le` covers the right vapor endpoint,
+and `bndWeightDiffBound_div_dt_le` sums all four actual endpoint terms into
+four explicit `η*Tdiss + C_i*err_i²` blocks without a `C*dx` remainder. Four
+explicit endpoint-smallness hypotheses remain; their derivation without a
+future-layer hypothesis and absorption into Robin energy are still open.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
