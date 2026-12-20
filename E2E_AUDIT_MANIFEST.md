@@ -91,8 +91,8 @@ term-by-term SBP rearrangement.
 `masterLHS_le_storage_raw_add_J1_sub_J1gam` puts the same reduction in the
 form with `J1 - J1gam` on the right, and
 `masterLHS_le_storage_raw_add_J1_of_J1gam_nonneg` additionally assumes
-`0 ≤ J1gam`. Neither proves the still-missing estimate of `J1` or nonnegativity
-of `J1gam`.
+`0 ≤ J1gam`. Neither proves nonnegativity of `J1gam`; the sampled `J1`
+estimate below does not require that sign assumption.
 `gamSErr_decomp` separates the sampled sorption error into the numerical
 solid fraction times `qEta` and a porosity difference times exact-sample
 `qHat`. `J1_surface_cancel` and `J1_eq_radial_add_surface_remainders` combine
@@ -117,9 +117,18 @@ both estimates for all of sampled `J1`. Given the actual pointwise bound
 `|R4exInt| ≤ c4·(dr²+dt)` (including the centre),
 `abs_J1_le_of_radial_consistency` gives the squared radial remainder at that
 order and uses `ECradt+c4·(Rf²+Te)` for the exact sampled flux coefficient.
-This is a conditional sampled estimate, not a proof of radial consistency:
-`TruncationBounds` supplies only constants. The uniform analytic bound on
-`R4exInt` and the identification with the continuous surface flux remain open.
+`TruncationBounds` itself supplies only constants. In `06b_RadialConsistency`,
+`abs_R4exInt_le_of_radialPDE` proves the actual sampled truncation estimate
+with `c4 = Mt2/2 + |df|·Mr4/4` from `ExactRadialPDEData`. This interface
+ties the samples to smooth continuous slices, bounds the second time and
+fourth radial derivatives on the physical intervals, and states the radial
+PDE and vanishing first and third derivatives at the axis. In the interior,
+`|∂ᵣ³Cf(r)| ≤ Mr4·r` cancels the near-axis radius denominator without a
+loss of spatial order. `abs_J1_le_of_radialPDE` uses the resulting truncation
+bound without assuming it separately. Constructing the continuous data from
+the manuscript's full exact-solution hypotheses and identifying the exact
+sampled flux with the continuous surface flux up to a truncation term are
+separate, remaining obligations.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

@@ -1,5 +1,6 @@
 import FVMNew.E2E.«08a_SBPAndEnergy»
 import FVMNew.E2E.«09a_CleanJ3»
+import FVMNew.E2E.«06b_RadialConsistency»
 
 set_option maxHeartbeats 1000000
 
@@ -613,17 +614,17 @@ theorem j1_radial_consistency_consequences (ex : ExactSolutionData m pm)
 
 /-- A mesh-independent *choice* of the exact flux coefficient, conditional on
 the actual radial consistency estimate. The radial square retains its order. -/
-theorem abs_J1_le_of_radial_consistency (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+theorem abs_J1_le_of_radial_consistency (hyp : H1H2H3 m pm) {c4 : ℝ} (hc4 : 0 ≤ c4)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
     (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex) {k : ℕ}
     (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) {ε : ℝ} (hε : 0 < ε)
     (hR : ∀ j ≤ m.M, ∀ i < m.Mr,
-      |R4exInt m pm ex k j i| ≤ tb.c4 * (m.dr ^ 2 + m.dt)) :
+      |R4exInt m pm ex k j i| ≤ c4 * (m.dr ^ 2 + m.dt)) :
     |J1 m pm ex S k| ≤ (2 * ε) * Tdiss m ex S k
-      + (ε + 1 / (4 * ε)) * (m.L * (tb.c4 * (m.dr ^ 2 + m.dt)) ^ 2)
+      + (ε + 1 / (4 * ε)) * (m.L * (c4 * (m.dr ^ 2 + m.dt)) ^ 2)
       + (1 / (2 * ε)) * normL2Sq m (Rtan m pm ex S k)
       + ((hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) *
-          (hyp.epsLip * (reg.ECradt + tb.c4 * (m.Rf ^ 2 + m.Te)) / (1 - pm.eps0)) ^ 2
+          (hyp.epsLip * (reg.ECradt + c4 * (m.Rf ^ 2 + m.Te)) / (1 - pm.eps0)) ^ 2
           / (4 * ε)) * normL2Sq m (errW ex S k) := by
   have hMr : (1 : ℝ) ≤ m.Mr := by exact_mod_cast (show 1 ≤ m.Mr from by have := m.hMr; omega)
   have hdr : m.dr ≤ m.Rf := by
@@ -632,16 +633,32 @@ theorem abs_J1_le_of_radial_consistency (hyp : H1H2H3 m pm) (tb : TruncationBoun
   have hdt : m.dt ≤ m.Te := by
     have h := node_t_le m (k := 1) (by have := m.hN; omega)
     simpa using h
-  have hB : 0 ≤ tb.c4 * (m.dr ^ 2 + m.dt) :=
-    mul_nonneg tb.c4_nonneg (add_nonneg (sq_nonneg _) m.dt_pos.le)
+  have hB : 0 ≤ c4 * (m.dr ^ 2 + m.dt) :=
+    mul_nonneg hc4 (add_nonneg (sq_nonneg _) m.dt_pos.le)
   obtain ⟨hQ, hsq⟩ := j1_radial_consistency_consequences ex reg hk hB hR
   have hQ' (j : ℕ) (hj : j ≤ m.M) :
-      |qHat m pm ex.Cfex k j| ≤ reg.ECradt + tb.c4 * (m.Rf ^ 2 + m.Te) :=
+      |qHat m pm ex.Cfex k j| ≤ reg.ECradt + c4 * (m.Rf ^ 2 + m.Te) :=
     (hQ j hj).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-      (add_le_add (pow_le_pow_left₀ m.dr_pos.le hdr 2) hdt) tb.c4_nonneg))
+      (add_le_add (pow_le_pow_left₀ m.dr_pos.le hdr 2) hdt) hc4))
   have h := abs_J1_le_tdiss hyp ex S hs hrange hk hbox hQ' hε
   exact h.trans (add_le_add (add_le_add (add_le_add le_rfl
     (mul_le_mul_of_nonneg_left hsq (by positivity))) le_rfl) le_rfl)
+
+/-- The complete sampled J1 estimate using consistency derived from the
+continuous radial PDE rather than a hypothesis on the discrete residual. -/
+theorem abs_J1_le_of_radialPDE (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (d : ExactRadialPDEData m pm ex)
+    (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex) {k : ℕ}
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) {ε : ℝ} (hε : 0 < ε) :
+    |J1 m pm ex S k| ≤ (2 * ε) * Tdiss m ex S k
+      + (ε + 1 / (4 * ε)) * (m.L * (d.c4 * (m.dr ^ 2 + m.dt)) ^ 2)
+      + (1 / (2 * ε)) * normL2Sq m (Rtan m pm ex S k)
+      + ((hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) *
+          (hyp.epsLip * (reg.ECradt + d.c4 * (m.Rf ^ 2 + m.Te)) / (1 - pm.eps0)) ^ 2
+          / (4 * ε)) * normL2Sq m (errW ex S k) :=
+  abs_J1_le_of_radial_consistency hyp d.c4_nonneg ex S hs reg hrange hk hbox hε
+    (fun _ hj _ hi => abs_R4exInt_le_of_radialPDE d hk hj hi)
 
 theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : ℝ) :
     (∑ i ∈ Finset.range N, w i * (α * A i + β * (B i - C i)))
