@@ -146,8 +146,18 @@ the defects; it must not be counted in both places. Replacing only sorption
 does not yet give the paper's `\hat R_m`: `eq:wucha_R1` uses exact interface
 coefficients, while the Lean residuals here still use coefficients obtained
 from exact grid samples by the scheme.
-Deriving those remaining bounds, the time-difference estimates needed at the
-boundary, and the continuous data from the manuscript hypotheses remains open.
+`06c_RadialProfile` constructs both radial data interfaces from one sampled
+continuous profile. `equation_closed` extends the positive-time,
+interior-radius PDE (`eq:fiber_diffusion`) to the initial time, axis and
+surface. At the axis `continuous_radialPDEOp` removes the singularity using
+the Neumann condition and the continuous divided difference of `∂ᵣCf′`.
+`toPDEData` and `toSurfaceData` take derivative bounds by compactness on the
+fixed physical box, not over a finite mesh, and `surfaceFlux_toPDEData`
+identifies the normalized derivative in `eq:gamma_s`. This adapter still
+requires the slice extensions used by the Taylor lemmas and joint continuity
+of the listed derivatives. It does not build the full exact PDE solution or
+identify the free `qsex` samples. The remaining macro bounds and the boundary
+time-difference estimates are still open.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

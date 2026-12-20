@@ -2,6 +2,7 @@ import FVM.Discrete.SBPRadial
 import FVMNew.E2E.«05c_AprioriConsequences»
 import FVMNew.E2E.«05e_SlopeBounds»
 import FVMNew.E2E.«06a_TanRemainder»
+import FVMNew.E2E.«06c_RadialProfile»
 import FVMNew.E2E.«07_Solvability»
 import FVMNew.E2E.«07a_HomogeneousMacro»
 import FVMNew.E2E.«08_MasterStorage»

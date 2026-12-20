@@ -2,6 +2,7 @@ import FVMNew.E2E.«04_ErrorEquations»
 import FVMNew.E2E.«05e_SlopeBounds»
 import FVM.Consistency.RadialTrunc
 import FVM.Consistency.TaylorOrder1
+import Mathlib.Analysis.Calculus.DSlope
 
 /-! # Consistency of the sampled radial diffusion equation
 
@@ -21,6 +22,31 @@ variable {m : MeshSpec} {pm : PhysModel}
 def radialPDEOp (df : ℝ) (f : ℝ → ℝ) (r : ℝ) : ℝ :=
   if r = 0 then 2 * df * iteratedDeriv 2 f 0
   else df * (iteratedDeriv 2 f r + deriv f r / r)
+
+/-- With the Neumann axis condition, the cylindrical operator has a
+removable singularity at the axis and is continuous through the surface. -/
+theorem continuous_radialPDEOp {df : ℝ} {f : ℝ → ℝ}
+    (hf : ContDiff ℝ 2 f) (hz : deriv f 0 = 0) : Continuous (radialPDEOp df f) := by
+  have hD : Differentiable ℝ (deriv f) := by
+    simpa only [iteratedDeriv_one] using hf.differentiable_iteratedDeriv 1 (by norm_num)
+  have hs : Continuous (dslope (deriv f) 0) := by
+    apply continuous_iff_continuousAt.mpr
+    intro r
+    by_cases hr : r = 0
+    · subst r
+      exact continuousAt_dslope_same.mpr (hD 0)
+    · exact (continuousAt_dslope_of_ne hr).mpr hD.continuous.continuousAt
+  have hab : radialPDEOp df f = fun r => df * (iteratedDeriv 2 f r + dslope (deriv f) 0 r) := by
+    funext r
+    by_cases hr : r = 0
+    · subst r
+      simp only [radialPDEOp, eq_self, ite_true, dslope_same]
+      rw [show iteratedDeriv 2 f 0 = deriv (deriv f) 0 by
+        simp [iteratedDeriv_succ]]
+      ring
+    · rw [radialPDEOp, ite_eq_right hr, dslope_of_ne _ hr, slope_def_field, hz, sub_zero, sub_zero]
+  rw [hab]
+  exact continuous_const.mul ((hf.continuous_iteratedDeriv' 2).add hs)
 
 /-- Continuous radial slices at macro nodes, tied to the actual E2E samples.
 The bounds on continuous derivatives are physical constants. The smoothness
