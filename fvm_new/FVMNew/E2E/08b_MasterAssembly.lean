@@ -1551,6 +1551,48 @@ theorem bndWeightDiffBound_div_dt_le_energy (hyp : H1H2H3 m pm)
   dsimp only [bndWeightEnergyCoeff, mT0, mTM, mC0, mCM] at havT0 havTM havC0 havCM ⊢
   nlinarith [hsum, havT0, havTM, havC0, havCM]
 
+theorem bndWeightEnergyCoeff_nonneg (hyp : H1H2H3 m pm)
+    (reg : ExactRegularity m pm ex) {η : ℝ} (hη : 0 < η) :
+    0 ≤ bndWeightEnergyCoeff (m := m) (pm := pm) hyp reg η := by
+  have hTbase : 0 < hyp.alphaTMin / hyp.lamMax :=
+    div_pos hyp.alphaTMin_pos (lt_of_lt_of_le hyp.lamMin_pos hyp.lamMin_le)
+  have hRT0 : 0 < 2 * pm.Rt0 := mul_pos (by norm_num) hyp.Rt0_pos
+  have hRTM : 0 < 2 * (pm.Rt1 + 1 / pm.ht) :=
+    mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))
+  have hRC0 : 0 < 2 * pm.Rd0 := mul_pos (by norm_num) hyp.Rd0_pos
+  have hRCM : 0 < 2 * (pm.Rd1 + 1 / pm.hc) :=
+    mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))
+  unfold bndWeightEnergyCoeff
+  apply add_nonneg
+  · apply add_nonneg
+    · apply add_nonneg
+      · exact div_nonneg (le_max_right _ _) (div_pos hTbase hRT0).le
+      · exact div_nonneg (le_max_right _ _) (div_pos hTbase hRTM).le
+    · exact div_nonneg (le_max_right _ _) (div_pos hyp.alphaCaMin_pos hRC0).le
+  · exact div_nonneg (le_max_right _ _) (div_pos hyp.alphaCaMin_pos hRCM).le
+
+theorem bndWeightDiffBound_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (reg : ExactRegularity m pm ex) (k : ℕ) :
+    0 ≤ bndWeightDiffBound hyp ex S reg k := by
+  unfold bndWeightDiffBound
+  have hT0 := muTTimeBound_nonneg hyp ex S reg k 0
+  have hTM := muTTimeBound_nonneg hyp ex S reg k m.M
+  have hC0 := muCTimeBound_nonneg hyp ex S reg k 0
+  have hCM := muCTimeBound_nonneg hyp ex S reg k m.M
+  have hRT0 : 0 < 2 * pm.Rt0 := mul_pos (by norm_num) hyp.Rt0_pos
+  have hRTM : 0 < 2 * (pm.Rt1 + 1 / pm.ht) :=
+    mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))
+  have hRC0 : 0 < 2 * pm.Rd0 := mul_pos (by norm_num) hyp.Rd0_pos
+  have hRCM : 0 < 2 * (pm.Rd1 + 1 / pm.hc) :=
+    mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))
+  apply add_nonneg
+  · apply add_nonneg
+    · apply add_nonneg
+      · exact mul_nonneg (div_nonneg hT0 hRT0.le) (sq_nonneg _)
+      · exact mul_nonneg (div_nonneg hTM hRTM.le) (sq_nonneg _)
+    · exact mul_nonneg (div_nonneg hC0 hRC0.le) (sq_nonneg _)
+  · exact mul_nonneg (div_nonneg hCM hRCM.le) (sq_nonneg _)
+
 /-- Same absorbed boundary estimate with the four endpoint-smallness premises
 obtained from `apriori_Linf_all`.  This still uses the future-layer hypothesis
 `MainH1Bound ... (k + 1)`; it does not resolve the no-future-layer audit issue. -/

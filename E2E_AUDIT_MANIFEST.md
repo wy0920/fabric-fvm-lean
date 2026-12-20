@@ -56,6 +56,9 @@ hypotheses remain explicit and are not yet derived without a future-layer
 premise. `bndWeightDiffBound_div_dt_le_energy_of_hmain` replaces those four
 individual hypotheses by `MainH1Bound ... (k+1)` via `apriori_Linf_all`; this
 is only a packaging corollary and explicitly retains the future-layer premise.
+`bndWeightEnergyCoeff_nonneg` and `bndWeightDiffBound_nonneg` record the
+nonnegativity needed when this boundary estimate is used in the induction.
+The no-future-layer endpoint-smallness step is still open.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
