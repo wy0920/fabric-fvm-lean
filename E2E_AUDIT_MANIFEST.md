@@ -44,7 +44,9 @@ for the actual left temperature `muTTimeBound` term, obtaining
 explicit and not yet derived without a future-layer hypothesis; the other
 three endpoints and the absorption of `C*errT^2` into Robin energy are still
 missing. `bndWeight_TM_rate_le` now covers the actual right temperature
-endpoint as well. This is still not a complete J2 estimate.
+endpoint as well. `muCTimeA0`, `muCTimeACT`, `muCTimeACW`, and
+`bndWeight_C0_rate_le` cover the actual left vapor endpoint. This is still not
+a complete J2 estimate.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
