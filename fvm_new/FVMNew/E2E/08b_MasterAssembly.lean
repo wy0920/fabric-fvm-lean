@@ -217,6 +217,258 @@ theorem abs_qHat_exact_le (ex : ExactSolutionData m pm)
   rw [abs_div, abs_of_pos m.dt_pos]
   exact (div_le_iff₀ m.dt_pos).2 (by simpa only [mul_comm] using ha)
 
+/-- Normalized space-radius square of the actual radial truncation residual,
+including the centre and excluding the surface equation. -/
+def j1RadResidualSq (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (k : ℕ) : ℝ :=
+  (2 / m.Rf ^ 2) * (m.dx * ∑ j ∈ Finset.range (m.M + 1), trapW m.M j *
+    ∑ i ∈ Finset.range m.Mr, e2eRadW m i * (R4exInt m pm ex k j i) ^ 2)
+
+/-- Square the flux-error bound with the same radial normalization as `Tdiss`. -/
+theorem qEta_sq_le_radial (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    (qEta m pm ex S k j) ^ 2 ≤ 2 * (2 / m.Rf ^ 2) *
+      (normRadSq m (dtErrEta m ex S k j) +
+        ∑ i ∈ Finset.range m.Mr, e2eRadW m i * (R4exInt m pm ex k j i) ^ 2) := by
+  let A := normRadSq m (dtErrEta m ex S k j)
+  let B := ∑ i ∈ Finset.range m.Mr, e2eRadW m i * (R4exInt m pm ex k j i) ^ 2
+  let c : ℝ := 2 / m.Rf ^ 2
+  have hA : 0 ≤ A := normRadSq_nonneg m _
+  have hB : 0 ≤ B := by
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (e2eRadW_nonneg m (Nat.le_of_lt (Finset.mem_range.mp hi))) (sq_nonneg _)
+  have hc : 0 ≤ c := by dsimp [c]; positivity
+  have h := lemma3_q_eta_bound_sqrt2 S hs ex hk hj
+  have hsquares : (Real.sqrt A + Real.sqrt B) ^ 2 ≤ 2 * (A + B) := by
+    nlinarith [Real.sq_sqrt hA, Real.sq_sqrt hB, sq_nonneg (Real.sqrt A - Real.sqrt B)]
+  have hcoeff : (Real.sqrt 2 / m.Rf) ^ 2 = c := by
+    rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  calc
+    _ ≤ (Real.sqrt 2 / m.Rf * (Real.sqrt A + Real.sqrt B)) ^ 2 := by
+      rw [← sq_abs (qEta m pm ex S k j)]
+      exact pow_le_pow_left₀ (abs_nonneg _) h 2
+    _ = c * (Real.sqrt A + Real.sqrt B) ^ 2 := by rw [mul_pow, hcoeff]
+    _ ≤ c * (2 * (A + B)) := mul_le_mul_of_nonneg_left hsquares hc
+    _ = _ := by ring
+
+/-- Absorb the radial truncation and the cancelled surface flux together.
+The explicit `Rtan` norm is to be bounded using the current and previous layers. -/
+theorem abs_J1rad_add_tangent_le (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) {ε : ℝ} (hε : 0 < ε) :
+    |J1rad m pm ex S k + m.dx * ∑ j ∈ Finset.range (m.M + 1), trapW m.M j *
+        (qEta m pm ex S k j * Rtan m pm ex S k j)|
+      ≤ (2 * ε) * ((2 / m.Rf ^ 2) * normXRSq m (dtErrEta m ex S k))
+        + (ε + 1 / (4 * ε)) * j1RadResidualSq m pm ex k
+        + (1 / (2 * ε)) * normL2Sq m (Rtan m pm ex S k) := by
+  let c : ℝ := 2 / m.Rf ^ 2
+  let D := dtErrEta m ex S k
+  let R := R4exInt m pm ex k
+  let r : Grid := fun j => ∑ i ∈ Finset.range m.Mr, e2eRadW m i * (R j i) ^ 2
+  let p : Grid := fun j => ∑ i ∈ Finset.range m.Mr, e2eRadW m i * (R j i * D j i)
+  let U := Rtan m pm ex S k
+  let V := qEta m pm ex S k
+  let T : Grid → ℝ := fun f => m.dx * ∑ j ∈ Finset.range (m.M + 1), trapW m.M j * f j
+  have hTadd (f g : Grid) : T (fun j => f j + g j) = T f + T g := by
+    simp only [T, mul_add, Finset.sum_add_distrib]
+  have hTmul (a : ℝ) (f : Grid) : T (fun j => a * f j) = a * T f := by
+    unfold T
+    rw [← mul_assoc]
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  have hU : normL2Sq m U = T (fun j => U j ^ 2) := by
+    simp only [normL2Sq, ip, T, pow_two, mul_assoc]
+  have hc : 0 ≤ c := by dsimp [c]; positivity
+  have hRad (j : ℕ) : |p j| ≤ ε * normRadSq m (D j) + (1 / (4 * ε)) * r j := by
+    have hnon (i : ℕ) (hi : i ∈ Finset.range m.Mr) : 0 ≤ e2eRadW m i :=
+      e2eRadW_nonneg m (Nat.le_of_lt (Finset.mem_range.mp hi))
+    calc
+      |p j| ≤ ∑ i ∈ Finset.range m.Mr, |e2eRadW m i * (R j i * D j i)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ Finset.range m.Mr, e2eRadW m i *
+          (ε * (D j i) ^ 2 + (R j i) ^ 2 / (4 * ε)) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        rw [abs_mul, abs_of_nonneg (hnon i hi), mul_comm (R j i)]
+        exact mul_le_mul_of_nonneg_left (young_abs_le hε) (hnon i hi)
+      _ = ε * (∑ i ∈ Finset.range m.Mr, e2eRadW m i * (D j i) ^ 2)
+          + (1 / (4 * ε)) * r j := by
+        simp only [r, Finset.mul_sum, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro i hi
+        ring
+      _ ≤ _ := by
+        apply add_le_add _ le_rfl
+        apply mul_le_mul_of_nonneg_left _ hε.le
+        rw [normRadSq, Finset.sum_range_succ]
+        exact le_add_of_nonneg_right (mul_nonneg (e2eRadW_nonneg m le_rfl) (sq_nonneg _))
+  have hFlux (j : ℕ) (hj : j ≤ m.M) :
+      |V j * U j| ≤ ε * c * (normRadSq m (D j) + r j) + (1 / (2 * ε)) * (U j) ^ 2 := by
+    calc
+      _ ≤ (ε / 2) * (V j) ^ 2 + (U j) ^ 2 / (4 * (ε / 2)) := young_abs_le (by positivity)
+      _ ≤ (ε / 2) * (2 * c * (normRadSq m (D j) + r j)) + (U j) ^ 2 / (4 * (ε / 2)) :=
+        add_le_add (mul_le_mul_of_nonneg_left (qEta_sq_le_radial ex S hs hk hj) (by positivity)) le_rfl
+      _ = _ := by ring
+  have hmain : |T (fun j => c * p j + V j * U j)| ≤ T (fun j =>
+      ((2 * ε) * c) * normRadSq m (D j) + ((ε + 1 / (4 * ε)) * c) * r j
+        + (1 / (2 * ε)) * (U j) ^ 2) := by
+    unfold T
+    rw [abs_mul, abs_of_pos m.dx_pos]
+    apply mul_le_mul_of_nonneg_left _ m.dx_pos.le
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    apply Finset.sum_le_sum
+    intro j hj
+    have hw := trapW_nonneg m.M j
+    rw [abs_mul, abs_of_nonneg hw]
+    apply mul_le_mul_of_nonneg_left _ hw
+    calc
+      _ ≤ |c * p j| + |V j * U j| := abs_add_le _ _
+      _ ≤ c * (ε * normRadSq m (D j) + (1 / (4 * ε)) * r j)
+          + (ε * c * (normRadSq m (D j) + r j) + (1 / (2 * ε)) * (U j) ^ 2) := by
+        rw [abs_mul, abs_of_nonneg hc]
+        exact add_le_add (mul_le_mul_of_nonneg_left (hRad j) hc)
+          (hFlux j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
+      _ = _ := by ring
+  rw [hTadd (fun j => c * p j) (fun j => V j * U j), hTmul c p,
+    hTadd, hTadd, hTmul, hTmul, hTmul] at hmain
+  have hrad : J1rad m pm ex S k = c * T p := by
+    simp only [J1rad, T, c, p, R, D, mul_assoc]
+  change |J1rad m pm ex S k + T (fun j => V j * U j)|
+    ≤ (2 * ε) * (c * T (fun j => normRadSq m (D j)))
+      + (ε + 1 / (4 * ε)) * (c * T r) + (1 / (2 * ε)) * normL2Sq m U
+  rw [hrad, hU]
+  simpa only [mul_assoc] using hmain
+
+private def j1MacroSum (m : MeshSpec) (v : Grid) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range (m.M + 1), trapW m.M j * v j
+
+private theorem j1MacroSum_mono (v w : Grid) (h : ∀ j ≤ m.M, v j ≤ w j) :
+    j1MacroSum m v ≤ j1MacroSum m w := by
+  unfold j1MacroSum
+  apply mul_le_mul_of_nonneg_left _ m.dx_pos.le
+  apply Finset.sum_le_sum
+  intro j hj
+  exact mul_le_mul_of_nonneg_left (h j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)))
+    (trapW_nonneg m.M j)
+
+private theorem j1MacroSum_add (v w : Grid) :
+    j1MacroSum m (fun j => v j + w j) = j1MacroSum m v + j1MacroSum m w := by
+  simp only [j1MacroSum, mul_add, Finset.sum_add_distrib]
+
+private theorem j1MacroSum_mul (a : ℝ) (v : Grid) :
+    j1MacroSum m (fun j => a * v j) = a * j1MacroSum m v := by
+  unfold j1MacroSum
+  rw [← mul_assoc]
+  simp only [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  ring
+
+private theorem j1MacroSum_one : j1MacroSum m (fun _ => 1) = m.L := by
+  rw [j1MacroSum, Finset.mul_sum]
+  rw [← sum_wMac_mesh m]
+  apply Finset.sum_congr rfl
+  intro j hj
+  unfold FVMNew.wMac FVM.trapW
+  by_cases h : j = 0 ∨ j = m.M <;> simp [h] <;> ring
+
+private theorem normL2Sq_eq_j1MacroSum (v : Grid) :
+    normL2Sq m v = j1MacroSum m (fun j => v j ^ 2) := by
+  simp only [normL2Sq, FVM.ip, j1MacroSum, pow_two, mul_assoc]
+
+/-- At the initial step the squared tangent error is bounded by a fixed
+constant times `dt²`, using exact initial matching. -/
+theorem normL2Sq_Rtan_zero_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
+    (hmatch : InitialMatch ex S) (hbox : LayerInExpanded m pm hyp S 0) :
+    normL2Sq m (Rtan m pm ex S 0)
+      ≤ (hyp.Cg2 * m.dt * (reg.ETt + reg.ECat) ^ 2) ^ 2 * m.L := by
+  let A := hyp.Cg2 * m.dt * (reg.ETt + reg.ECat) ^ 2
+  rw [normL2Sq_eq_j1MacroSum]
+  change _ ≤ A ^ 2 * m.L
+  rw [← j1MacroSum_one (m := m), ← j1MacroSum_mul]
+  apply j1MacroSum_mono
+  intro j hj
+  simp only [mul_one]
+  rw [← sq_abs (Rtan m pm ex S 0 j)]
+  exact pow_le_pow_left₀ (abs_nonneg _) (lemma3_tan_dt_bound_zero hyp ex S hs reg hrange
+    hmatch hj (hbox.T_low j hj) (hbox.T_high j hj) (hbox.Ca_low j hj) (hbox.Ca_high j hj)) 2
+
+/-- Squared tangent remainder at positive steps. The only time-difference
+norms on the right are from step `k-1`, and their coefficient is `O(dx)`. -/
+theorem normL2Sq_Rtan_pos_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (reg : ExactRegularity m pm ex)
+    (hrange : ExactInRanges m pm hyp ex) {E : ℝ} {k : ℕ}
+    (hk : k < m.N) (hk1 : 1 ≤ k) (hE : 0 ≤ E)
+    (hmain : MainH1Bound m pm ex S E k) (hprev : MainH1Bound m pm ex S E (k - 1))
+    (hcond : AprioriStepCond m pm hyp tb E) (hbox : LayerInExpanded m pm hyp S k)
+    (hboxPrev : LayerInExpanded m pm hyp S (k - 1)) :
+    normL2Sq m (Rtan m pm ex S k)
+      ≤ (3 * (3 * hyp.Cg2 * m.dt * (reg.ETt ^ 2 + reg.ECat ^ 2)) ^ 2) * m.L
+        + (6 * (hyp.Cg3 * (reg.ETt + reg.ECat)) ^ 2) *
+          (normL2Sq m (errT ex S k) + normL2Sq m (errCa ex S k))
+        + (6 * (4 * hyp.Cg2 * deltaA m pm hyp) ^ 2 * m.dx) *
+          (normL2Sq m (dtErrT m ex S (k - 1)) + normL2Sq m (dtErrCa m ex S (k - 1))) := by
+  let A := 3 * hyp.Cg2 * m.dt * (reg.ETt ^ 2 + reg.ECat ^ 2)
+  let B := hyp.Cg3 * (reg.ETt + reg.ECat)
+  let C := 4 * hyp.Cg2 * deltaA m pm hyp
+  let F := errT ex S k
+  let G := errCa ex S k
+  let U := dtErrT m ex S (k - 1)
+  let V := dtErrCa m ex S (k - 1)
+  have hlin (j : ℕ) (hj : j ≤ m.M) :
+      |Rtan m pm ex S k j| ≤ A + B * (|F j| + |G j|)
+        + C * Real.sqrt m.dx * (|U j| + |V j|) := by
+    have h := lemma3_tan_dt_bound_linear hyp tb ex S hs reg hrange hk hk1 hj hE hmain hprev hcond
+      (hbox.T_low j hj) (hbox.T_high j hj) (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+      (hboxPrev.T_low j hj) (hboxPrev.T_high j hj) (hboxPrev.Ca_low j hj) (hboxPrev.Ca_high j hj)
+    refine h.trans_eq ?_
+    dsimp only [A, B, C, F, G, U, V]
+    field_simp [m.dt_pos.ne']
+    ring
+  have hp (j : ℕ) (hj : j ≤ m.M) : (Rtan m pm ex S k j) ^ 2 ≤ 3 * A ^ 2
+      + (6 * B ^ 2) * ((F j) ^ 2 + (G j) ^ 2)
+      + (6 * C ^ 2 * m.dx) * ((U j) ^ 2 + (V j) ^ 2) := by
+    let b := B * (|F j| + |G j|)
+    let c := C * Real.sqrt m.dx * (|U j| + |V j|)
+    have hb : b ^ 2 ≤ 2 * B ^ 2 * ((F j) ^ 2 + (G j) ^ 2) := by
+      dsimp only [b]
+      rw [mul_pow]
+      calc
+        _ ≤ B ^ 2 * (2 * ((F j) ^ 2 + (G j) ^ 2)) := by
+          apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+          nlinarith [sq_abs (F j), sq_abs (G j), sq_nonneg (|F j| - |G j|)]
+        _ = _ := by ring
+    have hc : c ^ 2 ≤ 2 * C ^ 2 * m.dx * ((U j) ^ 2 + (V j) ^ 2) := by
+      dsimp only [c]
+      rw [mul_pow, mul_pow, Real.sq_sqrt m.dx_pos.le]
+      calc
+        _ ≤ (C ^ 2 * m.dx) * (2 * ((U j) ^ 2 + (V j) ^ 2)) := by
+          apply mul_le_mul_of_nonneg_left _ (mul_nonneg (sq_nonneg _) m.dx_pos.le)
+          nlinarith [sq_abs (U j), sq_abs (V j), sq_nonneg (|U j| - |V j|)]
+        _ = _ := by ring
+    calc
+      _ ≤ (A + b + c) ^ 2 := by
+        rw [← sq_abs (Rtan m pm ex S k j)]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hlin j hj) 2
+      _ ≤ 3 * (A ^ 2 + b ^ 2 + c ^ 2) := by
+        nlinarith only [sq_nonneg (A - b), sq_nonneg (A - c), sq_nonneg (b - c)]
+      _ ≤ _ := by linarith only [hb, hc]
+  have hsum := j1MacroSum_mono _ _ hp
+  change normL2Sq m (Rtan m pm ex S k) ≤ (3 * A ^ 2) * m.L
+    + (6 * B ^ 2) * (normL2Sq m F + normL2Sq m G)
+    + (6 * C ^ 2 * m.dx) * (normL2Sq m U + normL2Sq m V)
+  rw [j1MacroSum_add, j1MacroSum_add] at hsum
+  have hconst : j1MacroSum m (fun _ => 3 * A ^ 2) = (3 * A ^ 2) * m.L := by
+    rw [← j1MacroSum_one (m := m), ← j1MacroSum_mul]
+    simp only [mul_one]
+  rw [hconst, j1MacroSum_mul, j1MacroSum_mul, j1MacroSum_add, j1MacroSum_add] at hsum
+  simpa only [normL2Sq_eq_j1MacroSum] using hsum
+
 theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : ℝ) :
     (∑ i ∈ Finset.range N, w i * (α * A i + β * (B i - C i)))
       = α * (∑ i ∈ Finset.range N, w i * A i)

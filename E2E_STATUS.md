@@ -74,7 +74,9 @@
 
 `abs_sorptionPorosityDefect_le` 在当前层取值域和显式样本通量界 `|qHat(ex.Cfex)|≤Q` 下，将孔隙率缺陷界为 `epsLip*Q/(1−eps0) * |errW^k|`。`abs_qHat_exact_le` 用径向守恒式将 `Q` 取为 `ECradt` 加上实际径向残差加权和的绝对值。该残差仍需一致截断界；这里没有证明完整的 `J1` 吸收估计、样本吸湿项与论文连续通量的解析对应或主不等式。
 
-复验：`lake build FVMNew` 成功；`abs_J3_clean_eps` 及本轮五条 J1 定理的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。下一步用 `lemma3_q_eta_bound` 与 `lemma3_tan_dt_bound_linear`（另用初始层版本）估计 `qEta*Rtan`，保留前一步耗散，再与孔隙率缺陷及径向截断项合并作加权 Young 吸收。
+第 1 步 J1 径向及切线项吸收（Round 93）：`abs_J1rad_add_tangent_le` 对 `J1rad + dx·Σ trapW·qEta·Rtan` 作加权 Young 估计。右端为 `2ε` 乘当前径向耗散、`(ε+1/(4ε))` 乘实际径向截断残差平方，以及 `1/(2ε)` 乘 `‖Rtan‖²`。`normL2Sq_Rtan_zero_le` 在初值匹配时给出 `O(dt²)`；`normL2Sq_Rtan_pos_le` 给出 `O(dt²)`、当前层温湿误差平方和 `O(dx)` 乘前一步宏观时间差平方。后者只用第 `k`、`k−1` 层先验，无未来层先验或 `dx` 负幂次。
+
+复验：`lake build FVMNew` 成功；`abs_J3_clean_eps` 与本轮四条 J1 估计的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。下一步是吸收孔隙率缺陷项、用一致截断估计封闭径向残差平方并合成完整 `J1` 界；主不等式与 Theorem 1 仍未闭合。
 
 ## 第 0 步之前的历史日志
 

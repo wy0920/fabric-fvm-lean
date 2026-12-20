@@ -104,6 +104,15 @@ require a future-layer apriori estimate or a radial trace inverse bound.
 `abs_qHat_exact_le` supplies `ECradt` plus the absolute weighted radial
 residual as such a bound. The residual's uniform truncation estimate, the
 completed `J1` absorption, and the analytic continuous-flux bridge are open.
+`abs_J1rad_add_tangent_le` absorbs `J1rad + dx·Σ trapW·qEta·Rtan` into the
+radial part of current `Tdiss` with coefficient `2ε`, the actual normalized
+radial residual square `j1RadResidualSq`, and `(1/(2ε))‖Rtan‖²`.
+`normL2Sq_Rtan_zero_le` bounds this last squared norm by `O(dt²)` at the
+matched initial layer. `normL2Sq_Rtan_pos_le` bounds it by `O(dt²)`, current
+macro error squares and the **previous** macro time-difference squares with
+an `O(dx)` coefficient. None of these bounds uses a future-layer numerical
+estimate or a negative power of the grid spacing. The separate porosity
+contribution must still be absorbed and combined with these bounds.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
