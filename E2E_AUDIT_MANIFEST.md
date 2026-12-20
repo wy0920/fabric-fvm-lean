@@ -195,10 +195,16 @@ chain/product rules and compactness to obtain the actual diffusivity and
 storage rates. Local constitutive agreement on an open wet neighborhood
 and continuous space/time first and mixed partials of `W` are explicit
 inputs. The instantiated physical model must still supply that agreement.
-H1 slice extensions and higher-order Taylor/curvature and phase-change
-regularity data still need to be derived. The temperature and vapor
-residual channels and their numerical weights are not covered; this is not
-a construction of `BoundarySBPData`.
+`06j_WaterProfileBounds` constructs the Taylor, curvature and exact
+temperature/vapor increment constants from slice regularity and joint
+continuity on the physical rectangle. Its assembly theorem gives one
+constant for both actual water boundary channels and every admissible
+prefix, without assuming any discrete defect or derivative magnitude
+bounds. The slice extensions, mixed partial identities, and uniform
+continuous phase-change sensitivity bounds still have to be derived from
+the paper assumptions. The temperature and vapor residual channels and
+their numerical weights are not covered; this is not a construction of
+`BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
