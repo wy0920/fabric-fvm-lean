@@ -43,7 +43,8 @@ for the actual left temperature `muTTimeBound` term, obtaining
 `eta*Tdiss + C*errT^2` with no `C*dx` remainder. The trace-smallness premise is
 explicit and not yet derived without a future-layer hypothesis; the other
 three endpoints and the absorption of `C*errT^2` into Robin energy are still
-missing, so this is not a complete J2 estimate.
+missing. `bndWeight_TM_rate_le` now covers the actual right temperature
+endpoint as well. This is still not a complete J2 estimate.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
