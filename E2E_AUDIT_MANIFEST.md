@@ -38,8 +38,12 @@ has been proved yet.
 
 `endpoint_weight_retain` is the corrected endpoint Young kernel: it keeps one
 factor `e ^ 2` instead of replacing both endpoint errors by `deltaA*sqrt(dx)`.
-It has not yet been instantiated against the actual boundary-weight terms or
-absorbed into the Robin energy, so it is not yet a complete J2 estimate.
+`muTTimeA0`, `muTTimeAT`, `muTTimeAW`, and `bndWeight_T0_rate_le` instantiate it
+for the actual left temperature `muTTimeBound` term, obtaining
+`eta*Tdiss + C*errT^2` with no `C*dx` remainder. The trace-smallness premise is
+explicit and not yet derived without a future-layer hypothesis; the other
+three endpoints and the absorption of `C*errT^2` into Robin energy are still
+missing, so this is not a complete J2 estimate.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
