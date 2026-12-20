@@ -59,6 +59,10 @@ is only a packaging corollary and explicitly retains the future-layer premise.
 `bndWeightEnergyCoeff_nonneg` and `bndWeightDiffBound_nonneg` record the
 nonnegativity needed when this boundary estimate is used in the induction.
 The no-future-layer endpoint-smallness step is still open.
+`DeltaAcoefPaper`, `DeltaBcoefPaper`, `DeltaDfacePaper`,
+`DeltaDwFacePaper`, and `J4MasterDirect` give the paper-sign `J4` in terms of
+`Delta = exact - numerical`; `J4Master_eq_direct` proves the corrected sign
+identity, using `divX_neg_fun` and sum-negation.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

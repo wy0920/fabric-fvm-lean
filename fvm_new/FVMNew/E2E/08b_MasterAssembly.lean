@@ -1631,6 +1631,114 @@ def J6Master (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
   -J6 m pm ex S k
 
+/-! ## Paper-sign coefficient errors for the master `J4` -/
+
+def DeltaAcoefPaper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  AcoefEx m pm ex k j - Acoef m pm S.T S.Ca S.W S.Cfp k j
+
+def DeltaBcoefPaper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  BcoefEx m pm ex k j - Bcoef m pm S.T S.Ca S.W k j
+
+def DeltaDfacePaper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  DfaceEx m pm ex k j - Dface pm S.W k j
+
+def DeltaDwFacePaper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  dwFaceEx m pm ex k j - dwFace pm S.W k j
+
+theorem divX_neg_fun (a : Grid) (j : ℕ) :
+    divX m.dx (fun i => -a i) j = -divX m.dx a j := by
+  unfold divX
+  ring
+
+/-- Paper-sign version of `J4`, written with `Delta = exact - numerical`. -/
+def J4MasterDirect (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * (∑ j ∈ Finset.range m.M,
+      (DeltaAcoefPaper m pm ex S k j
+          * dxDiff m.dx (ex.Tex (k + 1)) j
+          * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+        + DeltaBcoefPaper m pm ex S k j
+          * dxDiff m.dx (ex.Caex (k + 1)) j
+          * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j))
+    - m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1),
+      (divX m.dx (fun i => DeltaDfacePaper m pm ex S k i) j
+          * DeltaX m.dx (ex.Caex (k + 1)) j
+          * muC m pm S k j * dtErrCa m ex S k j
+        + divX m.dx (fun i => DeltaDwFacePaper m pm ex S k i) j
+          * DeltaX m.dx (ex.Wex (k + 1)) j
+          * dtErrW m ex S k j))
+
+theorem J4Master_eq_direct (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J4Master m pm ex S k = J4MasterDirect m pm ex S k := by
+  have hA : ∀ j, DeltaAcoefPaper m pm ex S k j
+      = -DeltaAcoef m pm ex S k j := by
+    intro j
+    unfold DeltaAcoefPaper DeltaAcoef
+    ring
+  have hB : ∀ j, DeltaBcoefPaper m pm ex S k j
+      = -DeltaBcoef m pm ex S k j := by
+    intro j
+    unfold DeltaBcoefPaper DeltaBcoef
+    ring
+  have hDface : (fun i => DeltaDfacePaper m pm ex S k i)
+      = fun i => -DeltaDface m pm ex S k i := by
+    funext i
+    unfold DeltaDfacePaper DeltaDface
+    ring
+  have hDw : (fun i => DeltaDwFacePaper m pm ex S k i)
+      = fun i => -DeltaDwFace m pm ex S k i := by
+    funext i
+    unfold DeltaDwFacePaper DeltaDwFace
+    ring
+  have hS1 : (∑ j ∈ Finset.range m.M,
+        (DeltaAcoefPaper m pm ex S k j
+            * dxDiff m.dx (ex.Tex (k + 1)) j
+            * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+          + DeltaBcoefPaper m pm ex S k j
+            * dxDiff m.dx (ex.Caex (k + 1)) j
+            * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j))
+      = -(∑ j ∈ Finset.range m.M,
+        (DeltaAcoef m pm ex S k j
+            * dxDiff m.dx (ex.Tex (k + 1)) j
+            * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j
+          + DeltaBcoef m pm ex S k j
+            * dxDiff m.dx (ex.Caex (k + 1)) j
+            * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [hA j, hB j]
+    ring
+  have hS2 : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (divX m.dx (fun i => DeltaDfacePaper m pm ex S k i) j
+            * DeltaX m.dx (ex.Caex (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + divX m.dx (fun i => DeltaDwFacePaper m pm ex S k i) j
+              * DeltaX m.dx (ex.Wex (k + 1)) j
+              * dtErrW m ex S k j))
+      = -(∑ j ∈ Finset.Icc 1 (m.M - 1),
+        (divX m.dx (fun i => DeltaDface m pm ex S k i) j
+            * DeltaX m.dx (ex.Caex (k + 1)) j
+            * muC m pm S k j * dtErrCa m ex S k j
+          + divX m.dx (fun i => DeltaDwFace m pm ex S k i) j
+              * DeltaX m.dx (ex.Wex (k + 1)) j
+              * dtErrW m ex S k j)) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [hDface, hDw]
+    simp_rw [divX_neg_fun]
+    ring
+  unfold J4Master J4 J4MasterDirect
+  rw [hS1, hS2]
+  ring
+
+
 /-- The seven right-hand-side contributions, with the active E2E definitions
 and the paper signs restored for `J4` and `J6`. -/
 def Jsum7 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
