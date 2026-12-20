@@ -165,9 +165,18 @@ and quadratic Taylor terms, with time increment bounded by
 old-time storage Taylor defect is `O(dt)` and has a genuine `O(dt²)`
 adjacent-step increment under a third time derivative bound. The module
 identifies the spatial term in both actual scaled free-water boundary
-residuals, including the sign on the right. This does not yet use the
-free-water PDE to bound the remaining old-layer coefficient and source
-terms, nor does it construct mesh-uniform `BoundarySBPData`.
+residuals, including the sign on the right. `06e_WaterBoundary` uses the
+sampled old-layer free-water PDE to cancel the leading terms exactly. Its
+two Taylor rates are obtained from continuous derivative bounds without a
+finite-prefix extremum. The pointwise and adjacent-step bounds for both
+actual free-water half-cell residuals follow conditionally with one explicit
+coefficient multiplying `dx²+dt` and `dt·(dx²+dt)`, respectively. The
+remaining inputs include rates of physical coefficients, differences of
+neighboring `Dw` samples (half of this difference is the face mismatch),
+and exact increments of `W_xx`, `T` and `Ca`. These rates and the sampled
+PDE/Neumann interface still need to be constructed from H1 and the physical
+model. The temperature and vapor channels and their numerical weights are
+not covered; this is not a construction of `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
