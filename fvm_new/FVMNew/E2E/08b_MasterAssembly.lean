@@ -469,6 +469,159 @@ theorem storageLhs_eq_interior_add_boundary (S : FourVarSolution m pm)
   rw [hsplit, ← hinter]
   ring
 
+/-- Raw weighted right-hand side at interior macro nodes. -/
+def storageInteriorRaw (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+    * (muT m pm S k j * dtErrT m ex S k j
+        * (rhsTInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+            - rhsTInt m pm S.T S.Ca S.W S.Cfp k j
+            + (cvN m pm S.W S.Cfp k j - cvN m pm ex.Wex ex.Cfex k j)
+                * dtDiff m.dt ex.Tex k j
+            + R1ex m pm ex k j)
+      + muC m pm S k j * dtErrCa m ex S k j
+        * (rhsCaInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+            - rhsCaInt m pm S.T S.Ca S.W S.Cfp k j
+            + (epsN pm S.W k j - epsN pm ex.Wex k j)
+                * dtDiff m.dt ex.Caex k j
+            + R2ex m pm ex k j)
+      + dtErrW m ex S k j
+        * (rhsWInt m pm ex.Tex ex.Caex ex.Wex k j
+            - rhsWInt m pm S.T S.Ca S.W k j
+            + (rhoSN pm S.W k j - rhoSN pm ex.Wex k j)
+                * dtDiff m.dt ex.Wex k j
+            + R3ex m pm ex k j))
+
+/-- Raw weighted right-hand side at the two macro endpoints. -/
+def storageBoundaryRaw (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx / 2 *
+    (muT m pm S k 0 * dtErrT m ex S k 0
+        * (rhsTLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsTLeft m pm S.T S.Ca S.W S.Cfp k
+            + (cvN m pm S.W S.Cfp k 0 - cvN m pm ex.Wex ex.Cfex k 0)
+                * dtDiff m.dt ex.Tex k 0
+            + R1Lex m pm ex k)
+      + muT m pm S k m.M * dtErrT m ex S k m.M
+        * (rhsTRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsTRight m pm S.T S.Ca S.W S.Cfp k
+            + (cvN m pm S.W S.Cfp k m.M - cvN m pm ex.Wex ex.Cfex k m.M)
+                * dtDiff m.dt ex.Tex k m.M
+            + R1Rex m pm ex k)
+      + muC m pm S k 0 * dtErrCa m ex S k 0
+        * (rhsCaLeft m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsCaLeft m pm S.T S.Ca S.W S.Cfp k
+            + (epsN pm S.W k 0 - epsN pm ex.Wex k 0)
+                * dtDiff m.dt ex.Caex k 0
+            + R2Lex m pm ex k)
+      + muC m pm S k m.M * dtErrCa m ex S k m.M
+        * (rhsCaRight m pm ex.Tex ex.Caex ex.Wex ex.Cfex k
+            - rhsCaRight m pm S.T S.Ca S.W S.Cfp k
+            + (epsN pm S.W k m.M - epsN pm ex.Wex k m.M)
+                * dtDiff m.dt ex.Caex k m.M
+            + R2Rex m pm ex k)
+      + dtErrW m ex S k 0
+        * (rhsWLeft m pm ex.Tex ex.Caex ex.Wex k
+            - rhsWLeft m pm S.T S.Ca S.W k
+            + (rhoSN pm S.W k 0 - rhoSN pm ex.Wex k 0)
+                * dtDiff m.dt ex.Wex k 0
+            + R3Lex m pm ex k)
+      + dtErrW m ex S k m.M
+        * (rhsWRight m pm ex.Tex ex.Caex ex.Wex k
+            - rhsWRight m pm S.T S.Ca S.W k
+            + (rhoSN pm S.W k m.M - rhoSN pm ex.Wex k m.M)
+                * dtDiff m.dt ex.Wex k m.M
+            + R3Rex m pm ex k))
+
+/-- Exact aggregation of all nine weighted error equations. -/
+theorem storage_raw_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    storageInterior m pm ex S k + storageBoundary m pm ex S k
+      = storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k := by
+  have htw : ∀ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j = 1 := by
+    intro j hj
+    have hj' := Finset.mem_Icc.mp hj
+    have hne : ¬ (j = 0 ∨ j = m.M) := by omega
+    unfold FVM.trapW
+    rw [if_neg hne]
+  have hI : storageInterior m pm ex S k
+      = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)
+        + m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2)
+        + m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2) := by
+    unfold storageInterior
+    have hsum : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+          (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2
+            + epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2
+            + rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2))
+        = ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)
+          + ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+            * (epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2)
+          + ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+            * (rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2) := by
+      conv_lhs => rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+      have hA : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)
+          = ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+            * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        rw [htw j hj]
+        ring
+      have hB : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2)
+          = ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+            * (epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        rw [htw j hj]
+        ring
+      have hC : (∑ j ∈ Finset.Icc 1 (m.M - 1),
+            rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2)
+          = ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+            * (rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        rw [htw j hj]
+        ring
+      rw [hA, hB, hC]
+    rw [hsum]
+    ring
+  have hE := weighted_energy_interior_eq (m := m) (pm := pm) S hs ex hk
+  have hC := weighted_vapor_interior_eq (m := m) (pm := pm) S hs ex hk
+  have hW := weighted_water_interior_eq (m := m) (pm := pm) S hs ex hk
+  have hIraw : storageInterior m pm ex S k = storageInteriorRaw m pm ex S k := by
+    rw [hI, hE, hC, hW]
+    unfold storageInteriorRaw
+    simp_rw [Finset.mul_sum]
+    simp_rw [mul_add]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x hx
+    ring
+  have hB : storageBoundary m pm ex S k = storageBoundaryRaw m pm ex S k := by
+    have hEL := weighted_energy_left_eq (m := m) (pm := pm) S hs ex hk
+    have hER := weighted_energy_right_eq (m := m) (pm := pm) S hs ex hk
+    have hCL := weighted_vapor_left_eq (m := m) (pm := pm) S hs ex hk
+    have hCR := weighted_vapor_right_eq (m := m) (pm := pm) S hs ex hk
+    have hWL := weighted_water_left_eq (m := m) (pm := pm) S hs ex hk
+    have hWR := weighted_water_right_eq (m := m) (pm := pm) S hs ex hk
+    unfold storageBoundary storageBoundaryRaw
+    linear_combination hEL + hER + hCL + hCR + hWL + hWR
+  rw [hIraw, hB]
+
+theorem storageLhs_eq_raw (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    storageLhs m pm ex S k
+      = storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k := by
+  rw [storageLhs_eq_interior_add_boundary S ex k]
+  exact storage_raw_eq S hs ex hk
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are

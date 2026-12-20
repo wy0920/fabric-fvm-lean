@@ -31,6 +31,10 @@ SBP rearrangement, or the actual `masterLHS ≤ Jsum7` theorem.
 `storageInterior`, `storageBoundary`, and
 `storageLhs_eq_interior_add_boundary` split the trapezoidal storage exactly into
 its interior `Icc 1 (M-1)` sum and the two half-cell endpoint contributions.
+`storageInteriorRaw`, `storageBoundaryRaw`, `storage_raw_eq`, and
+`storageLhs_eq_raw` aggregate all nine weighted error equations into one exact
+identity for `storageLhs`. No SBP conversion to `J1`–`J7` or master inequality
+has been proved yet.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
