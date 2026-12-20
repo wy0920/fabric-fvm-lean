@@ -36,6 +36,11 @@ its interior `Icc 1 (M-1)` sum and the two half-cell endpoint contributions.
 identity for `storageLhs`. No SBP conversion to `J1`–`J7` or master inequality
 has been proved yet.
 
+`endpoint_weight_retain` is the corrected endpoint Young kernel: it keeps one
+factor `e ^ 2` instead of replacing both endpoint errors by `deltaA*sqrt(dx)`.
+It has not yet been instantiated against the actual boundary-weight terms or
+absorbed into the Robin energy, so it is not yet a complete J2 estimate.
+
 ## Stage 0: remove invalid routes from the active proof graph
 
 - Retired the branches `09f`–`09h`, `09p`–`09ac`, and `09ag`–`09ak`. Their previously compiled inequalities are not convergence estimates: the boundary and diffusivity wrappers introduced error-independent terms of order `dx`, finite sums of chosen coefficients did not give mesh-independent bounds, and the unweighted `J4conv` correlation lost a spatial weight.

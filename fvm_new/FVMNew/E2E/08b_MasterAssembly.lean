@@ -382,6 +382,121 @@ theorem weighted_water_right_eq (S : FourVarSolution m pm)
                   * dtDiff m.dt ex.Wex k m.M
               + R3Rex m pm ex k) := h
 
+/-! ## Endpoint weight absorption retaining one error factor -/
+
+/-- Corrected endpoint weight-difference absorption.
+
+Only one copy of `|e|` is replaced by the a-priori endpoint bound
+`deltaA * sqrt dx`.  The second copy is retained as `e ^ 2` so that it can be
+absorbed into the Robin boundary energy instead of producing an `O(dx)`
+error-independent remainder. -/
+theorem endpoint_weight_retain
+    {A0 aT aC aW deltaA dx den eta : ℝ}
+    {NT NC NW e vT vC vW : ℝ}
+    (hA0 : 0 ≤ A0) (haT : 0 ≤ aT) (haC : 0 ≤ aC) (haW : 0 ≤ aW)
+    (hdeltaA : 0 ≤ deltaA) (hdx : 0 < dx) (hden : 0 < den) (heta : 0 < eta)
+    (hNT : 0 ≤ NT) (hNC : 0 ≤ NC) (hNW : 0 ≤ NW)
+    (he : |e| ≤ deltaA * Real.sqrt dx)
+    (hvT : |vT| ≤ Real.sqrt (2 / dx) * Real.sqrt NT)
+    (hvC : |vC| ≤ Real.sqrt (2 / dx) * Real.sqrt NC)
+    (hvW : |vW| ≤ Real.sqrt (2 / dx) * Real.sqrt NW) :
+    (A0 + aT * |vT| + aC * |vC| + aW * |vW|) * e ^ 2 / den
+      ≤ eta * (NT + NC + NW)
+        + (A0 / den
+            + deltaA ^ 2 * (aT ^ 2 + aC ^ 2 + aW ^ 2)
+              / (2 * eta * den ^ 2)) * e ^ 2 := by
+  let D : ℝ := deltaA * Real.sqrt dx
+  let s : ℝ := Real.sqrt (2 / dx)
+  have hD : 0 ≤ D := mul_nonneg hdeltaA (Real.sqrt_nonneg dx)
+  have hs : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s ^ 2 = 2 / dx := Real.sq_sqrt (div_nonneg (by norm_num) hdx.le)
+  have hD2 : D ^ 2 = deltaA ^ 2 * dx := by
+    dsimp only [D]
+    rw [mul_pow, Real.sq_sqrt hdx.le]
+  have he2 : e ^ 2 ≤ D * |e| := by
+    calc
+      e ^ 2 = |e| ^ 2 := (sq_abs e).symm
+      _ = |e| * |e| := sq |e|
+      _ ≤ D * |e| := mul_le_mul_of_nonneg_right he (abs_nonneg e)
+  have hsingle : ∀ (a v N : ℝ), 0 ≤ a → 0 ≤ N →
+      |v| ≤ s * Real.sqrt N →
+      a * |v| * e ^ 2 / den
+        ≤ eta * N
+          + deltaA ^ 2 * a ^ 2 / (2 * eta * den ^ 2) * e ^ 2 := by
+    intro a v N ha hN hv
+    let B : ℝ := a / den
+    let C : ℝ := B * s * (D * |e|)
+    have hB : 0 ≤ B := div_nonneg ha hden.le
+    have hC : 0 ≤ C := mul_nonneg (mul_nonneg hB hs) (mul_nonneg hD (abs_nonneg e))
+    have h1 : a * |v| * e ^ 2 / den ≤ Real.sqrt N * C := by
+      calc
+        a * |v| * e ^ 2 / den = (a / den) * |v| * e ^ 2 := by ring
+        _ ≤ B * (s * Real.sqrt N) * e ^ 2 := by
+            exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hv hB) (sq_nonneg e)
+        _ ≤ B * (s * Real.sqrt N) * (D * |e|) :=
+            mul_le_mul_of_nonneg_left he2
+              (mul_nonneg hB (mul_nonneg hs (Real.sqrt_nonneg N)))
+        _ = Real.sqrt N * C := by
+            dsimp only [C]
+            ring
+    have hy := young_abs_le (eps := eta) heta
+      (a := Real.sqrt N) (b := C)
+    have hprodAbs : |Real.sqrt N * C| = Real.sqrt N * C := by
+      rw [abs_of_nonneg (mul_nonneg (Real.sqrt_nonneg N) hC)]
+    have hNval : (Real.sqrt N) ^ 2 = N := Real.sq_sqrt hN
+    have hBval : C ^ 2
+        = deltaA ^ 2 * a ^ 2 / (2 * eta * den ^ 2) * e ^ 2 * (4 * eta) := by
+      have hee : |e| ^ 2 = e ^ 2 := sq_abs e
+      dsimp only [C, B]
+      rw [show (a / den * s * (D * |e|)) ^ 2
+          = a ^ 2 * s ^ 2 * D ^ 2 * |e| ^ 2 / den ^ 2 by ring]
+      rw [hs2, hD2, hee]
+      field_simp [hdx.ne', hden.ne', heta.ne']
+      ring
+    calc
+      a * |v| * e ^ 2 / den ≤ Real.sqrt N * C := h1
+      _ = |Real.sqrt N * C| := hprodAbs.symm
+      _ ≤ eta * (Real.sqrt N) ^ 2 + C ^ 2 / (4 * eta) := hy
+      _ = eta * N + C ^ 2 / (4 * eta) := by rw [hNval]
+      _ = eta * N
+            + deltaA ^ 2 * a ^ 2 / (2 * eta * den ^ 2) * e ^ 2 := by
+            rw [hBval]
+            field_simp [heta.ne']
+  have hT := hsingle aT vT NT haT hNT hvT
+  have hC := hsingle aC vC NC haC hNC hvC
+  have hW := hsingle aW vW NW haW hNW hvW
+  have hA0 : A0 * e ^ 2 / den = A0 / den * e ^ 2 := by ring
+  have hsum := add_le_add (add_le_add hT hC) hW
+  have hsum' : aT * |vT| * e ^ 2 / den + aC * |vC| * e ^ 2 / den
+        + aW * |vW| * e ^ 2 / den
+      ≤ eta * (NT + NC + NW)
+        + (deltaA ^ 2 * aT ^ 2 / (2 * eta * den ^ 2)
+          + deltaA ^ 2 * aC ^ 2 / (2 * eta * den ^ 2)
+          + deltaA ^ 2 * aW ^ 2 / (2 * eta * den ^ 2)) * e ^ 2 := by
+    calc
+      aT * |vT| * e ^ 2 / den + aC * |vC| * e ^ 2 / den
+          + aW * |vW| * e ^ 2 / den
+          ≤ eta * NT
+              + deltaA ^ 2 * aT ^ 2 / (2 * eta * den ^ 2) * e ^ 2
+              + (eta * NC
+                  + deltaA ^ 2 * aC ^ 2 / (2 * eta * den ^ 2) * e ^ 2)
+              + (eta * NW
+                  + deltaA ^ 2 * aW ^ 2 / (2 * eta * den ^ 2) * e ^ 2) := hsum
+      _ = eta * (NT + NC + NW)
+            + (deltaA ^ 2 * aT ^ 2 / (2 * eta * den ^ 2)
+              + deltaA ^ 2 * aC ^ 2 / (2 * eta * den ^ 2)
+              + deltaA ^ 2 * aW ^ 2 / (2 * eta * den ^ 2)) * e ^ 2 := by ring
+  have hcoef : (deltaA ^ 2 * aT ^ 2 / (2 * eta * den ^ 2)
+          + deltaA ^ 2 * aC ^ 2 / (2 * eta * den ^ 2)
+          + deltaA ^ 2 * aW ^ 2 / (2 * eta * den ^ 2)) * e ^ 2
+      = deltaA ^ 2 * (aT ^ 2 + aC ^ 2 + aW ^ 2)
+          / (2 * eta * den ^ 2) * e ^ 2 := by ring
+  have hleft : (A0 + aT * |vT| + aC * |vC| + aW * |vW|) * e ^ 2 / den
+      = A0 * e ^ 2 / den + aT * |vT| * e ^ 2 / den
+        + aC * |vC| * e ^ 2 / den + aW * |vW| * e ^ 2 / den := by ring
+  rw [hleft]
+  nlinarith [hsum', hA0, hcoef]
+
 /-! ## Splitting the trapezoidal storage functional -/
 
 /-- Interior-node part of the tested macro storage. -/
