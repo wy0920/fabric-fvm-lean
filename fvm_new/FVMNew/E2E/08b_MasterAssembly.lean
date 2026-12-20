@@ -115,6 +115,119 @@ theorem J5_eq_components (m : MeshSpec) (pm : PhysModel)
     J5 m pm ex S k = J5tan m pm ex S k + J5lag m pm ex S k + J5res m pm ex S k :=
   rfl
 
+/-! ## Weighted interior error equations -/
+
+/-- Weighted interior temperature storage identity. -/
+theorem weighted_energy_interior_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)
+      = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * muT m pm S k j * dtErrT m ex S k j
+        * (rhsTInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+            - rhsTInt m pm S.T S.Ca S.W S.Cfp k j
+            + (cvN m pm S.W S.Cfp k j - cvN m pm ex.Wex ex.Cfex k j)
+                * dtDiff m.dt ex.Tex k j
+            + R1ex m pm ex k j) := by
+  calc
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)
+        = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (muT m pm S k j * dtErrT m ex S k j
+              * (cvN m pm S.W S.Cfp k j * dtErrT m ex S k j)) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+    _ = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * muT m pm S k j * dtErrT m ex S k j
+          * (rhsTInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+              - rhsTInt m pm S.T S.Ca S.W S.Cfp k j
+              + (cvN m pm S.W S.Cfp k j - cvN m pm ex.Wex ex.Cfex k j)
+                  * dtDiff m.dt ex.Tex k j
+              + R1ex m pm ex k j) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          have hj' := Finset.mem_Icc.mp hj
+          rw [energy_error_interior (m := m) (pm := pm) S hs ex hk hj'.1 hj'.2]
+          ring
+
+/-- Weighted interior vapor storage identity. -/
+theorem weighted_vapor_interior_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2)
+      = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * muC m pm S k j * dtErrCa m ex S k j
+        * (rhsCaInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+            - rhsCaInt m pm S.T S.Ca S.W S.Cfp k j
+            + (epsN pm S.W k j - epsN pm ex.Wex k j)
+                * dtDiff m.dt ex.Caex k j
+            + R2ex m pm ex k j) := by
+  calc
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2)
+        = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (muC m pm S k j * dtErrCa m ex S k j
+              * (epsN pm S.W k j * dtErrCa m ex S k j)) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+    _ = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * muC m pm S k j * dtErrCa m ex S k j
+          * (rhsCaInt m pm ex.Tex ex.Caex ex.Wex ex.Cfex k j
+              - rhsCaInt m pm S.T S.Ca S.W S.Cfp k j
+              + (epsN pm S.W k j - epsN pm ex.Wex k j)
+                  * dtDiff m.dt ex.Caex k j
+              + R2ex m pm ex k j) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          have hj' := Finset.mem_Icc.mp hj
+          rw [vapor_error_interior (m := m) (pm := pm) S hs ex hk hj'.1 hj'.2]
+          ring
+
+/-- Weighted interior free-water storage identity. -/
+theorem weighted_water_interior_eq (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) (ex : ExactSolutionData m pm)
+    {k : ℕ} (hk : k < m.N) :
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2)
+      = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * dtErrW m ex S k j
+        * (rhsWInt m pm ex.Tex ex.Caex ex.Wex k j
+            - rhsWInt m pm S.T S.Ca S.W k j
+            + (rhoSN pm S.W k j - rhoSN pm ex.Wex k j)
+                * dtDiff m.dt ex.Wex k j
+            + R3ex m pm ex k j) := by
+  calc
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+        * (rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2)
+        = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * (dtErrW m ex S k j
+              * (rhoSN pm S.W k j * dtErrW m ex S k j)) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+    _ = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
+          * dtErrW m ex S k j
+          * (rhsWInt m pm ex.Tex ex.Caex ex.Wex k j
+              - rhsWInt m pm S.T S.Ca S.W k j
+              + (rhoSN pm S.W k j - rhoSN pm ex.Wex k j)
+                  * dtDiff m.dt ex.Wex k j
+              + R3ex m pm ex k j) := by
+          congr 1
+          apply Finset.sum_congr rfl
+          intro j hj
+          have hj' := Finset.mem_Icc.mp hj
+          rw [free_water_error_interior (m := m) (pm := pm) S hs ex hk hj'.1 hj'.2]
+          ring
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are

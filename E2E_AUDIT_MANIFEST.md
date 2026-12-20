@@ -20,6 +20,12 @@ the opposite numerical-minus-exact convention, the master sum uses
 `J4Master = -J4` and `J6Master = -J6`; the old `09c` local identities are
 unchanged.
 
+The first proved assembly identities are now in the same file:
+`weighted_energy_interior_eq`, `weighted_vapor_interior_eq`, and
+`weighted_water_interior_eq` are weighted sums of the three interior error
+equations. They cover only the interior nodes; boundary equations, SBP
+rearrangement, and the actual `masterLHS ≤ Jsum7` theorem are still absent.
+
 ## Stage 0: remove invalid routes from the active proof graph
 
 - Retired the branches `09f`–`09h`, `09p`–`09ac`, and `09ag`–`09ak`. Their previously compiled inequalities are not convergence estimates: the boundary and diffusivity wrappers introduced error-independent terms of order `dx`, finite sums of chosen coefficients did not give mesh-independent bounds, and the unweighted `J4conv` correlation lost a spatial weight.
