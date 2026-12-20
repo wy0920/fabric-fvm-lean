@@ -51,6 +51,10 @@ and `bndWeightDiffBound_div_dt_le` sums all four actual endpoint terms into
 four explicit `η*Tdiss + C_i*err_i²` blocks without a `C*dx` remainder. Four
 explicit endpoint-smallness hypotheses remain; their derivation without a
 future-layer hypothesis and absorption into Robin energy are still open.
+`HmacroNext_volume_nonneg` and `HmacroNext_ge_robin_all` now prove that the
+volume gradient part is nonnegative and that `HmacroNext` dominates the sum of
+all four Robin endpoint squares. Individual endpoint domination and replacing
+the four `C_i*err_i^2` blocks by a single `C_H*HmacroNext` term remain to do.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

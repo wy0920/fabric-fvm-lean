@@ -1,4 +1,5 @@
 import FVMNew.E2E.«08a_SBPAndEnergy»
+import FVMNew.E2E.«09a_CleanJ3»
 
 set_option maxHeartbeats 1000000
 
@@ -1225,6 +1226,64 @@ theorem bndWeightDiffBound_div_dt_le (hyp : H1H2H3 m pm)
               / (2 * (pm.Rd1 + 1 / pm.hc) * m.dt) := by
             field_simp [ne_of_gt m.dt_pos]
     _ ≤ _ := hsum
+
+/-! ## Robin boundary energy is part of `HmacroNext` -/
+
+theorem HmacroNext_volume_nonneg (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ (m.dx / 2) * ∑ j ∈ Finset.range m.M,
+      (avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+          * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
+        + avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+          * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
+        + dwFace pm S.W k j
+          * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2) := by
+  have hdx : 0 ≤ m.dx / 2 := div_nonneg m.dx_pos.le (by norm_num)
+  have hsum : 0 ≤ ∑ j ∈ Finset.range m.M,
+      (avg (fun i => muT m pm S k i) j * keFace m pm S.W S.Cfp k j
+          * (dxDiff m.dx (errT ex S (k + 1)) j) ^ 2
+        + avg (fun i => muC m pm S k i) j * Dface pm S.W k j
+          * (dxDiff m.dx (errCa ex S (k + 1)) j) ^ 2
+        + dwFace pm S.W k j
+          * (dxDiff m.dx (errW ex S (k + 1)) j) ^ 2) := by
+    apply Finset.sum_nonneg
+    intro j hj
+    have hj' : j < m.M := Finset.mem_range.mp hj
+    have hT := avg_muT_ge hyp S hbox hj' hx ht htTe
+    have hC := avg_muC_ge hyp S hbox hj'
+    have hKe := keFace_ge_KeMin hyp S k hbox hj'
+    have hD := Dface_ge_Da_epsMin_tau hyp S k hbox hj'
+    have hW := dwFace_ge_DwMin hyp S k hbox hj'
+    have hTpos : 0 ≤ avg (fun i => muT m pm S k i) j :=
+      le_trans (le_of_lt (div_pos hyp.alphaTMin_pos
+        (lt_of_lt_of_le hyp.lamMin_pos hyp.lamMin_le))) hT
+    have hCpos : 0 ≤ avg (fun i => muC m pm S k i) j :=
+      le_trans (le_of_lt hyp.alphaCaMin_pos) hC
+    have hKepos : 0 ≤ keFace m pm S.W S.Cfp k j :=
+      le_trans (le_of_lt hyp.KeMin_pos) hKe
+    have hDpos : 0 ≤ Dface pm S.W k j :=
+      le_trans (div_nonneg (mul_nonneg hyp.Da_pos.le hyp.epsMin_pos.le)
+        hyp.tau_pos.le) hD
+    have hWpos : 0 ≤ dwFace pm S.W k j := le_trans (le_of_lt hyp.DwMin_pos) hW
+    positivity
+  exact mul_nonneg hdx hsum
+
+theorem HmacroNext_ge_robin_all (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S (k + 1) 0) ^ 2
+      + (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+          * (errT ex S (k + 1) m.M) ^ 2
+      + (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2
+      + (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+          * (errCa ex S (k + 1) m.M) ^ 2
+      ≤ HmacroNext m pm ex S k := by
+  have hvol := HmacroNext_volume_nonneg hyp ex S hbox hx ht htTe
+  unfold HmacroNext
+  linarith
 
 /-- Paper-sign coefficient-error part of `J4`.
 
