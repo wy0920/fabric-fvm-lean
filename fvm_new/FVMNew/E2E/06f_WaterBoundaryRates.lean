@@ -143,7 +143,7 @@ theorem sampled_neighbor_diff_rate {r : ℕ} {dt Te L C x y : ℝ}
     (fun t ht => (d.time t ht x hx).sub (d.time t ht y hy))
     (fun t ht => abs_sub_le_of_derivBound hy hx (d.timeSpace t ht) (d.timeSpaceBound t ht))
 
-private theorem waterBoundary_time_le (m : MeshSpec) {r : ℕ} (hr : r ≤ m.N) :
+theorem waterBoundary_time_le (m : MeshSpec) {r : ℕ} (hr : r ≤ m.N) :
     (r : ℝ) * m.dt ≤ m.Te := by
   have hN : (m.N : ℝ) ≠ 0 := by exact_mod_cast (show m.N ≠ 0 by have := m.hN; omega)
   calc
@@ -151,7 +151,7 @@ private theorem waterBoundary_time_le (m : MeshSpec) {r : ℕ} (hr : r ≤ m.N) 
       mul_le_mul_of_nonneg_right (by exact_mod_cast hr) m.dt_pos.le
     _ = m.Te := by unfold MeshSpec.dt; field_simp
 
-private theorem waterBoundary_geometry (m : MeshSpec) (s : WaterSide) :
+theorem waterBoundary_geometry (m : MeshSpec) (s : WaterSide) :
     s.point m ∈ Icc 0 m.L ∧ s.inward m ∈ Icc 0 m.L ∧ |s.point m - s.inward m| = m.dx := by
   have hM : (1 : ℝ) ≤ (m.M : ℝ) := by exact_mod_cast (show 1 ≤ m.M by have := m.hM; omega)
   have hdx : m.dx ≤ m.L := by

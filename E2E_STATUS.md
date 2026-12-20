@@ -102,6 +102,8 @@
 
 第 1 步自由水边界（Round 101）：`06f_WaterBoundaryRates` 从固定物理区间的一、二阶时间导数界推出样本增量 `O(dt)` 与相邻步二阶差 `O(dt²)`。从 `Dw(W(t,x))` 及其时间、空间和混合导数得到实际算术平均面系数的率，以及节点与面的 `O(dx)` 偏差及 `O(dx·dt)` 增量；常数由固定物理盒紧性取得，不对网格样本取极值。两类扩散输入和 `W_xx` 的两项时间率已接入实际左右自由水边界残差，精确样本至多用到 `r+1≤N`。尚需从 H1 和物理关系给出这些连续导数接口，并连接储存系数、源项、整组六通道和 J7。全量 `lake build FVMNew` 通过（18744 jobs）；八条新定理及 `abs_J3_clean_eps` 只依赖标准三公理。
 
+第 1 步自由水边界（Round 102）：`06g_WaterBoundaryContinuous` 将连续储存系数、旧层两种相变灵敏度、精确温湿时间增量和两种 Taylor 余项接入同一证明。`scaled_waterBoundaryResidual_rate_of_continuous` 从固定物理域连续导数界及旧层采样 PDE/Neumann 条件，得到实际 `(dx/2)*R3Lex/R3Rex` 的 `C*(dx²+dt)` 点态率和 `C*dt*(dx²+dt)` 相邻步率；不再把任何离散分项率作为输入。常数显式依赖连续界，且样本只用到 `r+1≤N`。尚未从原稿 H1 和具体本构关系构造这些连续接口，温湿四通道及数值权重也未处理。全量 `lake build FVMNew` 通过（18746 jobs）；四条关键新定理及无循环 J3 只依赖标准三公理。
+
 ## 第 0 步之前的历史日志
 
 > **审计警告（2026-12-20，最新）**：虽全量编译通过且无 tactic 占位符/自定义公理，**不能**把下述“已编译”条目视为有效的论文定理证明或 Theorem 1 闭合。六类原始问题已有不同程度的清洁替代：J3 的 `abs_J3_clean`/`sum_J3_clean_eps` 无未来层且无网格负幂；J2 的 `J2_clean_step_final`/`sum_J2_clean_steps_exists` 已清洁；J4diff 经 `09c`/`09t`/`09w`/`09x` 吸收，且 `09af`/`09ag` 已从 `Dw_smooth` 与 apriori 构造 `DwC2Local` 并将它从联合账本参数中删去；J7 的 `sum_J7_sbp_le` 已作时间 SBP–Young，但 `09ai` 仅用有限和构造了“某个”`BoundarySBPData`，其系数 `c=SA/ρ+SD/(dt·ρ)` 的**统一 O(1) 界仍未证明**（等价于真正的边界残差时间差分解析估计）。**J4conv 仍未闭合**：`abs_J4conv_le_err_correlation` 只给未加权相关和，直接 Cauchy 会回到 `sqrt(E0*Tdiss)/dx` 量级；`09ab`/`09ac` 的清洁 `J4conv` 闭合仍是条件接口。此外 E2E 仍缺 `J1/J5/J6` 的清洁定量估计、E2E 模块 07 存在唯一性、主恒等式总装、Gronwall 归纳和 `12_Theorem1E2E.lean`。`09aj` 的联合账本形式上已去掉两个数据包参数，但边界项仍是未证统一有界的有限比值 `c`。**未完成，不得标 goal complete。**

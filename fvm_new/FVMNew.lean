@@ -6,6 +6,7 @@ import FVMNew.E2E.«06c_RadialProfile»
 import FVMNew.E2E.«06d_HalfCellTaylor»
 import FVMNew.E2E.«06e_WaterBoundary»
 import FVMNew.E2E.«06f_WaterBoundaryRates»
+import FVMNew.E2E.«06g_WaterBoundaryContinuous»
 import FVMNew.E2E.«07_Solvability»
 import FVMNew.E2E.«07a_HomogeneousMacro»
 import FVMNew.E2E.«08_MasterStorage»

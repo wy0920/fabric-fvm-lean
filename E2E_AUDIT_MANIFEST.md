@@ -178,12 +178,16 @@ the spatial mean-value bound to its time derivative gives the mixed
 supplies both `W_xx` rates by applying the time mean-value estimate to the
 difference function, requiring exact samples only through `r+1 ≤ N`.
 Compactness gives a coefficient bound before a mesh is specified, subject
-to joint continuity and the stated partial-derivative identities. The
-remaining tasks include constructing the continuous profiles and sampled
-PDE/Neumann interface from H1 and the physical model, and using the generic
-time rates for storage coefficients and the source linearization. The
-temperature and vapor residual channels and their numerical weights are
-not covered; this is not a construction of `BoundarySBPData`.
+to joint continuity and the stated partial-derivative identities.
+`06g_WaterBoundaryContinuous` samples the actual storage coefficient and the
+two old-time phase-change sensitivities and pairs the latter with the exact
+temperature and vapor increments. Together with the continuous Taylor data
+this proves the conditional rates for both actual water boundary channels
+without any discrete defect bounds as inputs. The continuous derivative
+bounds, slice extensions and sampled PDE/Neumann interface still need to
+be constructed from H1 and the physical model. The temperature and vapor
+residual channels and their numerical weights are not covered; this is not
+a construction of `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
