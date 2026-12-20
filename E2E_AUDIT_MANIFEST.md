@@ -67,6 +67,8 @@ identity, using `divX_neg_fun` and sum-negation.
 `J6Master_eq_direct` give the corresponding paper-sign `J6` identity. Thus both
 `J4Master` and `J6Master` match the paper's sign convention; raw-to-`J`
 SBP rearrangement is still absent.
+`Jsum7Paper` is the same seven-term sum written entirely with the paper-sign
+`J4MasterDirect`/`J6MasterDirect`; `Jsum7_eq_paper` proves it equals `Jsum7`.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

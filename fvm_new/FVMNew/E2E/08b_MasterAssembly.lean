@@ -1837,6 +1837,20 @@ def Jsum7 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
   J1 m pm ex S k + J2 m pm ex S k + J3 m pm ex S k + J4Master m pm ex S k
     + J5 m pm ex S k + J6Master m pm ex S k + J7 m pm ex S k
 
+/-- The same sum with `J4MasterDirect` and `J6MasterDirect`, i.e. written
+entirely with `Delta = exact - numerical` coefficient errors. -/
+def Jsum7Paper (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  J1 m pm ex S k + J2 m pm ex S k + J3 m pm ex S k
+    + J4MasterDirect m pm ex S k + J5 m pm ex S k
+    + J6MasterDirect m pm ex S k + J7 m pm ex S k
+
+theorem Jsum7_eq_paper (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    Jsum7 m pm ex S k = Jsum7Paper m pm ex S k := by
+  unfold Jsum7 Jsum7Paper
+  rw [J4Master_eq_direct, J6Master_eq_direct]
+
 /-- Precise target proposition for the still-unproved master assembly. -/
 def MasterInequalityTarget (m : MeshSpec) (pm : PhysModel)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) : Prop :=
