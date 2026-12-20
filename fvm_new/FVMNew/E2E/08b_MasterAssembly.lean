@@ -879,6 +879,20 @@ theorem masterLHS_le_storage_raw_add_J1flux_rad (hyp : H1H2H3 m pm)
   rw [masterLHS_eq, storageLhs_eq_raw S hs ex hk]
   linarith
 
+/-- Exact expansion of the master left side into the two raw storage residual
+aggregates plus the two radial terms, before applying the radial estimate. -/
+theorem masterLHS_eq_storage_raw_add_radial (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    masterLHS m pm ex S k
+      = storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k
+        + ((2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+          + (pm.df / (m.Rf ^ 2 * m.dt)) *
+              (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+                - normDrXRSq m (fun j => errEta ex S k j))) := by
+  rw [masterLHS_eq, storageLhs_eq_raw S hs ex hk]
+  ring
+
 /-- Equivalent form separating the still-unestimated phase-change part
 `J1gam` from `J1`. -/
 theorem masterLHS_add_J1gam_le_storage_raw_add_J1 (hyp : H1H2H3 m pm)

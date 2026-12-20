@@ -84,6 +84,10 @@ redefinition did not lose the centre residual.
 reduction as `masterLHS + J1gam ≤ storageInteriorRaw + storageBoundaryRaw + J1`,
 using `J1_eq_components`, so the phase-change surface part is isolated for a
 future quantitative estimate.
+`masterLHS_eq_storage_raw_add_radial` states the exact (not inequality)
+expansion of `masterLHS` into the two raw storage aggregates plus the two
+radial terms, providing the lossless starting point for the still-missing
+term-by-term SBP rearrangement.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
