@@ -469,6 +469,180 @@ theorem normL2Sq_Rtan_pos_le (hyp : H1H2H3 m pm) (tb : TruncationBounds)
   rw [hconst, j1MacroSum_mul, j1MacroSum_mul, j1MacroSum_add, j1MacroSum_add] at hsum
   simpa only [normL2Sq_eq_j1MacroSum] using hsum
 
+/-- The porosity correction left after the exact cancellation in `J1`. -/
+def J1porosity (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  j1MacroSum m (fun j => (pm.alphaT (S.T k j) (S.Ca k j) * dtErrT m ex S k j
+      - pm.alphaCa (S.T k j) (S.Ca k j) * dtErrCa m ex S k j)
+    * sorptionPorosityDefect m pm ex S k j)
+
+/-- A uniform-in-node exact flux majorant suffices to absorb the porosity
+correction without an inverse estimate or any future-layer range input. -/
+theorem abs_J1porosity_le (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hrange : ExactInRanges m pm hyp ex) {k : ℕ}
+    (hk : k ≤ m.N) (hbox : LayerInExpanded m pm hyp S k)
+    {Q : ℝ} (hQ : ∀ j ≤ m.M, |qHat m pm ex.Cfex k j| ≤ Q) {ε : ℝ} (hε : 0 < ε) :
+    |J1porosity m pm ex S k| ≤ ε * (normL2Sq m (dtErrT m ex S k) + normL2Sq m (dtErrCa m ex S k))
+      + ((hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) * (hyp.epsLip * Q / (1 - pm.eps0)) ^ 2
+          / (4 * ε)) * normL2Sq m (errW ex S k) := by
+  let T := dtErrT m ex S k
+  let C := dtErrCa m ex S k
+  let W := errW ex S k
+  let F := sorptionPorosityDefect m pm ex S k
+  let a : Grid := fun j => pm.alphaT (S.T k j) (S.Ca k j)
+  let b : Grid := fun j => pm.alphaCa (S.T k j) (S.Ca k j)
+  let K := hyp.epsLip * Q / (1 - pm.eps0)
+  let D := (hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) * K ^ 2 / (4 * ε)
+  have hy (x y f w A : ℝ) (hx : 0 ≤ x) (hA : x ≤ A) (hf : |f| ≤ K * |w|) :
+      |(x * y) * f| ≤ ε * y ^ 2 + (A * K) ^ 2 / (4 * ε) * w ^ 2 := by
+    have habs : |x * f| ≤ (A * K) * |w| := by
+      rw [abs_mul, abs_of_nonneg hx, mul_assoc]
+      exact mul_le_mul hA hf (abs_nonneg _) (hx.trans hA)
+    have hs := pow_le_pow_left₀ (abs_nonneg _) habs 2
+    rw [mul_pow, sq_abs, sq_abs] at hs
+    calc
+      _ = |y * (x * f)| := by rw [mul_comm x y, mul_assoc]
+      _ ≤ ε * y ^ 2 + (x * f) ^ 2 / (4 * ε) := young_abs_le hε
+      _ ≤ ε * y ^ 2 + ((A * K) ^ 2 * w ^ 2) / (4 * ε) :=
+        add_le_add le_rfl (div_le_div_of_nonneg_right hs (by positivity))
+      _ = _ := by ring
+  have hpoint (j : ℕ) (hj : j ≤ m.M) :
+      |(a j * T j - b j * C j) * F j|
+        ≤ ε * (T j ^ 2 + C j ^ 2) + D * W j ^ 2 := by
+    have hT := alphaT_bounds hyp S k j (hbox.T_low j hj) (hbox.T_high j hj)
+      (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+    have hC := alphaCa_bounds hyp S k j (hbox.T_low j hj) (hbox.T_high j hj)
+      (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+    have hf := abs_sorptionPorosityDefect_le hyp ex S hrange hk hj hbox (hQ j hj)
+    rw [sub_mul]
+    refine (abs_sub _ _).trans ((add_le_add
+      (hy (a j) (T j) (F j) (W j) _ (hyp.alphaTMin_pos.le.trans hT.1) hT.2 hf)
+      (hy (b j) (C j) (F j) (W j) _ (hyp.alphaCaMin_pos.le.trans hC.1) hC.2 hf)).trans_eq ?_)
+    dsimp only [D]
+    ring
+  have hsum := j1MacroSum_mono _ _ hpoint
+  rw [j1MacroSum_add, j1MacroSum_mul, j1MacroSum_mul, j1MacroSum_add] at hsum
+  simp only [← normL2Sq_eq_j1MacroSum] at hsum
+  refine le_trans ?_ hsum
+  unfold J1porosity j1MacroSum
+  rw [abs_mul, abs_of_pos m.dx_pos]
+  apply mul_le_mul_of_nonneg_left _ m.dx_pos.le
+  refine (Finset.abs_sum_le_sum_abs _ _).trans_eq ?_
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [abs_mul, abs_of_nonneg (trapW_nonneg m.M j)]
+
+/-- The full sampled `J1` after Young absorption. The actual truncation and
+tangent squares remain visible so their different analytic bounds can be used. -/
+theorem abs_J1_le_tdiss (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (hrange : ExactInRanges m pm hyp ex) {k : ℕ} (hk : k < m.N)
+    (hbox : LayerInExpanded m pm hyp S k)
+    {Q : ℝ} (hQ : ∀ j ≤ m.M, |qHat m pm ex.Cfex k j| ≤ Q) {ε : ℝ} (hε : 0 < ε) :
+    |J1 m pm ex S k| ≤ (2 * ε) * Tdiss m ex S k
+      + (ε + 1 / (4 * ε)) * j1RadResidualSq m pm ex k
+      + (1 / (2 * ε)) * normL2Sq m (Rtan m pm ex S k)
+      + ((hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) * (hyp.epsLip * Q / (1 - pm.eps0)) ^ 2
+          / (4 * ε)) * normL2Sq m (errW ex S k) := by
+  have hx0 (j : ℕ) (_ : j ≤ m.M) : 0 ≤ (j : ℝ) * m.dx :=
+    mul_nonneg (Nat.cast_nonneg _) m.dx_pos.le
+  have hxL (j : ℕ) (hj : j ≤ m.M) : (j : ℝ) * m.dx ≤ m.L := by
+    rw [← mesh_dx_mul_M m]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hj) m.dx_pos.le
+  rw [J1_eq_radial_add_surface_remainders hyp ex S k hbox hx0 hxL
+    (mul_nonneg (Nat.cast_nonneg _) m.dt_pos.le) (node_t_le m hk.le)]
+  rw [← j1MacroSum, j1MacroSum_add, ← add_assoc]
+  refine (abs_add_le _ _).trans ?_
+  have hrad := abs_J1rad_add_tangent_le ex S hs hk hε
+  have hp := abs_J1porosity_le hyp ex S hrange hk.le hbox hQ hε
+  change _ + |J1porosity m pm ex S k| ≤ _
+  refine (add_le_add hrad hp).trans ?_
+  unfold Tdiss
+  have hT := mul_nonneg hε.le (normL2Sq_nonneg m (dtErrT m ex S k))
+  have hC := mul_nonneg hε.le (normL2Sq_nonneg m (dtErrCa m ex S k))
+  have hW := mul_nonneg hε.le (normL2Sq_nonneg m (dtErrW m ex S k))
+  linarith only [hT, hC, hW]
+
+private theorem j1RadAverage_le (f : Grid) {B : ℝ} (hB : 0 ≤ B)
+    (hf : ∀ i < m.Mr, f i ≤ B) :
+    (2 / m.Rf ^ 2) * (∑ i ∈ Finset.range m.Mr, e2eRadW m i * f i) ≤ B := by
+  calc
+    _ ≤ (2 / m.Rf ^ 2) * (∑ i ∈ Finset.range m.Mr, e2eRadW m i * B) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left
+        (hf i (Finset.mem_range.mp hi)) (e2eRadW_nonneg m (Finset.mem_range.mp hi).le)
+    _ ≤ (2 / m.Rf ^ 2) * (∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * B) := by
+      rw [Finset.sum_range_succ]
+      exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right
+        (mul_nonneg (e2eRadW_nonneg m le_rfl) hB)) (by positivity)
+    _ = B := by
+      rw [← Finset.sum_mul, e2eRadW_sum]
+      field_simp [m.hRf.ne']
+      <;> ring
+
+/-- A pointwise bound on the actual interior residual (including the centre)
+yields a flux bound and a bound on the normalized residual energy. -/
+theorem j1_radial_consistency_consequences (ex : ExactSolutionData m pm)
+    (reg : ExactRegularity m pm ex) {k : ℕ} (hk : k < m.N) {B : ℝ} (hB : 0 ≤ B)
+    (hR : ∀ j ≤ m.M, ∀ i < m.Mr, |R4exInt m pm ex k j i| ≤ B) :
+    (∀ j ≤ m.M, |qHat m pm ex.Cfex k j| ≤ reg.ECradt + B) ∧
+      j1RadResidualSq m pm ex k ≤ m.L * B ^ 2 := by
+  constructor
+  · intro j hj
+    refine (abs_qHat_exact_le ex reg hk hj).trans (add_le_add le_rfl ?_)
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 / m.Rf ^ 2)]
+    refine (mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)).trans ?_
+    refine le_trans ?_ (j1RadAverage_le (fun i => |R4exInt m pm ex k j i|) hB (hR j hj))
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply Finset.sum_le_sum
+    intro i hi
+    rw [abs_mul, abs_of_nonneg (e2eRadW_nonneg m (Finset.mem_range.mp hi).le)]
+  · have hs := j1MacroSum_mono (m := m)
+        (fun j => (2 / m.Rf ^ 2) * ∑ i ∈ Finset.range m.Mr,
+          e2eRadW m i * (R4exInt m pm ex k j i) ^ 2) (fun _ => B ^ 2)
+        (fun j hj => j1RadAverage_le _ (sq_nonneg _) (fun i hi => by
+          rw [← sq_abs (R4exInt m pm ex k j i)]
+          exact pow_le_pow_left₀ (abs_nonneg _) (hR j hj i hi) 2))
+    have hc : j1MacroSum m (fun _ => B ^ 2) = B ^ 2 * m.L := by
+      rw [← j1MacroSum_one (m := m), ← j1MacroSum_mul]
+      simp only [mul_one]
+    rw [j1MacroSum_mul, hc] at hs
+    change (2 / m.Rf ^ 2) * j1MacroSum m (fun j => ∑ i ∈ Finset.range m.Mr,
+      e2eRadW m i * (R4exInt m pm ex k j i) ^ 2) ≤ m.L * B ^ 2
+    simpa only [mul_comm m.L] using hs
+
+/-- A mesh-independent *choice* of the exact flux coefficient, conditional on
+the actual radial consistency estimate. The radial square retains its order. -/
+theorem abs_J1_le_of_radial_consistency (hyp : H1H2H3 m pm) (tb : TruncationBounds)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S)
+    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex) {k : ℕ}
+    (hk : k < m.N) (hbox : LayerInExpanded m pm hyp S k) {ε : ℝ} (hε : 0 < ε)
+    (hR : ∀ j ≤ m.M, ∀ i < m.Mr,
+      |R4exInt m pm ex k j i| ≤ tb.c4 * (m.dr ^ 2 + m.dt)) :
+    |J1 m pm ex S k| ≤ (2 * ε) * Tdiss m ex S k
+      + (ε + 1 / (4 * ε)) * (m.L * (tb.c4 * (m.dr ^ 2 + m.dt)) ^ 2)
+      + (1 / (2 * ε)) * normL2Sq m (Rtan m pm ex S k)
+      + ((hyp.alphaTMax ^ 2 + hyp.alphaCaMax ^ 2) *
+          (hyp.epsLip * (reg.ECradt + tb.c4 * (m.Rf ^ 2 + m.Te)) / (1 - pm.eps0)) ^ 2
+          / (4 * ε)) * normL2Sq m (errW ex S k) := by
+  have hMr : (1 : ℝ) ≤ m.Mr := by exact_mod_cast (show 1 ≤ m.Mr from by have := m.hMr; omega)
+  have hdr : m.dr ≤ m.Rf := by
+    change m.Rf / (m.Mr : ℝ) ≤ m.Rf
+    exact div_le_self m.hRf.le hMr
+  have hdt : m.dt ≤ m.Te := by
+    have h := node_t_le m (k := 1) (by have := m.hN; omega)
+    simpa using h
+  have hB : 0 ≤ tb.c4 * (m.dr ^ 2 + m.dt) :=
+    mul_nonneg tb.c4_nonneg (add_nonneg (sq_nonneg _) m.dt_pos.le)
+  obtain ⟨hQ, hsq⟩ := j1_radial_consistency_consequences ex reg hk hB hR
+  have hQ' (j : ℕ) (hj : j ≤ m.M) :
+      |qHat m pm ex.Cfex k j| ≤ reg.ECradt + tb.c4 * (m.Rf ^ 2 + m.Te) :=
+    (hQ j hj).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
+      (add_le_add (pow_le_pow_left₀ m.dr_pos.le hdr 2) hdt) tb.c4_nonneg))
+  have h := abs_J1_le_tdiss hyp ex S hs hrange hk hbox hQ' hε
+  exact h.trans (add_le_add (add_le_add (add_le_add le_rfl
+    (mul_le_mul_of_nonneg_left hsq (by positivity))) le_rfl) le_rfl)
+
 theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : ℝ) :
     (∑ i ∈ Finset.range N, w i * (α * A i + β * (B i - C i)))
       = α * (∑ i ∈ Finset.range N, w i * A i)

@@ -102,8 +102,7 @@ require a future-layer apriori estimate or a radial trace inverse bound.
 `abs_sorptionPorosityDefect_le` controls the defect by
 `epsLip*Q/(1−eps0) * |errW^k|` given `|qHat(ex.Cfex)|≤Q`;
 `abs_qHat_exact_le` supplies `ECradt` plus the absolute weighted radial
-residual as such a bound. The residual's uniform truncation estimate, the
-completed `J1` absorption, and the analytic continuous-flux bridge are open.
+residual as such a bound.
 `abs_J1rad_add_tangent_le` absorbs `J1rad + dx·Σ trapW·qEta·Rtan` into the
 radial part of current `Tdiss` with coefficient `2ε`, the actual normalized
 radial residual square `j1RadResidualSq`, and `(1/(2ε))‖Rtan‖²`.
@@ -111,8 +110,16 @@ radial residual square `j1RadResidualSq`, and `(1/(2ε))‖Rtan‖²`.
 matched initial layer. `normL2Sq_Rtan_pos_le` bounds it by `O(dt²)`, current
 macro error squares and the **previous** macro time-difference squares with
 an `O(dx)` coefficient. None of these bounds uses a future-layer numerical
-estimate or a negative power of the grid spacing. The separate porosity
-contribution must still be absorbed and combined with these bounds.
+estimate or a negative power of the grid spacing.
+`abs_J1porosity_le` absorbs the separate porosity term into the current macro
+dissipation and the current water error squared. `abs_J1_le_tdiss` combines
+both estimates for all of sampled `J1`. Given the actual pointwise bound
+`|R4exInt| ≤ c4·(dr²+dt)` (including the centre),
+`abs_J1_le_of_radial_consistency` gives the squared radial remainder at that
+order and uses `ECradt+c4·(Rf²+Te)` for the exact sampled flux coefficient.
+This is a conditional sampled estimate, not a proof of radial consistency:
+`TruncationBounds` supplies only constants. The uniform analytic bound on
+`R4exInt` and the identification with the continuous surface flux remain open.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

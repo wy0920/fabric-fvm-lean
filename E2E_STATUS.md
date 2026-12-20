@@ -76,7 +76,9 @@
 
 第 1 步 J1 径向及切线项吸收（Round 93）：`abs_J1rad_add_tangent_le` 对 `J1rad + dx·Σ trapW·qEta·Rtan` 作加权 Young 估计。右端为 `2ε` 乘当前径向耗散、`(ε+1/(4ε))` 乘实际径向截断残差平方，以及 `1/(2ε)` 乘 `‖Rtan‖²`。`normL2Sq_Rtan_zero_le` 在初值匹配时给出 `O(dt²)`；`normL2Sq_Rtan_pos_le` 给出 `O(dt²)`、当前层温湿误差平方和 `O(dx)` 乘前一步宏观时间差平方。后者只用第 `k`、`k−1` 层先验，无未来层先验或 `dx` 负幂次。
 
-复验：`lake build FVMNew` 成功；`abs_J3_clean_eps` 与本轮四条 J1 估计的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。下一步是吸收孔隙率缺陷项、用一致截断估计封闭径向残差平方并合成完整 `J1` 界；主不等式与 Theorem 1 仍未闭合。
+第 1 步样本 J1 合成（Round 94）：`abs_J1porosity_le` 将孔隙率缺陷项吸收到当前宏观耗散及水分误差平方；`abs_J1_le_tdiss` 对整个样本 `J1` 给出 `2ε·Tdiss` 加径向截断平方、切线平方及水分误差平方。若显式提供包含中心点的 `|R4exInt| ≤ c4·(dr²+dt)`，`abs_J1_le_of_radial_consistency` 给出同阶平方余项，并可用不含网格步长的 `ECradt+c4·(Rf²+Te)` 控制精确样本通量。该结果不依赖未来层数值先验或 `dx` 负幂；上一轮的初值/正步切线范数界可分别代入。
+
+复验：`lake build FVMNew` 成功；`abs_J3_clean_eps` 与本轮四条 J1 估计的 `#print axioms` 均仅列出 `propext`、`Classical.choice`、`Quot.sound`。`TruncationBounds` 只有常数，并未证明实际径向残差满足上述一致截断估计；连续通量解析桥、主不等式与 Theorem 1 仍未闭合。
 
 ## 第 0 步之前的历史日志
 
