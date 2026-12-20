@@ -77,6 +77,9 @@ SBP rearrangement is still absent.
 sums. It is applied in `radial_master_terms_le_J1`, which proves the radial
 master-term aggregation from `lemma3_radial_dt_eng` with `J1rad` written as the
 `range m.Mr` residual sum.
+`R4exInt_zero` and `J1rad_eq_center_form` verify that this `range m.Mr` form is
+exactly the former centre term plus `Icc 1 (m.Mr-1)` interior sum, so the
+redefinition did not lose the centre residual.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.

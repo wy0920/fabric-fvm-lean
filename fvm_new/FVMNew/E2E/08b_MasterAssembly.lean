@@ -34,6 +34,32 @@ def J1rad (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     * (∑ i ∈ Finset.range m.Mr,
         e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)
 
+theorem R4exInt_zero (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (k j : ℕ) :
+    R4exInt m pm ex k j 0 = R4exCenter m pm ex k j := by
+  unfold R4exInt R4exCenter radLap
+  simp
+
+theorem J1rad_eq_center_form (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
+    J1rad m pm ex S k =
+      (2 / m.Rf ^ 2) * m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (e2eRadW m 0 * R4exCenter m pm ex k j * dtErrEta m ex S k j 0
+          + ∑ i ∈ Finset.Icc 1 (m.Mr - 1),
+              e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i) := by
+  unfold J1rad
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hset : Finset.range m.Mr
+      = insert 0 (Finset.Icc 1 (m.Mr - 1)) := by
+    ext i
+    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+    have hMr := m.hMr
+    omega
+  have h0not : (0 : ℕ) ∉ Finset.Icc 1 (m.Mr - 1) := by simp
+  rw [hset, Finset.sum_insert h0not, R4exInt_zero]
+
 /-- Sampled exact-minus-discrete surface sorption rate entering `J1`.
 The exact side is the sampled `qHat` data, not a separately declared
 continuous `Γ_s(t)` field; any identification with the paper's continuous
