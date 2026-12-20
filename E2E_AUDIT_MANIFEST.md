@@ -13,7 +13,12 @@ previously missing `J1` and `J5` are now present in `Jsum7`, together with the
 explicit target `MasterInequalityTarget`. These are interface definitions only;
 no master inequality proof is present. The exact side of `J1gam` is the sampled
 `gamS m pm ex.Wex ex.Cfex`, not yet identified with a separately declared
-continuous paper `Γ_s(t)`.
+continuous paper `Γ_s(t)`. The J5 tangent error follows `eq:Gce_err_def`
+(exact-sample linearization residual, not a difference of two numerical
+linearizations). Because the retained `DeltaAcoef`/`DeltaDface` definitions use
+the opposite numerical-minus-exact convention, the master sum uses
+`J4Master = -J4` and `J6Master = -J6`; the old `09c` local identities are
+unchanged.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

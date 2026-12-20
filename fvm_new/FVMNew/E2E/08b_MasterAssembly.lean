@@ -61,15 +61,26 @@ theorem J1_eq_components (m : MeshSpec) (pm : PhysModel)
     J1 m pm ex S k = J1flux m pm ex S k + J1rad m pm ex S k + J1gam m pm ex S k :=
   rfl
 
-/-- Pointwise linearization residual of the phase-change rate. -/
-def gamResidual (pm : PhysModel) (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
-  gamN pm S.T S.Ca S.W (k + 1) j - gamLin pm S.T S.Ca S.W k j
+/-- Tangent phase-change error of `eq:Gce_err_def`.  It is the exact-sample
+linearization residual, not the difference between two numerical
+linearizations. -/
+def gamResidual (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  (gamN pm ex.Tex ex.Caex ex.Wex k j - gamN pm S.T S.Ca S.W k j)
+    + m.dt * dTGamN pm S.T S.Ca S.W k j * dtErrT m ex S k j
+    + m.dt * HGamN pm S.T S.Ca S.W k j * dtErrCa m ex S k j
+    + (dTGamN pm ex.Tex ex.Caex ex.Wex k j
+        - dTGamN pm S.T S.Ca S.W k j)
+      * (ex.Tex (k + 1) j - ex.Tex k j)
+    + (HGamN pm ex.Tex ex.Caex ex.Wex k j
+        - HGamN pm S.T S.Ca S.W k j)
+      * (ex.Caex (k + 1) j - ex.Caex k j)
 
 /-- Tangent-linearization part of `J5`. -/
 def J5tan (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
   m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
-    * (gamResidual pm S k j
+    * (gamResidual m pm ex S k j
         * (pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt)
               * muT m pm S k j * dtErrT m ex S k j
           - muC m pm S k j * dtErrCa m ex S k j
@@ -104,11 +115,28 @@ theorem J5_eq_components (m : MeshSpec) (pm : PhysModel)
     J5 m pm ex S k = J5tan m pm ex S k + J5lag m pm ex S k + J5res m pm ex S k :=
   rfl
 
-/-- The seven right-hand-side contributions, with the active E2E definitions. -/
+/-- Paper-sign coefficient-error part of `J4`.
+
+The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are
+defined numerical-minus-exact, whereas the paper writes
+`Delta f = f(exact) - f(numerical)`.  Hence the paper-sign `J4` is the
+negative of the old compact definition. -/
+def J4Master (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  -J4 m pm ex S k
+
+/-- Paper-sign diffusivity-error part of `J6`; see `J4Master` for the sign
+convention. -/
+def J6Master (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  -J6 m pm ex S k
+
+/-- The seven right-hand-side contributions, with the active E2E definitions
+and the paper signs restored for `J4` and `J6`. -/
 def Jsum7 (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
-  J1 m pm ex S k + J2 m pm ex S k + J3 m pm ex S k + J4 m pm ex S k
-    + J5 m pm ex S k + J6 m pm ex S k + J7 m pm ex S k
+  J1 m pm ex S k + J2 m pm ex S k + J3 m pm ex S k + J4Master m pm ex S k
+    + J5 m pm ex S k + J6Master m pm ex S k + J7 m pm ex S k
 
 /-- Precise target proposition for the still-unproved master assembly. -/
 def MasterInequalityTarget (m : MeshSpec) (pm : PhysModel)
