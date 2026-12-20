@@ -55,6 +55,8 @@ future-layer hypothesis and absorption into Robin energy are still open.
 volume gradient part is nonnegative and that `HmacroNext` dominates the sum of
 all four Robin endpoint squares. Individual endpoint domination and replacing
 the four `C_i*err_i^2` blocks by a single `C_H*HmacroNext` term remain to do.
+`muT_nonneg_of_expanded`, `muC_nonneg_of_expanded`, and
+`HmacroNext_ge_robin_T0/TM/C0/CM` now give individual endpoint domination.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

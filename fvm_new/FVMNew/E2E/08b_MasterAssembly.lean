@@ -1285,6 +1285,114 @@ theorem HmacroNext_ge_robin_all (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm
   unfold HmacroNext
   linarith
 
+theorem muT_nonneg_of_expanded (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    {k j : ℕ} (hbox : LayerInExpanded m pm hyp S k) (hj : j ≤ m.M)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    0 ≤ muT m pm S k j := by
+  have h := muT_ge_alphaTMin_div_lamMax hyp S k j
+    (hbox.T_low j hj) (hbox.T_high j hj)
+    (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+    (hbox.W_low j hj) (hbox.W_high j hj)
+    (hx j hj).1 (hx j hj).2 ht htTe
+  exact le_trans (le_of_lt (div_pos hyp.alphaTMin_pos
+    (lt_of_lt_of_le hyp.lamMin_pos hyp.lamMin_le))) h
+
+theorem muC_nonneg_of_expanded (hyp : H1H2H3 m pm) (S : FourVarSolution m pm)
+    {k j : ℕ} (hbox : LayerInExpanded m pm hyp S k) (hj : j ≤ m.M) :
+    0 ≤ muC m pm S k j := by
+  have h := muC_ge_alphaCaMin hyp S k j
+    (hbox.T_low j hj) (hbox.T_high j hj)
+    (hbox.Ca_low j hj) (hbox.Ca_high j hj)
+    (hbox.W_low j hj) (hbox.W_high j hj)
+  exact le_trans hyp.alphaCaMin_pos.le h
+
+theorem HmacroNext_ge_robin_T0 (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (muT m pm S k 0 / (2 * pm.Rt0)) * (errT ex S (k + 1) 0) ^ 2
+      ≤ HmacroNext m pm ex S k := by
+  have hall := HmacroNext_ge_robin_all hyp ex S hbox hx ht htTe
+  have hmuTM := muT_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl hx ht htTe
+  have hmuC0 := muC_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _)
+  have hmuCM := muC_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl
+  have hTM : 0 ≤ muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht))
+      * (errT ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuTM ((mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))).le)) (sq_nonneg _)
+  have hC0 : 0 ≤ muC m pm S k 0 / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuC0 ((mul_pos (by norm_num) hyp.Rd0_pos).le)) (sq_nonneg _)
+  have hCM : 0 ≤ muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc))
+      * (errCa ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuCM ((mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))).le)) (sq_nonneg _)
+  nlinarith
+
+theorem HmacroNext_ge_robin_TM (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht)))
+        * (errT ex S (k + 1) m.M) ^ 2
+      ≤ HmacroNext m pm ex S k := by
+  have hall := HmacroNext_ge_robin_all hyp ex S hbox hx ht htTe
+  have hmuT0 := muT_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _) hx ht htTe
+  have hmuC0 := muC_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _)
+  have hmuCM := muC_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl
+  have hT0 : 0 ≤ muT m pm S k 0 / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuT0 ((mul_pos (by norm_num) hyp.Rt0_pos).le)) (sq_nonneg _)
+  have hC0 : 0 ≤ muC m pm S k 0 / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuC0 ((mul_pos (by norm_num) hyp.Rd0_pos).le)) (sq_nonneg _)
+  have hCM : 0 ≤ muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc))
+      * (errCa ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuCM ((mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))).le)) (sq_nonneg _)
+  nlinarith
+
+theorem HmacroNext_ge_robin_C0 (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (muC m pm S k 0 / (2 * pm.Rd0)) * (errCa ex S (k + 1) 0) ^ 2
+      ≤ HmacroNext m pm ex S k := by
+  have hall := HmacroNext_ge_robin_all hyp ex S hbox hx ht htTe
+  have hmuT0 := muT_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _) hx ht htTe
+  have hmuTM := muT_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl hx ht htTe
+  have hmuCM := muC_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl
+  have hT0 : 0 ≤ muT m pm S k 0 / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuT0 ((mul_pos (by norm_num) hyp.Rt0_pos).le)) (sq_nonneg _)
+  have hTM : 0 ≤ muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht))
+      * (errT ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuTM ((mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))).le)) (sq_nonneg _)
+  have hCM : 0 ≤ muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc))
+      * (errCa ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuCM ((mul_pos (by norm_num) (add_pos hyp.Rd1_pos (div_pos one_pos hyp.hc_pos))).le)) (sq_nonneg _)
+  nlinarith
+
+theorem HmacroNext_ge_robin_CM (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) {k : ℕ} (hbox : LayerInExpanded m pm hyp S k)
+    (hx : ∀ i ≤ m.M, 0 ≤ (i : ℝ) * m.dx ∧ (i : ℝ) * m.dx ≤ m.L)
+    (ht : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    (muC m pm S k m.M / (2 * (pm.Rd1 + 1 / pm.hc)))
+        * (errCa ex S (k + 1) m.M) ^ 2
+      ≤ HmacroNext m pm ex S k := by
+  have hall := HmacroNext_ge_robin_all hyp ex S hbox hx ht htTe
+  have hmuT0 := muT_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _) hx ht htTe
+  have hmuTM := muT_nonneg_of_expanded hyp S hbox (k := k) (j := m.M) le_rfl hx ht htTe
+  have hmuC0 := muC_nonneg_of_expanded hyp S hbox (k := k) (j := 0) (Nat.zero_le _)
+  have hT0 : 0 ≤ muT m pm S k 0 / (2 * pm.Rt0)
+      * (errT ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuT0 ((mul_pos (by norm_num) hyp.Rt0_pos).le)) (sq_nonneg _)
+  have hTM : 0 ≤ muT m pm S k m.M / (2 * (pm.Rt1 + 1 / pm.ht))
+      * (errT ex S (k + 1) m.M) ^ 2 :=
+    mul_nonneg (div_nonneg hmuTM ((mul_pos (by norm_num) (add_pos hyp.Rt1_pos (div_pos one_pos hyp.ht_pos))).le)) (sq_nonneg _)
+  have hC0 : 0 ≤ muC m pm S k 0 / (2 * pm.Rd0)
+      * (errCa ex S (k + 1) 0) ^ 2 :=
+    mul_nonneg (div_nonneg hmuC0 ((mul_pos (by norm_num) hyp.Rd0_pos).le)) (sq_nonneg _)
+  nlinarith
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are
