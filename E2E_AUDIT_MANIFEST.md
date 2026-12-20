@@ -170,12 +170,19 @@ sampled old-layer free-water PDE to cancel the leading terms exactly. Its
 two Taylor rates are obtained from continuous derivative bounds without a
 finite-prefix extremum. The pointwise and adjacent-step bounds for both
 actual free-water half-cell residuals follow conditionally with one explicit
-coefficient multiplying `dx²+dt` and `dt·(dx²+dt)`, respectively. The
-remaining inputs include rates of physical coefficients, differences of
-neighboring `Dw` samples (half of this difference is the face mismatch),
-and exact increments of `W_xx`, `T` and `Ca`. These rates and the sampled
-PDE/Neumann interface still need to be constructed from H1 and the physical
-model. The temperature and vapor channels and their numerical weights are
+coefficient multiplying `dx²+dt` and `dt·(dx²+dt)`, respectively.
+`06f_WaterBoundaryRates` supplies the actual face and mismatch rates from
+the coefficient profile `Dw(W(t,x))` on the fixed physical box. Applying
+the spatial mean-value bound to its time derivative gives the mixed
+`O(dx·dt)` increment and avoids a mesh-dependent maximum. The module also
+supplies both `W_xx` rates by applying the time mean-value estimate to the
+difference function, requiring exact samples only through `r+1 ≤ N`.
+Compactness gives a coefficient bound before a mesh is specified, subject
+to joint continuity and the stated partial-derivative identities. The
+remaining tasks include constructing the continuous profiles and sampled
+PDE/Neumann interface from H1 and the physical model, and using the generic
+time rates for storage coefficients and the source linearization. The
+temperature and vapor residual channels and their numerical weights are
 not covered; this is not a construction of `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
