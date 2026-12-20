@@ -200,10 +200,16 @@ temperature/vapor increment constants from slice regularity and joint
 continuity on the physical rectangle. Its assembly theorem gives one
 constant for both actual water boundary channels and every admissible
 prefix, without assuming any discrete defect or derivative magnitude
-bounds. The slice extensions, mixed partial identities, and uniform
-continuous phase-change sensitivity bounds still have to be derived from
-the paper assumptions. The temperature and vapor residual channels and
-their numerical weights are not covered; this is not a construction of
+bounds. `06k_PhaseSensitivity` derives both phase-change sensitivity
+bounds from the material `GamCE_smooth` and partial-derivative bindings:
+the positive H2 margin puts the exact continuous state range in the open
+expanded box, where the sensitivities are coordinate evaluations of the
+Fréchet derivative. The chain rule and compactness give the two uniform
+trace bounds for the actual sensitivity maps, and the assembly now uses
+these bounds internally. The exact continuous range, slice extensions,
+mixed partial identities and the wet constitutive agreement remain
+explicit inputs. The temperature and vapor residual channels and their
+numerical weights are not covered; this is not a construction of
 `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving

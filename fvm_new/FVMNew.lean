@@ -10,6 +10,7 @@ import FVMNew.E2E.«06g_WaterBoundaryContinuous»
 import FVMNew.E2E.«06h_WaterBoundaryPDE»
 import FVMNew.E2E.«06i_WaterConstitutive»
 import FVMNew.E2E.«06j_WaterProfileBounds»
+import FVMNew.E2E.«06k_PhaseSensitivity»
 import FVMNew.E2E.«07_Solvability»
 import FVMNew.E2E.«07a_HomogeneousMacro»
 import FVMNew.E2E.«08_MasterStorage»

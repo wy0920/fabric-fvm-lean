@@ -8,7 +8,7 @@ open Set
 
 namespace FVMNew.E2E
 
-private theorem waterBox_exists_abs_bound {Te L : ℝ} {f : ℝ → ℝ → ℝ}
+theorem waterBox_exists_abs_bound {Te L : ℝ} {f : ℝ → ℝ → ℝ}
     (hf : ContinuousOn (Function.uncurry f) (waterBox Te L)) :
     ∃ B, 0 ≤ B ∧ ∀ t ∈ Icc 0 Te, ∀ x ∈ Icc 0 L, |f t x| ≤ B := by
   have hc : IsCompact (waterBox Te L) := isCompact_Icc.prod isCompact_Icc
