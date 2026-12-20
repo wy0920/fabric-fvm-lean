@@ -188,11 +188,17 @@ the continuous non-divergence free-water equation from the open rectangle
 to the closed rectangle, and constructs the sampled PDE/Neumann interface
 on either side from global macro sampling. This uses an explicit constitutive
 binding `Dw(W)=ρ(1-ε(W))d_l(W)` on the attained range, not identification
-with the arithmetic face average. The constitutive binding, continuity and
-continuous derivative/slice-extension data still need to be constructed from
-H1 and the instantiated physical model. The temperature and vapor residual
-channels and their numerical weights are not covered; this is not a
-construction of `BoundarySBPData`.
+with the arithmetic face average. `06i_WaterConstitutive` formalizes the
+affine porosity and wet capillary laws (with prefactor `K`), proves the
+resulting diffusivity is `C²` on the positive water range, and uses the
+chain/product rules and compactness to obtain the actual diffusivity and
+storage rates. Local constitutive agreement on an open wet neighborhood
+and continuous space/time first and mixed partials of `W` are explicit
+inputs. The instantiated physical model must still supply that agreement.
+H1 slice extensions and higher-order Taylor/curvature and phase-change
+regularity data still need to be derived. The temperature and vapor
+residual channels and their numerical weights are not covered; this is not
+a construction of `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
