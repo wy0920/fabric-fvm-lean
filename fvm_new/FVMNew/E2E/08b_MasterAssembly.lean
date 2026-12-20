@@ -31,9 +31,8 @@ def J1flux (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
 def J1rad (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
   (2 / m.Rf ^ 2) * m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
-    * (e2eRadW m 0 * R4exCenter m pm ex k j * dtErrEta m ex S k j 0
-      + ∑ i ∈ Finset.Icc 1 (m.Mr - 1),
-          e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)
+    * (∑ i ∈ Finset.range m.Mr,
+        e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)
 
 /-- Sampled exact-minus-discrete surface sorption rate entering `J1`.
 The exact side is the sampled `qHat` data, not a separately declared
@@ -86,6 +85,85 @@ theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : �
     intro x hx
     ring
   rw [h1, h2, h3]
+
+theorem radial_master_terms_le_J1 (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    (2 / m.Rf ^ 2) * normXRSq m (fun j => dtErrEta m ex S k j)
+      + (pm.df / (m.Rf ^ 2 * m.dt)) *
+          (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+            - normDrXRSq m (fun j => errEta ex S k j))
+      ≤ J1flux m pm ex S k + J1rad m pm ex S k := by
+  let α : ℝ := 2 / m.Rf ^ 2
+  let β : ℝ := pm.df / (m.Rf ^ 2 * m.dt)
+  let A : ℕ → ℝ := fun j => normRadSq m (dtErrEta m ex S k j)
+  let B : ℕ → ℝ := fun j => normDrRadSq m (errEta ex S (k + 1) j)
+  let C : ℕ → ℝ := fun j => normDrRadSq m (errEta ex S k j)
+  have hsum := Finset.sum_le_sum (s := Finset.range (m.M + 1)) (fun j hj => by
+    have hjle : j ≤ m.M := by
+      have := Finset.mem_range.mp hj
+      omega
+    have h := lemma3_radial_dt_eng (m := m) (pm := pm) S hyp hs ex hk hjle
+    exact mul_le_mul_of_nonneg_left h
+      (mul_nonneg m.dx_pos.le (FVM.trapW_nonneg m.M j)))
+  have hsum' : m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (α * A j + β * (B j - C j)))
+      ≤ m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (qEta m pm ex S k j * dtErrEta m ex S k j m.Mr
+          + α * (∑ i ∈ Finset.range m.Mr,
+              e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i))) := by
+    simpa [α, β, A, B, C, Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using hsum
+  have hEq := range_weighted_combination (m.M + 1) (fun j => FVM.trapW m.M j)
+    A B C α β
+  have hEqdx := congrArg (fun t => m.dx * t) hEq
+  have hEqdx' : m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (α * A j + β * (B j - C j)))
+      = α * (m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * A j)
+        + β * ((m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * B j)
+          - m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * C j) := by
+    calc
+      m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+          * (α * A j + β * (B j - C j)))
+          = m.dx * (α * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * A j)
+              + β * ((∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * B j)
+                - ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * C j)) := hEqdx
+      _ = _ := by ring
+  have hL : α * normXRSq m (fun j => dtErrEta m ex S k j)
+        + β * (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+            - normDrXRSq m (fun j => errEta ex S k j))
+      = m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (α * A j + β * (B j - C j))) := by
+    simp only [normXRSq, normDrXRSq, A, B, C]
+    exact hEqdx'.symm
+  have hsplit : (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (qEta m pm ex S k j * dtErrEta m ex S k j m.Mr
+          + α * (∑ i ∈ Finset.range m.Mr,
+              e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)))
+      = (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+          * (qEta m pm ex S k j * dtErrEta m ex S k j m.Mr))
+        + α * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+          * (∑ i ∈ Finset.range m.Mr,
+              e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)) := by
+    simp_rw [mul_add]
+    rw [Finset.sum_add_distrib]
+    congr 1
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  have hR : m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j
+        * (qEta m pm ex S k j * dtErrEta m ex S k j m.Mr
+          + α * (∑ i ∈ Finset.range m.Mr,
+              e2eRadW m i * R4exInt m pm ex k j i * dtErrEta m ex S k j i)))
+      = J1flux m pm ex S k + J1rad m pm ex S k := by
+    unfold J1flux J1rad
+    rw [hsplit]
+    ring
+  change α * normXRSq m (fun j => dtErrEta m ex S k j)
+      + β * (normDrXRSq m (fun j => errEta ex S (k + 1) j)
+        - normDrXRSq m (fun j => errEta ex S k j)) ≤ _
+  rw [hL]
+  exact hsum'.trans_eq hR
 
 /-- Tangent phase-change error of `eq:Gce_err_def`.  It is the exact-sample
 linearization residual, not the difference between two numerical

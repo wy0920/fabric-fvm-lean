@@ -26,15 +26,19 @@ The first proved assembly identities are now in the same file:
 equations. Six further boundary identities (`weighted_energy_left_eq`,
 `weighted_energy_right_eq`, `weighted_vapor_left_eq`, `weighted_vapor_right_eq`,
 `weighted_water_left_eq`, `weighted_water_right_eq`) cover the endpoint error
-equations. These nine identities do not yet include the radial equations,
-SBP rearrangement, or the actual `masterLHS ≤ Jsum7` theorem.
+equations. These nine identities do not yet include the radial equations or
+SBP rearrangement; the radial master terms are instead covered separately by
+`radial_master_terms_le_J1`. The actual `masterLHS ≤ Jsum7` theorem is still
+unproved.
 `storageInterior`, `storageBoundary`, and
 `storageLhs_eq_interior_add_boundary` split the trapezoidal storage exactly into
 its interior `Icc 1 (M-1)` sum and the two half-cell endpoint contributions.
 `storageInteriorRaw`, `storageBoundaryRaw`, `storage_raw_eq`, and
 `storageLhs_eq_raw` aggregate all nine weighted error equations into one exact
 identity for `storageLhs`. No SBP conversion to `J1`–`J7` or master inequality
-has been proved yet.
+has been proved yet. Separately, `radial_master_terms_le_J1` (proved from
+`lemma3_radial_dt_eng` using `range_weighted_combination`) bounds the two
+radial terms of `masterLHS` by `J1flux + J1rad`.
 
 `endpoint_weight_retain` is the corrected endpoint Young kernel: it keeps one
 factor `e ^ 2` instead of replacing both endpoint errors by `deltaA*sqrt(dx)`.
@@ -69,10 +73,10 @@ identity, using `divX_neg_fun` and sum-negation.
 SBP rearrangement is still absent.
 `Jsum7Paper` is the same seven-term sum written entirely with the paper-sign
 `J4MasterDirect`/`J6MasterDirect`; `Jsum7_eq_paper` proves it equals `Jsum7`.
-`range_weighted_combination` is a standalone algebraic identity for splitting
-a weighted finite sum into three weighted sums. The attempted application to
-`lemma3_radial_dt_eng` did not compile and was reverted; the radial master-term
-aggregation is still not proved.
+`range_weighted_combination` splits a weighted finite sum into three weighted
+sums. It is applied in `radial_master_terms_le_J1`, which proves the radial
+master-term aggregation from `lemma3_radial_dt_eng` with `J1rad` written as the
+`range m.Mr` residual sum.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
