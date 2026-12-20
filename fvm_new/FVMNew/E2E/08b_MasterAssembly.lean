@@ -382,6 +382,93 @@ theorem weighted_water_right_eq (S : FourVarSolution m pm)
                   * dtDiff m.dt ex.Wex k m.M
               + R3Rex m pm ex k) := h
 
+/-! ## Splitting the trapezoidal storage functional -/
+
+/-- Interior-node part of the tested macro storage. -/
+def storageInterior (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1),
+    (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2
+      + epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2
+      + rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2)
+
+/-- Endpoint part of the tested macro storage (the two half trapezoid cells). -/
+def storageBoundary (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx / 2 *
+    (cvN m pm S.W S.Cfp k 0 * muT m pm S k 0 * (dtErrT m ex S k 0) ^ 2
+      + epsN pm S.W k 0 * muC m pm S k 0 * (dtErrCa m ex S k 0) ^ 2
+      + rhoSN pm S.W k 0 * (dtErrW m ex S k 0) ^ 2
+      + cvN m pm S.W S.Cfp k m.M * muT m pm S k m.M * (dtErrT m ex S k m.M) ^ 2
+      + epsN pm S.W k m.M * muC m pm S k m.M * (dtErrCa m ex S k m.M) ^ 2
+      + rhoSN pm S.W k m.M * (dtErrW m ex S k m.M) ^ 2)
+
+theorem storageLhs_eq_interior_add_boundary (S : FourVarSolution m pm)
+    (ex : ExactSolutionData m pm) (k : ℕ) :
+    storageLhs m pm ex S k
+      = storageInterior m pm ex S k + storageBoundary m pm ex S k := by
+  let F : ℕ → ℝ := fun j =>
+    cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2
+    + epsN pm S.W k j * muC m pm S k j * (dtErrCa m ex S k j) ^ 2
+    + rhoSN pm S.W k j * (dtErrW m ex S k j) ^ 2
+  have hMtwo : 2 ≤ m.M := m.hM
+  have h0 : FVM.trapW m.M 0 * F 0 = (1 / 2 : ℝ) * F 0 := by
+    simp [FVM.trapW]
+  have hM : FVM.trapW m.M m.M * F m.M = (1 / 2 : ℝ) * F m.M := by
+    simp [FVM.trapW]
+  have hsplit : (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * F j)
+      = (1 / 2 : ℝ) * F 0
+        + (∑ x ∈ Finset.range (m.M - 1),
+            FVM.trapW m.M (x + 1) * F (x + 1))
+        + (1 / 2 : ℝ) * F m.M := by
+    have hMsub : m.M - 1 + 1 = m.M := Nat.sub_add_cancel (by omega)
+    have hlast := Finset.sum_range_succ
+      (fun x => FVM.trapW m.M (x + 1) * F (x + 1)) (m.M - 1)
+    rw [hMsub] at hlast
+    calc
+      ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * F j
+          = (∑ x ∈ Finset.range m.M,
+                FVM.trapW m.M (x + 1) * F (x + 1))
+              + FVM.trapW m.M 0 * F 0 :=
+            Finset.sum_range_succ' (fun j => FVM.trapW m.M j * F j) m.M
+      _ = ((∑ x ∈ Finset.range (m.M - 1),
+                FVM.trapW m.M (x + 1) * F (x + 1))
+              + FVM.trapW m.M m.M * F m.M)
+            + FVM.trapW m.M 0 * F 0 := by
+            rw [hlast]
+      _ = (1 / 2 : ℝ) * F 0
+            + (∑ x ∈ Finset.range (m.M - 1),
+                FVM.trapW m.M (x + 1) * F (x + 1))
+            + (1 / 2 : ℝ) * F m.M := by
+            rw [h0, hM]
+            ring
+  have hinter : (∑ x ∈ Finset.range (m.M - 1), FVM.trapW m.M (x + 1) * F (x + 1))
+      = ∑ j ∈ Finset.Icc 1 (m.M - 1), F j := by
+    rw [show Finset.Icc 1 (m.M - 1) = Finset.Ico 1 m.M by
+      ext j
+      simp only [Finset.mem_Icc, Finset.mem_Ico]
+      omega]
+    rw [Finset.sum_Ico_eq_sum_range]
+    simp_rw [Nat.add_comm 1]
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hxr := Finset.mem_range.mp hx
+    have hne : ¬ (x + 1 = 0 ∨ x + 1 = m.M) := by omega
+    unfold FVM.trapW
+    rw [if_neg hne]
+    ring
+  have hboundary : storageBoundary m pm ex S k = m.dx / 2 * (F 0 + F m.M) := by
+    unfold storageBoundary
+    dsimp only [F]
+    ring
+  unfold storageLhs storageInterior
+  rw [hboundary]
+  change m.dx * (∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * F j)
+    = m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), F j)
+      + m.dx / 2 * (F 0 + F m.M)
+  rw [hsplit, ← hinter]
+  ring
+
 /-- Paper-sign coefficient-error part of `J4`.
 
 The existing `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace` are

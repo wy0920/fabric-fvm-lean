@@ -28,6 +28,9 @@ equations. Six further boundary identities (`weighted_energy_left_eq`,
 `weighted_water_left_eq`, `weighted_water_right_eq`) cover the endpoint error
 equations. These nine identities do not yet include the radial equations,
 SBP rearrangement, or the actual `masterLHS ≤ Jsum7` theorem.
+`storageInterior`, `storageBoundary`, and
+`storageLhs_eq_interior_add_boundary` split the trapezoidal storage exactly into
+its interior `Icc 1 (M-1)` sum and the two half-cell endpoint contributions.
 
 ## Stage 0: remove invalid routes from the active proof graph
 
