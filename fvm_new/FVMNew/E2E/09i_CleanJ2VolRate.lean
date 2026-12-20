@@ -1,4 +1,4 @@
-import FVMNew.E2E.«09h_CleanJ2WeightStep»
+import FVMNew.E2E.«09b_CleanJ2weight»
 
 set_option maxHeartbeats 1000000
 
@@ -12,8 +12,8 @@ identity
 
 `volWeightDiffBound k / dt = volWeightRate k`.
 
-Thus the right side of the clean `J2` step is a sum of rates without any
-explicit division by `dt` or `dx`.
+This is a coefficient-rate identity for the volume component, not a bound
+on the full `J2` step.
 -/
 
 noncomputable section
@@ -161,40 +161,6 @@ theorem volWeightDiffBound_div_dt_eq_rate (hyp : H1H2H3 m pm)
     exact weightCoeffTimeBound_eq_dt_mul_rate hyp ex S reg k j
   rw [hsum]
   field_simp [ne_of_gt m.dt_pos]
-
-/-- Clean `J2` telescoped step with no `1/dt` and no `1/dx` in the volume
-weight-difference contribution: the latter is the explicit rate
-`volWeightRate`. -/
-theorem J2_clean_step_volRate (hyp : H1H2H3 m pm) (tb : TruncationBounds)
-    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
-    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
-    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
-    (hmain : MainH1Bound m pm ex S E0 (k + 1))
-    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
-    (hk : k + 1 < m.N)
-    (hbox0 : LayerInExpanded m pm hyp S k)
-    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
-    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
-    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
-    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
-    (ht0' : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt)
-    (htTe' : ((k + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
-    {η ηb : ℝ} (hη : 0 < η) (hηb : 0 < ηb) :
-    ∃ Cb : ℝ, 0 ≤ Cb ∧
-      J2 m pm ex S (k + 1)
-        ≤ -(HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt
-          + volWeightRate (m := m) (pm := pm) hyp ex S reg k
-          + ηb * Tdiss m ex S k
-          + Cb * m.dx
-          + η * Tdiss m ex S (k + 1)
-          + (j2StepC (m := m) (pm := pm) hyp ex reg / η)
-              * HmacroNext m pm ex S (k + 1) := by
-  obtain ⟨Cb, hCb, hstep⟩ := J2_clean_step_volWeight (m := m) (pm := pm)
-    hyp tb ex S reg hrange hE0 hmain hcond hdx1 hk hbox0 hbox1 hx0 hxL
-    ht0 htTe ht0' htTe' hη hηb
-  refine ⟨Cb, hCb, ?_⟩
-  rw [← volWeightDiffBound_div_dt_eq_rate (m := m) (pm := pm) hyp ex S reg k]
-  exact hstep
 
 end E2E
 end FVMNew

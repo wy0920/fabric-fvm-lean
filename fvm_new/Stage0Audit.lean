@@ -1,0 +1,14 @@
+import FVMNew
+
+#print axioms FVMNew.E2E.LxDiff_sbp
+#print axioms FVMNew.E2E.J2main_le_energy_of_expanded
+#print axioms FVMNew.E2E.J6vol_sbp
+#print axioms FVMNew.E2E.abs_J3_clean_eps
+#print axioms FVMNew.E2E.abs_J2corr_clean_tdiss
+#print axioms FVMNew.E2E.volWeightGradRate_young
+#print axioms FVMNew.E2E.dwC2Local_of_smooth
+#print axioms FVMNew.E2E.sum_J7_sbp_le
+
+#check_failure FVMNew.E2E.boundarySBPDataOf
+#check_failure FVMNew.E2E.J2_clean_step_final
+#check_failure FVMNew.E2E.sum_J2_J3_J7_J4diff_clean_single_of_c_bound

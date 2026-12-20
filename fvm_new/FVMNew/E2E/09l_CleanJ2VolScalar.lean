@@ -515,49 +515,5 @@ theorem j2WeightCoeffRate_le_majorant (hyp : H1H2H3 m pm) (ex : ExactSolutionDat
     trj, trj1, wj, rj]
   ring
 
-/-- The volume coefficient bound `R` is now explicit: the finite sum of the
-pointwise scalar majorants. -/
-theorem J2_clean_step_explicitScalar (hyp : H1H2H3 m pm) (tb : TruncationBounds)
-    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
-    (reg : ExactRegularity m pm ex) (hrange : ExactInRanges m pm hyp ex)
-    {E0 : ℝ} (hE0 : 0 ≤ E0) {k : ℕ}
-    (hmain : MainH1Bound m pm ex S E0 (k + 1))
-    (hcond : AprioriStepCond m pm hyp tb E0) (hdx1 : m.dx ≤ 1)
-    (hk : k + 1 < m.N)
-    (hbox0 : LayerInExpanded m pm hyp S k)
-    (hbox1 : LayerInExpanded m pm hyp S (k + 1))
-    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
-    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
-    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te)
-    (ht0' : 0 ≤ ((k + 1 : ℕ) : ℝ) * m.dt)
-    (htTe' : ((k + 1 : ℕ) : ℝ) * m.dt ≤ m.Te)
-    {η ηb : ℝ} (hη : 0 < η) (hηb : 0 < ηb) :
-    let R := ∑ j ∈ Finset.range m.M,
-      j2VolScalarMajorant (m := m) (pm := pm) hyp ex S reg k j
-    ∃ Cb : ℝ, 0 ≤ Cb ∧
-      J2 m pm ex S (k + 1)
-        ≤ -(HmacroNext m pm ex S (k + 1) - HmacroNext m pm ex S k) / m.dt
-          + ηb * Tdiss m ex S k
-          + Cb * m.dx
-          + η * Tdiss m ex S (k + 1)
-          + (R / j2VolCmin (m := m) (pm := pm) hyp) * HmacroNext m pm ex S k
-          + (j2StepC (m := m) (pm := pm) hyp ex reg / η)
-              * HmacroNext m pm ex S (k + 1) := by
-  intro R
-  have hR0 : 0 ≤ R := by
-    dsimp only [R]
-    exact Finset.sum_nonneg (fun j hj =>
-      j2VolScalarMajorant_nonneg (m := m) (pm := pm) hyp ex S reg k j)
-  have hR : ∀ j ∈ Finset.range m.M,
-      j2WeightCoeffRate (m := m) (pm := pm) hyp ex S reg k j ≤ R := by
-    intro j hj
-    refine (j2WeightCoeffRate_le_majorant (m := m) (pm := pm)
-      hyp ex S reg k j).trans ?_
-    exact Finset.single_le_sum (fun i hi =>
-      j2VolScalarMajorant_nonneg (m := m) (pm := pm) hyp ex S reg k i) hj
-  simpa only [R] using J2_clean_step_volCoeffBound (m := m) (pm := pm)
-    hyp tb ex S reg hrange hE0 hmain hcond hdx1 hk hbox0 hbox1 hx0 hxL
-    ht0 htTe ht0' htTe' hη hηb hR0 hR
-
 end E2E
 end FVMNew
