@@ -7,6 +7,7 @@ import FVMNew.E2E.«07a_HomogeneousMacro»
 import FVMNew.E2E.«08_MasterStorage»
 import FVMNew.E2E.«08_MasterTested»
 import FVMNew.E2E.«08a_SBPAndEnergy»
+import FVMNew.E2E.«08b_MasterAssembly»
 import FVMNew.E2E.«09a_CleanJ3»
 import FVMNew.E2E.«09b_CleanJ2weight»
 import FVMNew.E2E.«09c_CleanJ4»

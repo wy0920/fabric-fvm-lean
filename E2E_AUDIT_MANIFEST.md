@@ -6,7 +6,14 @@ Stage 0 build check (2026-12-20): `lake build FVMNew` succeeds with 18732 jobs;
 the retained representative theorems have only `[propext, Classical.choice,
 Quot.sound]` axioms; `Stage0Audit.lean` explicitly confirms the removed
 boundary-data and summed-J2 endpoints are no longer available in the active
-module graph. The active E2E directory contains 32 Lean files.
+module graph. After the Stage 1 start it contains 33 Lean files.
+
+Stage 1 was started with `08b_MasterAssembly.lean`: E2E definitions for the
+previously missing `J1` and `J5` are now present in `Jsum7`, together with the
+explicit target `MasterInequalityTarget`. These are interface definitions only;
+no master inequality proof is present. The exact side of `J1gam` is the sampled
+`gamS m pm ex.Wex ex.Cfex`, not yet identified with a separately declared
+continuous paper `Γ_s(t)`.
 
 ## Stage 0: remove invalid routes from the active proof graph
 

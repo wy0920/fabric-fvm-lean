@@ -2,7 +2,9 @@
 
 当前分支 `e2e-blueprint`。本轮按二次审计执行第 0 步：撤下不合格的 J2/J4/J7 汇总分支及两个旧估计文件，提取实际需要的 SBP、能量和系数引理到 `08a_SBPAndEnergy.lean`。保留干净的 J3 单步、J2 的局部与体积成分、J7 的时间 SBP 内核及 `DwC2Local` 解析构造。**尚未完成 Theorem 1**。以 [当前审计清单](E2E_AUDIT_MANIFEST.md) 为准；下方是第 0 步之前的历史日志，旧名称、导入状态和“已闭合”判断不代表当前主线。
 
-第 0 步验收：清理后 `FVMNew/E2E` 为 32 个 Lean 文件；`lake build FVMNew` 成功（18732 jobs）；8 个代表定理的 `#print axioms` 仅为 `[propext, Classical.choice, Quot.sound]`；`Stage0Audit.lean` 的 `#check_failure` 确认被撤下的 `boundarySBPDataOf`、`J2_clean_step_final` 和 `sum_J2_J3_J7_J4diff_clean_single_of_c_bound` 已从活动图消失。E2E 源文件无 `sorry`/`admit`/自定义 `axiom`/`unsafe`/`implemented_by`/`native_decide`。
+第 0 步验收：清理后 `FVMNew/E2E` 为 32 个 Lean 文件；`lake build FVMNew` 成功（18732 jobs）；8 个代表定理的 `#print axioms` 仅为 `[propext, Classical.choice, Quot.sound]`；`Stage0Audit.lean` 的 `#check_failure` 确认被撤下的 `boundarySBPDataOf`、`J2_clean_step_final`、`sum_J2_J3_J7_J4diff_clean_single_of_c_bound` 已从活动图消失。E2E 源文件无 `sorry`/`admit`/自定义 `axiom`/`unsafe`/`implemented_by`/`native_decide`。
+
+第 1 步起始（Round 60）：新增 `08b_MasterAssembly.lean`，补上此前完全缺失的 E2E `J1` 和 `J5` 定义，并把二者分别拆为 `J1flux/J1rad/J1gam` 与 `J5tan/J5lag/J5res`。同时定义 `Jsum7` 和精确的待证命题 `MasterInequalityTarget`。**目前只完成候选接口定义，尚未证明 `masterLHS ≤ Jsum7`，也未证明 J1/J5 的定量估计。** `J1gam` 的精确侧暂用采样 `gamS m pm ex.Wex ex.Cfex`，它与论文连续 `Γ_s(t)` 的识别仍需在解析桥中核对。全量构建通过（18734 jobs）。
 
 ## 第 0 步之前的历史日志
 
