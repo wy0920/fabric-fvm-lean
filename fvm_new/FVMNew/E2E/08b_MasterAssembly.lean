@@ -68,6 +68,15 @@ def gamSErr (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
   gamS m pm ex.Wex ex.Cfex k j - gamS m pm S.W S.Cfp k j
 
+theorem gamSErr_decomp (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k j : ℕ) :
+    gamSErr m pm ex S k j
+      = (1 - epsN pm S.W k j) * qEta m pm ex S k j
+        + (epsN pm S.W k j - epsN pm ex.Wex k j)
+            * qHat m pm ex.Cfex k j := by
+  unfold gamSErr gamS qEta
+  ring
+
 /-- Surface-sorption/phase-change part of `J1`. -/
 def J1gam (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
     (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
@@ -86,6 +95,127 @@ theorem J1_eq_components (m : MeshSpec) (pm : PhysModel)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) :
     J1 m pm ex S k = J1flux m pm ex S k + J1rad m pm ex S k + J1gam m pm ex S k :=
   rfl
+
+/-- The exact-flux correction from freezing the solid fraction at the numerical
+water content. The denominator comes from the numerical test weights. -/
+def sorptionPorosityDefect (m : MeshSpec) (pm : PhysModel)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  (epsN pm S.W k j - epsN pm ex.Wex k j) * qHat m pm ex.Cfex k j
+    / (1 - epsN pm S.W k j)
+
+/-- The `qEta` part of the sorption term cancels the tangent part of the radial
+boundary flux; no trace estimate on `dtErrEta` is needed for this cancellation. -/
+theorem J1_surface_cancel (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (k j : ℕ) (hlam : pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) ≠ 0)
+    (heps : 1 - epsN pm S.W k j ≠ 0) :
+    qEta m pm ex S k j * dtErrEta m ex S k j m.Mr
+      + (pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) * muT m pm S k j
+            * dtErrT m ex S k j - muC m pm S k j * dtErrCa m ex S k j)
+          * gamSErr m pm ex S k j
+      = qEta m pm ex S k j * Rtan m pm ex S k j
+        + (pm.alphaT (S.T k j) (S.Ca k j) * dtErrT m ex S k j
+            - pm.alphaCa (S.T k j) (S.Ca k j) * dtErrCa m ex S k j)
+          * sorptionPorosityDefect m pm ex S k j := by
+  rw [gamSErr_decomp]
+  unfold Rtan muT muC sorptionPorosityDefect
+  field_simp [hlam, heps]
+  ring
+
+/-- Apply the surface cancellation at all macro nodes. The interior radial
+truncation term is unchanged. -/
+theorem J1_eq_radial_add_surface_remainders (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+    (hbox : LayerInExpanded m pm hyp S k)
+    (hx0 : ∀ j ≤ m.M, 0 ≤ (j : ℝ) * m.dx)
+    (hxL : ∀ j ≤ m.M, (j : ℝ) * m.dx ≤ m.L)
+    (ht0 : 0 ≤ (k : ℝ) * m.dt) (htTe : (k : ℝ) * m.dt ≤ m.Te) :
+    J1 m pm ex S k = J1rad m pm ex S k
+      + m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j *
+          (qEta m pm ex S k j * Rtan m pm ex S k j
+            + (pm.alphaT (S.T k j) (S.Ca k j) * dtErrT m ex S k j
+                - pm.alphaCa (S.T k j) (S.Ca k j) * dtErrCa m ex S k j)
+              * sorptionPorosityDefect m pm ex S k j) := by
+  unfold J1 J1flux J1gam
+  rw [add_right_comm, add_comm _ (J1rad m pm ex S k), ← mul_add, ← Finset.sum_add_distrib]
+  congr 1
+  apply congrArg (fun x : ℝ => m.dx * x)
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hjM : j ≤ m.M := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+  have hlam := hyp.lamMin_pos.trans_le
+    (hyp.lam_ge ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) (hx0 j hjM) (hxL j hjM) ht0 htTe)
+  have heps := one_sub_epsN_pos hyp S k j (hbox.W_low j hjM) (hbox.W_high j hjM)
+  rw [← mul_add, J1_surface_cancel ex S k j hlam.ne' heps.ne']
+
+/-- The defect is of the size of the current water error, provided the sampled
+exact flux is bounded. No future-layer numerical range hypothesis is used. -/
+theorem abs_sorptionPorosityDefect_le (hyp : H1H2H3 m pm)
+    (ex : ExactSolutionData m pm) (S : FourVarSolution m pm)
+    (hrange : ExactInRanges m pm hyp ex) {k j : ℕ}
+    (hk : k ≤ m.N) (hj : j ≤ m.M) (hbox : LayerInExpanded m pm hyp S k)
+    {Q : ℝ} (hQ : |qHat m pm ex.Cfex k j| ≤ Q) :
+    |sorptionPorosityDefect m pm ex S k j|
+      ≤ (hyp.epsLip * Q / (1 - pm.eps0)) * |errW ex S k j| := by
+  have hw1 := hbox.W_low j hj
+  have hw2 := hbox.W_high j hj
+  have hwex := hrange.W_mem k hk j hj
+  have hdelta := hyp.delta_pos
+  have hdiff : |epsN pm S.W k j - epsN pm ex.Wex k j|
+      ≤ hyp.epsLip * |errW ex S k j| := by
+    simpa only [epsN, errW, abs_sub_comm (S.W k j) (ex.Wex k j)] using
+      hyp.eps_lip (S.W k j) (ex.Wex k j) hw1 hw2
+        (by linarith [hwex.1]) (by linarith [hwex.2])
+  have heps := (epsN_bounds_of_mem hyp S k j hw1 hw2).2.trans hyp.epsMax_le_eps0
+  have hd0 : 0 < 1 - pm.eps0 := sub_pos.mpr hyp.eps0_lt_one
+  have hd : 1 - pm.eps0 ≤ 1 - epsN pm S.W k j := sub_le_sub_left heps 1
+  unfold sorptionPorosityDefect
+  rw [abs_div, abs_mul, abs_of_pos (hd0.trans_le hd)]
+  calc
+    _ ≤ (hyp.epsLip * |errW ex S k j| * Q) / (1 - pm.eps0) :=
+      div_le_div₀ (mul_nonneg (mul_nonneg hyp.epsLip_nonneg (abs_nonneg _))
+          ((abs_nonneg _).trans hQ))
+        (mul_le_mul hdiff hQ (abs_nonneg _)
+          (mul_nonneg hyp.epsLip_nonneg (abs_nonneg _))) hd0 hd
+    _ = _ := by ring
+
+/-- Bound the sampled exact flux by the regularity of the exact radial samples
+and the actual radial residual. Bounding that residual uniformly is separate. -/
+theorem abs_qHat_exact_le (ex : ExactSolutionData m pm)
+    (reg : ExactRegularity m pm ex) {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) :
+    |qHat m pm ex.Cfex k j| ≤ reg.ECradt
+      + |(2 / m.Rf ^ 2) * ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i| := by
+  let r := (2 / m.Rf ^ 2) * ∑ i ∈ Finset.range m.Mr, e2eRadW m i * R4exInt m pm ex k j i
+  let a := cfAvg m ex.Cfex (k + 1) j - cfAvg m ex.Cfex k j
+  let d : Grid := fun i => ex.Cfex (k + 1) j i - ex.Cfex k j i
+  have hc : 0 ≤ 2 / m.Rf ^ 2 := by positivity
+  have ha : |a| ≤ m.dt * reg.ECradt := by
+    have heq : a = (2 / m.Rf ^ 2) * ∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * d i := by
+      dsimp only [a, d]
+      simp only [cfAvg, mul_sub, Finset.sum_sub_distrib]
+    have hsum : |∑ i ∈ Finset.range (m.Mr + 1), e2eRadW m i * d i|
+        ≤ (m.Rf ^ 2 / 2) * (m.dt * reg.ECradt) := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      rw [← e2eRadW_sum m, Finset.sum_mul]
+      apply Finset.sum_le_sum
+      intro i hi
+      have hiM : i ≤ m.Mr := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      have hw := e2eRadW_nonneg m hiM
+      rw [abs_mul, abs_of_nonneg hw]
+      exact mul_le_mul_of_nonneg_left (reg.Cf_rad_time k hk j hj i hiM) hw
+    rw [heq, abs_mul, abs_of_nonneg hc]
+    calc
+      _ ≤ (2 / m.Rf ^ 2) * ((m.Rf ^ 2 / 2) * (m.dt * reg.ECradt)) :=
+        mul_le_mul_of_nonneg_left hsum hc
+      _ = _ := by field_simp [m.hRf.ne']
+  have hf : qHat m pm ex.Cfex k j = a / m.dt - r := by
+    apply eq_sub_of_add_eq
+    apply (eq_div_iff m.dt_pos.ne').2
+    dsimp only [a, r]
+    linear_combination -(cfAvg_exact_step ex k j)
+  rw [hf]
+  refine (abs_sub _ _).trans (add_le_add ?_ (le_refl |r|))
+  rw [abs_div, abs_of_pos m.dt_pos]
+  exact (div_le_iff₀ m.dt_pos).2 (by simpa only [mul_comm] using ha)
 
 theorem range_weighted_combination (N : ℕ) (w A B C : ℕ → ℝ) (α β : ℝ) :
     (∑ i ∈ Finset.range N, w i * (α * A i + β * (B i - C i)))

@@ -93,6 +93,17 @@ form with `J1 - J1gam` on the right, and
 `masterLHS_le_storage_raw_add_J1_of_J1gam_nonneg` additionally assumes
 `0 ≤ J1gam`. Neither proves the still-missing estimate of `J1` or nonnegativity
 of `J1gam`.
+`gamSErr_decomp` separates the sampled sorption error into the numerical
+solid fraction times `qEta` and a porosity difference times exact-sample
+`qHat`. `J1_surface_cancel` and `J1_eq_radial_add_surface_remainders` combine
+`J1flux` and `J1gam`: their tangent contributions cancel, leaving `qEta*Rtan`
+and a porosity defect times the macro time-difference test. This does not
+require a future-layer apriori estimate or a radial trace inverse bound.
+`abs_sorptionPorosityDefect_le` controls the defect by
+`epsLip*Q/(1−eps0) * |errW^k|` given `|qHat(ex.Cfex)|≤Q`;
+`abs_qHat_exact_le` supplies `ECradt` plus the absolute weighted radial
+residual as such a bound. The residual's uniform truncation estimate, the
+completed `J1` absorption, and the analytic continuous-flux bridge are open.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
