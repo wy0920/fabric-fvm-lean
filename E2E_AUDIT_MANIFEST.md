@@ -183,11 +183,16 @@ to joint continuity and the stated partial-derivative identities.
 two old-time phase-change sensitivities and pairs the latter with the exact
 temperature and vapor increments. Together with the continuous Taylor data
 this proves the conditional rates for both actual water boundary channels
-without any discrete defect bounds as inputs. The continuous derivative
-bounds, slice extensions and sampled PDE/Neumann interface still need to
-be constructed from H1 and the physical model. The temperature and vapor
-residual channels and their numerical weights are not covered; this is not
-a construction of `BoundarySBPData`.
+without any discrete defect bounds as inputs. `06h_WaterBoundaryPDE` extends
+the continuous non-divergence free-water equation from the open rectangle
+to the closed rectangle, and constructs the sampled PDE/Neumann interface
+on either side from global macro sampling. This uses an explicit constitutive
+binding `Dw(W)=ρ(1-ε(W))d_l(W)` on the attained range, not identification
+with the arithmetic face average. The constitutive binding, continuity and
+continuous derivative/slice-extension data still need to be constructed from
+H1 and the instantiated physical model. The temperature and vapor residual
+channels and their numerical weights are not covered; this is not a
+construction of `BoundarySBPData`.
 `masterLHS_le_storage_raw_add_J1flux_rad` composes that radial bound with
 `masterLHS_eq` and `storageLhs_eq_raw`, giving
 `masterLHS ≤ storageInteriorRaw + storageBoundaryRaw + (J1flux + J1rad)`.
