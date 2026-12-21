@@ -24,6 +24,13 @@ interfaces and a uniform-in-refinement-family constant theorem are not derived
 here. The exact scope and remaining assumptions are recorded at the top of
 `E2E_STATUS.md` and `E2E_AUDIT_MANIFEST.md`.
 
+In particular, `TruncationHyp` is a sampled macro interface written at the
+literal `(dx² + dt)` scale. The comparison of the continuous radial mean with
+its discrete average is a separate hypothesis, `ExactCfQuad`. Neither
+interface asserts that its bounds follow from the continuous PDE and its full
+radial truncation terms; that analytic implication remains outside this
+formalization.
+
 The earlier `FVMNew.theorem1_endpoint` remains the historical conditional
 weighted-energy endpoint with its explicit interface and is not the E2E
 Theorem 1 wrapper.

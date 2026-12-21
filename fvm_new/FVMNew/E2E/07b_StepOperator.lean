@@ -76,6 +76,13 @@ def stepOp : StepNodes m →ₗ[ℝ] StepNodes m where
   map_add' := by intro x y; step_linear
   map_smul' := by intro a x; step_linear
 
+/-- Componentwise form of the frozen step operator. -/
+@[simp] theorem stepOp_apply (x : StepNodes m) (j : Fin (m.M + 1)) :
+    stepOp m pm S l x j =
+      (stepRowT m pm S l x j.val, stepRowCa m pm S l x j.val,
+        stepRowW m pm S l x j.val,
+        fun i : Fin (m.Mr + 1) => stepRowF m pm S l x j.val i.val) := rfl
+
 /-- Macro and radial homogeneous equations verified on *one* shared vector. -/
 def StepHomogeneous (x : StepNodes m) : Prop :=
   (∃ Z : HomogeneousMacro m pm S l, Z.dT = stepT m x ∧ Z.dCa = stepCa m x ∧ Z.dW = stepW m x ∧ Z.dCfp = stepF m x) ∧

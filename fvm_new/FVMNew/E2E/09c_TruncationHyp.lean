@@ -2,7 +2,11 @@ import FVMNew.E2E.«04_ErrorEquations»
 
 /-! Conditional macroscopic Taylor estimates. Only sampled exact data occur here.
 In particular no bound on the time increment of a *numerical* weight times a
-defect is part of the consistency hypothesis. -/
+defect is part of the consistency hypothesis. The `(dx² + dt)` scale is the
+literal sampled macro interface used downstream; the radial average comparison
+is a separate hypothesis (`ExactCfQuad`). This structure does not claim that
+its bounds are derived from a continuous PDE solution or its radial truncation
+errors. -/
 noncomputable section
 namespace FVMNew.E2E
 
