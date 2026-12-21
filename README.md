@@ -64,18 +64,18 @@ What is still an explicit interface or is not formalized here:
 Toolchain: Lean `leanprover/lean4:v4.36.0`, Mathlib `v4.36.0` (pinned in
 `fvm_new/lean-toolchain` and `fvm_new/lake-manifest.json`).
 
-From the repository root:
-
-```powershell
-pwsh scripts/verify_endpoints.ps1
-```
-
-or, manually:
+Primary check for the E2E result:
 
 ```powershell
 cd fvm_new
-lake build
+lake build FVMNew
+lake env lean Stage0Audit.lean
 ```
+
+`pwsh scripts/verify_endpoints.ps1` (from the repository root) additionally
+checks the historical endpoint aliases and then runs the same E2E
+`Stage0Audit.lean`. On POSIX shells, `bash scripts/verify.sh` performs the
+build, source scan and E2E axiom audit in one command.
 
 Latest E2E audit:
 
@@ -85,7 +85,8 @@ Latest E2E audit:
   checks for removed historical names;
 * no `sorry`, `admit`, custom `axiom`, `unsafe`, `implemented_by`, or
   `native_decide` in `fvm_new/FVMNew/E2E`;
-* the new E2E modules compile without linter warnings after the final cleanup.
+* the final assembly modules (`07b`, `11`, `12`) compile without linter
+  warnings; some earlier E2E modules retain harmless legacy linter warnings.
 
 See [VERIFICATION.md](VERIFICATION.md) for the historical audit log and
 [ENDPOINT_MATRIX.md](ENDPOINT_MATRIX.md) for the endpoint interface matrix.
@@ -101,8 +102,11 @@ Lean names.
   exact-family/RT decomposition, and conditional Theorem 1 endpoints;
 * `fvm_new/FVMNew.lean` - library umbrella import;
 * `scripts/audit_binder_count.ps1` - Unicode-aware endpoint binder counter;
-* `scripts/verify_endpoints.ps1` - build, binder-count, theorem-count,
-  `sorry`/axiom and `#print axioms` audit.
+* `scripts/verify_endpoints.ps1` - historical endpoint binder/axiom audit plus
+  the E2E `Stage0Audit.lean` check;
+* `scripts/verify.sh` - POSIX build, placeholder scan and E2E axiom audit;
+* `fvm_new/Stage0Audit.lean` - axiom audit for the E2E theorem and its
+  dependencies.
 
 ## Cleanup record
 
@@ -118,9 +122,10 @@ were removed.  The one base module still needed by the final conditional
 endpoint was renamed to `Theorem1WeightedBase.lean`; the final wrapper keeps
 its descriptive file name `Theorem1AllSlotsNoH7H6T2H4H3H5H1H2TseqH2VarRed36.lean`.
 The historical round-by-round reports and generated binder `.txt` snapshots
-were also removed; the repository now keeps only this README,
-`VERIFICATION.md`, `ENDPOINT_MATRIX.md`, and `fvm_new/SYMBOLS.md`.  Removed
-material remains available in git history and on the archive branch.
+were also removed; the repository keeps this README, `VERIFICATION.md`,
+`ENDPOINT_MATRIX.md`, `E2E_STATUS.md`, `E2E_AUDIT_MANIFEST.md`, and
+`fvm_new/SYMBOLS.md`.  Removed material remains available in git history and
+on the archive branch.
 
 ## License
 

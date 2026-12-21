@@ -1,6 +1,6 @@
 param([switch]$SkipBuild, [switch]$SkipAxioms)
 
-# Endpoint audit helper for the FVMNew Theorem-1 formalization.
+# Historical endpoint audit for FVMNew, followed by the E2E Stage0 audit.
 # Run from anywhere:  pwsh scripts/verify_endpoints.ps1
 
 $ErrorActionPreference = 'Continue'
@@ -34,11 +34,13 @@ foreach ($w in $wrappers) {
     if ($count -ne $w.Expected) { Write-Output ("EXPECTED " + $w.Expected + " GOT " + $count); exit 2 }
 }
 
-$theoremCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '^theorem\s' | Measure-Object).Count
-$sorryCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '\bsorry\b' | Measure-Object).Count
-$axiomCount = (Select-String -Path (Join-Path $fvm 'FVMNew\*.lean') -Pattern '^\s*axiom\s' | Measure-Object).Count
-Write-Output ("theorems=" + $theoremCount + " sorry=" + $sorryCount + " custom_axioms=" + $axiomCount)
-if ($sorryCount -ne 0 -or $axiomCount -ne 0) { exit 3 }
+$leanFiles = @(Get-ChildItem -LiteralPath (Join-Path $fvm 'FVMNew') -Filter '*.lean' -File -Recurse | ForEach-Object { $_.FullName })
+$theoremCount = @(Select-String -Path $leanFiles -Pattern '^theorem\s').Count
+$sorryCount = @(Select-String -Path $leanFiles -Pattern '\bsorry\b').Count
+$axiomCount = @(Select-String -Path $leanFiles -Pattern '^\s*axiom\s').Count
+$unsafeCount = @(Select-String -Path $leanFiles -Pattern '\b(admit|unsafe|implemented_by|native_decide)\b').Count
+Write-Output ("theorems=" + $theoremCount + " sorry=" + $sorryCount + " custom_axioms=" + $axiomCount + " other_placeholders=" + $unsafeCount)
+if ($sorryCount -ne 0 -or $axiomCount -ne 0 -or $unsafeCount -ne 0) { exit 3 }
 
 $aliases = @(
     'FVMNew.theorem1_endpoint',
@@ -76,6 +78,30 @@ if (-not $SkipAxioms) {
     } finally {
         Pop-Location
         Remove-Item $tmpLean, $axLog -ErrorAction SilentlyContinue
+    }
+}
+
+if (-not $SkipAxioms) {
+    $e2eLog = Join-Path $fvm 'tmp_verify_stage0.log'
+    Push-Location $fvm
+    try {
+        & (Join-Path $env:USERPROFILE '.elan\bin\lake.exe') env lean Stage0Audit.lean *> $e2eLog
+        if ($LASTEXITCODE -ne 0) { Write-Output 'E2E_AUDIT_FAILED'; exit 5 }
+        $e2eOut = @(Get-Content $e2eLog)
+        $e2eAxioms = @($e2eOut | Where-Object { $_ -match 'depends on axioms:' })
+        $e2eUnknown = @($e2eOut | Where-Object { $_ -match '^Unknown identifier' })
+        Write-Output ("E2E_axiom_reports=" + $e2eAxioms.Count + " expected_negative_checks=" + $e2eUnknown.Count)
+        if ($e2eAxioms.Count -eq 0) { Write-Output 'E2E_AXIOM_REPORTS_MISSING'; exit 5 }
+        foreach ($line in $e2eAxioms) { Write-Output $line }
+        if ($e2eAxioms | Where-Object { $_ -notmatch '\[propext, Classical.choice, Quot.sound\]\s*$' }) {
+            Write-Output 'UNEXPECTED_E2E_AXIOMS'; exit 5
+        }
+        if ($e2eUnknown.Count -ne 3) {
+            Write-Output ('E2E_NEGATIVE_CHECK_COUNT_MISMATCH ' + $e2eUnknown.Count); exit 5
+        }
+    } finally {
+        Pop-Location
+        Remove-Item $e2eLog -ErrorAction SilentlyContinue
     }
 }
 
