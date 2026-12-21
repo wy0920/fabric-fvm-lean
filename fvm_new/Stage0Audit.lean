@@ -10,6 +10,13 @@ import FVMNew
 #print axioms FVMNew.E2E.sum_J7_sbp_le
 #print axioms FVMNew.E2E.storage_raw_eq_master_terms
 #print axioms FVMNew.E2E.master_tested_ineq
+#print axioms FVMNew.E2E.J2ShiftCH_nonneg
+#print axioms FVMNew.E2E.J2StepCH_nonneg
+#print axioms FVMNew.E2E.J2_frozen_step_le
+#print axioms FVMNew.E2E.Hmacro_weightShift_div_dt_le
+#print axioms FVMNew.E2E.volWeightGradRate_young_explicit
+#print axioms FVMNew.E2E.J2_closed_step
+#print axioms FVMNew.E2E.sum_J2_closed
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final
