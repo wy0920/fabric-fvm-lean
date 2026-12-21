@@ -17,3 +17,4 @@ import FVMNew
 #print axioms FVMNew.E2E.theorem1_paper_bound
 #print axioms FVMNew.E2E.theorem1_e2e
 #print axioms FVMNew.E2E.theorem1_constants_pos
+#print axioms FVMNew.E2E.proposition1_e2e

@@ -70,8 +70,8 @@ theorem flux_step_mid {Mr : ℕ} {df dt dr : ℝ} {phi : Grid} {m : ℕ}
   field_simp at h ⊢
   nlinarith [h]
 
-/-- 末行通量恒等式（D.2 最后一块）。代数证明待补：它等价于末行方程乘 `(M_r−1)Δr²`
-并代入 `α_{M_r−1}, β_{M_r−1}` 的定义；当前作为**显式假设**登记（见 `AUDIT_NEW.md`）。 -/
+/-- 末行通量恒等式（D.2 最后一块）：它等价于末行方程乘 `(M_r−1)Δr²`
+并代入 `α_{M_r−1}, β_{M_r−1}` 的定义；下面的 `flux_last_step` 从末行方程证明它。 -/
 def FluxLastStep (Mr : ℕ) (df dt dr : ℝ) (phi : Grid) : Prop :=
   dr * radW Mr dr (Mr - 1) * phi (Mr - 1)
     = Fflux df dt dr phi (Mr - 1) - Fflux df dt dr phi (Mr - 2)

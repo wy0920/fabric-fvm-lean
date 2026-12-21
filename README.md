@@ -5,7 +5,10 @@ Lean 4 formalization accompanying the manuscript
 Heat and Moisture Transfer in Fabrics*.
 
 This repository contains one final proof development. Its entry point is
-[`FVMNew.E2E.theorem1_e2e`](fvm_new/FVMNew/E2E/12_Theorem1.lean).
+[`FVMNew.lean`](fvm_new/FVMNew.lean), exposing the conditional convergence
+theorem [`FVMNew.E2E.theorem1_e2e`](fvm_new/FVMNew/E2E/12_Theorem1.lean#L193)
+and the consolidated Proposition 1 result
+[`FVMNew.E2E.proposition1_e2e`](fvm_new/FVMNew/E2E/13_Proposition1.lean#L194).
 
 ## Main result
 
@@ -30,6 +33,24 @@ scheme.
 
 The proof is prefix-causal: no equation, bound or regularity assertion for an
 unconstructed future layer is used in the proof of a step.
+
+## Proposition 1
+
+[`FVMNew.E2E.proposition1_e2e`](fvm_new/FVMNew/E2E/13_Proposition1.lean#L194)
+collects all three clauses of Proposition 1:
+
+* **Radial condensation profile.** `Proposition1Radial` states strict
+  positivity, strict monotonicity, the sharp upper bound
+  `phi i ≤ gamma_r / (1 + gamma_r) < 1`, and positive condensed stiffness
+  `kappa_r > 0`.
+* **Sorption coupling.** `Proposition1Coupling` states the four entries and
+  quadratic form of the weighted sorption block, identifying it with the
+  symmetric rank-one positive-semidefinite matrix
+  `kappa_r (alpha_T, -alpha_C)^T (alpha_T, -alpha_C)`.
+* **Discrete conservation.** `Proposition1Conservation` states the radial
+  mean balance `delta_t C_f = qhat`, the sorption identity
+  `Gamma_s = (1 - eps) delta_t C_f`, exact condensation cancellation, and
+  latent-heat consistency for every solution of the twelve-row scheme.
 
 ## Scope
 
@@ -76,11 +97,13 @@ principal proof stages. Each positive report must contain exactly
 
 * `fvm_new/FVMNew/E2E/` — the final end-to-end development: model and scheme,
   energy identities, the seven per-step ledgers, homogeneous solvability,
-  Grönwall closure, norm conversion, mesh conditions and the final theorem.
+  Grönwall closure, norm conversion, mesh conditions, the final theorem, and
+  the consolidated Proposition 1 wrapper.
 * `fvm_new/FVMNew/` — supporting lemmas imported by the final development.
 * `fvm_new/FVM/` — base grid, discrete operators, radial geometry and model
   definitions.
-* `fvm_new/FVMNew.lean` — library entry point importing only the final theorem.
+* `fvm_new/FVMNew.lean` — library entry point importing the final theorem and
+  the Proposition 1 wrapper.
 * `fvm_new/Stage0Audit.lean` — axiom audit.
 * `scripts/verify.ps1`, `scripts/verify.sh` — build, source-scan and axiom
   verification scripts.

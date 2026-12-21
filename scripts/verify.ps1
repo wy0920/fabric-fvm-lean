@@ -40,7 +40,7 @@ try {
     $unknownReports = @($auditOut | Where-Object { $_ -match '^Unknown identifier' })
     Write-Output ("axiom_reports=" + $axiomReports.Count + " unknown_identifiers=" + $unknownReports.Count)
     foreach ($line in $axiomReports) { Write-Output $line }
-    if ($axiomReports.Count -ne 15) { Write-Output 'AXIOM_REPORT_COUNT_MISMATCH'; exit 5 }
+    if ($axiomReports.Count -ne 16) { Write-Output 'AXIOM_REPORT_COUNT_MISMATCH'; exit 5 }
     if ($unknownReports.Count -ne 0) { Write-Output 'UNKNOWN_IDENTIFIER'; exit 5 }
     if ($axiomReports | Where-Object { $_ -notmatch '\[propext, Classical.choice, Quot.sound\]\s*$' }) {
         Write-Output 'UNEXPECTED_AXIOMS'; exit 5

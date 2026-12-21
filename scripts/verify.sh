@@ -40,7 +40,7 @@ REPORTS="$(grep -c 'depends on axioms:' "$AUDIT_LOG")"
 UNKNOWN="$(grep -c '^Unknown identifier' "$AUDIT_LOG" || true)"
 echo "axiom reports: $REPORTS"
 echo "unknown identifiers: $UNKNOWN"
-if [ "$REPORTS" -ne 15 ] || [ "$UNKNOWN" -ne 0 ]; then
+if [ "$REPORTS" -ne 16 ] || [ "$UNKNOWN" -ne 0 ]; then
   echo "FAIL: unexpected audit report counts"; exit 1
 fi
 echo "== done =="

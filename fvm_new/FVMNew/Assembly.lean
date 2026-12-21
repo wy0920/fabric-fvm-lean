@@ -5,7 +5,7 @@ import FVMNew.Model
 
 **符号约定说明**：本工程的 `CoupledSchemeNew` 写的是 `+ diffDiv(K)`（即 `+δ_x̄(Kδ_xT)`），
 而 `section_2_3_lean.md` 的 E.2 系数表对应 `−δ_x̄(Kδ_xT)`（其 `P_j` 中 `K` 项带负号）。
-两者只差一个整体符号；此处按**本工程的约定**给出，已在 `AUDIT_NEW.md` 记录该差异。
+两者只差一个整体符号；此处按**本工程的约定**给出。
 -/
 
 noncomputable section

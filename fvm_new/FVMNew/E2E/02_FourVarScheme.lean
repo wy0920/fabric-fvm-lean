@@ -126,9 +126,8 @@ structure FourVarSolution (m : MeshSpec) (pm : PhysModel) where
   W : ℕ → ℕ → ℝ
   Cfp : ℕ → ℕ → ℕ → ℝ
 
-/-- A temporary placeholder is intentionally avoided: the actual scheme
-equations are stated separately below, so the structure can collect all fields
-without duplicating definitions. -/
+/-- The four solution fields are collected in one structure; the twelve scheme
+equations are stated separately below. -/
 structure FourVarSchemeEqs (m : MeshSpec) (pm : PhysModel)
     (S : FourVarSolution m pm) : Prop where
   energy_interior : ∀ k j, k < m.N → 1 ≤ j → j ≤ m.M - 1 →
