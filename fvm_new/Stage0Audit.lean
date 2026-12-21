@@ -17,6 +17,13 @@ import FVMNew
 #print axioms FVMNew.E2E.volWeightGradRate_young_explicit
 #print axioms FVMNew.E2E.J2_closed_step
 #print axioms FVMNew.E2E.sum_J2_closed
+#print axioms FVMNew.E2E.abs_J4diff_closed
+#print axioms FVMNew.E2E.abs_J4conv_closed
+#print axioms FVMNew.E2E.abs_J4Master_closed
+#print axioms FVMNew.E2E.abs_J5tan_le_closed
+#print axioms FVMNew.E2E.abs_J5lag_le_closed
+#print axioms FVMNew.E2E.abs_J5res_le_closed
+#print axioms FVMNew.E2E.abs_J5_closed
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final

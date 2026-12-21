@@ -1,5 +1,7 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
+**最新验收：J4、J5 的真实单步能量估计已闭合；Theorem 1 未证。** `abs_J4Master_closed` 用 `ε*Tdiss(k)` 与显式系数乘 `j2Lag HmacroNext k + E0(k)` 控制实际主项。没有独立的网格余项，`k=0` 用初值匹配，最后一次更新只用到 `IndHyp k`。`abs_J5_closed` 在 `j5TanCGamma*dt ≤ ε` 下得到 `2ε*Tdiss(k) + j5ClosedCoeff*(E0(k)+(dx²+dt+dr²)²)`。系数滞后中的径向均值误差来自实际 `errEta`；精确均值求积只用于入域，不收取独立 `dr⁴`。内点源项估计**条件于** `TruncationHyp` 的三个内点率。该接口的另外六条边界幅值和六条增量率均针对**未乘数值权重**的半单元残差，不是 `06l` 已证的六路加权估计。全库 `lake build FVMNew` 18780 jobs；24 条正审计仅三条标准公理，三个旧名称的负检查保留。下一验收为 J6/J7 时间累和，再接可解性与 Theorem 1。
+
 **最新验收：J2 的显式变权单步和累和均已证明；尚未证明 Theorem 1。** `09b_EstJ2_Closed` 中，`J2_closed_step` 与 `sum_J2_closed` 对任意 `r < N` 仅用 `IndHyp ... r`、精确值域/正则性/径向均值求积、初值匹配与既有网格条件。固定权估计在 `k=r` 不换权；真实换权 `HmacroPrevCur(k+1)−HmacroNext(k)` 只在 `k<r` 估计。首步无滞后耗散，四个 Robin 端点不留下 `C*dx`。两个显式非负系数为 `J2StepCH`、`J2ShiftCH`；累和左端保留终端 `HmacroNext r`。`lake build FVMNew`（18762 jobs）及 `Stage0Audit.lean` 通过，17 条正审计仅依赖三条标准公理，3 条负检查保留。下一步是 J4/J5，并非直接套用 Grönwall。以下各段按当时的验收状态阅读。
 
 **当前验收：已证明采样离散模型的七项主不等式，尚未证明 Theorem 1。** `08b_MasterAssembly.lean` 的 `storage_raw_eq_master_terms` 无需方程或截断率假设，逐项重排三条内点及六条半单元方程的右端；`master_tested_ineq` 从该等式、格式方程与径向能量不等式推出 `masterLHS ≤ Jsum7`，不假定 `J1gam` 非负或未来层有界。`J1gam` 的精确侧为采样吸湿率，并非将连续率与采样率直接等同。全量构建通过（18756 jobs）；审计中的两条新声明仅依赖 `propext, Classical.choice, Quot.sound`。`06b`–`06l` 冻结；下一项是 J2 的显式单步及累和估计。以下是分阶段的历史日志。
