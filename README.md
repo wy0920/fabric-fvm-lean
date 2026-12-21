@@ -4,42 +4,53 @@
  manuscript "A Semi-Implicit Finite Volume Scheme with Convergence Analysis for
  Coupled Heat and Moisture Transfer in Fabrics".*
 
-## Scope and current status (2026-12-19 cleanup)
+## Scope and current status (2026-12-21)
 
-This repository is a **companion formalization library**, not an unconditional
-end-to-end proof of the four-variable continuous-to-discrete Theorem 1.  The
-main exported `FVMNew.theorem1_endpoint` is a conditional weighted-energy
-estimate with 96 explicit hypotheses.  It does not include the final
-unconditional H^1/L^infty error theorem, the continuous PDE solution theory, or
-the four-variable radial tangent-scheme error analysis.
+This repository is a **Lean 4 companion formalization**, not an unconditional
+proof of the continuous-to-discrete Theorem 1. The strongest end-to-end result
+is `FVMNew.E2E.theorem1_e2e` in
+`fvm_new/FVMNew/E2E/12_Theorem1.lean`. It constructs an actual four-field
+discrete trajectory through all time layers and proves, for every step, unique
+solvability of the twelve-row scheme from the already constructed prefix. It
+also gives both printed discrete \(H^1\) bounds and the three discrete
+\(L^\infty\) bounds.
 
-The active `e2e-blueprint` branch contains a separate, audited E2E clean chain
-under `fvm_new/FVMNew/E2E` (clean `J2`/`J3`, absorbed `J4diff`, conditional
-`J7`, and the combined ledger).  It is still **not** an E2E proof of
-Theorem 1.  The exact proved/open boundary, including the unresolved `J4conv`
-weighted/unweighted scale gap and the missing E2E `J1/J5/J6`, analytic and
-existence bridges, is recorded in `E2E_AUDIT_MANIFEST.md`; the detailed
-round-by-round proof ledger is `E2E_STATUS.md`.
+The wrapper is explicitly conditional. Its hypotheses include the sampled
+exact-solution range, regularity and quadrature interfaces, the radial PDE
+interface, the macroscopic `TruncationHyp`, and the paper's mesh restriction
+`PaperMesh` instantiated at the defined positive constants `theorem1E`,
+`theorem1Kappa`, and `theorem1Dt0`. The continuum-to-sampled truncation
+interfaces and a uniform-in-refinement-family constant theorem are not derived
+here. The exact scope and remaining assumptions are recorded at the top of
+`E2E_STATUS.md` and `E2E_AUDIT_MANIFEST.md`.
+
+The earlier `FVMNew.theorem1_endpoint` remains the historical conditional
+weighted-energy endpoint with its explicit interface and is not the E2E
+Theorem 1 wrapper.
 
 What is machine-checked:
 
 * the radial geometry, M-matrix/positivity facts, flux recursion and static
   condensation algebra of Section 2;
 * exact discrete radial mass conservation and gas-liquid cancellation;
-* the discrete Gronwall and Sobolev inequalities used in the ledger;
-* the algebraic per-step estimates J_1-J_7 and the conditional weighted-energy
-  closure, **given their explicit coefficient/Taylor/absorption hypotheses**;
-* the endpoint aliases and their axiom audits.
+* the macro finite-volume storage identity, the tested inequality, and all
+  seven actual time-step ledgers `J₁`–`J₇`, with each hypothesis explicit;
+* the homogeneous four-field energy inequality and elimination of its kernel,
+  giving existence and uniqueness on the physical nodes for the actual
+  nonhomogeneous twelve-row step;
+* zero-initial endpoint absorption and the actual discrete Grönwall estimate;
+* the principal/radial norm conversion, the paper's three mesh conditions,
+  prefix-only trajectory induction, and the final conditional wrapper
+  `theorem1_e2e`;
+* the historical endpoint aliases and their axiom audits.
 
-What is deliberately kept as explicit hypotheses or is not formalized here:
+What is still an explicit interface or is not formalized here:
 
-* Taylor remainder bounds behind the truncation estimates (the algebraic
-  combination steps are formalized; the continuous C^{4,3} regularity is not);
-* numerical one-step stability estimates and their induction;
-* the continuous four-variable PDE/radial scheme/error assembly of the newer
-  JSC261208 manuscript;
-* the final H^1/L^infty bounds and the kappa/step-size closure from those
-  extra hypotheses.
+* deriving `TruncationHyp`, the sampled regularity/ranges and the radial PDE
+  data from a continuous four-variable PDE solution and its smoothness;
+* a formal theorem with constants uniform over an arbitrary family of
+  refinements, rather than over one sampled exact-data object;
+* the continuous well-posedness theory for the four-variable system.
 
 ## Verification
 
@@ -59,15 +70,15 @@ cd fvm_new
 lake build
 ```
 
-Latest cleanup audit:
+Latest E2E audit:
 
-* `lake build`: `Build completed successfully (18668 jobs)`;
-* `sorry`: 0 in `FVMNew/*.lean`;
-* custom `axiom`: 0 in `FVMNew/*.lean`;
-* `FVMNew` theorems (`^theorem`): 853;
-* all `FVM` + `FVMNew` theorems: 1075;
-* all 14 endpoint aliases pass the binder/axiom audit; their `#print axioms`
-  reports only `[propext, Classical.choice, Quot.sound]`.
+* `lake build FVMNew`: `Build completed successfully (18874 jobs)`;
+* `lake env lean Stage0Audit.lean`: 53 positive axiom reports, all exactly
+  `[propext, Classical.choice, Quot.sound]`, plus three expected negative
+  checks for removed historical names;
+* no `sorry`, `admit`, custom `axiom`, `unsafe`, `implemented_by`, or
+  `native_decide` in `fvm_new/FVMNew/E2E`;
+* the new E2E modules compile without linter warnings after the final cleanup.
 
 See [VERIFICATION.md](VERIFICATION.md) for the historical audit log and
 [ENDPOINT_MATRIX.md](ENDPOINT_MATRIX.md) for the endpoint interface matrix.

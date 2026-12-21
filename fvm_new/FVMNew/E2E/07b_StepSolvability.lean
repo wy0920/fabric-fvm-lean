@@ -12,17 +12,24 @@ open FVM
 namespace FVMNew.E2E
 variable {m : MeshSpec} {pm : PhysModel} {ex : ExactSolutionData m pm}
 
+/-- The Young parameter used for the homogeneous macro remainder: one third of
+the weaker thermal/vapor gradient coercivity. -/
 def homEta (h : H1H2H3 m pm) := min (j3KappaT h) (j3KappaC h) / 3
 
 theorem homEta_pos (h : H1H2H3 m pm) : 0 < homEta h :=
   div_pos (lt_min (j3KappaT_pos h) (j3KappaC_pos h)) (by norm_num)
 
+/-- Explicit frozen-step solvability threshold from thermal/vapor coercivity
+and the macro Young constant. -/
 def stepDtSol (h : H1H2H3 m pm) (reg : ExactRegularity m pm ex) :=
   homDtCap (cmac h) (homMacroCoeff h reg (homEta h))
 
 theorem stepDtSol_pos (h : H1H2H3 m pm) (reg : ExactRegularity m pm ex) : 0 < stepDtSol h reg :=
   homDtCap_pos (cmac_pos h) _
 
+/-- A homogeneous step has only the zero physical-node vector. Temperature and
+vapor vanish by the multi-scale tested inequality; water then vanishes by the
+discrete maximum principle. -/
 theorem step_kernel_trivial (h : H1H2H3 m pm) (tb : TruncationBounds) (reg : ExactRegularity m pm ex)
     (S : FourVarSolution m pm) (hr : ExactInRanges m pm h ex) (hq : ExactCfQuad m pm ex tb)
     {E : ℝ} (hE : 0 ≤ E) (hc : AprioriStepCond m pm h tb E) (hdx : m.dx ≤ 1)

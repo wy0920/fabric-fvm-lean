@@ -53,11 +53,13 @@ theorem theorem1Dt0_pos (h : H1H2H3 m pm) (tb : TruncationBounds)
     0 < theorem1Dt0 h tb reg d :=
   paperDt0_pos h (epsE2E_pos h) (stepDtSol_pos h reg)
 
+/-- Increasing the energy coefficient can only weaken the right-hand side. -/
 theorem mainH1Bound_mono {E E' : ℝ} (hEE : E ≤ E') {S : FourVarSolution m pm} {n : ℕ}
     (h : MainH1Bound m pm ex S E n) : MainH1Bound m pm ex S E' n := by
   unfold MainH1Bound mainRHS at *
   exact h.trans (mul_le_mul_of_nonneg_right hEE (sq_nonneg _))
 
+/-- Monotonicity of the printed unweighted-radial-dissipation bound in `E`. -/
 theorem PaperMainH1Bound_mono {E E' : ℝ} (hEE : E ≤ E') {S : FourVarSolution m pm} {n : ℕ}
     (h : PaperMainH1Bound m pm ex S E n) : PaperMainH1Bound m pm ex S E' n := by
   unfold PaperMainH1Bound mainRHS at *

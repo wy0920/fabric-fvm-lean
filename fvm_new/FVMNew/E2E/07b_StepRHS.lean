@@ -140,12 +140,12 @@ structure SchemeAt (m : MeshSpec) (pm : PhysModel) (S : FourVarSolution m pm) (k
   energy_interior : ∀ j, 1 ≤ j → j ≤ m.M - 1 → StepActual.energy_interior m pm S k j
   vapor_interior : ∀ j, 1 ≤ j → j ≤ m.M - 1 → StepActual.vapor_interior m pm S k j
   free_interior : ∀ j, 1 ≤ j → j ≤ m.M - 1 → StepActual.free_interior m pm S k j
-  energy_left :  StepActual.energy_left m pm S k 
-  energy_right :  StepActual.energy_right m pm S k 
-  vapor_left :  StepActual.vapor_left m pm S k 
-  vapor_right :  StepActual.vapor_right m pm S k 
-  free_left :  StepActual.free_left m pm S k 
-  free_right :  StepActual.free_right m pm S k 
+  energy_left : StepActual.energy_left m pm S k
+  energy_right : StepActual.energy_right m pm S k
+  vapor_left : StepActual.vapor_left m pm S k
+  vapor_right : StepActual.vapor_right m pm S k
+  free_left : StepActual.free_left m pm S k
+  free_right : StepActual.free_right m pm S k
   radial_center : ∀ j, j ≤ m.M → StepActual.radial_center m pm S k j
   radial_interior : ∀ j i, j ≤ m.M → 1 ≤ i → i ≤ m.Mr - 1 → StepActual.radial_interior m pm S k j i
   radial_surface : ∀ j, j ≤ m.M → StepActual.radial_surface m pm S k j

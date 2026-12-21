@@ -361,7 +361,7 @@ theorem storage_raw_eq (S : FourVarSolution m pm)
     have hj' := Finset.mem_Icc.mp hj
     have hne : ¬ (j = 0 ∨ j = m.M) := by omega
     unfold FVM.trapW
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
   have hI : storageInterior m pm ex S k
       = m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j
           * (cvN m pm S.W S.Cfp k j * muT m pm S k j * (dtErrT m ex S k j) ^ 2)

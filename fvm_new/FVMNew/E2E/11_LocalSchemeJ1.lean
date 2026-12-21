@@ -131,7 +131,10 @@ private theorem j1MacroSum_one : j1MacroSum m (fun _ => 1) = m.L := by
   apply Finset.sum_congr rfl
   intro j hj
   unfold FVMNew.wMac FVM.trapW
-  by_cases h : j = 0 ∨ j = m.M <;> simp [h] <;> ring
+  by_cases h : j = 0 ∨ j = m.M
+  · simp [h]
+    ring
+  · simp [h]
 
 private theorem normL2Sq_eq_j1MacroSum (v : Grid) :
     normL2Sq m v = j1MacroSum m (fun j => v j ^ 2) := by

@@ -12,7 +12,7 @@ variable {m : MeshSpec} {pm : PhysModel} {r : ℕ}
 variable {ex : ExactSolutionData m pm} {S : FourVarSolution m pm}
 
 theorem cfAvg_step (S : FourVarSolution m pm) (hs : SchemeOnPrefix m pm S r)
-    {k j : ℕ} (hk : k < m.N) (hj : j ≤ m.M) (hkr : k ≤ r := by omega) :
+    {k j : ℕ} (_hk : k < m.N) (hj : j ≤ m.M) (hkr : k ≤ r := by omega) :
     cfAvg m S.Cfp (k + 1) j - cfAvg m S.Cfp k j
       = m.dt * qHat m pm S.Cfp k j := by
   let Ssum : ℝ := ∑ i ∈ Finset.range (m.Mr + 1),

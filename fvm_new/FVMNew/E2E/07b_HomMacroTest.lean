@@ -76,7 +76,10 @@ theorem HomogeneousMacro.temperature_test (Z : HomogeneousMacro m pm S l) :
   have h := tested m (Acoef m pm S.T S.Ca S.W S.Cfp l) (keFace m pm S.W S.Cfp l) Z.dT (muT m pm S l) (cvN m pm S.W S.Cfp l)
     (fun _ => 0) (fun j => pm.lam ((j:ℝ)*m.dx) ((l:ℝ)*m.dt)*rate Z j) (-(Z.dT 0/pm.Rt0)) (-(Z.dT m.M/(pm.Rt1+1/pm.ht)))
     (by simpa [rate,sub_eq_add_neg] using Z.energy_left)
-    (by convert Z.energy_right using 1 <;> dsimp only [rate] <;> ring)
+    (by
+      convert Z.energy_right using 1
+      dsimp only [rate]
+      ring)
     (fun j hj => by simpa [rate] using Z.energy_interior j (Finset.mem_Icc.mp hj).1 (Finset.mem_Icc.mp hj).2)
   simp only [zero_mul, Finset.sum_const_zero, mul_zero, sub_zero, rate] at h
   unfold homRobin; linarith only [h]
@@ -94,8 +97,14 @@ theorem HomogeneousMacro.vapor_test (Z : HomogeneousMacro m pm S l) :
   have h := tested m (Bcoef m pm S.T S.Ca S.W l) K u (muC m pm S l) (epsN pm S.W l)
     (fun j => divX m.dx K j*DeltaX m.dx u j) (fun j => -rate Z j)
     ((D 0-K 0)*dxDiff m.dx u 0-u 0/pm.Rd0) (-(D m.M-K (m.M-1))*dxDiff m.dx u (m.M-1)-u m.M/(pm.Rd1+1/pm.hc))
-    (by convert Z.vapor_left using 1 <;> dsimp only [rate,K,D,u] <;> ring)
-    (by convert Z.vapor_right using 1 <;> dsimp only [rate,K,D,u] <;> ring)
+    (by
+      convert Z.vapor_left using 1
+      dsimp only [rate, K, D, u]
+      ring)
+    (by
+      convert Z.vapor_right using 1
+      dsimp only [rate, K, D, u]
+      ring)
     (fun j hj => by simpa [rate,K,u,sub_eq_add_neg] using Z.vapor_interior j (Finset.mem_Icc.mp hj).1 (Finset.mem_Icc.mp hj).2)
   unfold homRobin homDBnd homDInt; dsimp only [K,D,u,rate] at h; linarith only [h]
 

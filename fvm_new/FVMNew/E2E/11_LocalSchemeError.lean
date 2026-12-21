@@ -8,6 +8,8 @@ open FVM
 open scoped BigOperators
 namespace FVMNew.E2E
 
+/-- The rows needed to propagate the scheme through time layer `r`. No equation
+is imposed on an unconstructed later layer. -/
 abbrev SchemeOnPrefix (m : MeshSpec) (pm : PhysModel) (S : FourVarSolution m pm) (r : ℕ) :=
   ∀ k ≤ r, SchemeAt m pm S k
 namespace PrefixRows
