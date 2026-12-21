@@ -8,6 +8,8 @@ import FVMNew
 #print axioms FVMNew.E2E.volWeightGradRate_young
 #print axioms FVMNew.E2E.dwC2Local_of_smooth
 #print axioms FVMNew.E2E.sum_J7_sbp_le
+#print axioms FVMNew.E2E.storage_raw_eq_master_terms
+#print axioms FVMNew.E2E.master_tested_ineq
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final

@@ -2613,10 +2613,374 @@ theorem Jsum7_eq_paper (m : MeshSpec) (pm : PhysModel)
   unfold Jsum7 Jsum7Paper
   rw [J4Master_eq_direct, J6Master_eq_direct]
 
-/-- Precise target proposition for the still-unproved master assembly. -/
+/-- Proposition proved by `master_tested_ineq` below. -/
 def MasterInequalityTarget (m : MeshSpec) (pm : PhysModel)
     (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ) : Prop :=
   masterLHS m pm ex S k ≤ Jsum7 m pm ex S k
+
+/-! ## Exact assembly of the nine macroscopic rows -/
+
+private def centeredRaw (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  (divX m.dx (Dface pm S.W k) j * DeltaX m.dx (S.Ca (k+1)) j -
+   divX m.dx (Dface pm ex.Wex k) j * DeltaX m.dx (ex.Caex (k+1)) j) *
+    muC m pm S k j * dtErrCa m ex S k j +
+  (divX m.dx (dwFace pm S.W k) j * DeltaX m.dx (S.W (k+1)) j -
+   divX m.dx (dwFace pm ex.Wex k) j * DeltaX m.dx (ex.Wex (k+1)) j) * dtErrW m ex S k j
+
+private theorem centeredRaw_sum (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    m.dx * ∑ j ∈ Finset.Icc 1 (m.M - 1), centeredRaw m pm ex S k j =
+    J4diff m pm ex S k - J3diff m pm ex S k := by
+  unfold J4diff J3diff
+  rw [← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [centeredRaw, divX, DeltaX, DeltaDface, DeltaDwFace, DfaceEx, dwFaceEx, errCa, errW]
+  ring
+
+private theorem master_trap_split (m : MeshSpec) (f : Grid) :
+    m.dx * ∑ j ∈ Finset.range (m.M + 1), FVM.trapW m.M j * f j =
+    m.dx * (∑ j ∈ Finset.Icc 1 (m.M - 1), f j) + m.dx / 2 * (f 0 + f m.M) := by
+  have hM := m.hM
+  have hset : Finset.range (m.M + 1) = insert 0 (insert m.M (Finset.Icc 1 (m.M - 1))) := by
+    ext j
+    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+    omega
+  have hz : 0 ∉ insert m.M (Finset.Icc 1 (m.M - 1)) := by simp; omega
+  have hm : m.M ∉ Finset.Icc 1 (m.M - 1) := by simp; omega
+  rw [hset, Finset.sum_insert hz, Finset.sum_insert hm]
+  have hi : (∑ j ∈ Finset.Icc 1 (m.M - 1), FVM.trapW m.M j * f j) =
+      ∑ j ∈ Finset.Icc 1 (m.M - 1), f j := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp hj
+    simp [FVM.trapW, show j ≠ 0 by omega, show j ≠ m.M by omega]
+  rw [hi]
+  simp only [FVM.trapW, true_or, or_true, ite_true]
+  ring
+
+private def lagRaw (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  (cvN m pm S.W S.Cfp k j - cvN m pm ex.Wex ex.Cfex k j) * dtDiff m.dt ex.Tex k j * muT m pm S k j * dtErrT m ex S k j +
+  (epsN pm S.W k j - epsN pm ex.Wex k j) * dtDiff m.dt ex.Caex k j * muC m pm S k j * dtErrCa m ex S k j +
+  (rhoSN pm S.W k j - rhoSN pm ex.Wex k j) * dtDiff m.dt ex.Wex k j * dtErrW m ex S k j
+
+variable {m : MeshSpec} {pm : PhysModel}
+
+/-- The scheme's full tangent source error, with exact-minus-numerical orientation. -/
+theorem gamLin_sub_eq_gamResidual (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    gamLin pm ex.Tex ex.Caex ex.Wex k j - gamLin pm S.T S.Ca S.W k j =
+      gamResidual m pm ex S k j := by
+  unfold gamLin gamResidual dtErrT dtErrCa errT errCa
+  field_simp [m.dt_pos.ne']
+  ring
+
+/-- The three RHS phase contributions before collecting common factors.  The
+water equation has the tangent source, but no surface sorption source. -/
+def rawSourceNode (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) : ℝ :=
+  let L := pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt)
+  let Ge := gamLin pm ex.Tex ex.Caex ex.Wex k j
+  let Gn := gamLin pm S.T S.Ca S.W k j
+  let Qe := gamS m pm ex.Wex ex.Cfex k j
+  let Qn := gamS m pm S.W S.Cfp k j
+  (L * (Ge + Qe) - L * (Gn + Qn)) * muT m pm S k j * dtErrT m ex S k j
+    + (-(Ge + Qe) - (-(Gn + Qn))) * muC m pm S k j * dtErrCa m ex S k j
+    + (Ge - Gn) * dtErrW m ex S k j
+
+/-- Nodewise identity valid also at the two endpoints. -/
+theorem rawSourceNode_eq (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k j : ℕ) :
+    rawSourceNode m pm ex S k j =
+      (pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) * muT m pm S k j * dtErrT m ex S k j
+        - muC m pm S k j * dtErrCa m ex S k j) * gamSErr m pm ex S k j +
+      gamResidual m pm ex S k j *
+        (pm.lam ((j : ℝ) * m.dx) ((k : ℝ) * m.dt) * muT m pm S k j * dtErrT m ex S k j
+          - muC m pm S k j * dtErrCa m ex S k j + dtErrW m ex S k j) := by
+  rw [← gamLin_sub_eq_gamResidual]
+  unfold rawSourceNode gamSErr
+  ring
+
+/-- Regroup the full trapezoid-weighted phase source without any estimates. -/
+theorem testedPhaseRaw_eq_J1gam_add_J5tan (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    m.dx * ∑ j ∈ Finset.range (m.M+1), trapW m.M j * rawSourceNode m pm ex S k j =
+      J1gam m pm ex S k + J5tan m pm ex S k := by
+  unfold J1gam J5tan
+  rw [← mul_add, ← Finset.sum_add_distrib]
+  apply congrArg (fun a : ℝ => m.dx * a)
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← mul_add, rawSourceNode_eq]
+
+/-- Averaging from faces to interior nodes is adjoint to averaging the test
+function to faces, provided the one-sided endpoint rows have half volume. -/
+theorem conv_weighted_nodes_to_faces (m : MeshSpec) (f w : Grid) :
+    m.dx / 2 * f 0 * w 0 + m.dx * (∑ j ∈ Finset.Icc 1 (m.M-1),
+        ((f j + f (j-1))/2) * w j) + m.dx / 2 * f (m.M-1) * w m.M =
+      m.dx * ∑ j ∈ Finset.range m.M, f j * avg w j := by
+  have hM : 1 ≤ m.M := by have := m.hM; omega
+  have hset : Finset.range m.M = insert 0 (Finset.Icc 1 (m.M-1)) := by
+    ext j
+    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
+    omega
+  have hleft : (∑ j ∈ Finset.range m.M, f j * w j) = f 0 * w 0 + ∑ j ∈ Finset.Icc 1 (m.M-1), f j * w j := by
+    rw [hset, Finset.sum_insert (by simp)]
+  let g : Grid := fun j => f j * w (j+1)
+  have hright : (∑ j ∈ Finset.range m.M, g j) =
+      (∑ j ∈ Finset.Icc 1 (m.M-1), f (j-1) * w j) + f (m.M-1) * w m.M := by
+    have hN : m.M - 1 + 1 = m.M := Nat.sub_add_cancel hM
+    conv_lhs => rw [← hN, Finset.sum_range_succ]
+    rw [show Finset.Icc 1 (m.M-1) = Finset.Ico 1 m.M by
+      ext j
+      simp only [Finset.mem_Icc, Finset.mem_Ico]
+      omega, Finset.sum_Ico_eq_sum_range]
+    simp only [Nat.add_comm 1, Nat.add_sub_cancel, g, hN]
+  have hf : (∑ j ∈ Finset.range m.M, f j * avg w j) =
+      ((∑ j ∈ Finset.range m.M, f j * w j) + ∑ j ∈ Finset.range m.M, g j) / 2 := by
+    rw [← Finset.sum_add_distrib, Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro j _
+    unfold avg g
+    ring
+  have hn : (∑ j ∈ Finset.Icc 1 (m.M-1), ((f j + f (j-1))/2) * w j) =
+      ((∑ j ∈ Finset.Icc 1 (m.M-1), f j * w j) + ∑ j ∈ Finset.Icc 1 (m.M-1), f (j-1) * w j) / 2 := by
+    rw [← Finset.sum_add_distrib, Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [hf, hleft, hright, hn]
+  ring
+
+/-- The exact convection contribution of one tested stencil, left through right. -/
+def convTestRaw (m : MeshSpec) (a u w : Grid) : ℝ :=
+  m.dx / 2 * (a 0 * dxDiff m.dx u 0) * w 0 + m.dx *
+    (∑ j ∈ Finset.Icc 1 (m.M-1), (fluxDiv m.dx a u j - u j * divX m.dx a j) * w j)
+    + m.dx / 2 * (a (m.M-1) * dxDiff m.dx u (m.M-1)) * w m.M
+
+theorem convTestRaw_eq_faces (m : MeshSpec) (a u w : Grid) :
+    convTestRaw m a u w = m.dx * ∑ j ∈ Finset.range m.M, a j * dxDiff m.dx u j * avg w j := by
+  rw [← conv_weighted_nodes_to_faces m (fun j => a j * dxDiff m.dx u j) w]
+  unfold convTestRaw
+  congr 2
+  apply congrArg (fun x : ℝ => m.dx * x)
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [FVM.fluxDiv_sub_mul_divX _ _ _ (Finset.mem_Icc.mp hj).1]
+  ring
+
+/-- Face coefficient contribution with the paper sign, excluding diffusivity slopes. -/
+def J4MasterConv (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) : ℝ :=
+  m.dx * ∑ j ∈ Finset.range m.M,
+    (DeltaAcoefPaper m pm ex S k j * dxDiff m.dx (ex.Tex (k+1)) j * avg (fun i => muT m pm S k i * dtErrT m ex S k i) j +
+    DeltaBcoefPaper m pm ex S k j * dxDiff m.dx (ex.Caex (k+1)) j * avg (fun i => muC m pm S k i * dtErrCa m ex S k i) j)
+
+theorem convection_raw_eq_J3conv_add_J4MasterConv (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (k : ℕ) :
+    let t := fun i => muT m pm S k i * dtErrT m ex S k i
+    let c := fun i => muC m pm S k i * dtErrCa m ex S k i
+    convTestRaw m (AcoefEx m pm ex k) (ex.Tex (k+1)) t -
+    convTestRaw m (Acoef m pm S.T S.Ca S.W S.Cfp k) (S.T (k+1)) t +
+    (convTestRaw m (BcoefEx m pm ex k) (ex.Caex (k+1)) c -
+    convTestRaw m (Bcoef m pm S.T S.Ca S.W k) (S.Ca (k+1)) c) =
+        J3conv m pm ex S k + J4MasterConv m pm ex S k := by
+  dsimp only
+  simp only [convTestRaw_eq_faces, J3conv, J4MasterConv, ← mul_sub, ← mul_add,
+    ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  apply congrArg (fun x : ℝ => m.dx * x)
+  apply Finset.sum_congr rfl
+  intro j hj
+  unfold DeltaAcoefPaper DeltaBcoefPaper dxDiff errT errCa
+  ring
+
+section
+variable (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+
+/-- Apply the temperature and vapour test factors to an exact-minus-numerical stencil. -/
+def testedConvRow (j : ℕ) (row : Grid → Grid → ℝ) : ℝ :=
+  muT m pm S k j * dtErrT m ex S k j *
+    (row (AcoefEx m pm ex k) (ex.Tex (k+1)) - row (Acoef m pm S.T S.Ca S.W S.Cfp k) (S.T (k+1))) +
+  muC m pm S k j * dtErrCa m ex S k j *
+    (row (BcoefEx m pm ex k) (ex.Caex (k+1)) - row (Bcoef m pm S.T S.Ca S.W k) (S.Ca (k+1)))
+
+def testedConvInt (j : ℕ) : ℝ := testedConvRow m pm ex S k j (fun a u => fluxDiv m.dx a u j - u j * divX m.dx a j)
+def testedConvLeft : ℝ := testedConvRow m pm ex S k 0 (fun a u => a 0 * dxDiff m.dx u 0)
+def testedConvRight : ℝ := testedConvRow m pm ex S k m.M (fun a u => a (m.M-1) * dxDiff m.dx u (m.M-1))
+
+theorem testedConv_aggregate :
+    m.dx * (∑ j ∈ Finset.Icc 1 (m.M-1), testedConvInt m pm ex S k j) +
+    m.dx / 2 * (testedConvLeft m pm ex S k + testedConvRight m pm ex S k) =
+     J3conv m pm ex S k - J4conv m pm ex S k := by
+  have h := convection_raw_eq_J3conv_add_J4MasterConv m pm ex S k
+  dsimp only at h
+  have hJ : J4MasterConv m pm ex S k = - J4conv m pm ex S k := by
+    unfold J4MasterConv J4conv
+    rw [← mul_neg, ← Finset.sum_neg_distrib]
+    apply congrArg (fun x : ℝ => m.dx * x)
+    apply Finset.sum_congr rfl
+    intro j hj
+    unfold DeltaAcoefPaper DeltaBcoefPaper DeltaAcoef DeltaBcoef
+    ring
+  rw [hJ, ← sub_eq_add_neg] at h
+  rw [← h]
+  unfold convTestRaw testedConvInt testedConvLeft testedConvRight testedConvRow
+  have hterm (x y a b : ℝ) : x * y * (a-b) = a * (x*y) - b * (x*y) := by ring
+  simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  ring
+end
+
+section
+variable (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm)
+  (S : FourVarSolution m pm) (k : ℕ)
+
+/-- The raw interior diffusion difference (excluding the nondivergence cross term). -/
+def testedDiffInt (j : ℕ) : ℝ :=
+  (diffDiv m.dx (keFace m pm ex.Wex ex.Cfex k) (ex.Tex (k+1)) j -
+    diffDiv m.dx (keFace m pm S.W S.Cfp k) (S.T (k+1)) j) * muT m pm S k j * dtErrT m ex S k j +
+  (diffDiv m.dx (Dface pm ex.Wex k) (ex.Caex (k+1)) j -
+    diffDiv m.dx (Dface pm S.W k) (S.Ca (k+1)) j) * muC m pm S k j * dtErrCa m ex S k j +
+  (diffDiv m.dx (dwFace pm ex.Wex k) (ex.Wex (k+1)) j -
+    diffDiv m.dx (dwFace pm S.W k) (S.W (k+1)) j) * dtErrW m ex S k j
+
+/-- Raw left diffusion and Robin differences, before testing by the half-cell measure. -/
+def testedDiffLeft : ℝ :=
+  (2 / m.dx) * ((keFace m pm ex.Wex ex.Cfex k 0 * dxDiff m.dx (ex.Tex (k+1)) 0 -
+      keFace m pm S.W S.Cfp k 0 * dxDiff m.dx (S.T (k+1)) 0 - errT ex S (k+1) 0 / pm.Rt0) * muT m pm S k 0 * dtErrT m ex S k 0 +
+    (Dnode pm ex.Wex k 0 * dxDiff m.dx (ex.Caex (k+1)) 0 -
+      Dnode pm S.W k 0 * dxDiff m.dx (S.Ca (k+1)) 0 - errCa ex S (k+1) 0 / pm.Rd0) * muC m pm S k 0 * dtErrCa m ex S k 0 +
+    (dwFace pm ex.Wex k 0 * dxDiff m.dx (ex.Wex (k+1)) 0 -
+      dwFace pm S.W k 0 * dxDiff m.dx (S.W (k+1)) 0) * dtErrW m ex S k 0)
+
+/-- Raw right diffusion and Robin differences, before testing by the half-cell measure. -/
+def testedDiffRight : ℝ :=
+  -(2 / m.dx) * ((keFace m pm ex.Wex ex.Cfex k (m.M-1) * dxDiff m.dx (ex.Tex (k+1)) (m.M-1) -
+      keFace m pm S.W S.Cfp k (m.M-1) * dxDiff m.dx (S.T (k+1)) (m.M-1) + errT ex S (k+1) m.M / (pm.Rt1 + 1 / pm.ht)) * muT m pm S k m.M * dtErrT m ex S k m.M +
+    (Dnode pm ex.Wex k m.M * dxDiff m.dx (ex.Caex (k+1)) (m.M-1) -
+      Dnode pm S.W k m.M * dxDiff m.dx (S.Ca (k+1)) (m.M-1) + errCa ex S (k+1) m.M / (pm.Rd1 + 1 / pm.hc)) * muC m pm S k m.M * dtErrCa m ex S k m.M +
+    (dwFace pm ex.Wex k (m.M-1) * dxDiff m.dx (ex.Wex (k+1)) (m.M-1) -
+      dwFace pm S.W k (m.M-1) * dxDiff m.dx (S.W (k+1)) (m.M-1)) * dtErrW m ex S k m.M)
+
+theorem LxDiff_freeze_split (a b u v : Grid) (j : ℕ) :
+    LxDiff m a u j - LxDiff m b v j =
+      LxDiff m b (fun i => u i - v i) j + LxDiff m (fun i => a i - b i) u j := by
+  unfold LxDiff
+  split <;> (try split) <;> simp only [diffDiv, divX, dxDiff] <;> ring
+
+private def testedDiffVol (j : ℕ) : ℝ :=
+  (LxDiff m (keFace m pm ex.Wex ex.Cfex k) (ex.Tex (k+1)) j -
+    LxDiff m (keFace m pm S.W S.Cfp k) (S.T (k+1)) j) * muT m pm S k j * dtErrT m ex S k j +
+  (LxDiff m (Dface pm ex.Wex k) (ex.Caex (k+1)) j -
+    LxDiff m (Dface pm S.W k) (S.Ca (k+1)) j) * muC m pm S k j * dtErrCa m ex S k j +
+  (LxDiff m (dwFace pm ex.Wex k) (ex.Wex (k+1)) j -
+    LxDiff m (dwFace pm S.W k) (S.W (k+1)) j) * dtErrW m ex S k j
+
+private def testedDiffCorr : ℝ :=
+    ((Dnode pm ex.Wex k 0 - Dnode pm S.W k 0) - (Dface pm ex.Wex k 0 - Dface pm S.W k 0)) * dxDiff m.dx (ex.Caex (k+1)) 0 * muC m pm S k 0 * dtErrCa m ex S k 0 -
+    ((Dnode pm ex.Wex k m.M - Dnode pm S.W k m.M) - (Dface pm ex.Wex k (m.M-1) - Dface pm S.W k (m.M-1))) * dxDiff m.dx (ex.Caex (k+1)) (m.M-1) * muC m pm S k m.M * dtErrCa m ex S k m.M
+
+private theorem testedDiffVol_eq :
+    m.dx * (∑ j ∈ Finset.range (m.M+1), trapW m.M j * testedDiffVol m pm ex S k j) +
+      J2bnd m pm ex S k + testedDiffCorr m pm ex S k = J2 m pm ex S k + J6Master m pm ex S k := by
+  rw [J2_eq_vol_add_bnd, J6Master_eq_direct]
+  unfold J2vol J6MasterDirect testedDiffCorr
+  unfold errT errCa errW
+  simp only [DeltaKeFacePaper, DeltaDfacePaper, DeltaDwFacePaper, keFaceEx, DfaceEx, dwFaceEx]
+  have h (j : ℕ) := LxDiff_freeze_split m (keFace m pm ex.Wex ex.Cfex k) (keFace m pm S.W S.Cfp k) (ex.Tex (k+1)) (S.T (k+1)) j
+  have hC (j : ℕ) := LxDiff_freeze_split m (Dface pm ex.Wex k) (Dface pm S.W k) (ex.Caex (k+1)) (S.Ca (k+1)) j
+  have hW (j : ℕ) := LxDiff_freeze_split m (dwFace pm ex.Wex k) (dwFace pm S.W k) (ex.Wex (k+1)) (S.W (k+1)) j
+  simp only [testedDiffVol, h, hC, hW, add_mul, mul_add, Finset.sum_add_distrib]
+  ring
+
+theorem testedDiff_sum_eq_J2_add_J6Master :
+    m.dx * (∑ j ∈ Finset.Icc 1 (m.M-1), testedDiffInt m pm ex S k j) +
+      m.dx / 2 * (testedDiffLeft m pm ex S k + testedDiffRight m pm ex S k) =
+      J2 m pm ex S k + J6Master m pm ex S k := by
+  rw [← testedDiffVol_eq, master_trap_split]
+  have h : (∑ j ∈ Finset.Icc 1 (m.M-1), testedDiffVol m pm ex S k j) = ∑ j ∈ Finset.Icc 1 (m.M-1), testedDiffInt m pm ex S k j := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    obtain ⟨h1,h2⟩ := Finset.mem_Icc.mp hj
+    have := m.hM
+    simp only [testedDiffVol, testedDiffInt, LxDiff_interior m _ _ h1 (by omega)]
+  rw [h]
+  have hgrad (u v : Grid) (j : ℕ) : dxDiff m.dx (fun i => u i - v i) j = dxDiff m.dx u j - dxDiff m.dx v j := by unfold dxDiff; ring
+  unfold testedDiffLeft testedDiffRight testedDiffVol J2bnd testedDiffCorr
+  unfold errCa
+  simp only [LxDiff_zero, LxDiff_top, hgrad]
+  have hAB : m.dx / 2 * (2 / m.dx) = 1 := by field_simp [m.dx_pos.ne']
+  simp only [mul_add, mul_sub, add_mul, sub_mul, mul_neg, neg_mul, ← mul_assoc, hAB, one_mul]
+  ring
+end
+
+section
+variable (m : MeshSpec) (pm : PhysModel) (ex : ExactSolutionData m pm) (S : FourVarSolution m pm) (k : ℕ)
+
+private def testedIntResidual (j : ℕ) : ℝ :=
+  R1ex m pm ex k j * muT m pm S k j * dtErrT m ex S k j +
+  R2ex m pm ex k j * muC m pm S k j * dtErrCa m ex S k j + R3ex m pm ex k j * dtErrW m ex S k j
+
+private theorem master_raw_int_split :
+    storageInteriorRaw m pm ex S k = m.dx * ∑ j ∈ Finset.Icc 1 (m.M-1),
+      (testedConvInt m pm ex S k j + testedDiffInt m pm ex S k j + centeredRaw m pm ex S k j +
+       rawSourceNode m pm ex S k j + lagRaw m pm ex S k j + testedIntResidual m pm ex S k j) := by
+  unfold storageInteriorRaw
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  obtain ⟨hl, hu⟩ := Finset.mem_Icc.mp hj
+  have := m.hM
+  simp only [FVM.trapW, if_neg (show ¬ (j = 0 ∨ j = m.M) by omega), one_mul,
+    rhsTInt, rhsTIntWithSorption, rhsCaInt, rhsCaIntWithSorption, rhsWInt,
+    testedConvInt, testedConvRow, testedDiffInt, centeredRaw, rawSourceNode,
+    lagRaw, testedIntResidual]
+  unfold AcoefEx BcoefEx
+  ring
+
+private theorem master_raw_bnd_split :
+    storageBoundaryRaw m pm ex S k = m.dx / 2 * (
+      testedConvLeft m pm ex S k + testedConvRight m pm ex S k +
+      (testedDiffLeft m pm ex S k + testedDiffRight m pm ex S k) +
+      (rawSourceNode m pm ex S k 0 + rawSourceNode m pm ex S k m.M) +
+      (lagRaw m pm ex S k 0 + lagRaw m pm ex S k m.M)) + J7 m pm ex S k := by
+  simp only [storageBoundaryRaw, rhsTLeft, rhsTLeftWithSorption, rhsTRight, rhsTRightWithSorption,
+    rhsCaLeft, rhsCaLeftWithSorption, rhsCaRight, rhsCaRightWithSorption, rhsWLeft, rhsWRight,
+    testedConvLeft, testedConvRight, testedConvRow, AcoefEx, BcoefEx, testedDiffLeft, testedDiffRight,
+    errT, errCa, rawSourceNode, lagRaw, J7, Nat.cast_zero, zero_mul]
+  ring
+
+/-- The nine tested macro rows, regrouped with the exact-minus-numerical signs of the paper.
+No scheme equation or truncation estimate is needed for this algebraic identity. -/
+theorem storage_raw_eq_master_terms :
+    storageInteriorRaw m pm ex S k + storageBoundaryRaw m pm ex S k =
+      J1gam m pm ex S k + J2 m pm ex S k + J3 m pm ex S k + J4Master m pm ex S k +
+        J5 m pm ex S k + J6Master m pm ex S k + J7 m pm ex S k := by
+  have hc := testedConv_aggregate m pm ex S k
+  have hd := testedDiff_sum_eq_J2_add_J6Master m pm ex S k
+  have hx := centeredRaw_sum m pm ex S k
+  have hs := testedPhaseRaw_eq_J1gam_add_J5tan ex S k
+  rw [master_trap_split] at hs
+  have hl := master_trap_split m (lagRaw m pm ex S k)
+  change J5lag m pm ex S k = _ at hl
+  rw [master_raw_int_split, master_raw_bnd_split, J3_eq_sub, J4Master, J4_eq_sub, J5]
+  simp only [Finset.sum_add_distrib, mul_add] at hc hd hs hl ⊢
+  unfold J5res
+  unfold testedIntResidual
+  linear_combination hc + hd + hx + hs - hl
+end
+
+/-- Sampled four-variable master tested inequality. The radial energy inequality is the only
+inequality in the assembly; all macro terms above were collected by exact identities. -/
+theorem master_tested_ineq (hyp : H1H2H3 m pm) (ex : ExactSolutionData m pm)
+    (S : FourVarSolution m pm) (hs : FourVarSchemeEqs m pm S) {k : ℕ} (hk : k < m.N) :
+    MasterInequalityTarget m pm ex S k := by
+  have h := masterLHS_add_J1gam_le_storage_raw_add_J1 hyp ex S hs hk
+  rw [storage_raw_eq_master_terms] at h
+  unfold MasterInequalityTarget Jsum7
+  linarith only [h]
 
 end E2E
 end FVMNew

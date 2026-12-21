@@ -2,6 +2,8 @@
 
 This is a proof inventory, not a claim that the paper's Theorem 1 is proved.
 
+**Current acceptance:** `08b_MasterAssembly` proves `storage_raw_eq_master_terms` and `master_tested_ineq`. The former is an algebraic identity of the sampled stencils; the latter assumes `H1H2H3`, `FourVarSchemeEqs` and `k < N`, not a bound on a future error, truncation rates, or a sign for `J1gam`. The face average uses both endpoint half-cells, the vapor node-minus-face corrections have opposite endpoint signs, and the six boundary defects occur exactly once in `J7`. The sampled sorption rate in `J1gam` is not asserted to equal the continuous rate. Full build: 18756 jobs. `Stage0Audit.lean`: ten declarations print only the three standard axioms; the three legacy names still fail to resolve as expected. The following notes record earlier milestones.
+
 Stage 0 build check (2026-12-20): `lake build FVMNew` succeeds with 18732 jobs;
 the retained representative theorems have only `[propext, Classical.choice,
 Quot.sound]` axioms; `Stage0Audit.lean` explicitly confirms the removed
@@ -233,9 +235,9 @@ raw blocks into all of `J1`–`J7`.
 - Retained the `09d` channel and six-channel J7 time-SBP kernels. The latter still takes its existing explicit coefficient hypotheses; neither the O(dx) endpoint replacement nor a finite-prefix construction of the coefficient package remains active.
 - The existing `09c` local `J4diff` bounds with an error majorant `d0` are not final convergence estimates. The next estimate must work with the pointwise `errW` term, not feed the majorant into a new summed remainder.
 
-## Next acceptance gate: master assembly
+## Acceptance gates following the reset
 
-1. Match all seven terms to the paper and prove the tested inequality from the error equations and radial estimate; do not postulate the final inequality in place of the proof. In particular the retained `DeltaAcoef`, `DeltaBcoef`, `DeltaDface`, `DeltaDwFace`, `DeltaKeFace` use numerical minus exact, whereas the compact macro error equations split exact RHS minus numerical RHS. The signed assembly must account for this reversal; the old `J4`/`J6` decompositions are algebraic facts about their existing definitions, not a proof that those signs match `eq:master_tested`.
+1. **Done for the sampled equations:** the signed `J4Master`/`J6Master` assembly in `08b` proves the seven-term inequality. **Next:** close J2 with explicit single-step and summed coefficients; in the telescope use weight comparisons only across already controlled layers and keep the last energy on the left.
 2. Declare the paper-aligned truncation hypotheses with explicit, mesh-independent coefficients, including the half-cell boundary increments.
 3. Complete the estimates with explicit grid-independent constants, no error-independent O(dx) or O(1) remainder, and no future-layer apriori premise. Keep the signed discrete product rule for J4 convection and retain the actual water error in J4 diffusion. Keep the Robin and Neumann endpoint errors in the J7 energy estimates. J1/J5 and J6 still need quantitative estimates.
 4. Prove E2E single-step uniform solvability, then assemble absorption, coercivity, Gronwall, and global induction. There is no completed E2E Theorem 1.
