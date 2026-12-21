@@ -36,6 +36,14 @@ import FVMNew
 #print axioms FVMNew.E2E.abs_sum_J7_closed
 #print axioms FVMNew.E2E.E0_endpoint_pair_budget
 #print axioms FVMNew.E2E.TestedPrefix.masterSummed
+#print axioms FVMNew.E2E.hom_sorption_radial
+#print axioms FVMNew.E2E.hom_T_Ca_raw
+#print axioms FVMNew.E2E.hom_macro_RHS_bound
+#print axioms FVMNew.E2E.HomogeneousMacro.water_zero_of_gas_zero
+#print axioms FVMNew.E2E.stepOp_zero_iff_homogeneous
+#print axioms FVMNew.E2E.stepOp_eq_rhs_iff_schemeAt
+#print axioms FVMNew.E2E.step_kernel_trivial
+#print axioms FVMNew.E2E.step_existsUnique
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final

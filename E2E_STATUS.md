@@ -1,5 +1,7 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
+**齐次核与真实单步可解性验收（Theorem 1 仍未宣称完成）。** `07b_StepSolvability.step_existsUnique` 从真实十二行非齐次格式出发，对冻结的已构造层证明存在唯一物理节点解；它不使用未来层、不把待求步方程作为输入。证明先用真实能量测试与吸附抵消得到 `cmac`、`j3KappaT/C` 和径向梯度下界，以 `homEta h = min(j3KappaT h, j3KappaC h)/3` 吸收宏观七项余项，再按 `homDtCap (cmac h) (homMacroCoeff h reg (homEta h))` 限制时间步；核非零时由温度与汽相节点为零推出水含量为零，最后回到 `stepOp` 的核。原有七项总前缀界、条件截断接口及其它审计目标保持。全库 `lake build FVMNew` 通过（18850 jobs），44 条正审计仅三条标准公理，3 条预期负检查保留；全 E2E 源码无 `sorry`、`admit`、自定义 `axiom` 或 `native_decide`。尚未完成局部轨道归纳、最终 H¹/L∞ 合并与论文三网格条件到全部阈值的总装。
+
 **七项总账本验收。** `TestedPrefix.masterSummed` 已直接调用 J6 的已证前缀界，对每个 `i≤r` 给出实际 `MasterSummed`，不再把任一 J 项的估计作为参数。`masterCE`、`masterCsum`、`masterM2` 是显式定义；终端支付 `3ε`，耗散实际支付 `10ε`，用非负性放宽到总账本的 `11ε`。它仍是给定格式解、截断与旧层归纳条件下的不等式，不提供下一步解。全库 18830 jobs 成功，36 项标准公理审计、3 项负检查通过。
 
 **J6/J7 验收：两个实际时间前缀均已闭合；这还不是 Theorem 1。** `abs_sum_J6_closed` 对 `J6Master` 做时间分部求和；三路通量增量只取 `k<r`，其中 Ke 用闭矩形上的四点差，端点修正保持原符号。右侧是 `ε HmacroNext r + C_T E0(r) + 2ε dt Σ Tdiss + C_H dt Σ(旧宏观能量+E0)`。`abs_sum_J7_closed` 从四路 Robin、两路 Neumann 的真实残差推出前缀界；四条 Robin 权重的时间差由数值解推导，不在 `TruncationHyp` 中假设。水分端点留下可识别的末端水分 L² 项，截断余项系数乘 `(dx²+dt)²`。只用至 `r` 的归纳假设，无独立 `C dx`。本次另核验局部四项 `5ε` 预算、零初值双端 L² 吸收。全库 18826 jobs，35 条正审计仅三条标准公理，3 条预期负检查；部分 Lake 依赖树与 Lean linter 提示不影响结果。宏观截断仍条件于 `TruncationHyp`。尚需真实单步可解性与全时段归纳，不能以此宣称论文定理已证。
