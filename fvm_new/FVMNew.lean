@@ -34,6 +34,7 @@ import FVMNew.E2E.«09b_EstJ2_Closed»
 import FVMNew.E2E.«09c_EstJ4_J5»
 import FVMNew.E2E.«10_LocalPrefix»
 import FVMNew.E2E.«10_EstJ6_J7»
+import FVMNew.E2E.«10_MasterSummed»
 import FVMNew.E2E.«10_ZeroInitEndpoint»
 import FVMNew.E2E.«09ad_DwC2Deriv»
 import FVMNew.E2E.«09ae_DwMeanSlope»

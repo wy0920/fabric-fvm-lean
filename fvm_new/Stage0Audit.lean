@@ -35,6 +35,7 @@ import FVMNew
 #print axioms FVMNew.E2E.abs_sum_J7Neumann_le
 #print axioms FVMNew.E2E.abs_sum_J7_closed
 #print axioms FVMNew.E2E.E0_endpoint_pair_budget
+#print axioms FVMNew.E2E.TestedPrefix.masterSummed
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final

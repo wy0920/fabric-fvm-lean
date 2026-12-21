@@ -1,5 +1,7 @@
 # JSC261208_NEW Theorem 1 严格 E2E 形式化状态
 
+**七项总账本验收。** `TestedPrefix.masterSummed` 已直接调用 J6 的已证前缀界，对每个 `i≤r` 给出实际 `MasterSummed`，不再把任一 J 项的估计作为参数。`masterCE`、`masterCsum`、`masterM2` 是显式定义；终端支付 `3ε`，耗散实际支付 `10ε`，用非负性放宽到总账本的 `11ε`。它仍是给定格式解、截断与旧层归纳条件下的不等式，不提供下一步解。全库 18830 jobs 成功，36 项标准公理审计、3 项负检查通过。
+
 **J6/J7 验收：两个实际时间前缀均已闭合；这还不是 Theorem 1。** `abs_sum_J6_closed` 对 `J6Master` 做时间分部求和；三路通量增量只取 `k<r`，其中 Ke 用闭矩形上的四点差，端点修正保持原符号。右侧是 `ε HmacroNext r + C_T E0(r) + 2ε dt Σ Tdiss + C_H dt Σ(旧宏观能量+E0)`。`abs_sum_J7_closed` 从四路 Robin、两路 Neumann 的真实残差推出前缀界；四条 Robin 权重的时间差由数值解推导，不在 `TruncationHyp` 中假设。水分端点留下可识别的末端水分 L² 项，截断余项系数乘 `(dx²+dt)²`。只用至 `r` 的归纳假设，无独立 `C dx`。本次另核验局部四项 `5ε` 预算、零初值双端 L² 吸收。全库 18826 jobs，35 条正审计仅三条标准公理，3 条预期负检查；部分 Lake 依赖树与 Lean linter 提示不影响结果。宏观截断仍条件于 `TruncationHyp`。尚需真实单步可解性与全时段归纳，不能以此宣称论文定理已证。
 
 **最新验收：J4、J5 的真实单步能量估计已闭合；Theorem 1 未证。** `abs_J4Master_closed` 用 `ε*Tdiss(k)` 与显式系数乘 `j2Lag HmacroNext k + E0(k)` 控制实际主项。没有独立的网格余项，`k=0` 用初值匹配，最后一次更新只用到 `IndHyp k`。`abs_J5_closed` 在 `j5TanCGamma*dt ≤ ε` 下得到 `2ε*Tdiss(k) + j5ClosedCoeff*(E0(k)+(dx²+dt+dr²)²)`。系数滞后中的径向均值误差来自实际 `errEta`；精确均值求积只用于入域，不收取独立 `dr⁴`。内点源项估计**条件于** `TruncationHyp` 的三个内点率。该接口的另外六条边界幅值和六条增量率均针对**未乘数值权重**的半单元残差，不是 `06l` 已证的六路加权估计。全库 `lake build FVMNew` 18780 jobs；24 条正审计仅三条标准公理，三个旧名称的负检查保留。下一验收为 J6/J7 时间累和，再接可解性与 Theorem 1。
