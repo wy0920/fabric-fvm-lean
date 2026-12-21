@@ -24,6 +24,17 @@ import FVMNew
 #print axioms FVMNew.E2E.abs_J5lag_le_closed
 #print axioms FVMNew.E2E.abs_J5res_le_closed
 #print axioms FVMNew.E2E.abs_J5_closed
+#print axioms FVMNew.E2E.TestedPrefix.master_without_J2
+#print axioms FVMNew.E2E.TestedPrefix.local_prefix
+#print axioms FVMNew.E2E.ke_four_point
+#print axioms FVMNew.E2E.j6GT_rate_sq
+#print axioms FVMNew.E2E.j6GC_rate_sq
+#print axioms FVMNew.E2E.j6GW_rate_sq
+#print axioms FVMNew.E2E.abs_sum_J6_closed
+#print axioms FVMNew.E2E.abs_sum_J7Robin_le
+#print axioms FVMNew.E2E.abs_sum_J7Neumann_le
+#print axioms FVMNew.E2E.abs_sum_J7_closed
+#print axioms FVMNew.E2E.E0_endpoint_pair_budget
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final
