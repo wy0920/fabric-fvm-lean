@@ -44,6 +44,15 @@ import FVMNew
 #print axioms FVMNew.E2E.stepOp_eq_rhs_iff_schemeAt
 #print axioms FVMNew.E2E.step_kernel_trivial
 #print axioms FVMNew.E2E.step_existsUnique
+#print axioms FVMNew.E2E.LocalTestedPrefix.actualGronwall
+#print axioms FVMNew.E2E.mainH1Bounds_of_gronwall
+#print axioms FVMNew.E2E.paperMesh_consequences
+#print axioms FVMNew.E2E.trajectory_exists_of_step
+#print axioms FVMNew.E2E.theorem1_step
+#print axioms FVMNew.E2E.theorem1_exists_trajectory
+#print axioms FVMNew.E2E.theorem1_paper_bound
+#print axioms FVMNew.E2E.theorem1_e2e
+#print axioms FVMNew.E2E.theorem1_constants_pos
 
 #check_failure FVMNew.E2E.boundarySBPDataOf
 #check_failure FVMNew.E2E.J2_clean_step_final
